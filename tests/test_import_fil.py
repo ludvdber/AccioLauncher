@@ -27,10 +27,11 @@ SIGNATURE = {"System/Core.u": JEU["System/Core.u"]}
 TAG = "hpx-v1.7"
 ADRESSE = f"https://exemple.org/releases/download/{TAG}"
 TAILLE_COMPLEMENT, TAILLE_ARCHIVE = 1_000, 90_000
+SHA_COMPLEMENT, SHA_ARCHIVE = "c" * 64, "a" * 64      # un SHA-256 par volume publié
 
 
-def _jeu(url: str | None = f"{ADRESSE}/hpx.7z") -> GameData:
-    version = {"version": "1.7"} | ({"download_url": url} if url else {})
+def _jeu(url: str | None = f"{ADRESSE}/hpx.7z", sha256: str | None = None) -> GameData:
+    version = {"version": "1.7"} | ({"download_url": url} if url else {}) | ({"sha256": sha256} if sha256 else {})
     return GameData.from_dict({
         "id": "hpx", "name": "Harry Potter X", "year": 2002, "description": "d", "developer": "d",
         "executable": "HPX/System/Game.exe", "cover_image": "c.jpg", "recommended_version": "1.7",
@@ -44,9 +45,10 @@ def _table(cible: dict[str, bytes] = JEU, prefixe: str = "HPX/") -> dict:
         "editions": {"hpx_fr": {"titre": "Édition française",
                                 "signature": [{"chemin": c, "sha256": sha(v)} for c, v in SIGNATURE.items()]}},
         "archives": {TAG: {
-            "parts": [{"nom": "hpx.7z", "taille": TAILLE_ARCHIVE, "sha256": "0" * 64}],
+            "parts": [{"nom": "hpx.7z", "taille": TAILLE_ARCHIVE, "sha256": SHA_ARCHIVE}],
             "fichiers": [{"chemin": f"{prefixe}{c}", "taille": len(v), "sha256": sha(v)} for c, v in cible.items()],
-            "paquets": [{"nom": "complement", "parts": [{"nom": "complement.7z", "taille": TAILLE_COMPLEMENT}],
+            "paquets": [{"nom": "complement", "parts": [{"nom": "complement.7z", "taille": TAILLE_COMPLEMENT,
+                                                     "sha256": SHA_COMPLEMENT}],
                          "fichiers": [sha(NOTRE_EXE)]}],
         }},
     }
@@ -144,6 +146,48 @@ class TestPreparation:
     def test_seuil_de_refus_par_defaut(self):
         """Ludo n'a pas tranché (QUESTIONS_LUDO I8, seuil de refus de l'import) : 0, refus quand rien n'est repris."""
         assert ip.SEUIL_REFUS == 0.0
+
+
+class TestEmpreintesDesVolumes:
+    """Le Downloader de chaque paquet est plafonné à sa taille et vérifie chaque volume : un volume corrompu ou
+    démesuré s'arrête au téléchargement, pas à la pose."""
+
+    @pytest.fixture
+    def recus(self, monkeypatch):
+        from src.core import import_fil
+        appels: list[dict] = []
+        monkeypatch.setattr(import_fil, "Downloader", lambda url, dest, **kw: appels.append({"url": url, **kw}))
+        return appels
+
+    def test_le_complement_porte_sa_taille_et_son_empreinte(self, recus, tmp_path):
+        from src.core.import_fil import _telechargeur
+        complement = ip.preparer(_jeu(), _table()).paquets[0]
+        _telechargeur(complement, tmp_path / "c.7z")
+        assert recus == [{"url": f"{ADRESSE}/complement.7z", "expected_size_mb": 1,
+                          "expected_sha256": SHA_COMPLEMENT}]
+
+    def test_plusieurs_volumes_une_empreinte_chacun(self, recus, tmp_path):
+        from src.core.import_fil import _telechargeur
+        from src.core.import_paquets import Paquet
+        paquet = Paquet("archive", ("https://x/a.7z.001", "https://x/a.7z.002"), 3 * 1024 * 1024 + 1, frozenset(),
+                        ("1" * 64, "2" * 64))
+        _telechargeur(paquet, tmp_path / "a.7z")
+        assert recus == [{"url": None, "parts": ["https://x/a.7z.001", "https://x/a.7z.002"],
+                          "expected_size_mb": 4, "expected_sha256_parts": ["1" * 64, "2" * 64]}]
+
+    def test_l_archive_entiere_prend_l_empreinte_du_catalogue(self, recus, tmp_path):
+        from src.core.import_fil import _telechargeur
+        assert ip.preparer(_jeu(sha256="e" * 64), _table()).paquets[-1].sha256_volumes == ("e" * 64,)
+        sans = ip.preparer(_jeu(), _table()).paquets[-1]
+        assert sans.sha256_volumes == (), "sans empreinte au catalogue, aucune"
+        _telechargeur(sans, tmp_path / "hpx.7z")
+        assert recus[0]["expected_sha256"] is None and recus[0]["expected_size_mb"] == 1
+
+    def test_une_table_sans_empreinte_de_volume_est_refusee(self):
+        table = _table()
+        del table["archives"][TAG]["paquets"][0]["parts"][0]["sha256"]
+        with pytest.raises(ImportRefuse, match="SHA-256"):
+            ip.preparer(_jeu(), table)
 
 
 class TestFil:

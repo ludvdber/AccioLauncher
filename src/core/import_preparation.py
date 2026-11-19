@@ -63,6 +63,15 @@ def _version_cible(game: GameData) -> tuple[str, str] | None:
     return adresse.rsplit("/", 1)[1], adresse
 
 
+def _empreintes_du_catalogue(game: GameData, volumes: int) -> tuple[str, ...]:
+    """Les SHA-256 que le catalogue donne pour l'archive entière, un par volume ; aucune s'il n'en a pas assez."""
+    dl = game.current_download
+    if dl is None:
+        return ()
+    empreintes = tuple(dl.sha256_parts) if volumes > 1 else ((dl.sha256,) if dl.sha256 else ())
+    return empreintes if len(empreintes) == volumes else ()
+
+
 def disponible(game: GameData) -> bool:
     """La fiche propose l'import : une table, qui décrit l'archive que la fiche installerait."""
     table = table_du_jeu(game.id)
@@ -103,7 +112,8 @@ def preparer(game: GameData, table: dict[str, Any]) -> Preparation:
             raise ImportRefuse(f"{f.chemin} : hors du dossier {dossier} du jeu")
         cible.append(replace(f, chemin=chemin[len(prefixe):]))
     parts = table["archives"][version].get("parts", [])
-    entiere = archive_entiere(cible, [f"{adresse}/{p['nom']}" for p in parts], sum(int(p["taille"]) for p in parts))
+    entiere = archive_entiere(cible, [f"{adresse}/{p['nom']}" for p in parts], sum(int(p["taille"]) for p in parts),
+                              _empreintes_du_catalogue(game, len(parts)))
     return Preparation(game.id, version, dossier, tuple(cible),
                        (*charger_paquets(table, version, adresse), entiere), table)
 

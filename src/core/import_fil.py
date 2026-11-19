@@ -16,6 +16,7 @@ Les paquets téléchargés restent dans le cache sur un échec (le téléchargeu
 """
 
 import logging
+import math
 import shutil
 import threading
 from collections.abc import Callable
@@ -51,9 +52,15 @@ Extraire = Callable[[Path, Path, Callable[[int], None], Callable[[], bool]], Non
 
 
 def _telechargeur(paquet: Paquet, destination: Path) -> _Telechargeur:
+    """Le `Downloader` du paquet, plafonné à sa taille et vérifié volume par volume quand ses empreintes sont
+    connues : un volume corrompu ou démesuré s'arrête au téléchargement, pas à la pose."""
+    plafond = math.ceil(paquet.taille / (1024 * 1024))
+    volumes = list(paquet.sha256_volumes)
     if len(paquet.urls) > 1:
-        return Downloader(None, destination, parts=list(paquet.urls))
-    return Downloader(paquet.urls[0], destination)
+        return Downloader(None, destination, parts=list(paquet.urls), expected_size_mb=plafond,
+                          expected_sha256_parts=volumes or None)
+    return Downloader(paquet.urls[0], destination, expected_size_mb=plafond,
+                      expected_sha256=volumes[0] if volumes else None)
 
 
 def _extraire(archive: Path, dossier: Path, progression: Callable[[int], None], annule: Callable[[], bool]) -> None:
