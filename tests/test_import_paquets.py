@@ -52,21 +52,27 @@ class TestChargerPaquets:
 
     def test_lit_les_paquets_et_leurs_volumes(self) -> None:
         table = self._table([{"nom": "complement", "fichiers": [A.sha256],
-                              "parts": [{"nom": "hp2_complement.7z", "taille": 123}]}])
+                              "parts": [{"nom": "hp2_complement.7z", "taille": 123, "sha256": B.sha256}]}])
         (p,) = charger_paquets(table, "hp2-v1.7", "https://h/rel")
         assert p.urls == ("https://h/rel/hp2_complement.7z",) and p.taille == 123 and p.contenu == {A.sha256}
+        assert p.sha256_volumes == (B.sha256,)
+
+    def test_volume_sans_empreinte_refuse(self) -> None:
+        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": "c.7z", "taille": 1}]}])
+        with pytest.raises(ImportRefuse, match="SHA-256"):
+            charger_paquets(table, "hp2-v1.7", "https://h")
 
     def test_sans_paquets_zero(self) -> None:
         assert charger_paquets({"archives": {"hp2-v1.7": {}}}, "hp2-v1.7", "https://h") == []
 
     @pytest.mark.parametrize("nom", ["../x.7z", "a/b.7z", "", ".cache"])
     def test_volume_mal_nomme_refuse(self, nom: str) -> None:
-        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": nom, "taille": 1}]}])
+        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": nom, "taille": 1, "sha256": A.sha256}]}])
         with pytest.raises(ImportRefuse):
             charger_paquets(table, "hp2-v1.7", "https://h")
 
     def test_sha_invalide_refuse(self) -> None:
-        table = self._table([{"nom": "c", "fichiers": ["zz"], "parts": [{"nom": "c.7z", "taille": 1}]}])
+        table = self._table([{"nom": "c", "fichiers": ["zz"], "parts": [{"nom": "c.7z", "taille": 1, "sha256": A.sha256}]}])
         with pytest.raises(ImportRefuse, match="SHA-256"):
             charger_paquets(table, "hp2-v1.7", "https://h")
 
