@@ -55,6 +55,8 @@ ATELIER_PATH = _BUNDLE_DIR / "data" / "atelier.json"
 DISCOGRAPHIE_PATH = _BUNDLE_DIR / "data" / "discographie.json"
 CINEMATIQUES_PATH = _BUNDLE_DIR / "data" / "cinematiques.json"
 ENCYCLOPEDIE_PATH = _BUNDLE_DIR / "data" / "encyclopedie.json"
+# Les tables d'empreintes de l'import 1.6 (`import_preparation`) : une par jeu importable.
+IMPORT_DIR = _BUNDLE_DIR / "data" / "import"
 
 # Langue proposee quand rien n'est encore choisi. Volontairement l'anglais
 # et non le francais : le launcher vise un public international, et le
