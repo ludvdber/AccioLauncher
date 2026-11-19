@@ -86,3 +86,17 @@ def test_un_filtre_retire_pendant_la_suspension_ne_revient_pas(qtbot, deux_filtr
     premier.vus = second.vus = 0
     qtbot.addWidget(_batir())
     assert premier.vus > 0 and second.vus == 0
+
+
+def test_imbriques_les_filtres_attendent_la_fin_du_bloc_exterieur(qtbot, deux_filtres):
+    """Le Carnet bâtit un folio sans filtres, et le folio sa partie : le bloc intérieur, en
+    sortant, les reposait pendant le reste du bloc extérieur (2026-11-19)."""
+    premier, second, _journal = deux_filtres
+    with filtres_globaux.suspendus():
+        with filtres_globaux.suspendus():
+            pass
+        premier.vus = second.vus = 0
+        qtbot.addWidget(_batir())
+        assert (premier.vus, second.vus) == (0, 0)
+    qtbot.addWidget(_batir())
+    assert premier.vus > 0 and second.vus > 0, "reposés à la fin du bloc extérieur"

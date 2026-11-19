@@ -21,6 +21,7 @@ from PyQt6.QtCore import QObject
 from PyQt6.QtWidgets import QApplication
 
 _filtres: list[QObject] = []        # dans l'ordre de leur pose : Qt appelle le dernier posé d'abord
+_profondeur = 0                     # `suspendus` imbriqués : seul le plus extérieur repose les filtres
 
 
 def poser(filtre: QObject) -> None:
@@ -47,14 +48,19 @@ def _detacher(filtre: QObject) -> None:
 
 @contextmanager
 def suspendus() -> Iterator[None]:
-    """Sans filtre global le temps du bloc ; reposés ensuite, dans le même ordre."""
+    """Sans filtre global le temps du bloc ; reposés ensuite, dans le même ordre. Un bloc dans
+    un autre (un folio bâti par le Carnet, qui bâtit sa partie) ne les repose pas en sortant :
+    le reste du bloc extérieur les aurait eus."""
+    global _profondeur
     app = QApplication.instance()
-    suspendus_ici = list(_filtres) if app is not None else []
+    suspendus_ici = list(_filtres) if app is not None and _profondeur == 0 else []
     for filtre in suspendus_ici:
         _detacher(filtre)
+    _profondeur += 1
     try:
         yield
     finally:
+        _profondeur -= 1
         for filtre in suspendus_ici:
             if filtre in _filtres and app is not None:
                 try:

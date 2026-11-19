@@ -1526,3 +1526,41 @@ def test_grande_fenetre_listes_bornees_et_ecran_qui_grandit(fenetre_avec_jeux, q
     assert max(li.width() for li in page.findChildren(_LigneCine) if li.isVisible()) <= 720
     ecran = next(e for e in page.findChildren(_Ecran) if e.isVisible())
     assert ecran.width() > 560
+
+
+class TestLignesDuHautVersLeBas:
+    """La Musique de HP4 (109 morceaux) dépassait la demi-seconde (banc du 2026-11-19) : chaque
+    ligne naissait orpheline puis se rattachait, et chacun de ses libellés portait sa feuille."""
+
+    def test_une_ligne_nait_dans_la_liste_sans_feuille_a_ses_libelles(self, fenetre_avec_jeux, qtbot,
+                                                                       monkeypatch):
+        from PyQt6.QtWidgets import QLabel
+
+        from src.ui import mediatheque_page
+        nees = []
+        vrai = mediatheque_page._LigneMorceau.__init__
+
+        def guette(self, *args, **kwargs):
+            vrai(self, *args, **kwargs)
+            nees.append(self.parentWidget() is not None)
+        monkeypatch.setattr(mediatheque_page._LigneMorceau, "__init__", guette)
+        win = fenetre_avec_jeux
+        win._mediatheque.ouvrir("musique", "hp2")
+        lignes = win._pages.page.findChildren(mediatheque_page._LigneMorceau)
+        assert lignes and nees and all(nees), "bâtie chez son parent (règle 143)"
+        feuilles = {lbl.objectName(): lbl.styleSheet() for ligne in lignes for lbl in ligne.findChildren(QLabel)
+                    if lbl.objectName() in ("numeroLigne", "titreLigne")}
+        assert set(feuilles) == {"numeroLigne", "titreLigne"} and not any(feuilles.values()), \
+            "les couleurs viennent de la feuille de la page"
+
+    def test_l_etiquette_fond_sonore_se_pose_a_la_demande(self, fenetre_avec_jeux, qtbot):
+        from src.ui import mediatheque_page
+        win = fenetre_avec_jeux
+        win._mediatheque.ouvrir("musique", "hp2")
+        lignes = win._pages.page.findChildren(mediatheque_page._LigneMorceau)
+        ligne = lignes[0]
+        assert ligne._fond is None, "cachée sur toutes les lignes sauf une : pas bâtie d'avance"
+        ligne.marquer(False, True)
+        assert ligne._fond is not None and not ligne._fond.isHidden()
+        ligne.marquer(False, False)
+        assert ligne._fond.isHidden()

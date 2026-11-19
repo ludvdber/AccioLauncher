@@ -125,6 +125,10 @@ QSlider::handle:horizontal {
     width: 14px; height: 14px; margin: -5px 0; border-radius: 7px; background: #f2e6c4;
 }
 QSlider::handle:horizontal:disabled { background: #5d5b72; }
+""" + f"""
+QLabel#numeroLigne, QLabel#fermeLigne {{ color: {ENCRE_DISCRETE}; background: transparent; }}
+QLabel#titreLigne {{ color: {ENCRE}; background: transparent; }}
+QLabel#seuilLigne {{ color: {ENCRE_DOUCE}; background: transparent; }}
 """
 
 
@@ -170,8 +174,9 @@ class _Paquets:
 
     def _suite(self) -> None:
         paquet, self._attente = self._attente[:self.TAILLE], self._attente[self.TAILLE:]
+        parent = self._pile.parentWidget()
         for fabrique in paquet:
-            self._pile.addWidget(fabrique())
+            self._pile.addWidget(fabrique(parent))
         if self._attente:
             self._minuteur.start()
         else:
@@ -185,14 +190,14 @@ class _Elide(QLabel):
     Élidé au MILIEU : la fin distingue souvent deux titres (« …Coupe du monde, début » et
     « …, fin » devenaient tous deux « Le camping de la Coupe du mon… » à 980 px)."""
 
-    def __init__(self, contenu: str, px: int, encre: str, italique: bool = False) -> None:
-        super().__init__()
+    def __init__(self, contenu: str, px: int, nom: str, parent: QWidget, italique: bool = False) -> None:
+        super().__init__(parent)
         self._plein = contenu
         self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setObjectName(nom)
         f = police(px)
         f.setItalic(italique)
         self.setFont(f)
-        self.setStyleSheet(f"color: {encre}; background: transparent;")
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.setMinimumWidth(40)
 
@@ -203,19 +208,29 @@ class _Elide(QLabel):
         self.setToolTip(self._plein if court != self._plein else "")
 
 
+def _libelle_de_ligne(contenu: str, px: int, nom: str, parent: QWidget) -> QLabel:
+    """Un libellé d'une ligne de liste, coloré par la feuille de la page (`QLabel#numeroLigne`…) :
+    sa propre feuille, sur chacun des 109 morceaux de HP4, coûtait une passe de style par libellé."""
+    lbl = QLabel(contenu, parent)
+    lbl.setTextFormat(Qt.TextFormat.PlainText)
+    lbl.setObjectName(nom)
+    lbl.setFont(police(px))
+    return lbl
+
+
 def _nouveaux(n: int) -> str:
     return tr("{} nouveau").format(n) if n == 1 else tr("{} nouveaux").format(n)
 
 
-def _badge_nouveau() -> QLabel:
-    badge = QLabel(tr("Nouveau").upper())
+def _badge_nouveau(parent: QWidget) -> QLabel:
+    badge = QLabel(tr("Nouveau").upper(), parent)
     badge.setObjectName("nouveau")
     badge.setFont(cinzel(7, bold=True))
     return badge
 
 
-def _cadenas() -> QLabel:
-    cadenas = QLabel()
+def _cadenas(parent: QWidget) -> QLabel:
+    cadenas = QLabel(parent)
     cadenas.setFixedSize(32, 32)
     cadenas.setAlignment(Qt.AlignmentFlag.AlignCenter)
     cadenas.setPixmap(pixmap_icone("cadenas", 18, QColor("#5d5b72")))
@@ -227,8 +242,8 @@ def _icone_lire(courante: bool) -> QIcon:
     return icone_de_bouton("play", 14, accent_qcolor() if courante else QColor("#a9a7c4"))
 
 
-def _bouton_lire(libelle: str, action) -> QPushButton:
-    b = QPushButton()
+def _bouton_lire(libelle: str, action, parent: QWidget) -> QPushButton:
+    b = QPushButton(parent)
     b.setObjectName("petit")
     b.setFixedSize(32, 32)
     b.setIcon(_icone_lire(False))
@@ -382,9 +397,9 @@ class _Jeux(QWidget):
 class _LigneMorceau(QFrame):
     """Un morceau : ouvert (écouter, enregistrer) ou fermé (cadenas et seuil)."""
 
-    def __init__(self, page: _VueMusique, jeu: str, num: int, morceau: discographie.Morceau,
+    def __init__(self, parent: QWidget, page: _VueMusique, jeu: str, num: int, morceau: discographie.Morceau,
                  ouvert: bool, nouveau: bool) -> None:
-        super().__init__()
+        super().__init__(parent)
         self.setObjectName("ligne")
         self.cle = cle(jeu, morceau.fichier)
         self.setProperty("ouverte", ouvert)
@@ -392,7 +407,7 @@ class _LigneMorceau(QFrame):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 3, 8, 3)
         lay.setSpacing(12)
-        numero = texte(str(num), 12, ENCRE_DISCRETE)
+        numero = _libelle_de_ligne(str(num), 12, "numeroLigne", self)
         numero.setFixedWidth(26)
         numero.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         lay.addWidget(numero)
@@ -401,17 +416,14 @@ class _LigneMorceau(QFrame):
         if ouvert:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
             self._ecouter = _bouton_lire(tr("Écouter {}").format(morceau.titre),
-                                         lambda: page.ecouter(self.cle))
+                                         lambda: page.ecouter(self.cle), self)
             lay.addWidget(self._ecouter)
-            lay.addWidget(_Elide(morceau.titre, 15, ENCRE), stretch=1)
+            lay.addWidget(_Elide(morceau.titre, 15, "titreLigne", self), stretch=1)
             if nouveau:
-                lay.addWidget(_badge_nouveau())
-            self._fond = QLabel(tr("Fond sonore"))
-            self._fond.setObjectName("etiquetteFond")
-            self._fond.setFont(police(12))
-            self._fond.hide()
-            lay.addWidget(self._fond)
-            enregistrer = QPushButton()
+                lay.addWidget(_badge_nouveau(self))
+            # « Fond sonore » : une ligne sur toute la liste au plus, posée quand elle l'est.
+            self._place_fond = lay.count()
+            enregistrer = QPushButton(self)
             enregistrer.setObjectName("discret")
             enregistrer.setFixedSize(32, 32)
             enregistrer.setIcon(icone_de_bouton("telechargement", 16, QColor("#a9a7c4")))
@@ -422,9 +434,9 @@ class _LigneMorceau(QFrame):
             enregistrer.clicked.connect(lambda: page.enregistrer(self.cle))
             lay.addWidget(enregistrer)
         else:
-            lay.addWidget(_cadenas())
-            lay.addWidget(_Elide(tr("À découvrir"), 15, ENCRE_DISCRETE, italique=True), stretch=1)
-            lay.addWidget(texte(texte_seuil(morceau.seuil), 13, ENCRE_DOUCE))
+            lay.addWidget(_cadenas(self))
+            lay.addWidget(_Elide(tr("À découvrir"), 15, "fermeLigne", self, italique=True), stretch=1)
+            lay.addWidget(_libelle_de_ligne(texte_seuil(morceau.seuil), 13, "seuilLigne", self))
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt)
         """Toute la ligne ouverte s'écoute, comme une fiche se choisit d'un clic."""
@@ -441,6 +453,13 @@ class _LigneMorceau(QFrame):
                 self._ecouter.setProperty("courante", courante)
                 self._ecouter.setIcon(_icone_lire(courante))
                 _repolir(self._ecouter)
+        if fond and self._fond is None and self._ecouter is not None:
+            self._fond = QLabel(tr("Fond sonore"), self)
+            self._fond.setObjectName("etiquetteFond")
+            self._fond.setFont(police(12))
+            lay = self.layout()
+            if isinstance(lay, QHBoxLayout):
+                lay.insertWidget(self._place_fond, self._fond)
         if self._fond is not None:
             self._fond.setVisible(fond)
 
@@ -454,8 +473,8 @@ class _PliFermes(QWidget):
     veut les voir. Elles se bâtissent à la première ouverture, par paquets.
     """
 
-    def __init__(self, fabriques: list) -> None:
-        super().__init__()
+    def __init__(self, fabriques: list, parent: QWidget) -> None:
+        super().__init__(parent)
         _transparent(self)
         self._fabriques = fabriques
         self._bati = False
@@ -473,7 +492,7 @@ class _PliFermes(QWidget):
         rangee.setContentsMargins(8, 3, 8, 3)
         rangee.setSpacing(12)
         rangee.addSpacing(26)               # sous la colonne des numéros
-        rangee.addWidget(_cadenas())
+        rangee.addWidget(_cadenas(self.bouton))
         self.libelle = texte(libelle, 15, ENCRE_DOUCE)
         rangee.addWidget(self.libelle, stretch=1)
         self._chevron = QLabel()
@@ -762,8 +781,8 @@ class _VueMusique(QWidget):
         tour = self._tour
 
         def fabrique(i: int, m: discographie.Morceau, ouvert: bool):
-            def faire() -> QWidget:
-                ligne = _LigneMorceau(self, jeu, i, m, ouvert, m.fichier in nouveaux)
+            def faire(parent: QWidget) -> QWidget:
+                ligne = _LigneMorceau(parent, self, jeu, i, m, ouvert, m.fichier in nouveaux)
                 ligne.marquer(ligne.cle == self._fond.morceau, ligne.cle == self._fond.fond)
                 if tour == self._tour:
                     self._lignes.append(ligne)
@@ -777,7 +796,7 @@ class _VueMusique(QWidget):
         fabriques: list = [fabrique(i, m, True) for i, m in enumerate(a_ecouter, 1)]
         if fermes:
             sous_le_pli = [fabrique(i, m, False) for i, m in enumerate(fermes, len(a_ecouter) + 1)]
-            fabriques.append(lambda: _PliFermes(sous_le_pli))
+            fabriques.append(lambda parent: _PliFermes(sous_le_pli, parent))
         self._paquets.remplir(fabriques)
         self._carte.poser(media.nom(jeu), trn(ouverts, "{n} morceau sur {total}", "{n} morceaux sur {total}")
                           .format(n=ouverts, total=len(morceaux)), avance, any(m.seuil > 0 for m in morceaux))
@@ -975,9 +994,9 @@ class _Ecran(QWidget):
 
 
 class _LigneCine(QFrame):
-    def __init__(self, page: _VueCinematiques, jeu: str, num: int, titre: str, seuil: int,
+    def __init__(self, parent: QWidget, page: _VueCinematiques, jeu: str, num: int, titre: str, seuil: int,
                  ouvert: bool, nouveau: bool, fichier: str) -> None:
-        super().__init__()
+        super().__init__(parent)
         self.setObjectName("ligne")
         self.fichier = fichier
         self.setProperty("ouverte", ouvert)
@@ -985,7 +1004,7 @@ class _LigneCine(QFrame):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 3, 8, 3)
         lay.setSpacing(12)
-        numero = texte(str(num), 12, ENCRE_DISCRETE)
+        numero = _libelle_de_ligne(str(num), 12, "numeroLigne", self)
         numero.setFixedWidth(26)
         numero.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         lay.addWidget(numero)
@@ -993,16 +1012,16 @@ class _LigneCine(QFrame):
         if ouvert:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
             self._voir = _bouton_lire(tr("Regarder {}").format(titre),
-                                      lambda: page.jouer(jeu, fichier, titre))
+                                      lambda: page.jouer(jeu, fichier, titre), self)
             lay.addWidget(self._voir)
-            lay.addWidget(_Elide(titre, 15, ENCRE), stretch=1)
+            lay.addWidget(_Elide(titre, 15, "titreLigne", self), stretch=1)
             if nouveau:
-                lay.addWidget(_badge_nouveau())
+                lay.addWidget(_badge_nouveau(self))
         else:
-            lay.addWidget(_cadenas())
-            lay.addWidget(_Elide(tr("Cinématique à découvrir"), 15, ENCRE_DISCRETE, italique=True),
+            lay.addWidget(_cadenas(self))
+            lay.addWidget(_Elide(tr("Cinématique à découvrir"), 15, "fermeLigne", self, italique=True),
                           stretch=1)
-            lay.addWidget(texte(texte_seuil(seuil), 13, ENCRE_DOUCE))
+            lay.addWidget(_libelle_de_ligne(texte_seuil(seuil), 13, "seuilLigne", self))
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt)
         if self._voir is not None and event.button() == Qt.MouseButton.LeftButton:
@@ -1185,8 +1204,8 @@ class _VueCinematiques(QWidget):
                           media.avance(jeu), any(clip.seuil > 0 for clip in presentes))
 
         def fabrique(num: int, clip):
-            def faire() -> QWidget:
-                ligne = _LigneCine(self, jeu, num, clip.titre, clip.seuil, media.ouvert(jeu, clip.seuil),
+            def faire(parent: QWidget) -> QWidget:
+                ligne = _LigneCine(parent, self, jeu, num, clip.titre, clip.seuil, media.ouvert(jeu, clip.seuil),
                                    clip.fichier in nouveaux, clip.fichier)
                 ligne.marquer(clip.fichier == self._courante)
                 self._lignes.append(ligne)
