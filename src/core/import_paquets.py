@@ -29,6 +29,7 @@ class Paquet:
     urls: tuple[str, ...]       # une par volume, dans l'ordre
     taille: int                 # octets à télécharger
     contenu: frozenset[str]     # SHA-256 des fichiers qu'il porte
+    sha256_volumes: tuple[str, ...] = ()   # un par volume quand la table les donne : le Downloader les vérifie
 
 
 def _sha_valide(valeur: object) -> bool:
@@ -51,20 +52,23 @@ def charger_paquets(table: dict[str, Any], version: str, adresse: str) -> list[P
         if not parts or any(not n or "/" in n or "\\" in n or n.startswith(".") for n in noms):
             raise ImportRefuse(f"paquet {p.get('nom')!r} : volumes mal nommés")
         fichiers = p.get("fichiers", [])
-        if not all(_sha_valide(s) for s in fichiers):
+        volumes = [part.get("sha256") for part in parts]
+        if not all(_sha_valide(s) for s in fichiers) or not all(_sha_valide(s) for s in volumes):
             raise ImportRefuse(f"paquet {p.get('nom')!r} : SHA-256 invalide")
         paquets.append(Paquet(
             nom=str(p.get("nom", "")),
             urls=tuple(f"{adresse}/{n}" for n in noms),
             taille=sum(int(part.get("taille", 0)) for part in parts),
             contenu=frozenset(fichiers),
+            sha256_volumes=tuple(str(s) for s in volumes),
         ))
     return paquets
 
 
-def archive_entiere(cible: Iterable[FichierCible], urls: Iterable[str], taille: int) -> Paquet:
+def archive_entiere(cible: Iterable[FichierCible], urls: Iterable[str], taille: int,
+                    sha256_volumes: Iterable[str] = ()) -> Paquet:
     """L'archive publiée vue comme un paquet : elle porte toute la cible."""
-    return Paquet("archive", tuple(urls), taille, frozenset(f.sha256 for f in cible))
+    return Paquet("archive", tuple(urls), taille, frozenset(f.sha256 for f in cible), tuple(sha256_volumes))
 
 
 def choisir(manquants: Iterable[FichierCible], paquets: Iterable[Paquet]) -> list[Paquet]:
