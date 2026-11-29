@@ -2127,24 +2127,30 @@
           {
             "id": "Any%",
             "rule": "Finir le jeu le plus vite possible.",
+            "note": "HP3 mesure la vitesse du processeur à chaque démarrage, à 0,4 % près : le jeu peut tourner un peu plus vite ou plus lentement d'un démarrage à l'autre (jusqu'à 13 s par heure de course). Accio ne le corrige pas.",
             "i18n": {
               "en": {
-                "rule": "Finish the game as fast as possible."
+                "rule": "Finish the game as fast as possible.",
+                "note": "HP3 measures the processor speed at each start, to within 0.4%: the game can run slightly faster or slower from one start to the next (up to 13 s per hour of run). Accio does not correct it."
               },
               "es": {
-                "rule": "Terminar el juego lo más rápido posible."
+                "rule": "Terminar el juego lo más rápido posible.",
+                "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
               }
             }
           },
           {
             "id": "100%",
             "rule": "Tous les secrets, les 80 cartes, tous les boucliers des épreuves et des examens, et les 8 mots de passe des tableaux.",
+            "note": "HP3 mesure la vitesse du processeur à chaque démarrage, à 0,4 % près : le jeu peut tourner un peu plus vite ou plus lentement d'un démarrage à l'autre (jusqu'à 13 s par heure de course). Accio ne le corrige pas.",
             "i18n": {
               "en": {
-                "rule": "All secrets, all 80 cards, all challenge and final exam shields, and all 8 portrait passwords."
+                "rule": "All secrets, all 80 cards, all challenge and final exam shields, and all 8 portrait passwords.",
+                "note": "HP3 measures the processor speed at each start, to within 0.4%: the game can run slightly faster or slower from one start to the next (up to 13 s per hour of run). Accio does not correct it."
               },
               "es": {
-                "rule": "Todos los secretos, los 80 cromos, todos los escudos de los desafíos y los exámenes, y las 8 contraseñas de los cuadros."
+                "rule": "Todos los secretos, los 80 cromos, todos los escudos de los desafíos y los exámenes, y las 8 contraseñas de los cuadros.",
+                "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
               }
             }
           },
@@ -2152,17 +2158,17 @@
             "id": "All Requirements",
             "name": "Toutes les conditions",
             "rule": "Sans sauter les conditions : les 5 cartes des 3 mini-jeux, 10 boucliers dans les 3 épreuves de sorts, et les 8 mots de passe des tableaux.",
-            "note": "speedrun.com arrête ce temps quand on ferme la liste des conditions remplies de Dumbledore ; le chrono d'Accio, à la cinématique du train, avant le générique.",
+            "note": "speedrun.com arrête ce temps quand on ferme la liste des conditions remplies de Dumbledore ; le chrono d'Accio, à la cinématique du train, avant le générique. HP3 mesure la vitesse du processeur à chaque démarrage, à 0,4 % près : le jeu peut tourner un peu plus vite ou plus lentement d'un démarrage à l'autre (jusqu'à 13 s par heure de course). Accio ne le corrige pas.",
             "i18n": {
               "en": {
                 "name": "All Requirements",
                 "rule": "With no requirements skip: all 5 cards of the 3 minigames, 10 shields in the 3 spell challenges, and all 8 portrait passwords.",
-                "note": "speedrun.com stops this time when Dumbledore's completed requirements list is closed; Accio's timer, at the cutscene on the train, before the credits."
+                "note": "speedrun.com stops this time when Dumbledore's completed requirements list is closed; Accio's timer, at the cutscene on the train, before the credits. HP3 measures the processor speed at each start, to within 0.4%: the game can run slightly faster or slower from one start to the next (up to 13 s per hour of run). Accio does not correct it."
               },
               "es": {
                 "name": "Todos los requisitos",
                 "rule": "Sin saltar los requisitos: los 5 cromos de los 3 minijuegos, 10 escudos en los 3 desafíos de hechizos, y las 8 contraseñas de los cuadros.",
-                "note": "speedrun.com detiene este tiempo al cerrar la lista de requisitos cumplidos de Dumbledore; el cronómetro de Accio, en la cinemática del tren, antes de los créditos."
+                "note": "speedrun.com detiene este tiempo al cerrar la lista de requisitos cumplidos de Dumbledore; el cronómetro de Accio, en la cinemática del tren, antes de los créditos. HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
               }
             }
           },
@@ -2170,14 +2176,17 @@
             "id": "All Wizard Cards",
             "name": "Toutes les cartes",
             "rule": "Finir le jeu avec les 80 cartes de sorciers.",
+            "note": "HP3 mesure la vitesse du processeur à chaque démarrage, à 0,4 % près : le jeu peut tourner un peu plus vite ou plus lentement d'un démarrage à l'autre (jusqu'à 13 s par heure de course). Accio ne le corrige pas.",
             "i18n": {
               "en": {
                 "name": "All Wizard Cards",
-                "rule": "Finish the game with all 80 Wizard Cards."
+                "rule": "Finish the game with all 80 Wizard Cards.",
+                "note": "HP3 measures the processor speed at each start, to within 0.4%: the game can run slightly faster or slower from one start to the next (up to 13 s per hour of run). Accio does not correct it."
               },
               "es": {
                 "name": "Todos los cromos",
-                "rule": "Terminar el juego con los 80 cromos de magos."
+                "rule": "Terminar el juego con los 80 cromos de magos.",
+                "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
               }
             }
           }

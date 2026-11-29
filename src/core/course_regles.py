@@ -15,7 +15,8 @@ correctif qui sait chronométrer. Une règle lue un mardi s'ouvre le mardi, trad
 
 `id` est écrit TEL QUEL dans la ligne ACCIO que le correctif dessine (ASCII, `course.ligne_id`) et nomme la
 catégorie dans `classement.json` ; `name` est ce que l'interface montre (l'`id` à défaut) ; `note` dit, quand il
-y en a un, l'écart entre le chrono d'Accio et celui de speedrun.com pour cette catégorie. Chaque catégorie porte
+y en a un, l'écart entre le chrono d'Accio et celui de speedrun.com pour cette catégorie, ou ce qui fausse le temps
+(HP3 : la vitesse du jeu varie d'un démarrage à l'autre, 3547 ppm mesurés le 2026-11-28). Chaque catégorie porte
 son propre bloc `i18n`. `speedrun` est l'identifiant de la page du jeu sur speedrun.com (`hp1pc`, `hp4`…) : le
 Carnet y renvoie pour les records du jeu d'origine ; absent ou mal formé, pas de lien. Le catalogue est DISTANT : tout est contrôlé, une catégorie mal formée est sautée, un
 bloc sans catégorie valable n'existe pas (le jeu n'a pas de course).
@@ -57,7 +58,7 @@ class Categorie:
     ident: str          # écrit dans la ligne ACCIO et dans `classement.json`
     nom: str            # ce que l'interface montre
     regle: str          # ce que la catégorie demande, en une phrase ; le launcher ne le vérifie pas
-    note: str = ""      # l'écart au chrono de speedrun.com, s'il y en a un
+    note: str = ""      # l'écart au chrono de speedrun.com, ou ce qui fausse le temps
 
 
 @dataclass(frozen=True, slots=True)

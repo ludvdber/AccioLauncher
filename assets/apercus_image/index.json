@@ -1,4 +1,17 @@
 {
+ "hp1": {
+  "rendu_filtrage": {
+   "autre": "Éteint"
+  }
+ },
+ "hp2": {
+  "rendu_feuillage": {
+   "autre": "D'origine"
+  },
+  "rendu_anticrenelage": {
+   "autre": "D'origine"
+  }
+ },
  "hp5": {
   "filtrage": {
    "autre": "Filtrage ×4"
@@ -29,6 +42,9 @@
   },
   "smaa": {
    "autre": "Allumé"
+  },
+  "surechantillonnage": {
+   "autre": "×1,5"
   }
  },
  "hp6": {
