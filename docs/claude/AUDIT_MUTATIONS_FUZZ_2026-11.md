@@ -384,3 +384,29 @@ la ligne correspondante de `CONNUS` dans `tests/fuzz/_commun.py`.
 5. **Relancer les mutations** après chaque grosse modification d'un module à risque :
    `python -m pytest -p no:xdist -o addopts= --cov=src/core --cov-context=test --cov-report=` avec
    `COVERAGE_CORE=ctrace`, puis `python tests/fuzz/mutants.py --couverture .coverage --travail /tmp/mutants -j 4 <module>`.
+
+---
+
+## 8. Suite donnée (2026-11-29, fusion dans `main`)
+
+**Les neuf bugs sont corrigés**, et leurs tests `TestBug…` sont devenus des tests de non-régression (plus aucun
+`xfail`, `CONNUS` vide : le fuzzer les surveille de nouveau).
+
+- **B1** était à moitié corrigé dans `main` (chiffres ASCII, 2026-11-16) ; la version de 5000 chiffres levait
+  encore : `version_utils._CHIFFRES` prend au plus 18 chiffres.
+- **B2** et **B3** : `partage_sauvegardes._ILLISIBLE` réunit toutes les erreurs de lecture d'un paquet (deflate,
+  lzma, Zstandard si `compression.zstd` existe, `RecursionError` du manifeste). Sous Python 3.15, `json` lève
+  désormais `RecursionError` (« Stack overflow ») sur un fichier de langue très imbriqué : B3 n'était plus
+  théorique.
+- **B4** et **B6** : `pre_launch._meme_nom` compare sans les espaces autour, et le refus des sauts de ligne vaut
+  pour tous ceux que `splitlines` connaît.
+- **B5**, **B7**, **B8**, **B9** : comme au § 6. Pour B7, le filtre garde les 1894 entrées livrées de `en.json` et
+  les 1895 de `es.json`.
+- **L'entrée de B9** (741 octets) n'avait pas été gardée : `corpus/` est ignoré par git. Le test fabrique désormais
+  les propriétés lues, sans fichier.
+- **Trois tests de mutation** visaient un `main` plus ancien : `du_onglet` retiré (code mort, 2026-11-19), la version
+  par défaut prise par numéro et non plus par position, et « = » qui ne fait plus un trait horizontal (2026-11-22).
+- **§ 7** : `hypothesis` est déclaré (`pyproject.toml`, `requirements-dev.txt`, `tests.txt`), et les cinq cibles
+  de `tests/fuzz/` sont dans la matrice de `fuzz.yml`, amorcées par `amorces.py` (PyQt6 ajouté à `fuzz.txt` :
+  `updater` en dépend). Les propriétés des chemins Wine sont réservées à Linux.
+- Reste ouvert : le test qui dépend de l'ordre (§ 2), et la réunion de `fuzz/` et `tests/fuzz/` en un seul dossier.

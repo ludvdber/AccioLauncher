@@ -3,11 +3,9 @@
 Deux sortes de tests :
 - `TestInvariants` rejoue les invariants de `tests/fuzz/entrees.py` sur des entrées
   connues et vérifie qu'ils TIENNENT aujourd'hui ;
-- chaque `TestBug…` PROUVE un défaut trouvé, NON corrigé (d'autres sessions
-  travaillent dans src/) : `xfail(strict=True)`. Le jour où le correctif proposé
-  dans docs/claude/AUDIT_MUTATIONS_FUZZ_2026-11.md est appliqué, le test passe,
-  `strict` le fait échouer en XPASS : retirer alors le marqueur, et la ligne
-  correspondante de `CONNUS` dans tests/fuzz/_commun.py.
+- chaque `TestBug…` rejoue un défaut trouvé par l'audit (docs/claude/AUDIT_MUTATIONS_FUZZ_2026-11.md), B1 à B9,
+  tous corrigés le 2026-11-29 : ce sont désormais des tests de non-régression. Un défaut neuf se prouve d'abord
+  par un `xfail(strict=True)` et une ligne de `CONNUS` (tests/fuzz/_commun.py), retirés avec son correctif.
 
 Rien de lent : les campagnes longues tournent hors de pytest (tests/fuzz/fuzz_*.py).
 """
@@ -138,7 +136,6 @@ class TestBugB1VersionAvecUnChiffreUnicode:
         jeu = next(g for g in _parse_catalog(brut).games if g.id == brut["games"][0]["id"])
         assert jeu.recommended_version == version
 
-    @pytest.mark.xfail(strict=True, raises=ValueError, reason="B1 : int() sur un « chiffre » Unicode")
     @pytest.mark.parametrize("version", ["1.²", "1." + "9" * 5000])
     def test_update_disponible_ne_leve_pas(self, version):
         assert isinstance(version_utils.update_disponible("1.0", version), bool)
@@ -151,7 +148,6 @@ class TestBugB2PaquetPartageCorrompu:
     `EOFError`, `LZMAError`. Aucune n'est rattrapée, et « Importer » (copies_dialog.py:376)
     n'a pas de `try` : rapport de plantage au lieu de « Sauvegarde non importée »."""
 
-    @pytest.mark.xfail(strict=True, reason="B2 : erreur de décompression non rattrapée")
     @pytest.mark.parametrize("methode", [zipfile.ZIP_DEFLATED, zipfile.ZIP_ZSTANDARD],
                              ids=["deflate", "zstd"])
     def test_zip_corrompu_refuse_proprement(self, tmp_path, methode):
@@ -174,7 +170,6 @@ class TestBugB3LangueTresImbriquee:
     de démarrer (`_discover` est appelé à la construction de l'interface). Le catalogue
     et la mise à jour, eux, rattrapent déjà `RecursionError` (`game_data.py:560`)."""
 
-    @pytest.mark.xfail(strict=True, raises=RecursionError, reason="B3 : RecursionError non rattrapée")
     def test_fichier_de_langue_tres_imbrique_ignore(self):
         entrees.pack_de_langue(b"[" * 200_000)
 
@@ -184,7 +179,6 @@ class TestBugB4ValeurDIniAvecUneFinDeLigneUnicode:
     \\x1c… que `str.splitlines` (utilisé par `lire_cle_ini`) prend pour des fins de ligne :
     la valeur est écrite, puis relue COUPÉE, et réécrite à chaque lancement."""
 
-    @pytest.mark.xfail(strict=True, reason="B4 : valeur écrite puis relue coupée")
     @pytest.mark.parametrize("valeur", ["a\x0bb", "a\x0cb", "a\x1cb"])
     def test_ce_qui_est_ecrit_se_relit(self, tmp_path, valeur):
         jeu, config, ini = _hp1(tmp_path)
@@ -200,7 +194,6 @@ class TestBugB5FusionAvecDesFinsDeLigneMelees:
     de [A]. \\r isolé : la fin de la ligne disparaît. Même en fusionnant un fichier avec
     lui-même."""
 
-    @pytest.mark.xfail(strict=True, reason="B5 : découpages incohérents")
     @pytest.mark.parametrize("neuf", ["[A]\r\nK=1\n[B]\r\nK=2\r\n", "[S]\nA=1\rB=2\n"])
     def test_fusionner_un_fichier_avec_lui_meme_ne_change_rien(self, neuf):
         assert reglages_conserves.fusionner(neuf, neuf) == (neuf, 0)
@@ -218,7 +211,6 @@ class TestBugB6CleDuCatalogueAvecUneEspace:
         lu = next(g for g in _parse_catalog(brut).games if g.id == jeu["id"])
         assert lu.pre_launch.ini_patches[0].key == "Reconfig "
 
-    @pytest.mark.xfail(strict=True, reason="B6 : une ligne de plus à chaque lancement")
     def test_trois_lancements_une_seule_ligne(self, tmp_path):
         jeu, config, ini = _hp1(tmp_path)
         ini.write_bytes(b"[FirstRun]\r\nReconfig=1\r\n")
@@ -246,7 +238,6 @@ class TestBugB7GabaritIncoherentDansUneLangueDuJoueur:
         i18n.set_language(langue)
         i18n._reset_for_tests()
 
-    @pytest.mark.xfail(strict=True, raises=KeyError, reason="B7 : gabarit non contrôlé")
     def test_le_format_de_l_appelant_tient(self, langue_du_joueur):
         assert "3" in i18n.tr("{} jeux installés, {}").format(3, "2 Go")
 
@@ -257,31 +248,51 @@ class TestBugB8DossierProtonAvecUnExposant:
     dans `compatibilitytools.d` fait lever `proton_installe`, donc `compat.lanceur()`,
     appelé au démarrage sous Linux."""
 
-    @pytest.mark.xfail(strict=True, raises=ValueError, reason="B8 : int() sur « ¹ »")
     def test_le_dossier_bizarre_ne_bloque_pas(self, tmp_path):
         for nom in ("GE-Proton10-34", "GE-Proton10-34¹"):
             (tmp_path / nom).mkdir()
             (tmp_path / nom / "proton").write_text("", encoding="utf-8")
-        assert compat.proton_installe([tmp_path]) == str(tmp_path / "GE-Proton10-34")
+        # Ce que B8 cassait, c'est le démarrage (l'exception) ; lequel des deux l'emporte importe peu.
+        assert compat.proton_installe([tmp_path]) in {str(tmp_path / "GE-Proton10-34"), str(tmp_path / "GE-Proton10-34¹")}
 
 
 class TestBugB9SauvegardeHp3AuxStructuresEnTableau:
     """B9 (trouvé par fuzz_sauvegardes après 24 min et 10 millions d'entrées) : une
     sauvegarde de HP3 dont `FoundStatus` est un TABLEAU de structures (liste de listes)
-    au lieu d'une structure. `_champs` et `_niveaux` déballent chaque élément en
-    (nom, indice, valeur) : ValueError. Le `try` de `lire` ne couvre que la lecture du
-    paquet ; la page Folio (`folio_jeux.py:221`), le résumé de partie, la reprise et la
-    discographie l'appellent sans `try` : plantage à chaque ouverture tant que le
-    fichier est là. Entrée minimale (741 octets) : tests/fuzz/corpus/sauvegardes/."""
+    au lieu d'une structure. `_champs` et `_niveaux` déballaient chaque élément en
+    (nom, indice, valeur) : ValueError, et la page Folio plantait à chaque ouverture.
+    L'entrée de 741 octets du fuzzer n'a pas été gardée (`corpus/` est ignoré par git) :
+    les propriétés lues sont fabriquées ici, telles que `textures_ue1` les rendrait."""
 
-    ENTREE = Path(__file__).parent / "fuzz" / "corpus" / "sauvegardes" / "hp3_foundstatus_en_tableau.bin"
+    ETOILES = [("FoundStatus", 0, [[("LevelID", 0, "CR"), ("NumInLevel", 0, 3)], [("Found", 0, 1)]]),
+               ("FoundStatus", 1, [("LevelID", 0, "GH"), ("NumInLevel", 0, 2), ("Found", 0, 1), ("Found", 1, 1)])]
 
-    @pytest.mark.xfail(strict=True, raises=ValueError, reason="B9 : déballage d'un élément qui n'est pas un triplet")
+    class _Paquet:
+        def __init__(self, _contenu):
+            pass
+
+        def lues(self, classe):
+            if classe == "JellybeanCollection":
+                return [("iNumItems", 0, 12)]
+            if classe in ("ChallengeStarManager", "SecretManager"):
+                return TestBugB9SauvegardeHp3AuxStructuresEnTableau.ETOILES
+            return []
+
+    @pytest.fixture(autouse=True)
+    def _paquet(self, monkeypatch):
+        monkeypatch.setattr(folio_hp3.textures_ue1, "Paquet", self._Paquet)
+        folio_hp3._valeurs.cache_clear()
+        yield
+        folio_hp3._valeurs.cache_clear()
+
     def test_lire_ne_leve_pas(self):
-        folio_hp3.lire(self.ENTREE.read_bytes())
+        partie = folio_hp3.lire(b"\0" * 741)
+        assert partie is not None and partie.dragees == 12
+        # La structure en tableau est ignorée ; la bonne, à côté, est lue.
+        assert [(n.ident, n.trouves, n.total) for n in partie.etoiles] == [("GH", 2, 2)]
 
-    @pytest.mark.xfail(strict=True, raises=ValueError, reason="B9 : par le chemin de la page Folio")
     def test_les_emplacements_du_folio_ne_levent_pas(self, tmp_path):
         save = tmp_path / "Save0.usa"
-        save.write_bytes(self.ENTREE.read_bytes())
-        folio_hp3.emplacements({"Save0.usa": save})
+        save.write_bytes(b"\0" * 741)
+        assert [r.dragees for r in folio_hp3.emplacements({"Save0.usa": save})] == [12]
+

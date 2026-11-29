@@ -10,6 +10,7 @@ sauté en entier (un seul « s »). Pour l'activer en CI, ajouter `hypothesis` �
 """
 
 import string
+import sys
 import tempfile
 from pathlib import Path
 
@@ -120,6 +121,7 @@ SEGMENT = st.text(alphabet=string.ascii_letters + string.digits + " ._-éàç", 
     .filter(lambda s: s not in (".", ".."))
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="chemins de l'hôte Linux (Wine) : sous Windows, Path ôte le point final et ajoute le lecteur")
 class TestCheminsWine:
     @BORNE
     @given(st.lists(SEGMENT, min_size=1, max_size=5))

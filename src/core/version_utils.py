@@ -1,7 +1,8 @@
 """Utilitaires de comparaison de versions sémantiques."""
 import re
 
-_CHIFFRES = re.compile(r"[0-9]+")
+# Au plus 18 chiffres : au-delà de 4300, `int()` lève (B1, audit du 2026-11-18, une version distante de 5000 chiffres).
+_CHIFFRES = re.compile(r"[0-9]{1,18}")
 
 
 def compare_versions(a: str, b: str) -> int:

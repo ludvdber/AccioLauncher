@@ -110,11 +110,14 @@ def fusionner(neuf: str, ancien: str, livre: str | None = None) -> tuple[str, in
     if livre is not None:
         d_origine = valeurs(livre)
         reprises = {k: v for k, v in reprises.items() if _valeur(d_origine.get(k)) != _valeur(v)}
-    fin = "\r\n" if "\r\n" in neuf else "\n"
-    lignes = neuf.split(fin)
+    # Découpé comme `valeurs` (splitlines), chaque ligne gardant SA fin : sur des fins mêlées (CRLF et LF, ou un
+    # `\r` seul), une clé de [B] recevait la valeur de la même clé de [A] (B5, audit du 2026-11-18).
+    lignes = neuf.splitlines(keepends=True)
     section = ""
     changees = 0
-    for i, ligne in enumerate(lignes):
+    for i, brute in enumerate(lignes):
+        ligne = brute.splitlines()[0] if brute.splitlines() else ""
+        fin = brute[len(ligne):]
         m = _SECTION.match(ligne)
         if m:
             section = m.group(1).strip().lower()
@@ -124,9 +127,9 @@ def fusionner(neuf: str, ancien: str, livre: str | None = None) -> tuple[str, in
             continue
         ancienne = reprises.get((section, m.group(1).lower()))
         if ancienne is not None and ancienne != ligne.strip():
-            lignes[i] = ancienne
+            lignes[i] = ancienne + fin
             changees += 1
-    return fin.join(lignes), changees
+    return "".join(lignes), changees
 
 
 def _valeur(ligne: str | None) -> str | None:

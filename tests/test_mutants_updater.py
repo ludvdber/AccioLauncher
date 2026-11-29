@@ -225,9 +225,11 @@ class TestNotesDeRelease:
         corps = "Nouveau\n```\nsha256 abcdef\n```\nFin"
         assert extract_release_notes({"body": corps}) == "Nouveau\nFin"
 
-    def test_un_trait_fait_des_quatre_signes_termine_les_notes(self):
-        """L128 : `<=` et non `<` : « -=*_ » (les quatre signes) est un trait."""
-        assert extract_release_notes({"body": "A\n-=*_\nB"}) == "A"
+    def test_un_trait_fait_des_trois_signes_termine_les_notes(self):
+        """`<=` et non `<` : « -*_ » (les trois signes d'un trait) en est un. « = » n'en fait plus partie depuis le
+        2026-11-22 : « === » souligne un titre en Markdown, et coupait toutes les notes sous ce titre."""
+        assert extract_release_notes({"body": "A\n-*_\nB"}) == "A"
+        assert extract_release_notes({"body": "A\n-=*_\nB"}) == "A\nB"
 
 
 class TestAssetsPublies:

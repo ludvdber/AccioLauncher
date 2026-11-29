@@ -34,7 +34,9 @@ import os
 import re
 import stat
 import tempfile
+import lzma
 import zipfile
+import zlib
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -48,6 +50,22 @@ MANIFESTE = "accio.json"
 FORMAT = 1
 _TAILLE_MAX = 256 * 1024 * 1024
 _ENTREES_MAX = 400
+
+
+def _erreurs_de_lecture() -> tuple[type[Exception], ...]:
+    """Ce qu'un paquet abîmé fait lever pendant sa lecture. Les données compressées : deflate, lzma, bzip2
+    (`OSError`) et Zstandard, que `zipfile` lit depuis la 3.14 (B2, audit du 2026-11-18 : « Importer » ouvrait le
+    rapport de plantage) ; un manifeste très imbriqué : `RecursionError` (B3)."""
+    erreurs: tuple[type[Exception], ...] = (OSError, ValueError, zipfile.BadZipFile, UnicodeDecodeError,
+                                            RuntimeError, RecursionError, EOFError, zlib.error, lzma.LZMAError)
+    try:
+        from compression import zstd
+    except ImportError:        # une construction de Python sans _zstd
+        return erreurs
+    return (*erreurs, zstd.ZstdError)
+
+
+_ILLISIBLE = _erreurs_de_lecture()
 
 # Les emplacements que le menu de chaque jeu montre, à partir de `premier` :
 # six chez HP2 (VU, `Slot1` à `Slot6`), six lus chez HP1 (`SaveSlots`, probable)
@@ -243,7 +261,7 @@ def _lire_zip(source: Path, spec: Sauvegardes) -> Paquet | str:
             # Sans le « (2) » d'un doublon de navigateur, comme `lire()` : sinon
             # `_renumerotes` lisait le numéro « 02 » et jetait le compagnon.
             principal = Fichier(_DOUBLON.sub("", _nom(p)), z.read(p), _date(p))
-    except (OSError, ValueError, zipfile.BadZipFile, UnicodeDecodeError, RuntimeError):
+    except _ILLISIBLE:
         return ILLISIBLE
     jeu = manifeste.get("jeu")
     rel = manifeste.get("emplacement")

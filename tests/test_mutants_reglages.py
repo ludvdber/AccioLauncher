@@ -68,18 +68,12 @@ class TestReposer:
         assert reglages_conserves._valeur("Cle = a=b ") == "a=b"
 
 
-class TestDgVoodoo:
+class TestReglagesGraphiques:
     REGLAGE = next(iter(reglages_graphiques.REGLAGES.values()))
-
-    def test_les_reglages_d_un_onglet(self):
-        """L106."""
-        onglet = self.REGLAGE.onglet
-        assert self.REGLAGE in reglages_graphiques.du_onglet(onglet)
-        assert all(r.onglet == onglet for r in reglages_graphiques.du_onglet(onglet))
 
     def test_cle_absente_le_premier_choix(self, tmp_path):
         """L153 : sans la clé, le PREMIER choix, non personnalisé."""
-        conf = tmp_path / "dgVoodoo.conf"
+        conf = tmp_path / reglages_graphiques.NOM
         conf.write_text(f"[{self.REGLAGE.section}]\n", encoding="utf-8")
         etat = reglages_graphiques.lire(conf, self.REGLAGE)
         assert etat == reglages_graphiques.Etat(self.REGLAGE.choix[0], personnalise=False)

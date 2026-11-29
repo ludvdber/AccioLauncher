@@ -22,21 +22,9 @@ logging.disable(logging.CRITICAL)
 os.environ.setdefault("HOME", "/tmp/accio-fuzz-home")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-# (type d'exception, morceau du message) des bugs prouvés, NON corrigés.
-CONNUS: tuple[tuple[str, str], ...] = (
-    # B1 : version « 1.² » ou de plus de 4300 chiffres (version_utils._parts).
-    ("ValueError", "invalid literal for int()"),
-    ("ValueError", "Exceeds the limit"),
-    # B2 : zip de partage corrompu (partage_sauvegardes._lire_zip).
-    ("error", "while decompressing"),
-    ("EOFError", ""),
-    ("LZMAError", ""),
-    ("ZstdError", ""),
-    # B9 : sauvegarde de HP3 aux structures en tableau (folio_hp3._champs, _niveaux).
-    ("ValueError", "values to unpack"),
-    # B3 : JSON très imbriqué (fichier de langue, manifeste de partage).
-    ("RecursionError", ""),
-)
+# (type d'exception, morceau du message) des bugs prouvés, NON corrigés. B1 à B9 le sont depuis le 2026-11-29 : le
+# fuzzer les surveille de nouveau.
+CONNUS: tuple[tuple[str, str], ...] = ()
 
 
 def connu(exc: BaseException) -> bool:

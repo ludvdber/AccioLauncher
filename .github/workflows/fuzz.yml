@@ -1,12 +1,14 @@
 # Fuzzing (Atheris) : des centaines de milliers d'entrées tordues contre les
 # barrières qui séparent le catalogue DISTANT du disque et du registre de
-# l'utilisateur. Les cibles et ce qu'elles vérifient sont dans fuzz/.
+# l'utilisateur. Les cibles et ce qu'elles vérifient sont dans fuzz/ (les barrières)
+# et tests/fuzz/ (les lecteurs d'entrées : sauvegardes, paquets partagés, langues,
+# réponses de GitHub, ini ; audit du 2026-11-18, docs/claude/AUDIT_MUTATIONS_FUZZ_2026-11.md).
 #
 # Deux minutes par cible à chaque push et chaque PR : assez pour attraper une
 # barrière cassée par un changement. Dix minutes le dimanche, pour chercher
 # plus loin. Un échec dépose l'entrée fautive en artefact : c'est elle qu'il
-# faut rejouer (python fuzz/fuzz_x.py <fichier>), puis ajouter à
-# tests/test_fuzz.py une fois corrigée.
+# faut rejouer (python <dossier>/fuzz_x.py <fichier>), puis ajouter à
+# tests/test_fuzz.py ou tests/test_fuzz_entrees.py une fois corrigée.
 name: fuzz
 
 on:
@@ -28,7 +30,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cible: [catalogue, registre, archive, ea]
+        cible: [catalogue, registre, archive, ea, sauvegardes, paquet, langue, maj, ini]
+        include:
+          - {cible: catalogue, dossier: fuzz}
+          - {cible: registre, dossier: fuzz}
+          - {cible: archive, dossier: fuzz}
+          - {cible: ea, dossier: fuzz}
+          - {cible: sauvegardes, dossier: tests/fuzz}
+          - {cible: paquet, dossier: tests/fuzz}
+          - {cible: langue, dossier: tests/fuzz}
+          - {cible: maj, dossier: tests/fuzz}
+          - {cible: ini, dossier: tests/fuzz}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,12 +65,18 @@ jobs:
         run: |
           mkdir -p corpus artefacts
           if [ "${{ matrix.cible }}" = catalogue ]; then cp src/data/games.json corpus/; fi
+          # Les cibles de tests/fuzz/ partent d'amorces fabriquées (vraies sauvegardes,
+          # paquets, langues livrées…), sans quoi elles s'arrêtent au premier octet d'en-tête.
+          if [ "${{ matrix.dossier }}" = tests/fuzz ]; then
+            python tests/fuzz/amorces.py amorces
+            cp -r "amorces/${{ matrix.cible }}/." corpus/
+          fi
 
       - name: Fuzz ${{ matrix.cible }}
         env:
           DUREE: ${{ github.event_name == 'schedule' && '600' || '120' }}
         run: >-
-          python fuzz/fuzz_${{ matrix.cible }}.py corpus
+          python ${{ matrix.dossier }}/fuzz_${{ matrix.cible }}.py corpus
           -max_total_time="$DUREE" -artifact_prefix=artefacts/
 
       - name: Keep the failing input

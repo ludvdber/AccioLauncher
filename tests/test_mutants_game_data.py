@@ -107,13 +107,15 @@ class TestLanguesDuCatalogue:
 
 
 class TestVersionATelecharger:
-    """L375 : version recommandée absente de la liste → la DERNIÈRE ; aucune → None."""
+    """Version recommandée absente de la liste → la plus RÉCENTE par numéro, pas la dernière par position (le
+    catalogue distant n'ordonne pas ses versions) ; aucune → None."""
 
-    def test_recommandee_absente_donne_la_derniere(self):
+    def test_recommandee_absente_donne_la_plus_recente(self):
         brut = _jeu()
-        jeu = GameData.from_dict(_jeu(recommended_version="99.9"))
+        jeu = GameData.from_dict(_jeu(recommended_version="99.9", versions=list(reversed(brut["versions"]))))
         assert jeu.current_download is not None
-        assert jeu.current_download.version == brut["versions"][-1]["version"]
+        plus_recente = max((v["version"] for v in brut["versions"]), key=lambda s: [int(x) for x in s.split(".")])
+        assert jeu.current_download.version == plus_recente
 
     def test_sans_version_rien(self):
         jeu = GameData.from_dict(_jeu(versions=[]))

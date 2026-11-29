@@ -75,10 +75,19 @@ class Releve:
         return self.emplacement == _EMPLACEMENT_RAPIDE
 
 
-def _champs(props: list[textures_ue1.ProprieteLue] | None) -> dict[str, object]:
+def _proprietes(props: object) -> list[textures_ue1.ProprieteLue]:
+    """Les vrais triplets (nom, indice, valeur) seulement : une sauvegarde abîmée, ou d'une autre version, dont
+    `FoundStatus` est un TABLEAU de structures faisait lever le déballage, et planter la page Folio à chaque
+    ouverture (B9, trouvé par fuzz_sauvegardes après 10 millions d'entrées)."""
+    if not isinstance(props, list):
+        return []
+    return [p for p in props if isinstance(p, tuple) and len(p) == 3 and isinstance(p[0], str)]
+
+
+def _champs(props: object) -> dict[str, object]:
     """Premier élément de chaque propriété, par nom."""
     sortie: dict[str, object] = {}
-    for nom, _, valeur in props or ():
+    for nom, _, valeur in _proprietes(props):
         sortie.setdefault(nom, valeur)
     return sortie
 
@@ -87,9 +96,9 @@ def _entier(valeur: object) -> int:
     return max(0, valeur) if isinstance(valeur, int) and not isinstance(valeur, bool) else 0
 
 
-def _niveaux(props: list[textures_ue1.ProprieteLue] | None, etoiles: bool) -> tuple[Niveau, ...]:
+def _niveaux(props: object, etoiles: bool) -> tuple[Niveau, ...]:
     niveaux = []
-    for nom, _, valeur in props or ():
+    for nom, _, valeur in _proprietes(props):
         if nom != "FoundStatus" or not isinstance(valeur, list):
             continue
         champs = _champs(valeur)
@@ -100,7 +109,7 @@ def _niveaux(props: list[textures_ue1.ProprieteLue] | None, etoiles: bool) -> tu
         if etoiles:
             # Sans `NumInLevel` (lu 0), aucune borne : `i < 0` jetait toutes les
             # étoiles, comptées 0 (audit du 2026-11-16).
-            trouves = sum(1 for n, i, v in valeur if n == "Found" and (not total or i < total) and v)
+            trouves = sum(1 for n, i, v in _proprietes(valeur) if n == "Found" and (not total or i < total) and v)
         else:
             trouves = _entier(champs.get("NumFound"))
         niveaux.append(Niveau(ident, min(trouves, total) if total else trouves, total))

@@ -2,3 +2,6 @@
 # écrite en tête de ce fichier. La CI installe le .txt avec --require-hashes.
 # L'outil du job fuzz.yml (Linux seulement : Atheris n'a pas de roue Windows).
 atheris
+# PyQt6 : les cibles de tests/fuzz/ importent src.core.updater, qui en dépend (QThread). Mêmes bornes que
+# requirements.txt.
+PyQt6>=6.11,<6.13
