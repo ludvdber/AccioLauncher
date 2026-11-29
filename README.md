@@ -218,21 +218,26 @@ par Proton ou Wine (`src/core/compat.py`, [docs/LINUX.md](docs/LINUX.md)).
 ```bash
 git clone https://github.com/ludvdber/AccioLauncher.git
 cd AccioLauncher
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
+python build/module_rust.py
 python main.py
 ```
+
+Les lecteurs des formats d'EA (modèles 3D de HP5 et HP6, textures DXT) sont
+écrits en Rust, dans `rust/`. `build/module_rust.py` les construit et les
+installe comme module Python : il faut donc [Rust](https://rustup.rs), dont
+la version est fixée par `rust/rust-toolchain.toml`.
 
 Tests et lint :
 
 ```bash
-pip install -r requirements-dev.txt
 python -m pytest        # plus de 5 000 tests, sans écran (offscreen)
 python -m ruff check .
 ```
 
 Construire l'exécutable : `build.bat` (→ `dist/AccioLauncher.exe`) sous
 Windows, `./build.sh` (→ `dist/AccioLauncher-x86_64.AppImage`) sous Linux. Ils
-enchaînent vérification de l'icône, lint, tests, audit de mise en page avec
+construisent le module Rust, puis enchaînent vérification de l'icône, lint, tests, audit de mise en page avec
 les vraies polices, puis PyInstaller (et l'AppImage), et s'arrêtent à la
 première étape qui échoue.
 
