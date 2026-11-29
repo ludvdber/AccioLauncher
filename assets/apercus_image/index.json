@@ -2,6 +2,9 @@
  "hp1": {
   "rendu_filtrage": {
    "autre": "Éteint"
+  },
+  "rendu_anticrenelage": {
+   "autre": "D'origine"
   }
  },
  "hp2": {
@@ -10,6 +13,11 @@
   },
   "rendu_anticrenelage": {
    "autre": "D'origine"
+  }
+ },
+ "hp3": {
+  "graph_antialiasing": {
+   "autre": "Aucun"
   }
  },
  "hp5": {

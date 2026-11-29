@@ -6,8 +6,8 @@ réglage changé) : la valeur Accio livrée et une autre valeur, sur la fenêtre
 (`apercus_image.py`), rangées dans `assets/apercus_image/<jeu>/<ident>_accio.jpg` et `_autre.jpg`,
 décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur (clé tr()), …}}}`.
 
-Seuls HP5 et HP6 en ont (2026-11-22) : les paires de HP4 sont noyées par la lumière de la forêt,
-celles de HP1-HP3, HP7 et HP8 ne sont pas prises. Un réglage sans aperçu n'en montre aucun.
+HP1, HP2, HP3, HP5 et HP6 en ont (2026-11-29) ; HP4 aucun (sa caméra ne revient jamais au même point),
+HP7 et HP8 n'ont pas de réglage d'image. Un réglage sans aperçu n'en montre aucun.
 Aucune fonction ne lève.
 """
 
