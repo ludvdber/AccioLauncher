@@ -1,4 +1,4 @@
-"""L'onglet Image des réglages d'un jeu (HP4 à HP7b), refait d'après la maquette « Curseurs gradués »
+"""L'onglet Image des réglages d'un jeu (les huit), refait d'après la maquette « Curseurs gradués »
 (2026-11-12, choisie par Ludo) : six catégories en onglets, une recherche, une ligne par réglage
 (nom, coût, contrôle) et, à droite, la fiche du réglage survolé.
 
@@ -11,17 +11,18 @@ Ce que la maquette corrige de la page d'avant :
   paliers nommés, le repère Accio (or) et celui du jeu (argent), et une valeur exacte ;
 - deux à cinq choix courts : des boutons côte à côte, lisibles sans ouvrir de liste.
 
-Tout s'écrit AUSSITÔT dans l'ini du correctif (`reglages_correctif.ecrire`), comme le reste de la
-fenêtre ; un échec remet le contrôle sur ce que porte le fichier et la fenêtre le dit.
+Tout s'écrit AUSSITÔT là où vit le réglage (`reglages_image.Magasin` : l'ini du correctif, le rendu
+D3D11 de HP1/HP2 gardé dans la config jusqu'au lancement, les réglages graphiques de HP3), comme le
+reste de la fenêtre ; un échec remet le contrôle sur ce que porte le fichier et la fenêtre le dit.
 """
 
 import html
 import logging
-from collections.abc import Callable
-from pathlib import Path
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
 
 from PyQt6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFocusEvent, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen, QWheelEvent
+from PyQt6.QtGui import QColor, QFocusEvent, QFont, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen, QWheelEvent
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -39,7 +40,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import reglages_correctif as rc
-from src.core import reglages_image, resolution_jeu
+from src.core import apercus_image, reglages_image, resolution_jeu
 from src.core.config import Config
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn, typo
@@ -48,6 +49,7 @@ from src.ui.composants import (
     bouton, ENCRE_DOUCE, icone_de_bouton, lien, LISTE, MARGES_PAGE, pastille, petit_titre, police, Rangee,
     transparent,
 )
+from src.ui.comparateur_image import Comparateur
 from src.ui.fonts import cinzel
 from src.ui.reglages_rubriques import _COULEUR_NOTE, _COULEURS_COUT, _NIVEAUX, _RESSOURCES
 from src.ui.reglages_widgets import _CartePrereglage, _etiquette_beta, _Points, _texte_beta
@@ -62,6 +64,8 @@ log = logging.getLogger(__name__)
 # argent, pour ne pas lui faire concurrence (maquette, « Designer ») ; l'or fixe restait sous un
 # thème rouge, vert ou bleu (audit UI f54).
 ARGENT = "#b9bccb"
+# Une mise en garde (la note d'« Écran » de HP1/HP2) : l'orange des erreurs de la fenêtre.
+_COULEUR_AVERTIR = "#e8955a"
 # La fiche de droite, et la largeur sous laquelle elle laisse sa place à la liste (la description
 # passe alors dans l'infobulle de la ligne).
 _LARGEUR_FICHE = 300
@@ -113,6 +117,10 @@ QPushButton#retourAccio {{
     background: transparent; border: none; border-radius: 6px; padding: 0px 2px;
 }}
 QPushButton#retourAccio:hover {{ background: rgba(214, 167, 44, 0.14); }}
+QPushButton#deplierFins {{
+    color: {ENCRE_DOUCE}; background: transparent; border: none; border-radius: 6px; padding: 2px 4px;
+}}
+QPushButton#deplierFins:hover {{ color: #f2e6c4; }}
 QLineEdit#recherche {{
     color: #ecebf3; background: #10101d; border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 6px; padding: 6px 10px;
@@ -468,6 +476,9 @@ class _Fiche(QFrame):
         self.titre.setFont(cinzel(12, bold=True))
         self.titre.setStyleSheet("color: #f4f2f8; background: transparent;")
         lay.addWidget(self.titre)
+        # L'avant/après pris en jeu, quand le réglage en a un (HP5, HP6) : caché sinon.
+        self.apercu = Comparateur(_LARGEUR_FICHE - 36)
+        lay.addWidget(self.apercu)
         self.texte = QLabel("")
         self.texte.setWordWrap(True)
         self.texte.setTextFormat(Qt.TextFormat.RichText)
@@ -498,16 +509,17 @@ class _Fiche(QFrame):
         lay.addLayout(boutons)
         lay.addStretch()
         if simple:
-            for w in (self.valeurs, self.notes, self.bouton_accio, self.bouton_jeu):
+            for w in (self.apercu, self.valeurs, self.notes, self.bouton_accio, self.bouton_jeu):
                 w.hide()
 
 
 class PageAvecFiche(QWidget):
-    """Une page de lignes (Jeu, Difficulté, l'Image de HP1 à HP3) et, à sa droite, la même fiche
-    que la page Image (audit UI reg20 : l'explication était tantôt à droite, tantôt derrière un
-    « ? »). Trop étroite pour la fiche, la page la remplace par l'infobulle de chaque ligne."""
+    """Une page de lignes (Jeu, Difficulté) et, à sa droite, la même fiche que la page Image (audit UI
+    reg20 : l'explication était tantôt à droite, tantôt derrière un « ? »). Trop étroite pour la fiche,
+    la page la remplace par l'infobulle de chaque ligne. Posée vide, puis remplie (règle 143) : ses
+    lignes arrivent par `suivre` ; sans ligne (Langue, Fichiers), la fiche reste cachée."""
 
-    def __init__(self, contenu: QWidget, lignes: list[tuple[_LigneImage, str, str]]) -> None:
+    def __init__(self, contenu: QWidget) -> None:
         super().__init__()
         transparent(self)
         self.setStyleSheet(themed(_STYLE))
@@ -528,12 +540,18 @@ class PageAvecFiche(QWidget):
         # Assez large pour la colonne de lignes ET la fiche, sans rogner la colonne.
         self._seuil = LARGEUR_LISTE + MARGES_PAGE[0] + MARGES_PAGE[2] + _LARGEUR_FICHE + MARGES_PAGE[2]
         self._active: _LigneImage | None = None
+        self._lignes = False
+
+    def suivre(self, lignes: list[tuple[_LigneImage, str, str]]) -> None:
+        """Les lignes de la page, que la fiche suit (survol et focus)."""
+        self._lignes = bool(lignes)
         for ligne, titre, corps in lignes:
             ligne.setToolTip(typo(corps))
             ligne.fiche_ouverte = self._zone_fiche.isVisible
             ligne.survolee.connect(lambda _i, li=ligne, ti=titre, co=corps: self._montrer(li, ti, co))
         if lignes:
             self._montrer(*lignes[0])
+        self._ajuster()
 
     def _montrer(self, ligne: _LigneImage, titre: str, corps: str) -> None:
         self.fiche.titre.setText(titre)
@@ -545,14 +563,17 @@ class PageAvecFiche(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().resizeEvent(event)
-        large = self.width() >= self._seuil
+        self._ajuster()
+
+    def _ajuster(self) -> None:
+        large = self._lignes and self.width() >= self._seuil
         if self._zone_fiche.isVisibleTo(self) != large:
             self._zone_fiche.setVisible(large)
             if self._active is not None:
                 self._active.marquer(large)
 
 
-def _html_fiche(reglage: Reglage, aide: str, declares: set[str], note_affichee: bool = False) -> str:
+def _html_fiche(reglage: Reglage, aide: str, declares: Mapping[str, Reglage], note_affichee: bool = False) -> str:
     """La description, puis ce que la ligne ne dit pas : se voit, bêta, dépendances. Quand la ligne
     est grisée, sa note dit déjà de quoi elle dépend : la fiche la répétait mot pour mot à
     400 px (audit UI f95)."""
@@ -566,11 +587,11 @@ def _html_fiche(reglage: Reglage, aide: str, declares: set[str], note_affichee: 
     def deja_dit(autre: Reglage) -> bool:
         return rc.textes(autre)[0].lower() in aide.lower()
 
-    parent = rc.REGLAGES.get(reglage.depend_de)
-    if parent is not None and parent.ident in declares and not deja_dit(parent) and not note_affichee:
+    parent = declares.get(reglage.depend_de)
+    if parent is not None and not deja_dit(parent) and not note_affichee:
         paragraphes.append(e(tr("Sans effet tant que « {} » est éteint.").format(rc.textes(parent)[0])))
-    exclu = rc.REGLAGES.get(reglage.exclut)
-    if exclu is not None and exclu.ident in declares and not deja_dit(exclu):
+    exclu = declares.get(reglage.exclut)
+    if exclu is not None and not deja_dit(exclu):
         paragraphes.append(e(tr("L'allumer éteint « {} », qui ne peut pas agir en même temps.").format(
             rc.textes(exclu)[0])))
     return "".join(f"<p>{p}</p>" for p in paragraphes)
@@ -612,8 +633,10 @@ class _LigneImage(QFrame):
         v = QVBoxLayout(self)
         v.setContentsMargins(14 + (22 if retrait else 0), 6, 12, 6)
         v.setSpacing(2)
+        # Du haut vers le bas (règle 143) : chaque conteneur posé avant d'être rempli.
         self.haut = QWidget()
         transparent(self.haut)
+        v.addWidget(self.haut)
         h = QHBoxLayout(self.haut)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(8)
@@ -641,6 +664,7 @@ class _LigneImage(QFrame):
         case.setObjectName("caseControle")
         transparent(case)
         case.setFixedWidth(_LARGEUR_CONTROLE)
+        h.addWidget(case)
         hc = QHBoxLayout(case)
         hc.setContentsMargins(0, 0, 0, 0)
         hc.setSpacing(6)
@@ -649,8 +673,6 @@ class _LigneImage(QFrame):
         hc.addWidget(controle, stretch=1 if isinstance(controle, CurseurGradue) else 0)
         if fin is not None:
             hc.addWidget(fin)
-        h.addWidget(case)
-        v.addWidget(self.haut)
         self.note = QLabel("")
         self.note.setTextFormat(Qt.TextFormat.PlainText)
         self.note.setWordWrap(True)
@@ -727,44 +749,74 @@ def _textes_cherches(r: Reglage) -> tuple[str, str]:
     return libelle, f"{aide} {tr(r.technique)}" if r.technique else aide
 
 
-class PageImage(QWidget):
-    """L'onglet Image d'un jeu à correctif. Voir le module.
+@dataclass(frozen=True)
+class LigneLibre:
+    """Une ligne d'« Écran » que le launcher règle lui-même (taille du texte, carte graphique de HP1/HP2) :
+    son contrôle, déjà branché par la fenêtre, et ce que dit sa fiche."""
+    ident: str
+    nom: str
+    aide: str
+    controle: QWidget
 
-    `montrer_erreur()` et `apres_ecriture()` sont ceux de la fenêtre : le message d'échec et le
+
+class PageImage(QWidget):
+    """L'onglet Image d'un jeu. Voir le module.
+
+    `magasins` : chaque magasin et les réglages qu'il porte. `prereglages` : ceux du jeu (rendu D3D11,
+    HP3) ; None, ceux du correctif réduits à ses réglages. `libres` et `note_ecran` complètent « Écran ».
+    `montrer_erreur(réglage)` et `apres_ecriture()` sont ceux de la fenêtre : le message d'échec et le
     pied (« Rétablir » s'allume à la première retouche) vivent chez elle.
     """
 
-    def __init__(self, game: GameData, config: Config, ini: Path, reglages: tuple[Reglage, ...],
-                 montrer_erreur: Callable[[], None], apres_ecriture: Callable[[], None],
-                 enregistrer_config: Callable[[], None] | None = None) -> None:
-        super().__init__()
+    def __init__(self, game: GameData, config: Config,
+                 magasins: Iterable[tuple[reglages_image.Magasin, tuple[Reglage, ...]]],
+                 montrer_erreur: Callable[[Reglage], None], apres_ecriture: Callable[[], None],
+                 enregistrer_config: Callable[[], None] | None = None,
+                 prereglages: tuple[rc.Prereglage, ...] | None = None,
+                 libres: tuple[LigneLibre, ...] = (), note_ecran: str = "",
+                 parent: QWidget | None = None) -> None:
+        # `parent` : bâtie DANS sa page (règle 143), elle ne repasse pas sous la feuille de style au rattachement.
+        super().__init__(parent)
         self.setStyleSheet(themed(_STYLE) + "PageImage { background: transparent; }")
-        self.game, self.config, self.ini = game, config, ini
+        self.game, self.config = game, config
         self._montrer_erreur, self._apres_ecriture = montrer_erreur, apres_ecriture
         self._enregistrer_config = enregistrer_config
-        self.reglages = {r.ident: r for r in reglages}
-        self._declares = set(self.reglages)
+        self._magasins: dict[str, reglages_image.Magasin] = {}
+        self.reglages: dict[str, Reglage] = {}
+        for magasin, portes in magasins:
+            for r in portes:
+                self._magasins[r.ident] = magasin
+                self.reglages[r.ident] = r
+        reglages = tuple(self.reglages.values())
         self._valeurs: dict[str, object] = {}
         self._accio: dict[str, object] = {}
         self._jeu: dict[str, object] = {}
+        self._relire_tout(reglages)
         for r in reglages:
-            self._relire(r)
-            self._accio[r.ident] = rc.valeur_accio(ini, r)
-            self._jeu[r.ident] = rc.valeur_du_jeu(r)
-        # La résolution des jeux du correctif : réglée par le launcher, écrite au lancement.
-        self._resolution = game.resolution is not None and resolution_jeu.du_correctif(game.resolution)
+            self._accio[r.ident] = self._magasins[r.ident].accio(r)
+            self._jeu[r.ident] = self._magasins[r.ident].jeu(r)
+        # La résolution : réglée par le launcher, écrite au lancement (`resolution_jeu`).
+        self._resolution = game.resolution is not None
+        self._libres = {li.ident: li for li in libres}
+        self._note_ecran = note_ecran
         self.categories = reglages_image.ranger(reglages)
-        if self._resolution and not any(c.ident == "ecran" for c in self.categories):
+        if (self._resolution or libres) and not any(c.ident == "ecran" for c in self.categories):
             self.categories = (reglages_image.Categorie("ecran", tr("Écran"), (
                 reglages_image.Groupe("Affichage", ()),)), *self.categories)
-        self._prereglages = rc.prereglages_du_jeu(
-            [r for r in reglages if reglages_image.place(r)[0] not in ("couleurs", "fluidite")])
+        if prereglages is None:
+            self._prereglages = rc.prereglages_du_jeu(
+                [r for r in reglages if reglages_image.place(r)[0] not in ("couleurs", "fluidite")])
+        else:
+            self._prereglages = tuple((i, n, t, {k: v for k, v in valeurs.items() if k in self.reglages})
+                                      for i, n, t, valeurs in prereglages)
         # Les lignes de chaque réglage (une dans sa catégorie, une autre dans la recherche).
         self._lignes: dict[str, list[_LigneImage]] = {}
         self._cartes_prereglage: dict[str, _CartePrereglage] = {}
         self._actif = ""
         self._sous_la_main = ""      # la ligne sous la souris ou au focus (fenêtre sans fiche)
         self._construites: set[int] = set()
+        # Les groupes repliés des catégories bâties : (bouton, carte, réglages qu'elle porte).
+        self._fins: list[tuple[QPushButton, QFrame, tuple[Reglage, ...]]] = []
         self._rang = 0                  # la catégorie ouverte, rouverte quand la recherche se vide
         # Les résultats de recherche, bâtis à la première lettre : identifiant → (nom, aide, ligne).
         self._trouvables: dict[str, tuple[str, str, QWidget]] | None = None
@@ -774,9 +826,23 @@ class PageImage(QWidget):
 
     def _relire(self, r: Reglage) -> None:
         try:
-            self._valeurs[r.ident] = rc.lire(self.ini, r).valeur
+            self._valeurs[r.ident] = self._magasins[r.ident].lire(r)
         except OSError:
-            log.warning("Correctif : %s illisible", self.ini, exc_info=True)
+            log.warning("Image : %s illisible", r.ident, exc_info=True)
+
+    def _relire_tout(self, reglages: Iterable[Reglage]) -> None:
+        """Chaque magasin lu une fois pour tous ses réglages ; illisible, un réglage après l'autre (ce qui
+        se lit encore se montre)."""
+        lots: dict[int, tuple[reglages_image.Magasin, list[Reglage]]] = {}
+        for r in reglages:
+            magasin = self._magasins[r.ident]
+            lots.setdefault(id(magasin), (magasin, []))[1].append(r)
+        for magasin, lot in lots.values():
+            try:
+                self._valeurs.update(magasin.lire_tout(lot))
+            except OSError:
+                for r in lot:
+                    self._relire(r)
 
     def valeur(self, ident: str) -> object:
         return self._valeurs.get(ident)
@@ -786,7 +852,7 @@ class PageImage(QWidget):
         if ident not in self._lignes or not self._lignes[ident]:
             rang = next(i for i, c in enumerate(self.categories)
                         if ident in {r.ident for r in c.reglages}
-                        or (ident == RESOLUTION and c.ident == "ecran"))
+                        or ((ident == RESOLUTION or ident in self._libres) and c.ident == "ecran"))
             self.montrer(rang)
         return self._lignes[ident][0]
 
@@ -797,8 +863,7 @@ class PageImage(QWidget):
         """Après une remise à l'origine : tout reprend ce que porte le fichier, et la résolution
         revient sur « Remplir l'écran ». Elle restait sur 1600 × 1024 alors que la confirmation
         annonçait l'Image remise (audit UI v49, 2026-11-13)."""
-        for r in self.reglages.values():
-            self._relire(r)
+        self._relire_tout(self.reglages.values())
         if self._resolution:
             self.liste_resolution.setCurrentIndex(0)
         self._maj()
@@ -857,7 +922,7 @@ class PageImage(QWidget):
         # Une catégorie seule ne choisit rien ; peu de lignes ne se cherchent pas. Sans l'une ni
         # l'autre, la colonne entière se cache, et son écart avec elle.
         onglets = len(self.categories) + bool(self._prereglages) > 1
-        cherchable = len(self.reglages) + bool(self._resolution) >= _SEUIL_RECHERCHE
+        cherchable = len(self.reglages) + bool(self._resolution) + len(self._libres) >= _SEUIL_RECHERCHE
         rangee.setVisible(onglets)
         self.recherche.setVisible(cherchable)
         tete.setVisible(onglets or cherchable)
@@ -910,12 +975,16 @@ class PageImage(QWidget):
             self._maj()
             return
         if rang not in self._construites:
+            # Du haut vers le bas (règle 143) : la page posée VIDE dans sa zone et dans la pile, puis
+            # remplie ; remplie d'abord, chaque ligne repassait sous la feuille de style à chaque étage.
             ancienne = self.pile.widget(rang)
-            page = zone_defilable(self._page(self.categories[rang]))
+            contenu = QWidget()
+            page = zone_defilable(contenu)
             self.pile.insertWidget(rang, page)
             if ancienne is not None:
                 self.pile.removeWidget(ancienne)
                 ancienne.deleteLater()
+            self._page(self.categories[rang], contenu)
             self._construites.add(rang)
             self._ordre_de_tab(page)
         self.pile.setCurrentIndex(rang)
@@ -925,8 +994,8 @@ class PageImage(QWidget):
         if self.isVisible():
             self._placer_fiche()
         premier = next(iter(self.categories[rang].reglages), None)
-        if self._resolution and self.categories[rang].ident == "ecran":
-            self._activer(RESOLUTION, main=False)
+        if self.categories[rang].ident == "ecran" and (self._resolution or self._libres):
+            self._activer(RESOLUTION if self._resolution else next(iter(self._libres)), main=False)
         elif premier is not None:
             self._activer(premier.ident, main=False)
         self._maj()
@@ -941,32 +1010,67 @@ class PageImage(QWidget):
                 QWidget.setTabOrder(precedent, w)
                 precedent = w
 
-    def _page(self, cat: reglages_image.Categorie) -> QWidget:
-        contenu = QWidget()
+    def _page(self, cat: reglages_image.Categorie, contenu: QWidget) -> None:
+        """Remplit `contenu`, déjà posé dans sa zone : chaque carte est posée avant ses lignes."""
         transparent(contenu)
         v = QVBoxLayout(contenu)
         v.setContentsMargins(0, 0, 8, 0)
         v.setSpacing(0)
         for groupe in cat.groupes:
+            ecran = cat.ident == "ecran" and groupe.nom == "Affichage"
+            if not groupe.reglages and not (ecran and (self._resolution or self._libres)):
+                continue
             carte = QFrame()
             carte.setObjectName("carteImage")
-            lay = QVBoxLayout(carte)
-            lay.setContentsMargins(0, 6, 0, 6)
-            lay.setSpacing(0)
-            if cat.ident == "ecran" and groupe.nom == "Affichage" and self._resolution:
-                lay.addWidget(self._ligne_resolution())
-            presents = {r.ident for r in groupe.reglages}
-            for r in groupe.reglages:
-                lay.addWidget(self._ligne(r, retrait=r.depend_de in presents))
-            if not lay.count():
-                carte.deleteLater()
-                continue
-            v.addWidget(petit_titre(tr(groupe.nom)))
+            if groupe.nom == reglages_image.GROUPE_FIN:
+                v.addWidget(self._bouton_fins(carte, groupe.reglages), alignment=Qt.AlignmentFlag.AlignLeft)
+            else:
+                v.addWidget(petit_titre(tr(groupe.nom)))
             v.addSpacing(6)
             v.addWidget(carte)
             v.addSpacing(16)
+            lay = QVBoxLayout(carte)
+            lay.setContentsMargins(0, 6, 0, 6)
+            lay.setSpacing(0)
+            if ecran:
+                if self._resolution:
+                    lay.addWidget(self._ligne_resolution())
+                for libre in self._libres.values():
+                    lay.addWidget(self._ligne_libre(libre))
+            presents = {r.ident for r in groupe.reglages}
+            for r in groupe.reglages:
+                lay.addWidget(self._ligne(r, retrait=r.depend_de in presents))
+        if cat.ident == "ecran" and self._note_ecran:
+            note = QLabel(self._note_ecran)
+            note.setObjectName("noteEcran")
+            note.setFont(police(13))
+            note.setWordWrap(True)
+            note.setTextFormat(Qt.TextFormat.PlainText)
+            note.setStyleSheet(f"color: {_COULEUR_AVERTIR}; background: transparent;")
+            v.addWidget(note)
         v.addStretch()
-        return contenu
+
+    def _bouton_fins(self, carte: QFrame, reglages: tuple[Reglage, ...]) -> QPushButton:
+        """Le titre du groupe replié (Ludo, 2026-11-20) : un clic montre ou cache ses dosages. Fermé à
+        chaque ouverture de la fenêtre ; la recherche trouve ses lignes, qu'il soit ouvert ou non."""
+        b = QPushButton(tr("Réglages fins").upper())
+        b.setObjectName("deplierFins")
+        f = cinzel(8, bold=True)
+        f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.8)
+        b.setFont(f)
+        b.setCheckable(True)
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
+        b.setAutoDefault(False)
+        b.setAccessibleName(tr("Réglages fins"))
+
+        def basculer(ouvert: bool) -> None:
+            b.setIcon(icone_de_bouton("replier" if ouvert else "deplier", 12, QColor(ENCRE_DOUCE)))
+            carte.setVisible(ouvert)
+
+        b.toggled.connect(basculer)
+        basculer(False)
+        self._fins.append((b, carte, reglages))
+        return b
 
     def _page_prereglages(self) -> QWidget:
         """Leur propre page, en tête de la liste : un préréglage règle d'un coup plusieurs catégories.
@@ -1162,7 +1266,7 @@ class PageImage(QWidget):
         liste.setCursor(Qt.CursorShape.PointingHandCursor)
         liste.setStyleSheet(themed(LISTE))
         place = resolution_jeu.place_pour(self.game, self.config)
-        modes = resolution_jeu.modes_pour(self.game)
+        modes = resolution_jeu.modes_pour(self.game, self.config)
         liste.addItem((tr("Remplir l'écran ({} × {})").format(*place) if place else tr("Remplir l'écran")) + "  ◆", "")
         for taille in resolution_jeu.proposees(place, modes):
             liste.addItem("{} × {}".format(*taille), resolution_jeu.ecrire(taille))
@@ -1183,8 +1287,22 @@ class PageImage(QWidget):
         self._lignes.setdefault(RESOLUTION, []).append(ligne)
         return ligne
 
-    @staticmethod
-    def _aide_resolution() -> str:
+    def _ligne_libre(self, libre: LigneLibre) -> _LigneImage:
+        ligne = _LigneImage(libre.ident, libre.nom, None, libre.controle, False)
+        ligne.setToolTip(_bulle(libre.aide))
+        ligne.fiche_ouverte = self._fiche_ouverte
+        ligne.survolee.connect(self._activer)
+        ligne.quittee.connect(self._quitter)
+        self._lignes.setdefault(libre.ident, []).append(ligne)
+        return ligne
+
+    def _aide_resolution(self) -> str:
+        if self.game.resolution is not None and not resolution_jeu.du_correctif(self.game.resolution):
+            # HP1/HP2 : une fenêtre à cadre, que le moteur ouvre lui-même.
+            return tr("La taille de l'image du jeu. Par défaut, la plus grande dont la fenêtre tient à "
+                      "l'écran, barre de titre comprise, sans passer sous la barre des tâches. Une taille "
+                      "plus petite allège le travail de la carte graphique. Appliquée à chaque lancement, "
+                      "même si le menu du jeu ou Alt+Entrée l'a changée entre-temps.")
         return tr("La taille de l'image du jeu. Par défaut, celle de votre écran : l'image la plus nette. "
                   "Une taille plus petite allège le travail de la carte graphique. La « Résolution de rendu » "
                   "s'ajoute par-dessus : elle calcule l'image plus grande que cette taille, puis la réduit. "
@@ -1209,14 +1327,13 @@ class PageImage(QWidget):
         if r.choix and valeur not in r.choix and not rc.sur_le_curseur(r, valeur):
             return   # l'entrée « réglé à la main » : c'est déjà ce que porte le fichier
         try:
-            rc.ecrire(self.ini, r, valeur)
+            self._valeurs.update(self._magasins[ident].ecrire_tout([(r, valeur)]))
         except (OSError, ValueError):
-            log.warning("Correctif : %s non écrit", ident, exc_info=True)
+            log.warning("Image : %s non écrit", ident, exc_info=True)
             self._relire(r)
-            self._montrer_erreur()
+            self._montrer_erreur(r)
             self._maj()
             return
-        self._relire(r)
         self._apres_ecriture()
         self._exclure(r)
         self._maj()
@@ -1228,11 +1345,11 @@ class PageImage(QWidget):
                 or not rc.allume(autre, self._valeurs.get(autre.ident)):
             return
         try:
-            rc.ecrire(self.ini, autre, rc.eteint(autre))
+            self._valeurs.update(self._magasins[autre.ident].ecrire_tout([(autre, rc.eteint(autre))]))
         except (OSError, ValueError):
-            log.warning("Correctif : %s non éteint", autre.ident, exc_info=True)
-            self._montrer_erreur()
-        self._relire(autre)
+            log.warning("Image : %s non éteint", autre.ident, exc_info=True)
+            self._montrer_erreur(autre)
+            self._relire(autre)
 
     def _vers(self, cible: dict[str, object]) -> None:
         """Le bouton de la fiche : le réglage affiché à sa valeur Accio, ou à celle du jeu."""
@@ -1240,22 +1357,29 @@ class PageImage(QWidget):
             if cible is self._accio:
                 self.liste_resolution.setCurrentIndex(0)
             return
+        if self._actif in self._libres:
+            return
         voulue = cible.get(self._actif)
         if voulue is not None:
             self.regler(self._actif, voulue)
 
     def choisir_prereglage(self, ident: str) -> None:
         voulues = next(v for i, _n, _t, v in self._prereglages if i == ident)
-        rates = False
+        # Un lot par magasin : chaque fichier (ou la config) lu et écrit UNE fois pour tout le préréglage.
+        lots: dict[int, tuple[reglages_image.Magasin, list[tuple[Reglage, object]]]] = {}
         for cle, valeur in voulues.items():
+            magasin = self._magasins[cle]
+            lots.setdefault(id(magasin), (magasin, []))[1].append((self.reglages[cle], valeur))
+        rate: Reglage | None = None
+        for magasin, lot in lots.values():
             try:
-                rc.ecrire(self.ini, self.reglages[cle], valeur)
+                self._valeurs.update(magasin.ecrire_tout(lot))
             except (OSError, ValueError):
-                log.warning("Correctif : préréglage %s non écrit", ident, exc_info=True)
-                rates = True
-            self._relire(self.reglages[cle])
-        if rates:
-            self._montrer_erreur()
+                log.warning("Image : préréglage %s non écrit", ident, exc_info=True)
+                rate = rate or lot[0][0]
+                self._relire_tout(r for r, _v in lot)
+        if rate is not None:
+            self._montrer_erreur(rate)
         else:
             self._apres_ecriture()
         self._maj()
@@ -1266,7 +1390,7 @@ class PageImage(QWidget):
 
     def _maj(self) -> None:
         for ident, lignes in self._lignes.items():
-            if ident == RESOLUTION:
+            if ident == RESOLUTION or ident in self._libres:
                 continue
             for ligne in lignes:
                 self._poser(ligne, self.reglages[ident])
@@ -1299,7 +1423,7 @@ class PageImage(QWidget):
         trouvees = {id(ligne) for _n, _a, ligne in (self._trouvables or {}).values()}
         for ident, lignes in self._lignes.items():
             r = self.reglages.get(ident)
-            bloquant = rc.bloque_par(r, self._valeurs) if r is not None else None
+            bloquant = rc.bloque_par(r, self._valeurs, self.reglages) if r is not None else None
             for ligne in lignes:
                 if id(ligne) not in trouvees:
                     ligne.setVisible(bloquant is None)
@@ -1315,6 +1439,12 @@ class PageImage(QWidget):
                     ligne.haut.setGraphicsEffect(effet)
                 ligne.note.setText(rc.phrase_blocage(r, bloquant))
                 ligne.note.show()
+        # Un groupe replié dont aucune ligne n'agit (« Couleurs retravaillées » éteint) disparaît avec elles :
+        # ouvert, il montrait une carte vide.
+        for bouton_, carte, reglages in self._fins:
+            utile = any(rc.bloque_par(r, self._valeurs, self.reglages) is None for r in reglages)
+            bouton_.setVisible(utile)
+            carte.setVisible(utile and bouton_.isChecked())
 
     def _maj_prereglage(self) -> None:
         if not self._cartes_prereglage:
@@ -1361,6 +1491,8 @@ class PageImage(QWidget):
         """La fiche du réglage actif ; `en_cours` : la valeur d'un curseur pendant le geste."""
         f = self.fiche
         e = html.escape
+        r = self.reglages.get(self._actif)
+        f.apercu.montrer(apercus_image.apercu(self.game.id, r.ident) if r is not None else None)
         if self._actif == RESOLUTION:
             f.titre.setText(tr("Résolution"))
             f.texte.setText(typo(f"<p>{e(self._aide_resolution())}</p>"))
@@ -1373,7 +1505,14 @@ class PageImage(QWidget):
             f.bouton_accio.setEnabled(self.liste_resolution.currentIndex() != 0)
             f.bouton_jeu.setEnabled(False)
             return
-        r = self.reglages.get(self._actif)
+        if (libre := self._libres.get(self._actif)) is not None:
+            f.titre.setText(libre.nom)
+            f.texte.setText(typo(f"<p>{e(libre.aide)}</p>"))
+            f.valeurs.setText("")
+            f.notes.setText("")
+            f.bouton_accio.setEnabled(False)
+            f.bouton_jeu.setEnabled(False)
+            return
         if r is None:
             # Une recherche sans résultat : la fiche ne parle plus du réglage d'avant (v45).
             for champ in (f.titre, f.texte, f.valeurs, f.notes):
@@ -1384,7 +1523,7 @@ class PageImage(QWidget):
         libelle, aide = rc.textes(r)
         f.titre.setText(f"{libelle} ({tr(r.technique)})" if r.technique else libelle)
         note = any(not ligne.note.isHidden() for ligne in self._lignes.get(r.ident, ()))
-        f.texte.setText(typo(_html_fiche(r, aide, self._declares, note)))
+        f.texte.setText(typo(_html_fiche(r, aide, self.reglages, note)))
         v = self._valeurs.get(r.ident) if en_cours is None else en_cours
         jeu = self._jeu.get(r.ident)
         accio = self._accio.get(r.ident)
@@ -1426,7 +1565,7 @@ class PageImage(QWidget):
             ligne.setVisible(ident in trouves)
         self._compte_trouves.setText(trn(len(trouves), "{} réglage", "{} réglages").format(len(trouves)))
         self._compte_trouves.setVisible(bool(trouves))
-        self._carte_trouves.setVisible(any(i != RESOLUTION for i in trouves))
+        self._carte_trouves.setVisible(any(i in self.reglages for i in trouves))
         self._aucun.setText(tr("Aucun réglage ne parle de « {} ».").format(texte))
         self._aucun.setVisible(not trouves)
         self._groupe_onglets.setExclusive(False)
@@ -1438,16 +1577,20 @@ class PageImage(QWidget):
         self._maj()
 
     def _batir_resultats(self) -> None:
-        """Une ligne par réglage, cachée ; la Résolution mène à sa place dans « Écran »."""
+        """Une ligne par réglage, cachée ; la Résolution et les lignes libres mènent à leur place dans
+        « Écran »."""
         lay = self._lay_resultats
         self._trouvables = {}
         self._compte_trouves = petit_titre("")
         lay.addWidget(self._compte_trouves)
+        ailleurs = [(li.ident, li.nom, li.aide) for li in self._libres.values()]
         if self._resolution:
-            vers = lien(tr("Résolution, dans « Écran »"))
-            vers.clicked.connect(self._vers_resolution)
+            ailleurs.insert(0, (RESOLUTION, tr("Résolution"), self._aide_resolution()))
+        for ident, nom, aide in ailleurs:
+            vers = lien(tr("{}, dans « Écran »").format(nom))
+            vers.clicked.connect(lambda _c=False, i=ident: self._vers_ecran(i))
             lay.addWidget(vers, alignment=Qt.AlignmentFlag.AlignLeft)
-            self._trouvables[RESOLUTION] = (tr("Résolution"), self._aide_resolution(), vers)
+            self._trouvables[ident] = (nom, aide, vers)
         self._carte_trouves = QFrame()
         self._carte_trouves.setObjectName("carteImage")
         dedans = QVBoxLayout(self._carte_trouves)
@@ -1477,11 +1620,12 @@ class PageImage(QWidget):
                 w.deleteLater()
         self._trouvables = None
 
-    def _vers_resolution(self) -> None:
+    def _vers_ecran(self, ident: str) -> None:
         rang = next(i for i, cat in enumerate(self.categories) if cat.ident == "ecran")
         self.recherche.clear()          # vide les résultats et rouvre la catégorie d'avant…
-        self.montrer(rang)              # …puis Écran, la Résolution active
-        self.liste_resolution.setFocus(Qt.FocusReason.TabFocusReason)
+        self.montrer(rang)              # …puis Écran, la ligne trouvée active
+        controle = self.liste_resolution if ident == RESOLUTION else self._libres[ident].controle
+        controle.setFocus(Qt.FocusReason.TabFocusReason)
 
     # ── place ──
 

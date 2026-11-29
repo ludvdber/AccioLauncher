@@ -35,7 +35,7 @@ from src.ui.fichiers_manquants import (
     constat_complet, ouvrir_dossier_du_jeu as _ouvrir_dossier_du_jeu, signaler_fichiers_manquants)
 from src.ui.game_settings_dialog import GameSettingsDialog
 from src.ui.reglages_rubriques import ActionFichier
-from src.ui import filtres_globaux
+from src.ui import filtres_globaux, rapport_jeu
 from src.ui.versions_dialog import VersionsDialog
 
 if TYPE_CHECKING:
@@ -183,19 +183,19 @@ def _preparation_bloque(view: GameDetailView) -> bool:
     return True
 
 
+def _occupe(view: GameDetailView) -> bool:
+    """Refuse d'un toast tant qu'une opération tourne, avant toute question (ARCHITECTURE_UI.md)."""
+    if not view._ops.is_busy:
+        return False
+    active = view._ops.active_game
+    autre = active is not None and view.game is not None and active.id != view.game.id
+    view.notify.emit(tr("Téléchargement déjà en cours pour {} : un seul à la fois.").format(active.name)
+                     if autre else tr("Téléchargement déjà en cours pour ce jeu."))
+    return True
+
+
 def on_download(view: GameDetailView, version: GameVersion | None = None) -> None:
-    if view.game is None or _preparation_bloque(view):
-        return
-    if view._ops.is_busy:
-        active = view._ops.active_game
-        if active and active.id != view.game.id:
-            # Toast et non dialogue : il n'y a aucune décision à prendre, et la
-            # barre de téléchargement en bas montre déjà ce qui occupe le poste.
-            view.notify.emit(
-                tr("Téléchargement déjà en cours pour {} : un seul à la fois.")
-                .format(active.name))
-        else:
-            view.status_message.emit(tr("Téléchargement déjà en cours pour ce jeu."))
+    if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
     ver = version or view.game.current_download
     if ver is None:
@@ -540,7 +540,7 @@ def _ce_qui_reste(game: GameData) -> str:
 
 
 def on_update_clicked(view: GameDetailView) -> None:
-    if view.game is None or _preparation_bloque(view):
+    if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
     ver = view.game.current_download
     if ver is None or ver.version != view.game.recommended_version:
@@ -585,7 +585,7 @@ def on_repair(view: GameDetailView) -> None:
     proposer de la remettre : c'est elle qui casse quand on touche aux options
     graphiques du jeu, et le re-téléchargement ne la touche pas.
     """
-    if view.game is None or view._ops.is_busy or _preparation_bloque(view):
+    if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
     # Ce qui manque d'abord : la configuration n'aide pas un jeu privé de son
     # pilote d'affichage (rapport du 2026-10-09).
@@ -625,7 +625,7 @@ def _proposer_la_configuration(view: GameDetailView, constat: str = "") -> None:
         _remettre_la_configuration(view, game)
     elif choix == 1:
         # Re-gardé : une préparation de Wine a pu démarrer pendant la question.
-        if _preparation_bloque(view):
+        if _preparation_bloque(view) or _occupe(view):
             return
         view._ops.repair(game)
         view._refresh()
@@ -824,7 +824,7 @@ def find_import_error(game: GameData, source: Path, install_path: Path) -> str |
 
 def on_import_existing(view: GameDetailView) -> None:
     """« J'ai déjà ce jeu » — déplace une installation existante dans le launcher."""
-    if view.game is None or view._ops.is_busy:
+    if view.game is None or _occupe(view):
         return
     game = view.game
     chosen = QFileDialog.getExistingDirectory(
@@ -863,7 +863,7 @@ def on_import_existing(view: GameDetailView) -> None:
 
 
 def on_install_local(view: GameDetailView) -> None:
-    if view.game is None or view._ops.is_busy or _preparation_bloque(view):
+    if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
     path, _ = QFileDialog.getOpenFileName(
         view, tr("Sélectionner une archive de jeu"), "", "Archives (*.7z *.zip)",
@@ -940,8 +940,8 @@ def _actions_fichiers(view: GameDetailView, game: GameData) -> list[ActionFichie
                                      tr("Vérifier")))
         actions.append(ActionFichier(tr("Ouvrir le dossier du jeu"), lambda: _ouvrir_dossier_du_jeu(view, game),
                                      tr("Là où le jeu est installé."), tr("Ouvrir")))
-    # Même désinstallé : les copies vivent hors du dossier du jeu (on revient
-    # peut-être pour elles) ; installé sans copie : on peut y importer une partie.
+        actions.append(rapport_jeu.action(view, game))
+    # Désinstallé : les copies vivent hors du jeu ; installé sans copie : on peut y importer une partie.
     if game.sauvegardes is not None and (copies_sauvegardes.versions(game.id) or installe):
         actions.append(ActionFichier(tr("Sauvegardes"), lambda: _ouvrir_copies(view, game),
                                      tr("Les copies de tes parties : revenir à une version, exporter, importer."),

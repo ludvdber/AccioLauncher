@@ -14,6 +14,7 @@ from src.core.i18n import set_language, tr
 from src.core.reglages_table import REGLAGES
 from tests.modales import quand_ouverte
 from src.ui.fonts import cinzel_decorative
+from tests.rubriques import toutes
 
 INI = "\r\n".join([
     "[Accio.Window]", "KeepRunningInBackground=1", "FPSLimit=100",
@@ -170,6 +171,16 @@ class TestBandeau:
             assert b.height() == HAUTEUR_FILTRE_GRAND
         assert sum(b.isChecked() for b in dlg._onglets.values()) == 1
 
+    def test_le_fond_decode_sur_un_fil_est_le_meme(self, qtbot):
+        """Le JPEG du fond se décode pendant que la page se bâtit (100 à 170 ms de moins sur le fil de
+        l'interface, banc du 2026-11-19) : les mêmes pixels que lus sur place."""
+        from PyQt6.QtGui import QPixmap
+        from src.ui.bandeau_jeu import Bandeau, fond_du_jeu
+        chemin = fond_du_jeu("hp1")
+        bandeau = Bandeau(chemin)
+        qtbot.addWidget(bandeau)
+        assert bandeau._image().toImage() == QPixmap(str(chemin)).toImage()
+
     def test_plus_de_rail_a_gauche(self, qtbot, tmp_path):
         from PyQt6.QtWidgets import QFrame
         dlg, _ini = _fenetre(qtbot, tmp_path)
@@ -182,7 +193,7 @@ class TestBeta:
         dlg, _ini = _fenetre(qtbot, tmp_path)
         dlg._page_img.ligne("camera_fluide")   # la Caméra vit dans « Fluidité » (audit UI reg21)
         assert _textes(dlg).count(tr("Bêta").upper()) == 2, "une en tête de la Difficulté, une sur la Caméra, seule en bêta sur sa page"
-        assert "Discord" in dlg._panneau.pastille_beta.toolTip()
+        assert "Discord" in dlg._beta["difficulte"].toolTip()
 
     def test_beta_a_cote_du_titre_de_la_difficulte(self, qtbot, tmp_path):
         """f44, f68 : seule à gauche du cadran, la gélule laissait 660 × 330 px vides. Maquette B : DANS la
@@ -193,7 +204,7 @@ class TestBeta:
         dlg.resize(1280, 800)
         dlg.show()
         qtbot.waitExposed(dlg)
-        beta = dlg._panneau.pastille_beta
+        beta = dlg._beta["difficulte"]
         pastille = dlg._onglets["difficulte"]
         assert beta.parentWidget() is pastille, "dans la pastille de sa rubrique"
         assert pastille.rect().contains(beta.geometry()), "entière, sans déborder"
@@ -226,6 +237,7 @@ class TestBeta:
 
     def test_la_fiche_de_difficulte_ne_le_redit_pas(self, qtbot, tmp_path):
         dlg, _ini = _fenetre(qtbot, tmp_path)
+        toutes(dlg)
         assert "Discord" not in dlg._aides["degats_recus"]
         page = dlg._page_img
         page._activer("camera_fluide")
@@ -273,6 +285,7 @@ class TestRangement:
 
     def test_la_langue_du_menu_est_dans_demarrage(self, qtbot, tmp_path):
         dlg, _ini = _fenetre(qtbot, tmp_path)
+        toutes(dlg)
         textes = _textes(dlg)
         assert tr("Démarrage").upper() in textes and tr("En arrière-plan").upper() in textes
         assert tr("Dans le jeu").upper() not in textes
@@ -341,7 +354,8 @@ def test_revenir_a_l_installation_remet_aussi_la_resolution(qtbot):
     liste.addItem("Remplir l'écran", "")
     liste.addItem("1600 × 1024", "1600x1024")
     liste.setCurrentIndex(1)
-    page = SimpleNamespace(reglages={}, _resolution=True, liste_resolution=liste, _maj=lambda: None)
+    page = SimpleNamespace(reglages={}, _resolution=True, liste_resolution=liste, _maj=lambda: None,
+                           _relire_tout=lambda _r: None)
     PageImage.rafraichir(page)
     assert liste.currentIndex() == 0
 
@@ -444,6 +458,7 @@ class TestUneSeuleLigne:
         from PyQt6.QtWidgets import QPushButton
         from src.ui.page_image import _LigneImage
         dlg, _ini = _fenetre(qtbot, tmp_path)
+        toutes(dlg)
         assert not [b for b in dlg.findChildren(QPushButton) if b.text() == "?"]
         assert dlg._blocs and all(isinstance(b, _LigneImage) for b in dlg._blocs.values())
 

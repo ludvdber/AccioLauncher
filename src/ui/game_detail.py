@@ -12,9 +12,10 @@ from PyQt6.QtWidgets import QGraphicsOpacityEffect, QWidget
 from src.ui import game_detail_handlers as handlers
 from src.ui.action_panel import ActionPanel
 from src.ui.audio_bar import AudioBar
-from src.ui import fiche_gpu, import_copie_ui
+from src.ui import course_ui, fiche_gpu, import_copie_ui
 from src.ui import filtres_globaux
 from src.ui import fond_gpu
+from src.ui import bandeau_jeu
 from src.ui.background_widget import BackgroundWidget
 from src.ui.game_operations import GameOperations
 from src.ui.info_panel import InfoPanel
@@ -195,6 +196,7 @@ class GameDetailView(QWidget):
         self._action_panel.game_settings_clicked.connect(
             lambda: handlers.on_game_settings(self))
         self._action_panel.import_copie_clicked.connect(lambda: import_copie_ui.ouvrir(self))
+        self._action_panel.course_clicked.connect(lambda: course_ui.partir(self))
         self._action_panel.difficulte_clicked.connect(
             lambda: handlers.on_game_settings(self, onglet="difficulte"))
         self._info.folio_clicked.connect(self.ouvrir_folio)
@@ -397,6 +399,7 @@ class GameDetailView(QWidget):
 
         # La jaquette d'abord, la bande-annonce après le délai de lecture.
         self._bg.set_image(ASSETS_DIR / "backgrounds" / f"{game.id}_bg.jpg")
+        bandeau_jeu.precharger(game.id)   # le bandeau de ses réglages, prêt avant le clic sur l'engrenage
         if not self._fonds_precharges:
             self._fonds_precharges = True
             QTimer.singleShot(_PRECHARGE_FONDS_MS, self._precharger_fonds)

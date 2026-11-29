@@ -23,7 +23,7 @@ import re
 import shutil
 import sys
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -104,18 +104,20 @@ def eteint(reglage: Reglage) -> Valeur:
     return reglage.choix[0] if reglage.choix else False
 
 
-def bloque_par(reglage: Reglage, valeurs: Mapping[str, object]) -> Reglage | None:
+def bloque_par(reglage: Reglage, valeurs: Mapping[str, object],
+               table: Mapping[str, Reglage] = REGLAGES) -> Reglage | None:
     """Le réglage ÉTEINT dont dépend celui-ci (directement ou non), ou None s'il agit.
 
     `valeurs` : identifiant → valeur, pour les réglages présents dans la fenêtre.
-    Un parent absent (non déclaré pour ce jeu) ne bloque rien.
+    Un parent absent (non déclaré pour ce jeu) ne bloque rien. `table` : où chercher
+    les parents (ceux du rendu D3D11 de HP1/HP2 ou de HP3 ne sont pas ceux du correctif).
     """
-    enfant, parent = reglage, REGLAGES.get(reglage.depend_de)
+    enfant, parent = reglage, table.get(reglage.depend_de)
     while parent is not None and parent.ident in valeurs:
         valeur, voulue = valeurs[parent.ident], enfant.depend_de_valeur
         if not (valeur == voulue if voulue is not None else allume(parent, valeur)):
             return parent
-        enfant, parent = parent, REGLAGES.get(parent.depend_de)
+        enfant, parent = parent, table.get(parent.depend_de)
     return None
 
 
@@ -252,10 +254,14 @@ def textes(reglage: Reglage) -> tuple[str, str]:
     return (tr(reglage.libelle).format(deplacement),
             tr(reglage.aide).format(deplacement, t["Accio"], t["Extremos"], t["MoveDown"]))
 
-def reglages_du_jeu(idents: Iterable[str] | None) -> tuple[Reglage, ...]:
-    """Les réglages déclarés par le catalogue, connus de CE lanceur, dans l'ordre d'affichage."""
+def reglages_du_jeu(idents: Iterable[str] | None, jeu: str = "") -> tuple[Reglage, ...]:
+    """Les réglages déclarés par le catalogue, connus de CE lanceur, dans l'ordre d'affichage.
+
+    `jeu` (identifiant du catalogue) : un réglage dont `beta_pour` le nomme revient en bêta pour lui seul.
+    """
     voulus = set(idents or ())
-    return tuple(r for r in REGLAGES.values() if r.ident in voulus)
+    return tuple(replace(r, beta=True) if jeu and jeu in r.beta_pour else r
+                 for r in REGLAGES.values() if r.ident in voulus)
 
 
 def prereglages_du_jeu(reglages: Iterable[Reglage]) -> tuple[Prereglage, ...]:
@@ -327,6 +333,10 @@ def _bornes(lignes: list[str], section: str) -> tuple[int, int] | None:
     """(première ligne après l'en-tête, ligne de la section suivante), ou None."""
     debut = None
     for i, ligne in enumerate(lignes):
+        # Une ligne sans « [ » n'est pas un en-tête : l'expression ne passe que sur les autres. L'ouverture
+        # des réglages de HP6 en essayait 45 000, 20 ms sur ses 300 (banc du 2026-11-19).
+        if "[" not in ligne:
+            continue
         m = _SECTION.match(ligne)
         if not m:
             continue
@@ -348,6 +358,8 @@ def _valeur(lignes: list[str], section: str, cle: str) -> str | None:
         return None
     motif = _motif_cle(cle, commentee=False)
     for ligne in lignes[bornes[0]:bornes[1]]:
+        if "=" not in ligne:
+            continue
         m = motif.match(ligne)
         if m:
             # Le correctif lit ses valeurs avec les commentaires de fin de ligne
@@ -535,6 +547,23 @@ def poser_valeur(ini: Path, section: str, cle: str, valeur: str) -> bool:
     return True
 
 
+def retirer_valeur(ini: Path, section: str, cle: str) -> bool:
+    """Retire la ligne active d'une clé que le LANCEUR a posée là où l'ini ne la portait pas (une
+    course la rend ainsi à l'octet, `mode_course.sortir`). Rend True s'il a été écrit ; OSError
+    si le fichier ne peut pas l'être."""
+    lignes, fin = _lire(ini)
+    bornes = _bornes(lignes, section)
+    if bornes is None:
+        return False
+    motif = _motif_cle(cle, commentee=False)
+    gardees = [ligne for i, ligne in enumerate(lignes)
+               if not (bornes[0] <= i < bornes[1] and motif.match(ligne))]
+    if len(gardees) == len(lignes):
+        return False
+    _ecrire(ini, gardees, fin)
+    return True
+
+
 def chemin_origine(ini: Path) -> Path:
     return ini.with_name(ini.name + SUFFIXE_ORIGINE)
 
@@ -614,6 +643,24 @@ def _aligner_plafond(lignes: list[str], limite: Valeur | None, origine: Path) ->
         cible = livre if livre and livre > 0 else _PLAFOND_LIVRE
     if cible != plafond:
         _poser(lignes, *_PLAFOND, str(cible))
+
+
+# Le plafond du suréchantillonnage livré jusqu'aux archives de la 1.4.1 : 2880 lignes ramenaient ×2 à ×1,33
+# sur un écran 4K (ticket #41). Ludo, 2026-11-21 : pas de plafond, au risque du joueur, que l'aide prévient.
+# Seule la valeur livrée est levée : une hauteur posée à la main reste.
+_PLAFOND_SSAA = ("Accio.Graphics", "SSAAMaxHeight")
+_PLAFOND_SSAA_LIVRE = "2880"
+
+
+def lever_plafond_ssaa(ini: Path) -> bool:
+    """Au lancement : passe le plafond livré du suréchantillonnage à 0 (seule la carte limite).
+
+    Rend True s'il a écrit. Lève OSError si le fichier ne peut pas être lu ou écrit.
+    """
+    lignes, _ = _lire(ini)
+    if _valeur(lignes, *_PLAFOND_SSAA) != _PLAFOND_SSAA_LIVRE:
+        return False
+    return poser_valeur(ini, *_PLAFOND_SSAA, "0")
 
 
 def aligner_plafond(ini: Path) -> bool:

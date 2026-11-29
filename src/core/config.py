@@ -100,7 +100,7 @@ def cache_pour(install_path: Path) -> Path:
 # embarquees : permet a un traducteur de tester son fichier sans release.
 USER_I18N_DIR = LAUNCHER_DATA_PATH / "i18n"
 
-APP_VERSION = "1.3.6-beta.1"
+APP_VERSION = "1.4.2"
 
 
 def _as_str(value: object, default: str) -> str:
@@ -125,6 +125,11 @@ def _as_volume(value: object) -> int:
     return max(0, min(100, value))
 
 
+def _as_coin(value: object) -> int:
+    """Un coin de l'écran, de 1 à 4 (`Position` du correctif) ; 4, en bas à droite, sinon."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 4 else 4
+
+
 def _as_liste(value: object) -> list[str]:
     """Une liste de textes ; tout le reste est écarté (absent = vide)."""
     if not isinstance(value, list):
@@ -146,6 +151,12 @@ def _as_map(value: object, type_valeur: type) -> dict[str, Any]:
     return {k: v for k, v in brut.items()
             if isinstance(k, str) and isinstance(v, type_valeur)
             and not isinstance(v, bool)}
+
+
+def _as_rendu(value: object) -> dict[str, dict[str, str]]:
+    """id → {clé → valeur}, textes seulement : un jeu ou une clé mal typés sont écartés."""
+    return {jeu: cles for jeu, brut in _as_dict(value).items()
+            if isinstance(jeu, str) and (cles := _as_map(brut, str))}
 
 
 # Les jeux qui savent reprendre (`reprise.JEUX`), pour reprendre un ancien choix.
@@ -238,6 +249,14 @@ class Config:
     # bandes-annonces, coupé d'un clic. Distinct de `mute_videos`, qui ne règle
     # que les bandes-annonces et revient tel quel quand on rallume.
     son_coupe: bool = False
+    # Le fantôme du Mode course (1.5, Ludo 2026-11-22) : l'écart à son record de la catégorie, montré sur la
+    # ligne ACCIO à chaque carte quittée (`course.fantome`). Une préférence, choisie dans la boîte de départ.
+    course_fantome: bool = True
+    # Ce que le correctif montre de la course dans le jeu (2026-11-26, maquette « Course ») : Simple (le chrono,
+    # l'écart, les images/s, puis l'identifiant et les versions) ou Complet (en plus les cartes et leurs écarts,
+    # le record), dans le coin choisi (1 haut gauche, 2 haut droite, 3 bas gauche, 4 bas droite).
+    course_complet: bool = False
+    course_coin: int = 4
     # Version du launcher lancée la dernière fois : c'est en la voyant monter
     # qu'on sait qu'une mise à jour vient d'être installée. Une config neuve
     # porte la version courante ; une config d'avant la 1.1.6 se charge VIDE.
@@ -262,8 +281,11 @@ class Config:
     # Taille du texte de HP1/HP2 (id → « petit », « grand », « tres_grand »,
     # « origine »). Absent : automatique, d'après la hauteur de l'image (`texte_ue1`).
     taille_texte: dict[str, str] = field(default_factory=dict)
-    # Qualité du rendu D3D11 de HP1/HP2 (id → « maximale », « equilibree », « legere »).
-    # Absent : rien n'est écrit, l'ini reste celui de l'installation (`qualite_rendu`).
+    # Le rendu D3D11 de HP1/HP2 réglé dans le launcher (id → {clé de `[D3D11Drv.D3D11RenderDevice]` →
+    # valeur écrite}), posé à chaque lancement (`qualite_rendu`). Une clé absente : l'ini garde la sienne.
+    rendu_d3d11: dict[str, dict[str, str]] = field(default_factory=dict)
+    # 1.3.6-beta.1 : un niveau par jeu (« maximale », « equilibree », « legere »), changé en clés par
+    # `qualite_rendu` à sa première lecture, puis retiré.
     qualite_rendu: dict[str, str] = field(default_factory=dict)
     # Avertissement « écran sur la puce intégrée » fermé : la carte dédiée qu'il nommait
     # (`ecran_branche.signature`). Il revient si la situation change.
@@ -321,6 +343,9 @@ class Config:
                     musique_fond=_as_str(data.get("musique_fond"), ""),
                     volume_musique=_as_volume(data.get("volume_musique")),
                     son_coupe=_as_bool(data.get("son_coupe"), False),
+                    course_fantome=_as_bool(data.get("course_fantome"), True),
+                    course_complet=_as_bool(data.get("course_complet"), False),
+                    course_coin=_as_coin(data.get("course_coin")),
                     version_lancee=_as_str(data.get("version_lancee"), ""),
                     etapes_assistant=_as_liste(data.get("etapes_assistant")),
                     installed_versions=_as_map(data.get("installed_versions"), str),
@@ -329,6 +354,7 @@ class Config:
                     game_language=_as_map(data.get("game_language"), str),
                     resolution_jeu=_as_map(data.get("resolution_jeu"), str),
                     taille_texte=_as_map(data.get("taille_texte"), str),
+                    rendu_d3d11=_as_rendu(data.get("rendu_d3d11")),
                     qualite_rendu=_as_map(data.get("qualite_rendu"), str),
                     ecran_ignore=_as_str(data.get("ecran_ignore"), ""),
                     correctif_signale=_as_map(data.get("correctif_signale"), str),
@@ -387,6 +413,9 @@ class Config:
                 "musique_fond": self.musique_fond,
                 "volume_musique": self.volume_musique,
                 "son_coupe": self.son_coupe,
+                "course_fantome": self.course_fantome,
+                "course_complet": self.course_complet,
+                "course_coin": self.course_coin,
                 "version_lancee": self.version_lancee,
                 "etapes_assistant": self.etapes_assistant,
                 "installed_versions": self.installed_versions,
@@ -395,6 +424,7 @@ class Config:
                 "game_language": self.game_language,
                 "resolution_jeu": self.resolution_jeu,
                 "taille_texte": self.taille_texte,
+                "rendu_d3d11": self.rendu_d3d11,
                 "qualite_rendu": self.qualite_rendu,
                 "ecran_ignore": self.ecran_ignore,
                 "correctif_signale": self.correctif_signale,

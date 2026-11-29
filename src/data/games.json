@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.59",
+  "catalog_version": "0.63",
   "contributors": [
     {
       "name": "ASTeam",
@@ -108,6 +108,7 @@
         "HP1/System/WinDrv.dll",
         "HP1/System/winmm.dll"
       ],
+      "dpi_aware": true,
       "requires": [
         "d3dx11_43",
         "d3dcompiler_43",
@@ -117,9 +118,54 @@
         "winmm"
       ],
       "cover_image": "hp1_cover.jpg",
-      "latest_version": "1.7",
-      "recommended_version": "1.7",
+      "latest_version": "1.9",
+      "recommended_version": "1.9",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-11-20",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.9/hp1.7z",
+          "size_mb": 466,
+          "changes": [
+            "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Unforgivable and Avada Kedavra (launcher 1.4.1): one life, and the first hit you take is fatal"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Imperdonable y Avada Kedavra (launcher 1.4.1): una sola vida, y el primer golpe recibido es mortal"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.8",
+          "date": "2026-11-19",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.8/hp1.7z",
+          "size_mb": 466,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
+            "Mode « une seule vie » (launcher 1.4)"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage taken and dealt",
+                "“One life” mode (launcher 1.4)"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño recibido e infligido",
+                "Modo «una sola vida» (launcher 1.4)"
+              ]
+            }
+          }
+        },
         {
           "version": "1.7",
           "date": "2026-11-05",
@@ -561,8 +607,85 @@
         "height": "WindowedViewportY"
       },
       "controller": "yes",
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "loadless",
+        "speedrun": "hp1pc",
+        "start": "Au clic qui crée la nouvelle partie : « Oui » pour remplacer une partie, ou un emplacement vide.",
+        "end": "Quand commence la cinématique d'après la victoire sur Voldemort.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible, par tous les moyens.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible, by any means."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible, por cualquier medio."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Les 25 cartes (dont celle des 250 dragées), les cinq dessins de sorts réussis à leurs quatre niveaux, un score parfait à l'entraînement au balai, et tous les ingrédients, graines de feu et étoiles rapportés.",
+            "note": "speedrun.com arrête ce temps à la deuxième page du livre de fin, quand Ron donne la carte ; le chrono d'Accio s'arrête plus tôt, à la cinématique d'après Voldemort.",
+            "i18n": {
+              "en": {
+                "rule": "All 25 cards (including the 250-bean one), all five spell drawings passed at all four levels, a perfect score at broom training, and all ingredients, fire seeds and stars turned in.",
+                "note": "speedrun.com stops this time on the second page of the ending book, when Ron gives the card; Accio's timer stops earlier, at the cutscene after Voldemort."
+              },
+              "es": {
+                "rule": "Los 25 cromos (incluido el de las 250 grageas), los cinco dibujos de hechizos superados en sus cuatro niveles, una puntuación perfecta en el entrenamiento de escoba, y todos los ingredientes, semillas de fuego y estrellas entregados.",
+                "note": "speedrun.com detiene este tiempo en la segunda página del libro final, cuando Ron da el cromo; el cronómetro de Accio se detiene antes, en la cinemática tras Voldemort."
+              }
+            }
+          },
+          {
+            "id": "Glitchless",
+            "rule": "Finir le jeu sans aucune faille : ni marcher sur un mur ou le traverser, ni super-saut, ni invincibilité, ni rouvrir le jeu en route.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game without any glitch: no wall walks or clips, no superjumps, no invincibility, no reopening the game mid-run."
+              },
+              "es": {
+                "rule": "Terminar el juego sin ningún fallo: ni caminar sobre una pared ni atravesarla, ni supersaltos, ni invencibilidad, ni reabrir el juego a mitad."
+              }
+            }
+          },
+          {
+            "id": "All Wizard Cards",
+            "name": "Toutes les cartes",
+            "rule": "Finir le jeu avec les 25 cartes de sorciers.",
+            "note": "speedrun.com arrête ce temps à la deuxième page du livre de fin, quand Ron donne la carte ; le chrono d'Accio s'arrête plus tôt, à la cinématique d'après Voldemort.",
+            "i18n": {
+              "en": {
+                "name": "All Wizard Cards",
+                "rule": "Finish the game with all 25 Wizard Cards.",
+                "note": "speedrun.com stops this time on the second page of the ending book, when Ron gives the card; Accio's timer stops earlier, at the cutscene after Voldemort."
+              },
+              "es": {
+                "name": "Todos los cromos",
+                "rule": "Terminar el juego con los 25 cromos de magos.",
+                "note": "speedrun.com detiene este tiempo en la segunda página del libro final, cuando Ron da el cromo; el cronómetro de Accio se detiene antes, en la cinemática tras Voldemort."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "On the click that creates the new game: “Yes” to replace a game, or an empty slot.",
+            "end": "When the cutscene after defeating Voldemort starts."
+          },
+          "es": {
+            "start": "Al hacer clic para crear la partida nueva: «Sí» para reemplazar una partida, o una ranura vacía.",
+            "end": "Cuando empieza la cinemática tras vencer a Voldemort."
+          }
+        }
+      },
       "fix_settings": [
         "son_arriere_plan",
+        "plein_ecran",
         "quidditch",
         "degats_recus",
         "degats_infliges",
@@ -596,6 +719,7 @@
         "HP2/system/WinKeyHook.dll",
         "HP2/system/winmm.dll"
       ],
+      "dpi_aware": true,
       "requires": [
         "d3dx11_43",
         "d3dcompiler_43",
@@ -605,9 +729,54 @@
         "winmm"
       ],
       "cover_image": "hp2_cover.jpg",
-      "latest_version": "1.6",
-      "recommended_version": "1.6",
+      "latest_version": "1.8",
+      "recommended_version": "1.8",
       "versions": [
+        {
+          "version": "1.8",
+          "date": "2026-11-20",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.8/hp2.7z",
+          "size_mb": 664,
+          "changes": [
+            "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal, aucune potion ne vous sauve"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Unforgivable and Avada Kedavra (launcher 1.4.1): one life, and the first hit you take is fatal, no potion saves you"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Imperdonable y Avada Kedavra (launcher 1.4.1): una sola vida, y el primer golpe recibido es mortal, ninguna poción te salva"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.7",
+          "date": "2026-11-19",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.7/hp2.7z",
+          "size_mb": 664,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
+            "Mode « une seule vie » (launcher 1.4)"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage taken and dealt",
+                "“One life” mode (launcher 1.4)"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño recibido e infligido",
+                "Modo «una sola vida» (launcher 1.4)"
+              ]
+            }
+          }
+        },
         {
           "version": "1.6",
           "date": "2026-11-05",
@@ -1087,8 +1256,94 @@
       },
       "controller": "partial",
       "controller_note": "Le jeu se joue à la manette, mais sa fenêtre de démarrage (avant la partie) se passe à la souris.",
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "loadless",
+        "speedrun": "hp2pc",
+        "start": "Le launcher ouvre une nouvelle partie à Privet Drive : le chrono part quand elle se charge.",
+        "end": "Au chargement de la cérémonie de la Coupe des Quatre Maisons, après le Basilic.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible, sans triche.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible, without cheats."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible, sin trampas."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Les 101 cartes, tous les secrets (Poudlard de jour et de nuit), tous les duels et les 6 matchs de Quidditch gagnés (un nul compte), toutes les améliorations de Quidditch, et le temps visé de chaque épreuve de sort battu.",
+            "i18n": {
+              "en": {
+                "rule": "All 101 cards, all secrets (Hogwarts by day and by night), all duels and all 6 Quidditch matches won (a tie counts), all Quidditch upgrades, and every spell challenge's goal time beaten."
+              },
+              "es": {
+                "rule": "Los 101 cromos, todos los secretos (Hogwarts de día y de noche), todos los duelos y los 6 partidos de Quidditch ganados (un empate cuenta), todas las mejoras de Quidditch, y el tiempo objetivo de cada desafío de hechizo superado."
+              }
+            }
+          },
+          {
+            "id": "Warpless",
+            "name": "Sans warp",
+            "rule": "Comme Any%, sans warp de Quidditch (lancer un match depuis le tableau du menu) ni saut du défi Rictusempra.",
+            "i18n": {
+              "en": {
+                "name": "Warpless",
+                "rule": "Like Any%, with no Quidditch warp (starting a match from the pause menu scoreboard) and no Rictusempra skip."
+              },
+              "es": {
+                "name": "Sin warp",
+                "rule": "Como Any%, sin warp de Quidditch (iniciar un partido desde el marcador del menú) ni salto del desafío Rictusempra."
+              }
+            }
+          },
+          {
+            "id": "Glitchless",
+            "rule": "Finir le jeu sans aucune faille : ni warp de Quidditch, ni marcher sur un mur, ni annuler un sort par la pause, ni rouvrir le jeu en route.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game without any glitch: no Quidditch warp, no wall walks, no pausecasting, no reopening the game mid-run."
+              },
+              "es": {
+                "rule": "Terminar el juego sin ningún fallo: ni warp de Quidditch, ni caminar sobre una pared, ni cancelar un hechizo con la pausa, ni reabrir el juego a mitad."
+              }
+            }
+          },
+          {
+            "id": "All Wizard Cards",
+            "name": "Toutes les cartes",
+            "rule": "Finir le jeu avec les 101 cartes (50 bronze, 40 argent, 11 or), sans en acheter.",
+            "i18n": {
+              "en": {
+                "name": "All Wizard Cards",
+                "rule": "Finish the game with all 101 cards (50 bronze, 40 silver, 11 gold), without buying any."
+              },
+              "es": {
+                "name": "Todos los cromos",
+                "rule": "Terminar el juego con los 101 cromos (50 de bronce, 40 de plata, 11 de oro), sin comprar ninguno."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "The launcher opens a new game at Privet Drive: the timer starts when it loads.",
+            "end": "When the House Cup ceremony starts loading, after the Basilisk."
+          },
+          "es": {
+            "start": "El launcher abre una partida nueva en Privet Drive: el cronómetro arranca cuando se carga.",
+            "end": "Cuando empieza a cargarse la ceremonia de la Copa de las Casas, tras el basilisco."
+          }
+        }
+      },
       "fix_settings": [
         "son_arriere_plan",
+        "plein_ecran",
         "quidditch",
         "degats_recus",
         "degats_infliges",
@@ -1143,9 +1398,54 @@
         "msvcr70"
       ],
       "cover_image": "hp3_cover.jpg",
-      "latest_version": "1.7",
-      "recommended_version": "1.7",
+      "latest_version": "1.9",
+      "recommended_version": "1.9",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-11-20",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.9/hp3.7z",
+          "size_mb": 1792,
+          "changes": [
+            "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu par le héros joué est fatal"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Unforgivable and Avada Kedavra (launcher 1.4.1): one life, and the first hit taken by the hero you play is fatal"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Imperdonable y Avada Kedavra (launcher 1.4.1): una sola vida, y el primer golpe que recibe el héroe que juegas es mortal"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.8",
+          "date": "2026-11-19",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.8/hp3.7z",
+          "size_mb": 1792,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
+            "Mode « une seule vie » (launcher 1.4)"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage taken and dealt",
+                "“One life” mode (launcher 1.4)"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño recibido e infligido",
+                "Modo «una sola vida» (launcher 1.4)"
+              ]
+            }
+          }
+        },
         {
           "version": "1.7",
           "date": "2026-11-05",
@@ -1813,10 +2113,87 @@
       },
       "display_locked": true,
       "controller": "yes",
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "loadless",
+        "speedrun": "hp3pc",
+        "start": "Quand la nouvelle partie commence.",
+        "end": "À la première image de la cinématique du train, après le « oui » à Dumbledore.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Tous les secrets, les 80 cartes, tous les boucliers des épreuves et des examens, et les 8 mots de passe des tableaux.",
+            "i18n": {
+              "en": {
+                "rule": "All secrets, all 80 cards, all challenge and final exam shields, and all 8 portrait passwords."
+              },
+              "es": {
+                "rule": "Todos los secretos, los 80 cromos, todos los escudos de los desafíos y los exámenes, y las 8 contraseñas de los cuadros."
+              }
+            }
+          },
+          {
+            "id": "All Requirements",
+            "name": "Toutes les conditions",
+            "rule": "Sans sauter les conditions : les 5 cartes des 3 mini-jeux, 10 boucliers dans les 3 épreuves de sorts, et les 8 mots de passe des tableaux.",
+            "note": "speedrun.com arrête ce temps quand on ferme la liste des conditions remplies de Dumbledore ; le chrono d'Accio, à la cinématique du train, avant le générique.",
+            "i18n": {
+              "en": {
+                "name": "All Requirements",
+                "rule": "With no requirements skip: all 5 cards of the 3 minigames, 10 shields in the 3 spell challenges, and all 8 portrait passwords.",
+                "note": "speedrun.com stops this time when Dumbledore's completed requirements list is closed; Accio's timer, at the cutscene on the train, before the credits."
+              },
+              "es": {
+                "name": "Todos los requisitos",
+                "rule": "Sin saltar los requisitos: los 5 cromos de los 3 minijuegos, 10 escudos en los 3 desafíos de hechizos, y las 8 contraseñas de los cuadros.",
+                "note": "speedrun.com detiene este tiempo al cerrar la lista de requisitos cumplidos de Dumbledore; el cronómetro de Accio, en la cinemática del tren, antes de los créditos."
+              }
+            }
+          },
+          {
+            "id": "All Wizard Cards",
+            "name": "Toutes les cartes",
+            "rule": "Finir le jeu avec les 80 cartes de sorciers.",
+            "i18n": {
+              "en": {
+                "name": "All Wizard Cards",
+                "rule": "Finish the game with all 80 Wizard Cards."
+              },
+              "es": {
+                "name": "Todos los cromos",
+                "rule": "Terminar el juego con los 80 cromos de magos."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "When the new game starts.",
+            "end": "On the first frame of the cutscene on the train, after saying yes to Dumbledore."
+          },
+          "es": {
+            "start": "Cuando empieza la partida nueva.",
+            "end": "En el primer fotograma de la cinemática del tren, tras decir que sí a Dumbledore."
+          }
+        }
+      },
       "fix_settings": [
         "son_arriere_plan_hp3",
         "degats_recus",
-        "degats_infliges"
+        "degats_infliges",
+        "compteur_fps_hp3"
       ]
     },
     {
@@ -1843,6 +2220,67 @@
         "width": "Width",
         "height": "Height"
       },
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "real",
+        "speedrun": "hp4",
+        "start": "Quand la nouvelle partie commence : le jeu part sans sauvegarde, un dossier vide lui est donné le temps de la course.",
+        "end": "À la première image de la cinématique d'après la statue, dans le dernier niveau.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Les 38 boucliers, toutes les cartes de collection achetées, toutes les cartes de quête et de créature, le rang Maître, et l'or aux 5 défis de Maugrey et aux 3 tâches. La vidéo montre l'écran des cartes de créature complet.",
+            "note": "Le chrono d'Accio s'arrête à la cinématique d'après la statue : tout doit être ramassé avant. speedrun.com permet aussi de finir sur l'écran de maîtrise, au dernier objet ramassé après Voldemort.",
+            "i18n": {
+              "en": {
+                "rule": "All 38 shields, all collector cards bought, all quest and creature cards, Master rank, and gold in Moody's 5 challenges and the 3 tasks. The video shows the completed creature cards screen.",
+                "note": "Accio's timer stops at the cutscene after the statue: everything must be collected before. speedrun.com also allows ending on the Mastery screen, at the last collectible picked up after Voldemort."
+              },
+              "es": {
+                "rule": "Los 38 escudos, todos los cromos de colección comprados, todos los cromos de misión y de criatura, el rango Maestro, y el oro en los 5 desafíos de Moody y las 3 pruebas. El vídeo muestra la pantalla de cromos de criatura completa.",
+                "note": "El cronómetro de Accio se detiene en la cinemática tras la estatua: todo debe recogerse antes. speedrun.com también permite terminar en la pantalla de maestría, al último objeto recogido tras Voldemort."
+              }
+            }
+          },
+          {
+            "id": "All Shields",
+            "name": "Tous les boucliers",
+            "rule": "Finir le jeu avec les 38 boucliers des Trois Sorciers.",
+            "i18n": {
+              "en": {
+                "name": "All Shields",
+                "rule": "Finish the game with all 38 Triwizard shields."
+              },
+              "es": {
+                "name": "Todos los escudos",
+                "rule": "Terminar el juego con los 38 escudos de los Tres Magos."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "When the new game starts: the game starts with no save, it is given an empty folder for the run.",
+            "end": "On the first frame of the cutscene after the statue, in the last level."
+          },
+          "es": {
+            "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
+            "end": "En el primer fotograma de la cinemática tras la estatua, en el último nivel."
+          }
+        }
+      },
       "fix_settings": [
         "arriere_plan",
         "limite_fps",
@@ -1851,6 +2289,7 @@
         "panneau_perfs",
         "surechantillonnage",
         "lissage",
+        "smaa",
         "anticrenelage",
         "anticrenelage_transparence",
         "filtrage",
@@ -1864,6 +2303,7 @@
         "mode_fenetre",
         "format_image",
         "champ_vision",
+        "ecran_jeu",
         "ecran_principal",
         "premier_plan",
         "synchro_verticale",
@@ -1876,7 +2316,22 @@
         "degats_recus",
         "degats_infliges",
         "sorts_par_creature",
-        "jauge_creature"
+        "jauge_creature",
+        "force_occlusion",
+        "intensite_halo",
+        "force_rayons",
+        "tons_moyens",
+        "temperature",
+        "portee_occlusion",
+        "seuil_halo",
+        "longueur_rayons",
+        "noirs_releves",
+        "exposition",
+        "teinte",
+        "virage",
+        "retenue_jaune",
+        "petits_objets_lointains",
+        "horizon"
       ],
       "dll_overrides": [
         "d3d9",
@@ -1892,9 +2347,81 @@
         "slots": "hp4"
       },
       "cover_image": "hp4_cover.jpg",
-      "latest_version": "1.6",
-      "recommended_version": "1.6",
+      "latest_version": "1.9",
+      "recommended_version": "1.9",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-11-21",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.9/hp4.7z",
+          "size_mb": 2598,
+          "changes": [
+            "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
+            "Résolution de rendu sans limite en 4K"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "New SMAA smoothing: cleaner edges on thin lines (Graphics tab, Maximum preset)",
+                "Render resolution no longer capped at 4K"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Nuevo suavizado SMAA: bordes más limpios en las líneas finas (pestaña Imagen, preajuste Máxima)",
+                "Resolución de renderizado sin límite en 4K"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.8",
+          "date": "2026-11-20",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.8/hp4.7z",
+          "size_mb": 2598,
+          "changes": [
+            "Écran à 150 % ou plus dans Windows : le jeu n'est plus dessiné en basse résolution",
+            "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu par le personnage choisi est fatal"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Screen at 150% or more in Windows: the game is no longer drawn at a low resolution",
+                "Unforgivable and Avada Kedavra (launcher 1.4.1): one life, and the first hit taken by the character you chose is fatal"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Pantalla al 150 % o más en Windows: el juego ya no se dibuja a baja resolución",
+                "Imperdonable y Avada Kedavra (launcher 1.4.1): una sola vida, y el primer golpe que recibe el personaje elegido es mortal"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.7",
+          "date": "2026-11-19",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.7/hp4.7z",
+          "size_mb": 2598,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts, résistance des créatures",
+            "Mode « une seule vie » (launcher 1.4)"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage, creature toughness",
+                "“One life” mode (launcher 1.4)"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño, resistencia de las criaturas",
+                "Modo «una sola vida» (launcher 1.4)"
+              ]
+            }
+          }
+        },
         {
           "version": "1.6",
           "date": "2026-11-15",
@@ -2141,6 +2668,52 @@
           "set": 0
         }
       },
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "real",
+        "speedrun": "hp5",
+        "start": "Quand la nouvelle partie commence : le jeu part sans sauvegarde, un dossier vide lui est donné le temps de la course.",
+        "end": "Au début de la cinématique d'après la victoire sur Voldemort.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Tout ce que compte le 100 % du menu : points de découverte, mini-jeux gagnés, mots de passe, fantômes et créatures, quêtes des professeurs et meilleures notes, objets cachés, Poudlard rangé, puis le jeu fini.",
+            "note": "speedrun.com arrête ce temps quand le menu montre 100 % ; le chrono d'Accio, à la cinématique d'après Voldemort.",
+            "i18n": {
+              "en": {
+                "rule": "Everything the menu's 100% counts: discovery points, minigames won, passwords, ghosts and creatures, teacher quests and top grades, hidden items, Hogwarts tidied up, then the game beaten.",
+                "note": "speedrun.com stops this time when the menu shows 100%; Accio's timer, at the cutscene after Voldemort."
+              },
+              "es": {
+                "rule": "Todo lo que cuenta el 100 % del menú: puntos de descubrimiento, minijuegos ganados, contraseñas, fantasmas y criaturas, misiones de los profesores y mejores notas, objetos ocultos, Hogwarts ordenado, y luego el juego terminado.",
+                "note": "speedrun.com detiene este tiempo cuando el menú muestra el 100 %; el cronómetro de Accio, en la cinemática tras Voldemort."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "When the new game starts: the game starts with no save, it is given an empty folder for the run.",
+            "end": "At the start of the cutscene after defeating Voldemort."
+          },
+          "es": {
+            "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
+            "end": "Al empezar la cinemática tras vencer a Voldemort."
+          }
+        }
+      },
       "fix_settings": [
         "arriere_plan",
         "limite_fps",
@@ -2148,6 +2721,7 @@
         "compteur_fps",
         "panneau_perfs",
         "lissage",
+        "smaa",
         "filtrage",
         "occlusion",
         "halo",
@@ -2160,6 +2734,7 @@
         "mode_fenetre",
         "format_image",
         "champ_vision",
+        "ecran_jeu",
         "ecran_principal",
         "premier_plan",
         "synchro_verticale",
@@ -2175,16 +2750,117 @@
         "son_arriere_plan",
         "camera_fluide",
         "vie_joueur",
-        "invincible"
+        "invincible",
+        "force_occlusion",
+        "intensite_halo",
+        "force_rayons",
+        "tons_moyens",
+        "temperature",
+        "portee_occlusion",
+        "seuil_halo",
+        "longueur_rayons",
+        "noirs_releves",
+        "exposition",
+        "teinte",
+        "virage",
+        "retenue_jaune",
+        "retenue_vert",
+        "vert_relief",
+        "ombres_fines",
+        "halo_fin"
       ],
       "dll_overrides": [
         "d3d9",
         "xinput1_3"
       ],
       "cover_image": "hp5_cover.jpg",
-      "latest_version": "1.7",
-      "recommended_version": "1.7",
+      "latest_version": "1.10",
+      "recommended_version": "1.10",
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-11-21",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.10/hp5.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.10/hp5.7z.002"
+          ],
+          "size_mb": 5909,
+          "changes": [
+            "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
+            "Résolution de rendu sans limite en 4K",
+            "Caméra fluide : Nick Quasi-Sans-Tête ne devrait plus bloquer le jeu quand il vient parler à Harry"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "New SMAA smoothing: cleaner edges on thin lines (Graphics tab, Maximum preset)",
+                "Render resolution no longer capped at 4K",
+                "Smooth camera: Nearly Headless Nick should no longer freeze the game when he comes to talk to Harry"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Nuevo suavizado SMAA: bordes más limpios en las líneas finas (pestaña Imagen, preajuste Máxima)",
+                "Resolución de renderizado sin límite en 4K",
+                "Cámara fluida: Nick Casi Decapitado ya no debería bloquear el juego cuando viene a hablar con Harry"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.9",
+          "date": "2026-11-20",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.9/hp5.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.9/hp5.7z.002"
+          ],
+          "size_mb": 5909,
+          "changes": [
+            "Caméra fluide : les gestes des sorts et le bras de Harry gardent leur rythme d'origine"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Smooth camera: spell gestures and Harry's arm keep their original pace"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Cámara fluida: los gestos de los hechizos y el brazo de Harry conservan su ritmo original"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.8",
+          "date": "2026-11-19",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.8/hp5.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.8/hp5.7z.002"
+          ],
+          "size_mb": 5909,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts, vie de Harry, Harry invincible",
+            "Caméra fluide : les gestes des sorts gardent leur rythme d'origine"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage, Harry's health, invincible Harry",
+                "Smooth camera: spell gestures keep their original pace"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño, vida de Harry, Harry invencible",
+                "Cámara fluida: los gestos de los hechizos conservan su ritmo original"
+              ]
+            }
+          }
+        },
         {
           "version": "1.7",
           "date": "2026-11-15",
@@ -2510,6 +3186,67 @@
           "set": 0
         }
       },
+      "race": {
+        "fix_min": "2.5.0",
+        "timing": "real",
+        "speedrun": "hp6",
+        "start": "Quand la nouvelle partie commence : le jeu part sans sauvegarde, un dossier vide lui est donné le temps de la course.",
+        "end": "Au début du film d'après la victoire sur Bellatrix.",
+        "categories": [
+          {
+            "id": "Any%",
+            "rule": "Finir le jeu le plus vite possible.",
+            "i18n": {
+              "en": {
+                "rule": "Finish the game as fast as possible."
+              },
+              "es": {
+                "rule": "Terminar el juego lo más rápido posible."
+              }
+            }
+          },
+          {
+            "id": "100%",
+            "rule": "Les 150 blasons, et tous les badges d'argent et d'or au Quidditch, en duel et en potions.",
+            "note": "Le chrono d'Accio s'arrête au film d'après Bellatrix : tout doit être ramassé avant. speedrun.com permet aussi de finir sur le dernier blason ou badge.",
+            "i18n": {
+              "en": {
+                "rule": "All 150 crests, and all silver and gold badges in Quidditch, duelling and potion making.",
+                "note": "Accio's timer stops at the cutscene after Bellatrix: everything must be collected before. speedrun.com also allows ending on the last crest or badge."
+              },
+              "es": {
+                "rule": "Los 150 blasones, y todas las insignias de plata y oro en Quidditch, duelos y pociones.",
+                "note": "El cronómetro de Accio se detiene en la cinemática tras Bellatrix: todo debe recogerse antes. speedrun.com también permite terminar en el último blasón o insignia."
+              }
+            }
+          },
+          {
+            "id": "All Crests",
+            "name": "Tous les blasons",
+            "rule": "Finir le jeu avec les 150 blasons.",
+            "i18n": {
+              "en": {
+                "name": "All Crests",
+                "rule": "Finish the game with all 150 crests."
+              },
+              "es": {
+                "name": "Todos los blasones",
+                "rule": "Terminar el juego con los 150 blasones."
+              }
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "start": "When the new game starts: the game starts with no save, it is given an empty folder for the run.",
+            "end": "At the start of the cutscene after defeating Bellatrix."
+          },
+          "es": {
+            "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
+            "end": "Al empezar la cinemática tras vencer a Bellatrix."
+          }
+        }
+      },
       "fix_settings": [
         "arriere_plan",
         "limite_fps",
@@ -2519,6 +3256,7 @@
         "panneau_perfs",
         "surechantillonnage",
         "lissage",
+        "smaa",
         "anticrenelage",
         "anticrenelage_transparence",
         "filtrage",
@@ -2533,6 +3271,7 @@
         "mode_fenetre",
         "format_image",
         "champ_vision",
+        "ecran_jeu",
         "ecran_principal",
         "premier_plan",
         "synchro_verticale",
@@ -2554,16 +3293,116 @@
         "son_arriere_plan",
         "ciel",
         "ciel_heure",
-        "ciel_couleur"
+        "ciel_couleur",
+        "force_occlusion",
+        "intensite_halo",
+        "force_rayons",
+        "tons_moyens",
+        "temperature",
+        "portee_occlusion",
+        "seuil_halo",
+        "longueur_rayons",
+        "noirs_releves",
+        "exposition",
+        "teinte",
+        "virage",
+        "retenue_jaune",
+        "retenue_vert",
+        "ombres_fines",
+        "halo_fin",
+        "fov_course",
+        "ombres_douces",
+        "particules_lointaines"
       ],
       "dll_overrides": [
         "d3d9",
         "xinput1_3"
       ],
       "cover_image": "hp6_cover.jpg",
-      "latest_version": "1.4",
-      "recommended_version": "1.4",
+      "latest_version": "1.7",
+      "recommended_version": "1.7",
       "versions": [
+        {
+          "version": "1.7",
+          "date": "2026-11-21",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.7/hp6.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.7/hp6.7z.002"
+          ],
+          "size_mb": 4417,
+          "changes": [
+            "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
+            "Résolution de rendu sans limite en 4K"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "New SMAA smoothing: cleaner edges on thin lines (Graphics tab, Maximum preset)",
+                "Render resolution no longer capped at 4K"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Nuevo suavizado SMAA: bordes más limpios en las líneas finas (pestaña Imagen, preajuste Máxima)",
+                "Resolución de renderizado sin límite en 4K"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.6",
+          "date": "2026-11-20",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.6/hp6.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.6/hp6.7z.002"
+          ],
+          "size_mb": 4417,
+          "changes": [
+            "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Unforgivable and Avada Kedavra (launcher 1.4.1): one life, and the first hit you take is fatal"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Imperdonable y Avada Kedavra (launcher 1.4.1): una sola vida, y el primer golpe recibido es mortal"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.5",
+          "date": "2026-11-19",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.5/hp6.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.5/hp6.7z.002"
+          ],
+          "size_mb": 4417,
+          "changes": [
+            "Difficulté réglable (launcher 1.4) : dégâts, réaction des ennemis",
+            "Mode « une seule vie » (launcher 1.4)"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Adjustable difficulty (launcher 1.4): damage, enemy reactions",
+                "“One life” mode (launcher 1.4)"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Dificultad ajustable (launcher 1.4): daño, reacción de los enemigos",
+                "Modo «una sola vida» (launcher 1.4)"
+              ]
+            }
+          }
+        },
         {
           "version": "1.4",
           "date": "2026-11-15",
@@ -2788,6 +3627,7 @@
         "compteur_fps",
         "panneau_perfs",
         "mode_fenetre",
+        "ecran_jeu",
         "ecran_principal",
         "premier_plan",
         "manette_playstation",
@@ -3062,6 +3902,7 @@
         "compteur_fps",
         "panneau_perfs",
         "mode_fenetre",
+        "ecran_jeu",
         "ecran_principal",
         "premier_plan",
         "manette_playstation",

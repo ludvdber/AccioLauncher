@@ -38,7 +38,6 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
     QGraphicsOpacityEffect,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QRadioButton,
@@ -47,7 +46,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.core import reglages_correctif, reglages_graphiques, resolution_jeu
+from src.core import (preference_gpu, qualite_rendu, reglages_correctif, reglages_graphiques, resolution_jeu,
+                      texte_ue1)
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager
 from src.core.i18n import tr
@@ -56,7 +56,6 @@ from src.ui.composants import (
     transparent,
     colonne_centree,
     MARGES_PAGE,
-    ENCRE_DOUCE,
     Carte,
     bouton_retour,
     feuille_de_style,
@@ -66,19 +65,19 @@ from src.ui.composants import (
 from src.ui.bandeau_jeu import badge_dans_la_pastille, bandeau_du_jeu, pastille_rubrique
 from src.ui.editeur_touches import EditeurTouches
 from src.ui.entree_focus import entree_suit_le_focus
-from src.ui.icon_button import pixmap_icone
-from src.ui.page_image import LARGEUR_LISTE, PageAvecFiche, PageImage, _LigneImage
-from src.ui.theme import accent_qcolor, themed
+from src.core.reglages_image import Magasin, MagasinCorrectif
+from src.core.reglages_table import Reglage
+from src.ui.page_image import LARGEUR_LISTE, LigneLibre, PageAvecFiche, PageImage, _LigneImage
+from src.ui.theme import themed
 from src.ui.theme import current as theme_courant
 from src.ui.toggle_switch import ToggleSwitch
-from src.ui.utils import zone_defilable
 from src.ui.reglages_widgets import (  # réexportés
     _STYLE,
-    _CarteEffets,
     _Disposition,
-    _Points,
     _texte_beta,
 )
+from src.ui import filtres_globaux
+from src.ui.difficulte_panneau import pastille_beta
 from src.ui.reglages_rubriques import (  # noqa: F401  (réexportés)
     log,
     _ONGLETS,
@@ -90,14 +89,14 @@ from src.ui.reglages_rubriques import (  # noqa: F401  (réexportés)
     RubriquesDuJeu,
 )
 
-# Le rail : le jeu, ses rubriques, ses fichiers. 270 : à 260, quand le rail défile (fenêtre de
-# 660 à 700 px de haut), sa barre de 10 px coupait « RÉGLAGES DU / JEU » (audit UI f65).
+# Les rubriques du correctif que montre la page Image (la fluidité comprise, audit UI reg21).
+_ONGLETS_IMAGE = ("affichage", "image", "perfs")
+
 # Taille d'ouverture, celle de la maquette, quand la page s'ouvre seule (sans fenêtre pour
 # l'accueillir) ; le plancher est celui de toutes les pages (`TAILLE_MINIMALE_PAGE`).
 _TAILLE_VOULUE = QSize(1320, 860)
-# Une hauteur commune aux en-têtes de cartes voisines : la légende de « Chaque
-# effet » (œil et points de 18 px) décalait sa carte de 3 px par rapport à la
-# colonne de gauche.
+# La hauteur des surtitres de section (18 px, celle de l'ancienne légende des effets, retirée avec sa
+# carte) : les pages gardent la même ligne de départ qu'avant.
 _HAUTEUR_ENTETE = 18
 
 class GameSettingsDialog(RubriquesDuJeu, QDialog):
@@ -130,13 +129,11 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         # () -> str : le nom du jeu qui tourne, vide sinon (`choix_sauvegarde` n'écrit pas sous un jeu ouvert).
         self._partie_en_cours = partie_en_cours
         self._bascule_manette = None
-        # La liste des résolutions (HP1, HP2) ; None pour les autres jeux.
-        self._choix_resolution: QComboBox | None = None
         self._groupe = QButtonGroup(self)
         self._boutons: dict[str, QRadioButton] = {}
         # Réglages du correctif que le catalogue déclare confirmés pour ce jeu,
         # et son ini (à côté de l'exécutable, là où le correctif le lit).
-        declares = reglages_correctif.reglages_du_jeu(game.fix_settings)
+        declares = reglages_correctif.reglages_du_jeu(game.fix_settings, game.id)
         self._ini: Path | None = (reglages_correctif.ini_du_correctif(
             manager.config.install_path / Path(game.executable).parent) if declares else None)
         self._reglages = reglages_correctif.portes_par(self._ini, declares)
@@ -145,7 +142,17 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         # 2026-10-28 (déclarer `son_arriere_plan` masquait toute la page Image).
         conf = reglages_graphiques.chemin(manager.config.install_path / Path(game.executable).parent)
         self._conf_graph: Path | None = conf if reglages_graphiques.disponible(conf) else None
-        self._controles_graph: dict[str, QWidget] = {}
+        # Les réglages d'image qui ne vivent pas dans l'ini du correctif (rendu D3D11 de HP1/HP2,
+        # réglages graphiques de HP3), avec leur magasin : « Revenir à l'installation » les remet aussi.
+        # Posés dès l'ouverture : la page Image se bâtit à la demande, le bouton du pied non.
+        self._magasins_image: list[tuple[qualite_rendu.MagasinRendu | reglages_graphiques.MagasinGraphique,
+                                         tuple[Reglage, ...]]] = []
+        if qualite_rendu.gere(game):
+            self._magasins_image.append((qualite_rendu.MagasinRendu(game, manager.config, manager.config.save),
+                                         tuple(qualite_rendu.REGLAGES.values())))
+        elif self._conf_graph is not None:
+            self._magasins_image.append((reglages_graphiques.MagasinGraphique(self._conf_graph),
+                                         tuple(reglages_graphiques.REGLAGES.values())))
         self._erreur: QLabel | None = None
         self._compte_captures: QLabel | None = None
         # Le contrôle de chaque réglage du correctif, par identifiant : la remise
@@ -169,7 +176,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
 
         self.setWindowTitle(tr("Réglages de {}").format(game.name))
         self.setStyleSheet(themed(_STYLE) + feuille_de_style())
-        self._build_ui()
+        self._build_ui(onglet)
         self.ouvrir_onglet(onglet)   # la page Difficulté ouvre « jeu » ; "" : la première
         self._taille_de_depart()
 
@@ -187,7 +194,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
 
     # ── Construction ──
 
-    def _build_ui(self) -> None:
+    def _build_ui(self, onglet: str) -> None:
         # Maquette B « L'En-tête » (Ludo, 2026-11-13) : le bandeau du jeu en haut, ses rubriques en
         # pastilles, la page sur toute la largeur. Le rail de gauche (270 px) n'existe plus.
         racine = QVBoxLayout(self)
@@ -207,43 +214,25 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         self._defile = QStackedWidget()
         transparent(self._defile)
         droite.addWidget(self._defile, stretch=1)
-        self._contenus: list[QWidget] = []
         self._beta: dict[str, QWidget] = {}
-        pages = []
-        for ident, libelle, icone in _ONGLETS:
-            contenu = QWidget()
-            transparent(contenu)
-            page = QVBoxLayout(contenu)
-            # Le nom de la rubrique est dans sa pastille, cochée : la page n'a plus de grand titre.
-            page.setContentsMargins(MARGES_PAGE[0], 24, MARGES_PAGE[2], MARGES_PAGE[3])
-            page.setSpacing(0)
-            corps = QVBoxLayout()
-            corps.setContentsMargins(0, 0, 0, 0)
-            corps.setSpacing(0)
-            page.addLayout(corps)
-            self._lignes_de_page = []
-            if not self._remplir(ident, corps):
-                contenu.deleteLater()
-                continue
-            if ident == "difficulte" and self._panneau is not None:
-                self._beta[ident] = self._panneau.pastille_beta
-            self._contenus.append(contenu)
-            if ident == "image" and self._page_img is not None:
-                # La page Image défile en dedans : ses onglets, sa recherche et sa fiche restent en place.
-                corps.setStretch(0, 1)
-                page.setStretch(page.count() - 1, 1)
-                self._defile.addWidget(contenu)
+        # Seule la rubrique ouverte se bâtit ici ; chaque autre a sa place dans la pile, bâtie au premier
+        # clic sur sa pastille (`_montrer_rubrique`). Les rubriques cachées faisaient plus de la moitié
+        # de l'ouverture (banc du 2026-11-19). Qu'une rubrique existe se sait sans la bâtir (`_a_une_page`).
+        pages = [o for o in _ONGLETS if self._a_une_page(o[0])]
+        ouverte = next((i for i, _l, _p in pages if i == onglet), pages[0][0] if pages else "")
+        self._a_batir: set[str] = set()
+        for ident, _libelle, _icone in pages:
+            if ident == ouverte:
+                self._batir_page(ident, self._defile.addWidget)
             else:
-                page.addStretch()
-                if ident != "difficulte":
-                    # Une colonne de lignes : à 1 920 px, le nom partait à 1 500 px de son
-                    # contrôle (audit UI reg11). La Difficulté garde sa largeur, pour le cadran.
-                    contenu.setMaximumWidth(LARGEUR_LISTE + MARGES_PAGE[0] + MARGES_PAGE[2])
-                # La fiche à droite, comme la page Image (audit UI reg20) ; une page sans ligne
-                # de réglage (Langue, Fichiers) n'en a pas.
-                self._defile.addWidget(PageAvecFiche(contenu, self._lignes_de_page)
-                                       if self._lignes_de_page else zone_defilable(contenu))
-            pages.append((ident, libelle, icone))
+                attente = QWidget()
+                transparent(attente)
+                self._defile.addWidget(attente)
+                self._a_batir.add(ident)
+            if ident == "difficulte":
+                self._beta[ident] = pastille_beta()
+        if self._forme_image() == "page":
+            self._bouton_origine()
 
         # Le bandeau sur toute la largeur, au-dessus de la colonne centrée (audit plein écran).
         racine.insertWidget(0, self._bandeau(pages))
@@ -256,8 +245,83 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         self._erreur.hide()
         droite.addWidget(self._erreur)
         droite.addWidget(self._pied())
-        if self._onglets:
-            next(iter(self._onglets.values())).setChecked(True)
+        if ouverte:
+            self._onglets[ouverte].setChecked(True)
+
+    def _batir_page(self, ident: str, poser: Callable[[QWidget], object]) -> None:
+        """La page d'une rubrique, que `poser` met à sa place dans la pile.
+
+        Du haut vers le bas (règle 143) : la page est posée VIDE, puis remplie. Remplie d'abord, sa feuille
+        de style repassait sur chaque ligne à chaque étage (zone qui défile, fiche, pile) : la Difficulté de
+        HP5 prenait 350 ms à sa première ouverture, la page Image de HP6 en perdait 35 à son rattachement
+        (banc du 2026-11-19)."""
+        contenu = QWidget()
+        transparent(contenu)
+        page = QVBoxLayout(contenu)
+        # Le nom de la rubrique est dans sa pastille, cochée : la page n'a plus de grand titre.
+        page.setContentsMargins(MARGES_PAGE[0], 24, MARGES_PAGE[2], MARGES_PAGE[3])
+        page.setSpacing(0)
+        corps = QVBoxLayout()
+        corps.setContentsMargins(0, 0, 0, 0)
+        corps.setSpacing(0)
+        page.addLayout(corps)
+        self._lignes_de_page = []
+        if ident == "image" and self._forme_image() == "page":
+            # La page Image défile en dedans : ses onglets, sa recherche et sa fiche restent en place.
+            page.setStretch(page.count() - 1, 1)
+            poser(contenu)
+            self._remplir_annoncee(ident, corps)
+            corps.setStretch(0, 1)
+            return
+        page.addStretch()
+        if ident != "difficulte":
+            # Une colonne de lignes : à 1 920 px, le nom partait à 1 500 px de son
+            # contrôle (audit UI reg11). La Difficulté garde sa largeur, pour le cadran.
+            contenu.setMaximumWidth(LARGEUR_LISTE + MARGES_PAGE[0] + MARGES_PAGE[2])
+        # La fiche à droite, comme la page Image (audit UI reg20) ; une page sans ligne de réglage
+        # (Langue, Fichiers) la garde cachée.
+        enveloppe = PageAvecFiche(contenu)
+        poser(enveloppe)
+        self._remplir_annoncee(ident, corps)
+        enveloppe.suivre(self._lignes_de_page)
+
+    def _remplir_annoncee(self, ident: str, corps: QVBoxLayout) -> None:
+        if not self._remplir(ident, corps):
+            # `_a_une_page` l'a annoncée : leurs conditions ont divergé (`test_reglages_a_la_demande`).
+            log.error("Réglages : la rubrique %s annoncée n'a rien à montrer", ident)
+
+    def _montrer_rubrique(self, ident: str, rang: int) -> None:
+        """La rubrique `ident`, bâtie à sa première ouverture à la place qui l'attendait."""
+        if ident in self._a_batir:
+            self._a_batir.discard(ident)
+            attente = self._defile.widget(rang)
+            # Comme la fenêtre entière à son ouverture (`filtres_globaux.batie`) : sans les filtres globaux,
+            # qui voyaient chaque événement de la construction pour rien (17 ms de la Difficulté de HP5).
+            # La page ne se montre qu'après, filtres reposés.
+            with filtres_globaux.suspendus():
+                self._batir_page(ident, lambda page: self._defile.insertWidget(rang, page))
+                self._defile.removeWidget(attente)
+            attente.deleteLater()
+        self._defile.setCurrentIndex(rang)
+
+    def _a_une_page(self, ident: str) -> bool:
+        """La rubrique a-t-elle quelque chose à montrer ? Sans la bâtir : chaque page s'appuie sur la même
+        réponse (`_forme_image`, `_quoi_demarrage`, `_quoi_captures`, `_etat_manette`, `_difficulte_proposee`)."""
+        if ident == "image":
+            return bool(self._forme_image())
+        if ident == "langue":
+            # La langue n'a sa rubrique que si elle se RÈGLE : jeu qui en déclare,
+            # et registre atteignable pour ceux qui la lisent là.
+            return self.manager.game_language(self.game) is not None
+        if ident == "jeu":
+            etat, reprend, demarrage = self._quoi_demarrage
+            n, touche = self._quoi_captures
+            return (etat is not None or reprend or bool(demarrage) or self._etat_manette is not None
+                    or any(r.onglet in ("jeu", "commandes", "manette") for r in self._reglages)
+                    or bool(touche or n or self.game.captures))
+        if ident == "difficulte":
+            return self._difficulte_proposee()
+        return bool(self._actions)
 
     def _bandeau(self, pages) -> QWidget:
         """Le bandeau du jeu : retour, nom, rubriques en pastilles (celles du Carnet et des Collections)."""
@@ -272,7 +336,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         self._onglets: dict[str, QPushButton] = {}
         for rang, (ident, libelle, icone) in enumerate(pages):
             btn = pastille_rubrique(tr(libelle), icone)
-            btn.toggled.connect(lambda oui, r=rang: oui and self._defile.setCurrentIndex(r))
+            btn.toggled.connect(lambda oui, i=ident, r=rang: oui and self._montrer_rubrique(i, r))
             btn.toggled.connect(lambda oui, i=ident: oui and self._noter_pied(i))
             self._groupe_onglets.addButton(btn)
             self._onglets[ident] = btn
@@ -301,9 +365,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         if onglet == "image":
             return self._page_image_et_fluidite(corps)
         if onglet == "langue":
-            # La langue n'a sa rubrique que si elle se RÈGLE : jeu qui en déclare,
-            # et registre atteignable pour ceux qui la lisent là.
-            if self.manager.game_language(self.game) is None:
+            if not self._a_une_page("langue"):
                 return False
             self._section_langue(corps)
             return True
@@ -319,22 +381,34 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         return self._page_fichiers(corps)
 
     def _page_image_et_fluidite(self, corps: QVBoxLayout) -> bool:
-        """L'image, puis la fluidité, qui avait sa page de quatre lignes (audit UI reg21). La page
-        Image du correctif la range dans sa catégorie « Fluidité » ; les autres la posent dessous."""
-        if self._section_graphiques(corps, "image"):
-            self._section_graphiques(corps, "perfs", titre=tr("Fluidité"))
-            return True
-        # HP1/HP2 : la résolution est au launcher, leurs réglages du correctif ne la retirent pas.
-        # HP4 à HP6 l'ont aussi, mais dans la page Image de leur correctif (rubrique « Écran »).
-        resolution = self.game.resolution
-        if not self._reglages or (resolution is not None and not resolution_jeu.du_correctif(resolution)):
+        """L'image, la fluidité comprise (audit UI reg21), dans la page Image (`page_image`).
+
+        HP1 et HP2 (rendu D3D11, résolution du launcher) et HP3 (réglages graphiques) l'ont même sans
+        le nouveau correctif : leurs réglages d'image n'en dépendent pas, ceux du correctif s'y
+        ajoutent quand il est là."""
+        forme = self._forme_image()
+        if forme == "affichage":
             self._section_affichage(corps)
-            self._section_correctif(corps, "perfs", titre=tr("Fluidité"))
             return True
-        if not self._correctif_actif():
+        if forme == "notes":
             # Jeu absent ou ancien correctif : une seule note pour toute la page.
-            return any(self._section_correctif(corps, o) for o in ("affichage", "image", "perfs"))
-        return self._page_image(corps)
+            return any(self._section_correctif(corps, o) for o in _ONGLETS_IMAGE)
+        return forme == "page" and self._page_image(corps)
+
+    def _forme_image(self) -> str:
+        """Ce que montre la rubrique Image : "page" (`page_image`), "affichage" (verrouillée), "notes" (jeu
+        absent ou ancien correctif), "" (pas de rubrique)."""
+        resolution = self.game.resolution
+        du_launcher = resolution is not None and not resolution_jeu.du_correctif(resolution)
+        if qualite_rendu.gere(self.game) or self._conf_graph is not None or du_launcher:
+            return "page"
+        if not self._reglages:
+            return "affichage"
+        portes = any(r.onglet in _ONGLETS_IMAGE for r in self._reglages)
+        if not self._correctif_actif():
+            return "notes" if portes else ""
+        # Les lignes libres d'« Écran » n'existent qu'avec un magasin ou une résolution (`_lignes_libres`).
+        return "page" if portes or resolution is not None else ""
 
     def _section_commandes(self, corps: QVBoxLayout) -> bool:
         """Manette ou touches, dans la page Jeu (audit UI reg21 : la page Commandes avait deux lignes)."""
@@ -355,58 +429,49 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         pas ») ; chaque effet reste réglable, et désormais VISIBLE à côté : on
         voit ce que change un préréglage au moment où on le choisit.
         """
-        reglages = tuple(r for r in self._reglages if r.onglet in ("affichage", "image", "perfs"))
-        if self._ini is None or (not reglages and self.game.resolution is None):
+        config = self.manager.config
+        magasins: list[tuple[Magasin, tuple[Reglage, ...]]] = []
+        if self._ini is not None and self._correctif_actif():
+            portes = tuple(r for r in self._reglages if r.onglet in _ONGLETS_IMAGE)
+            if portes:
+                magasins.append((MagasinCorrectif(self._ini), portes))
+        prereglages = None
+        if qualite_rendu.gere(self.game):
+            prereglages = qualite_rendu.PREREGLAGES
+        elif self._conf_graph is not None:
+            prereglages = reglages_graphiques.PREREGLAGES
+        magasins += self._magasins_image
+        libres = self._lignes_libres()
+        if not magasins and self.game.resolution is None and not libres:
             return False
-        self._page_img = PageImage(self.game, self.manager.config, self._ini, reglages,
-                                   self._montrer_erreur, self._apres_ecriture)
+        note = (tr("Réglez la résolution ici, pas dans le menu du jeu : ses options vidéo peuvent "
+                   "l'empêcher de redémarrer.")
+                if self.game.display_locked and self.game.resolution is not None else "")
+        self._page_img = PageImage(self.game, config, magasins, self._erreur_image, self._apres_ecriture,
+                                   prereglages=prereglages, libres=libres, note_ecran=note,
+                                   parent=corps.parentWidget())
         corps.addWidget(self._page_img, stretch=1)
-        self._bouton_origine()
         return True
+
+    def _lignes_libres(self) -> tuple[LigneLibre, ...]:
+        """Ce que le launcher règle lui-même dans « Écran » : la taille du texte de HP1/HP2 et, sur un PC
+        à deux cartes graphiques, la plus puissante pour le jeu (les huit jeux, décision de Ludo du
+        2026-11-19 ; seulement HP1/HP2 avant)."""
+        libres = []
+        if texte_ue1.gere(self.game.id) and self.game.resolution is not None:
+            libres.append(LigneLibre("taille_texte", tr("Taille du texte"), self._aide_texte(),
+                                     self._controle_texte()))
+        if preference_gpu.proposee():
+            libres.append(LigneLibre("carte_puissante", tr("Lancer sur la carte graphique la plus puissante"),
+                                     self._aide_carte_puissante(), self._controle_carte_puissante()))
+        return tuple(libres)
 
     @staticmethod
     def _surtitre_cale(titre: str) -> QLabel:
-        """Un surtitre de la hauteur de l'en-tête à légende : leurs cartes voisines
-        commencent à la même ligne."""
+        """Un surtitre à la hauteur commune `_HAUTEUR_ENTETE`."""
         entete = surtitre(titre)
         entete.setMinimumHeight(_HAUTEUR_ENTETE)
         return entete
-
-    def _entete_effets(self, titre: str) -> QWidget:
-        """Le surtitre, et la légende des repères au bout de la ligne."""
-        entete = QWidget()
-        transparent(entete)
-        h = QHBoxLayout(entete)
-        h.setContentsMargins(0, 0, 0, 0)
-        h.setSpacing(6)
-        h.addWidget(surtitre(titre))
-        h.addStretch()
-        oeil = QLabel()
-        oeil.setPixmap(pixmap_icone("oeil", 18, accent_qcolor()))   # la maison, pas l'or (f4)
-        transparent(oeil)
-        h.addWidget(oeil)
-        h.addWidget(self._petit(tr("le plus visible")))
-        h.addSpacing(12)
-        for niveau in (1, 2, 3):
-            h.addWidget(_Points(niveau))
-        h.addWidget(self._petit(tr("exigence")))
-        # Le détail des couleurs, au survol de la légende.
-        entete.setToolTip(
-            tr("Exigence pour la carte graphique (GPU), le processeur (CPU) ou la mémoire (RAM) :")
-            + " " + " · ".join((tr("vert faible"), tr("orange moyen"), tr("rouge extrême"))) + ". "
-            + tr("Chaque « ? » explique son réglage."))
-        return entete
-
-    @staticmethod
-    def _petit(contenu: str) -> QLabel:
-        lbl = QLabel(contenu)
-        lbl.setTextFormat(Qt.TextFormat.PlainText)
-        lbl.setFont(police(12))
-        lbl.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
-        return lbl
-
-    def _carte_effets(self) -> _CarteEffets:
-        return _CarteEffets()
 
     def _fiche(self, aide_txt: str, reglage=None) -> str:
         """Ce qu'ouvre le « ? » : la description, puis tout ce qu'on sait du réglage."""
@@ -568,29 +633,53 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         maintenant que les couleurs se règlent). Au pied : il vaut pour toutes
         les pages qui portent un réglage du correctif, d'où la confirmation.
         """
-        if self._ini is None or not self._ini.is_file():
+        if not self._ini_present() and not self._magasins_image:
             return
         btn = self._nouveau_bouton_reset()
-        btn.setEnabled(reglages_correctif.a_une_origine(self._ini))
-        btn.setToolTip(tr("Ceux du jeu tel qu'il a été installé. "
-                          "Rien n'a encore été changé depuis le launcher."))
-        if btn.isEnabled():
-            btn.setToolTip(self._infobulle_origine())
         btn.clicked.connect(self._remettre_origine)
+        self._maj_bouton_origine()
+
+    def _ini_present(self) -> bool:
+        return self._ini is not None and self._ini.is_file()
+
+    def _a_remettre(self) -> bool:
+        """Quelque chose a changé depuis l'installation : l'ini du correctif, le rendu, les réglages graphiques."""
+        ini = self._ini
+        return (ini is not None and self._ini_present() and reglages_correctif.a_une_origine(ini)) \
+            or any(m.a_change() for m, _r in self._magasins_image)
+
+    def _maj_bouton_origine(self) -> None:
+        btn = self._bouton_reset
+        if btn is None:
+            return
+        btn.setEnabled(self._a_remettre())
+        btn.setToolTip(self._infobulle_origine() if btn.isEnabled() else tr(
+            "Ceux du jeu tel qu'il a été installé. Rien n'a encore été changé depuis le launcher."))
+
+    def _onglets_remis(self) -> list[str]:
+        onglets = [r.onglet for r in self._reglages] if self._ini_present() else []
+        return onglets + [r.onglet for _m, portes in self._magasins_image for r in portes]
 
     def _infobulle_origine(self) -> str:
-        return tr("Pages remises comme à l'installation : {}.").format(
-            self._pages_remises(r.onglet for r in self._reglages))
+        return tr("Pages remises comme à l'installation : {}.").format(self._pages_remises(self._onglets_remis()))
 
     def _remettre_origine(self) -> None:
-        if not self._confirmer_origine(self._pages_remises(r.onglet for r in self._reglages)):
+        if not self._confirmer_origine(self._pages_remises(self._onglets_remis())):
             return
         try:
-            reglages_correctif.remettre_origine(self._ini, self._reglages)
+            if self._ini is not None and self._ini_present() and self._reglages:
+                reglages_correctif.remettre_origine(self._ini, self._reglages)
         except OSError:
             log.warning("Correctif : remise à l'origine impossible", exc_info=True)
             self._montrer_erreur()
             return
+        for magasin, portes in self._magasins_image:
+            try:
+                magasin.remettre()
+            except OSError:
+                log.warning("Image : remise à l'origine impossible", exc_info=True)
+                self._erreur_image(portes[0])
+                return
         for reglage in self._reglages:
             widget = self._controles.get(reglage.ident)
             if widget is not None:
@@ -601,6 +690,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
             self._editeur.rafraichir()
         self._maj_preregle()
         self._maj_dependances()
+        self._maj_bouton_origine()
         self._erreur.hide()
         self._annoncer_remise()
 
@@ -619,6 +709,15 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         else:
             widget.setChecked(bool(etat.valeur))
         widget.blockSignals(False)
+
+    def _erreur_image(self, reglage: Reglage) -> None:
+        """Un réglage de la page Image non écrit : le message nomme le fichier où il vit."""
+        if reglage.ident in reglages_graphiques.REGLAGES:
+            self._montrer_erreur(tr(
+                "Réglage non enregistré : le fichier des réglages graphiques du jeu "
+                "n'a pas pu être modifié (jeu en cours, ou fichier en lecture seule)."))
+        else:
+            self._montrer_erreur()
 
     def _montrer_erreur(self, texte: str = "") -> None:
         # Le nom du VRAI fichier : HP1 à HP3 n'ont pas de d3d9.ini (winmm.ini,
@@ -713,7 +812,5 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
     def _apres_ecriture(self) -> None:
         """Ce que change toute écriture réussie : le bouton de remise à l'origine
         (la première retouche vient de garder l'ini d'origine), et l'erreur passée."""
-        if self._bouton_reset is not None and self._conf_graph is None and not self._bouton_reset.isEnabled():
-            self._bouton_reset.setEnabled(reglages_correctif.a_une_origine(self._ini))
-            self._bouton_reset.setToolTip(self._infobulle_origine())
+        self._maj_bouton_origine()
         self._erreur.hide()

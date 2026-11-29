@@ -90,6 +90,8 @@ class ActionPanel(QWidget):
     difficulte_clicked = pyqtSignal()
     # « J'ai déjà le jeu » (1.6) : seulement quand une table d'empreintes décrit l'archive à installer.
     import_copie_clicked = pyqtSignal()
+    # La course (1.5) : seulement là où le correctif installé la connaît (`mode_course.ini`).
+    course_clicked = pyqtSignal()
 
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -510,6 +512,7 @@ class ActionPanel(QWidget):
         self._btn_reglages = btn_reglages
         self._ajouter_medias()
         self._ajouter_difficulte()
+        self._ajouter_course()
 
         if self._manager.has_update(self._game.id):
             installed_ver = self._manager.installed_version(self._game.id) or "?"
@@ -547,6 +550,20 @@ class ActionPanel(QWidget):
         btn.clicked.connect(self.difficulte_clicked)
         self._action_layout.addWidget(btn)
         self._btn_difficulte = btn
+
+    def _ajouter_course(self) -> None:
+        # Sur tout jeu installé qui a une course, même si son correctif est trop ancien pour chronométrer :
+        # la page de la course le dit et propose la mise à jour, plutôt qu'un chrono absent sans raison.
+        from src.core import mode_course
+        if not mode_course.propose(self._game):
+            return
+        btn = _BoutonIcone("chrono")
+        btn.setObjectName("boutonCourse")
+        btn.setToolTip(tr("Course chronométrée"))
+        btn.setAccessibleName(tr("Course chronométrée de {}").format(self._game.name))
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.clicked.connect(self.course_clicked)
+        self._action_layout.addWidget(btn)
 
     def _ajouter_medias(self) -> None:
         from src.ui.mediatheque import a_de_la_musique, a_des_medias

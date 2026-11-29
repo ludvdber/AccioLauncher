@@ -5,6 +5,7 @@ clés alignées sur une colonne, CRLF, `ForceVerticalSync` dans `[Glide]` ET
 `[DirectX]`, `RTTexturesForceScaleAndMSAA` dans `[DirectXExt]`.
 """
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +14,7 @@ from PyQt6.QtCore import Qt
 
 from src.core import reglages_graphiques as rg
 from src.core.game_data import GameData
+from tests.rubriques import toutes
 
 CONF = (
     "[General]\r\n"
@@ -38,6 +40,26 @@ CONF = (
     "SmoothedDepthSampling               = true\r\n"
 )
 R = rg.REGLAGES
+
+
+def _lectures(monkeypatch, chemin):
+    """Les lectures de `chemin` (toute lecture d'un fichier de réglages passe par `Path.read_bytes`)."""
+    lues = []
+    vraie = Path.read_bytes
+
+    def lire(self):
+        if self == chemin:
+            lues.append(1)
+        return vraie(self)
+    monkeypatch.setattr(Path, "read_bytes", lire)
+    return lues
+
+
+def _ecritures(monkeypatch):
+    ecrites = []
+    vraie = rg._ecrire
+    monkeypatch.setattr(rg, "_ecrire", lambda *a: (ecrites.append(1), vraie(*a)))
+    return ecrites
 
 
 @pytest.fixture
@@ -113,6 +135,44 @@ class TestEcriture:
         assert "FPSLimit                             = 60" in conf.read_bytes().decode()
 
 
+class TestUneOuverture:
+    """Banc du 2026-11-19 : un préréglage lisait le fichier, tout juste écrit, neuf fois et l'écrivait
+    quatre fois ; la page à son ouverture, sept fois. Le fichier du test vient d'être écrit : `lecture_ini`
+    ne le garde pas, chaque lecture compte (le pire cas)."""
+
+    def test_plusieurs_reglages_une_lecture_une_ecriture(self, conf, monkeypatch):
+        lues, ecrites = _lectures(monkeypatch, conf), _ecritures(monkeypatch)
+        valeurs = rg.ecrire_tout(conf, [(R["graph_antialiasing"], "4x"), (R["graph_vsync"], False)])
+        assert valeurs == {"graph_antialiasing": "4x", "graph_vsync": False}
+        assert len(lues) == 1 and len(ecrites) == 1
+        texte = conf.read_bytes().decode()
+        assert "Antialiasing                        = 4x" in texte
+        assert "ForceVerticalSync                   = false" in texte
+
+    def test_une_valeur_refusee_n_ecrit_rien(self, conf):
+        with pytest.raises(ValueError):
+            rg.ecrire_tout(conf, [(R["graph_antialiasing"], "4x"), (R["graph_limite"], "144")])
+        assert conf.read_bytes() == CONF.encode()
+
+    def test_tous_les_reglages_d_une_lecture(self, conf, monkeypatch):
+        lues = _lectures(monkeypatch, conf)
+        valeurs = rg.MagasinGraphique(conf).lire_tout(R.values())
+        assert len(lues) == 1
+        assert valeurs == {ident: rg.lire(conf, r).valeur for ident, r in R.items()}
+
+    def test_apres_un_choix_y_a_t_il_a_remettre_sans_relire(self, conf, monkeypatch):
+        magasin = rg.MagasinGraphique(conf)
+        magasin.ecrire_tout([(R["graph_antialiasing"], "4x")])
+        lues = _lectures(monkeypatch, conf)
+        assert magasin.a_change() is True
+        assert lues == []
+        # Changé depuis (date reculée) : la réponse gardée ne vaut plus, le fichier est relu.
+        conf.write_bytes(CONF.encode("ascii"))
+        os.utime(conf, ns=(1_000_000_000, 1_000_000_000))
+        assert magasin.a_change() is False
+        assert len(lues) == 1      # relu pour le comparer à sa copie d'origine
+
+
 class TestRepliApresEchec:
     """Après « SetRenderTarget failed » : un cran plus bas à la fois (P3-001)."""
 
@@ -171,8 +231,15 @@ def test_chaque_texte_est_traduit():
 
 
 class TestFenetre:
+    """Depuis le 2026-11-19, les réglages graphiques de HP3 vivent dans la page Image (`page_image`),
+    comme ceux du correctif des autres jeux : catégories, fiche, préréglages."""
+
     @pytest.fixture
     def dlg(self, qtbot, conf, tmp_path, monkeypatch):
+        return self._dialogue(qtbot, tmp_path, monkeypatch)
+
+    @staticmethod
+    def _dialogue(qtbot, tmp_path, monkeypatch):
         from src.ui.game_settings_dialog import GameSettingsDialog
         monkeypatch.setattr(rg.sys, "platform", "win32")
         jeu = GameData.from_dict({
@@ -187,59 +254,110 @@ class TestFenetre:
     def test_la_fluidite_vit_dans_la_page_image(self, dlg):
         """Audit UI reg21 : plus de page Performances ; ses réglages sont sous l'image, en « Fluidité »."""
         assert "image" in dlg._onglets and "perfs" not in dlg._onglets
-        assert set(dlg._controles_graph) == set(R)
+        page = dlg._page_img
+        assert set(page.reglages) == set(R)
+        assert page.categorie_de("graph_limite") == page.categorie_de("graph_vsync") == "fluidite"
+        assert page.categorie_de("graph_antialiasing") == "qualite"
 
     def test_un_interrupteur_ne_repete_pas_son_nom_en_infobulle(self, dlg):
         """f60 : la bulle redisait mot pour mot le nom écrit à gauche ; le nom accessible reste."""
         from src.ui.toggle_switch import ToggleSwitch
-        interrupteurs = [c for c in dlg._controles_graph.values() if isinstance(c, ToggleSwitch)]
+        interrupteurs = [dlg._page_img.ligne(i).controle for i in R]
+        interrupteurs = [c for c in interrupteurs if isinstance(c, ToggleSwitch)]
         assert interrupteurs
         assert all(c.accessibleName() and c.toolTip() != c.accessibleName() for c in interrupteurs)
 
     def test_choisir_ecrit_aussitot(self, dlg, conf):
-        liste = dlg._controles_graph["graph_antialiasing"]
-        assert liste.currentData() == "8x"
-        liste.setCurrentIndex(liste.findData("4x"))
+        page = dlg._page_img
+        assert page.valeur("graph_antialiasing") == "8x"
+        assert not dlg._bouton_reset.isEnabled()
+        page.regler("graph_antialiasing", "4x")
         assert "Antialiasing                        = 4x" in conf.read_bytes().decode()
         assert dlg._bouton_reset.isEnabled()
 
-    def test_retablir_l_origine(self, qtbot, dlg, conf):
-        qtbot.mouseClick(dlg._controles_graph["graph_vsync"], Qt.MouseButton.LeftButton)
+    def test_un_prereglage_ecrit_ses_quatre_reglages(self, dlg, conf):
+        page = dlg._page_img
+        assert page.onglet_prereglages is not None
+        page.choisir_prereglage("legere")
+        texte = conf.read_bytes().decode()
+        assert "Resolution                          = max_fhd" in texte
+        assert "Antialiasing                        = off" in texte
+        assert "RTTexturesForceScaleAndMSAA         = false" in texte
+        page.choisir_prereglage("maximale")
+        assert conf.read_bytes() == CONF.encode(), "Maximale = l'installation"
+
+    def test_un_fichier_une_ouverture_par_geste(self, qtbot, conf, tmp_path, monkeypatch):
+        """Ouvrir la page : une lecture ; un préréglage : une lecture, une écriture (règle « UN fichier =
+        UNE ouverture »). Le fichier vient d'être écrit : aucune lecture n'est gardée. Sa copie d'origine,
+        comme l'installation la pose, dit les valeurs Accio."""
+        rg.chemin_origine(conf).write_bytes(conf.read_bytes())
+        lues, ecrites = _lectures(monkeypatch, conf), _ecritures(monkeypatch)
+        page = self._dialogue(qtbot, tmp_path, monkeypatch)._page_img
+        assert len(lues) == 1
+        lues.clear()
+        page.choisir_prereglage("legere")
+        assert len(lues) == 1 and len(ecrites) == 1
+        assert page.valeur("graph_antialiasing") == "off"
+
+    def test_retablir_l_origine(self, dlg, conf):
+        page = dlg._page_img
+        page.regler("graph_vsync", False)
         assert "ForceVerticalSync                   = false" in conf.read_bytes().decode()
         dlg._confirmer_origine = lambda _pages: True   # la vraie question : test_reglages_finitions
         dlg._bouton_reset.click()
         assert conf.read_bytes() == CONF.encode()
-        assert dlg._controles_graph["graph_vsync"].isChecked()
+        assert page.valeur("graph_vsync") is True
+        assert page.ligne("graph_vsync").controle.isChecked()
 
     def test_avec_un_reglage_du_correctif_l_image_reste(self, qtbot, conf, tmp_path, monkeypatch):
-        """HP3 déclare `son_arriere_plan_hp3` (dinput8.ini) : la page Image garde ses
-        réglages graphiques, et la coupure du son a sa ligne dans « Jeu »."""
+        """HP3 déclare `son_arriere_plan_hp3` et `compteur_fps_hp3` (dinput8.ini) : la page Image
+        garde ses réglages graphiques et gagne le compteur, la coupure du son a sa ligne dans « Jeu »."""
         from src.ui.game_settings_dialog import GameSettingsDialog
         monkeypatch.setattr(rg.sys, "platform", "win32")
-        (conf.parent / "dinput8.ini").write_bytes(b"[Accio.Window]\r\nMuteInBackground=0\r\n")
+        (conf.parent / "dinput8.ini").write_bytes(
+            b"[Accio.Overlay]\r\nShowFPS=0\r\n[Accio.Window]\r\nMuteInBackground=0\r\n")
         jeu = GameData.from_dict({
             "id": "hp3", "name": "HP3", "year": 2004, "description": "d", "developer": "d",
             "executable": "HP3/system/hppoa.exe", "cover_image": "c.jpg",
-            "fix_settings": ["son_arriere_plan_hp3"]})
+            "fix_settings": ["son_arriere_plan_hp3", "compteur_fps_hp3"]})
         manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
                                   config=SimpleNamespace(install_path=tmp_path, resolution_jeu={}, reprise={}))
-        d = GameSettingsDialog(jeu, manager, lambda code: True)
+        d = toutes(GameSettingsDialog(jeu, manager, lambda code: True))
         qtbot.addWidget(d)
-        assert set(d._controles_graph) == set(R)
+        assert set(d._page_img.reglages) == set(R) | {"compteur_fps_hp3"}
+        d._page_img.regler("compteur_fps_hp3", True)
+        assert b"ShowFPS=1\r\n" in (conf.parent / "dinput8.ini").read_bytes()
         assert "son_arriere_plan_hp3" in d._controles
         qtbot.mouseClick(d._controles["son_arriere_plan_hp3"], Qt.MouseButton.LeftButton)
         assert b"MuteInBackground=1\r\n" in (conf.parent / "dinput8.ini").read_bytes()
 
-    def test_fichier_en_lecture_seule(self, dlg, conf, monkeypatch):
+    def test_fichier_en_lecture_seule(self, dlg, monkeypatch):
         def refus(*_a):
             raise OSError("verrouillé")
         monkeypatch.setattr(rg, "_ecrire", refus)
-        liste = dlg._controles_graph["graph_limite"]
-        liste.setCurrentIndex(liste.findData("30"))
-        assert liste.currentData() == "60"                    # remis sur le fichier
+        page = dlg._page_img
+        page.regler("graph_limite", "30")
+        assert page.valeur("graph_limite") == "60"                    # remis sur le fichier
         assert "réglages graphiques" in dlg._erreur.text()
         assert "voodoo" not in dlg._erreur.text().lower()
 
+
+class TestPrereglages:
+    def test_maximale_est_l_installation_livree(self):
+        """Les valeurs livrées de HP3 v1.2 (`notes/HP3.md`, « Réglages livrés »)."""
+        _i, _n, _t, maximale = next(p for p in rg.PREREGLAGES if p[0] == "maximale")
+        assert maximale == {"graph_resolution": "max", "graph_antialiasing": "8x",
+                            "graph_textures_rendu": True, "graph_filtrage": "16"}
+
+    def test_chaque_valeur_est_proposee(self):
+        for _i, _n, _t, valeurs in rg.PREREGLAGES:
+            for ident, v in valeurs.items():
+                r = R[ident]
+                assert (v in r.choix) if r.choix else isinstance(v, bool), (ident, v)
+
+    def test_jamais_la_limite_d_images(self):
+        """HP3 ne doit jamais dépasser 60 images/s (CLAUDE.md) : aucun préréglage n'y touche."""
+        assert all("graph_limite" not in v for _i, _n, _t, v in rg.PREREGLAGES)
 
 def test_l_oeil_ne_marque_que_ce_qui_se_voit_le_plus():
     """f118 : « œil = le plus visible » sur les quatre réglages d'image ne distinguait rien."""

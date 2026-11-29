@@ -11,6 +11,7 @@ from src.core import reglages_correctif as rc
 from src.core.game_data import GameData
 from src.core.i18n import tr
 from src.core.reglages_table import SORTS_RETIRES
+from tests.rubriques import pages
 
 # Extrait fidèle de l'ini du NOUVEAU correctif (tools/make_ini.py), en CRLF.
 INI_V2 = "\r\n".join([
@@ -336,9 +337,11 @@ class TestModeDifficile:
         # de HP6 (ZoneCulling, vu à l'image le 2026-11-13, livré à 2), et les textures HD de
         # HP6 (TextureReplace, pack HD bêta de la 1.3.4), et la définition des ombres, « expérimentale »
         # dans l'ini livré et qui tache HP6 à ×4 (audit UI f101), et le bord des ombres flouté de HP5 et
-        # HP6 (ShadowBlur, écrit le 2026-11-18, pas encore vu en jeu).
+        # HP6 (ShadowBlur, écrit le 2026-11-18, pas encore vu en jeu), et les petits objets et l'horizon
+        # de HP4 (CullDistance, MaxFarClip : posés au camping fermé, pas encore vus dans un extérieur).
         assert {r.ident for r in rc.REGLAGES.values() if r.beta and r.ident not in hardcore} == {
-            "quidditch", "camera_fluide", "decor_entier", "textures_hd", "ombres_nettes", "ombres_floutees"}
+            "quidditch", "camera_fluide", "decor_entier", "textures_hd", "ombres_nettes", "ombres_floutees",
+            "petits_objets_lointains", "horizon"}
 
     def test_le_bord_des_ombres_floute_attend_son_archive(self, tmp_path):
         """ShadowBlur : l'écart entre les prélèvements du flou, écrit tel quel ; aucun jeu ne le propose tant
@@ -885,7 +888,7 @@ class TestFenetre:
         # Quatre rubriques au plus (audit UI reg21) : les touches dans « Jeu », avec les captures
         # (le nouveau correctif a sa touche, F12) ; le compteur d'images dans la « Fluidité » de l'Image.
         assert list(dlg._onglets) == ["image", "jeu"]
-        image, jeu = dlg._contenus
+        image, jeu = pages(dlg)
         assert jeu.isAncestorOf(dlg._controles["touches_zqsd"])
         assert not image.isAncestorOf(dlg._controles["touches_zqsd"])
         assert isinstance(dlg._page_img.ligne("compteur_fps").controle, ToggleSwitch)
@@ -894,7 +897,7 @@ class TestFenetre:
 
     def test_les_reperes_disent_le_cout_et_ce_qui_se_voit(self, qtbot, tmp_path):
         """Trois points pour le coût, l'œil pour ce qui se voit, le détail au survol."""
-        from src.ui.game_settings_dialog import _Points
+        from src.ui.reglages_widgets import _Points
         (tmp_path / "HP4").mkdir()
         (tmp_path / "HP4" / "d3d9.ini").write_bytes(INI_V2.encode("ascii"))
         dlg = _dialogue(qtbot, _jeu(tmp_path, ["surechantillonnage", "arriere_plan"]), _manager(tmp_path))
@@ -909,7 +912,7 @@ class TestFenetre:
     def test_la_couleur_suit_le_niveau(self, qtbot, tmp_path):
         """Orange moyen, rouge extrême (Ludo, 2026-09-30) ; le faible ne se dit plus sur la
         ligne (refonte B, 2026-11-13)."""
-        from src.ui.game_settings_dialog import _COULEURS_COUT, _Points
+        from src.ui.reglages_widgets import _COULEURS_COUT, _Points
         (tmp_path / "HP4").mkdir()
         (tmp_path / "HP4" / "d3d9.ini").write_bytes(INI_V2.encode("ascii"))
         dlg = _dialogue(qtbot, _jeu(tmp_path, ["surechantillonnage", "filtrage", "anticrenelage"]),
@@ -1268,6 +1271,24 @@ class TestPageImage:
         ligne.fiche_ouverte = lambda: False
         assert ligne.eventFilter(ligne.points, bulle) is False
         assert ligne.toolTip(), "la description reste pour la fenêtre étroite"
+
+    def test_la_fiche_montre_l_avant_apres_du_reglage_qui_en_a_un(self, qtbot, tmp_path, monkeypatch):
+        """Les aperçus pris en jeu (`apercus_image`) : la fiche montre celui du réglage actif, du jeu
+        de la page, et se cache pour un réglage qui n'en a pas."""
+        from src.core import apercus_image
+        from src.ui import page_image
+        demandes = []
+
+        def apercu(jeu, ident):
+            demandes.append((jeu, ident))
+            return apercus_image.Apercu(tmp_path / "a.jpg", tmp_path / "b.jpg", "Coupé") if ident == "lissage" else None
+
+        monkeypatch.setattr(page_image.apercus_image, "apercu", apercu)
+        _dlg, page, _ini = self._fenetre(qtbot, tmp_path)
+        page._activer("lissage")
+        assert not page.fiche.apercu.isHidden() and ("hp4", "lissage") in demandes
+        page._activer("nettete")
+        assert page.fiche.apercu.isHidden()
 
     def test_la_ligne_dont_parle_la_fiche_est_en_surbrillance(self, qtbot, tmp_path):
         """La règle est sur la ligne elle-même : le « background: transparent » sans sélecteur
@@ -1687,7 +1708,7 @@ class TestPageImage:
         assert not dlg._erreur.isHidden()
 
     def test_la_couleur_des_points_suit_le_cout(self, qtbot, tmp_path):
-        from src.ui.game_settings_dialog import _COULEURS_COUT, _Points
+        from src.ui.reglages_widgets import _COULEURS_COUT, _Points
         _dlg, page, _ini = self._fenetre(qtbot, tmp_path, self.IDENTS + ["anticrenelage"])
         for ident, niveau in (("anticrenelage", 2), ("surechantillonnage", 3)):
             points = page.ligne(ident).points
@@ -1730,14 +1751,13 @@ class TestPageImage:
                 assert onglet.width() >= onglet.fontMetrics().horizontalAdvance(onglet.text()), onglet.text()
             droite = page.recherche.mapTo(page, page.recherche.rect().topRight()).x()
             assert droite <= page.width(), (langue, droite, page.width())
-            for rang, contenu in enumerate(dlg._contenus):
-                if contenu.isAncestorOf(page):
+            for rang, rubrique in enumerate(pages(dlg)):
+                if rubrique.isAncestorOf(page):
                     continue
                 dlg._defile.setCurrentIndex(rang)
-                zone = dlg._defile.currentWidget()
-                zone = getattr(zone, "zone", zone)   # une `PageAvecFiche` : sa colonne qui défile
+                zone = getattr(rubrique, "zone", rubrique)   # une `PageAvecFiche` : sa colonne qui défile
                 qtbot.waitUntil(lambda z=zone: z.viewport().width() > 0)
-                assert contenu.minimumSizeHint().width() <= zone.viewport().width(), rang
+                assert zone.widget().minimumSizeHint().width() <= zone.viewport().width(), rang
         finally:
             qapp.setStyleSheet(ancienne_feuille)
             i18n.set_language(ancienne_langue)
@@ -1895,6 +1915,63 @@ class TestLePlafondEstAligneAuLancement:
         monkeypatch.setattr("src.core.game_manager.subprocess.Popen", lambda *a, **k: object())
         assert m.launch_game(GAME_DICT["id"]) is not None
         assert "FrameRateCap=60" in ini.read_text(encoding="ascii")
+
+
+class TestSmaa:
+    """Ticket #41 (Ludo, 2026-11-21) : le SMAA lisse plus d'escaliers que le FXAA, il est le réglage du seul
+    préréglage Maximale ; le FXAA reste pour les cartes modestes."""
+
+    def test_le_smaa_depend_du_lissage_et_s_eteint_par_defaut(self):
+        r = rc.REGLAGES["smaa"]
+        assert (r.section, r.cle, r.defaut, r.depend_de) == ("Accio.Graphics", "SMAA", False, "lissage")
+
+    def test_seule_maximale_l_allume(self):
+        valeurs = {ident: v["smaa"] for ident, _nom, _texte, v in rc.PREREGLAGES}
+        assert valeurs == {"legere": False, "equilibree": False, "maximale": True}
+
+
+class TestLePlafondDuSurechantillonnageEstLeve:
+    """Ticket #41 (2026-11-21) : 2880 lignes ramenaient ×2 à ×1,33 sur un écran 4K. Ludo : pas de
+    plafond, au risque du joueur ; le lancement lève la valeur livrée, jamais une valeur posée à la main."""
+
+    def _ini(self, tmp_path, hauteur):
+        ini = tmp_path / "d3d9.ini"
+        ini.write_bytes(f"[Accio.Graphics]\r\nSSAAFactor=2\r\nSSAAMaxHeight={hauteur}\r\n".encode("ascii"))
+        return ini
+
+    def test_la_valeur_livree_passe_a_0(self, tmp_path):
+        ini = self._ini(tmp_path, 2880)
+        assert rc.lever_plafond_ssaa(ini) is True
+        assert ini.read_bytes() == b"[Accio.Graphics]\r\nSSAAFactor=2\r\nSSAAMaxHeight=0\r\n"
+
+    def test_une_hauteur_choisie_ou_deja_0_reste(self, tmp_path):
+        for hauteur in (0, 2160, 4320):
+            ini = self._ini(tmp_path, hauteur)
+            avant = ini.read_bytes()
+            assert rc.lever_plafond_ssaa(ini) is False
+            assert ini.read_bytes() == avant
+
+    def test_sans_la_cle_rien(self, tmp_path):
+        ini = tmp_path / "d3d9.ini"
+        ini.write_bytes(b"[Accio.Graphics]\r\nSSAAFactor=2\r\n")
+        assert rc.lever_plafond_ssaa(ini) is False
+
+    def test_le_lancement_leve_le_plafond(self, tmp_path, monkeypatch):
+        """Câblage par le VRAI `launch_game`, comme l'alignement du plafond d'images."""
+        from tests.test_game_manager import GAME_DICT, _make_manager
+        m = _make_manager(tmp_path)
+        exe = tmp_path / "HPTest" / "System" / "Game.exe"
+        exe.parent.mkdir(parents=True, exist_ok=True)
+        exe.write_bytes(b"")
+        ini = exe.parent / "d3d9.ini"
+        ini.write_bytes(b"[Accio.Window]\r\nFPSLimit=60\r\n\r\n[Accio.Graphics]\r\nSSAAMaxHeight=2880\r\n")
+        monkeypatch.setattr("src.core.game_manager.prerequis_manquants", lambda _r: [])
+        for nom in ("unblock_game_dlls", "delete_pre_launch_files",
+                    "create_pre_launch_files", "apply_ini_patches"):
+            monkeypatch.setattr("src.core.game_manager." + nom, lambda *a: None)
+        monkeypatch.setattr("src.core.game_manager.subprocess.Popen", lambda *a, **k: object())
+        assert m.launch_game(GAME_DICT["id"]) is not None
+        assert "SSAAMaxHeight=0" in ini.read_text(encoding="ascii")
 
 
 class TestHp7NeDepassePas60:
