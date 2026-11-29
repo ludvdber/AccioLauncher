@@ -6,8 +6,8 @@ réglage changé) : la valeur Accio livrée et une autre valeur, sur la fenêtre
 (`apercus_image.py`), rangées dans `assets/apercus_image/<jeu>/<ident>_accio.jpg` et `_autre.jpg`,
 décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur (clé tr()), …}}}`.
 
-Seuls HP5 et HP6 en ont (2026-11-22) : les paires de HP4 sont noyées par la lumière de la forêt,
-celles de HP1-HP3, HP7 et HP8 ne sont pas prises. Un réglage sans aperçu n'en montre aucun.
+HP1, HP2, HP3, HP5 et HP6 en ont (2026-11-29) ; HP4 aucun (sa caméra ne revient jamais au même point),
+HP7 et HP8 n'ont pas de réglage d'image. Un réglage sans aperçu n'en montre aucun.
 Aucune fonction ne lève.
 """
 
@@ -21,7 +21,9 @@ DOSSIER = ASSETS_DIR / "apercus_image"
 
 # Les noms que peut porter l'autre valeur (clés tr(), traduites) : un libellé hors de cette liste
 # ne s'afficherait qu'en français, l'aperçu n'est pas montré.
-LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "Pack HD", "Filtrage ×4", "MSAA ×4", "×1,5")
+LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "Pack HD", "Filtrage ×4", "MSAA ×4", "×1,5",
+            # HP1 à HP3 (2026-11-28) : les noms que leurs réglages donnent déjà à l'autre valeur.
+            "Éteint", "Forts", "Plus nettes", "Aucun", "Celui du jeu", "Celle du jeu")
 
 
 @dataclass(frozen=True, slots=True)
