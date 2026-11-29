@@ -1,0 +1,139 @@
+"""Import « Apportez votre copie » (1.6) : les paquets qui comblent ce que la copie du joueur n'a pas.
+
+`import_copie.planifier` dit quels fichiers de la cible manquent ; ce module choisit QUOI télécharger pour les avoir,
+puis les sert à `import_copie.poser` une fois les paquets extraits.
+
+Un paquet est une archive publiée dont on connaît le SHA-256 de chaque fichier : le **complément** (l'exe et les
+fichiers de notre archive qu'aucun disque relevé ne porte), une **langue**, ou l'**archive entière** (le repli qui
+couvre tout). Les archives étant compactes d'un bloc, on ne peut pas en tirer un fichier seul : on télécharge le
+moins d'octets possible qui couvre tout ce qui manque.
+
+Le contenu d'un fichier compte, jamais son nom (même règle que `import_copie`) : un fichier tiré d'un paquet est
+recopié sous le chemin de la cible, et son SHA-256 est vérifié pendant la copie.
+"""
+
+import hashlib
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse
+
+_HEX = frozenset("0123456789abcdef")
+
+
+@dataclass(frozen=True)
+class Paquet:
+    nom: str                    # « complement », « langue-fr », « archive »…
+    urls: tuple[str, ...]       # une par volume, dans l'ordre
+    taille: int                 # octets à télécharger
+    contenu: frozenset[str]     # SHA-256 des fichiers qu'il porte
+    sha256_volumes: tuple[str, ...] = ()   # un par volume quand la table les donne : le Downloader les vérifie
+
+
+def _sha_valide(valeur: object) -> bool:
+    return isinstance(valeur, str) and len(valeur) == 64 and set(valeur) <= _HEX
+
+
+def charger_paquets(table: dict[str, Any], version: str, adresse: str) -> list[Paquet]:
+    """Les paquets que la table décrit pour `archives.<version>.paquets`, servis depuis `adresse` (le dossier de la
+    release, sans « / » final). Une table sans paquets en rend zéro : l'archive entière reste le repli."""
+    if not adresse.startswith("https://"):
+        raise ImportRefuse(f"{adresse} : adresse non HTTPS")
+    try:
+        decrits = table["archives"][version].get("paquets", [])
+    except (KeyError, AttributeError) as erreur:
+        raise ImportRefuse(f"pas d'archive {version} dans la table") from erreur
+    paquets: list[Paquet] = []
+    for p in decrits:
+        parts = p.get("parts", [])
+        noms = [part.get("nom", "") for part in parts]
+        if not parts or any(not n or "/" in n or "\\" in n or n.startswith(".") for n in noms):
+            raise ImportRefuse(f"paquet {p.get('nom')!r} : volumes mal nommés")
+        fichiers = p.get("fichiers", [])
+        volumes = [part.get("sha256") for part in parts]
+        if not all(_sha_valide(s) for s in fichiers) or not all(_sha_valide(s) for s in volumes):
+            raise ImportRefuse(f"paquet {p.get('nom')!r} : SHA-256 invalide")
+        paquets.append(Paquet(
+            nom=str(p.get("nom", "")),
+            urls=tuple(f"{adresse}/{n}" for n in noms),
+            taille=sum(int(part.get("taille", 0)) for part in parts),
+            contenu=frozenset(fichiers),
+            sha256_volumes=tuple(str(s) for s in volumes),
+        ))
+    return paquets
+
+
+def archive_entiere(cible: Iterable[FichierCible], urls: Iterable[str], taille: int,
+                    sha256_volumes: Iterable[str] = ()) -> Paquet:
+    """L'archive publiée vue comme un paquet : elle porte toute la cible."""
+    return Paquet("archive", tuple(urls), taille, frozenset(f.sha256 for f in cible), tuple(sha256_volumes))
+
+
+def choisir(manquants: Iterable[FichierCible], paquets: Iterable[Paquet]) -> list[Paquet]:
+    """Les paquets à télécharger pour couvrir `manquants`, au moins d'octets possible.
+
+    Glouton (le paquet qui couvre le plus d'octets manquants par octet téléchargé), comparé au meilleur paquet seul
+    qui couvre tout : l'archive entière gagne quand le complément ne suffit pas. Refus si rien ne couvre tout."""
+    besoin = {f.sha256: f.taille for f in manquants}
+    if not besoin:
+        return []
+    candidats = [p for p in paquets if p.contenu & besoin.keys()]
+    reste = dict(besoin)
+    glouton: list[Paquet] = []
+    while reste:
+        utiles = [p for p in candidats if p not in glouton and p.contenu & reste.keys()]
+        if not utiles:
+            glouton = []
+            break
+        meilleur = max(utiles, key=lambda p: (sum(reste[s] for s in p.contenu & reste.keys()) / max(p.taille, 1),
+                                              -p.taille))
+        glouton.append(meilleur)
+        for s in meilleur.contenu:
+            reste.pop(s, None)
+    seuls = [p for p in candidats if besoin.keys() <= p.contenu]
+    seul = min(seuls, key=lambda p: p.taille, default=None)
+    if seul is not None and (not glouton or seul.taille <= sum(p.taille for p in glouton)):
+        return [seul]
+    if not glouton:
+        raise ImportRefuse(f"{len(reste)} fichier(s) de la cible ne sont dans aucun paquet publié")
+    return glouton
+
+
+def _sha_fichier(chemin: Path) -> str:
+    h = hashlib.sha256()
+    with chemin.open("rb") as flux:
+        while bloc := flux.read(MORCEAU):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+class DepuisPaquets:
+    """Le `Telecharger` de `poser` une fois les paquets extraits : sert chaque fichier par son contenu.
+
+    Seuls les fichiers extraits dont la TAILLE est celle d'un fichier voulu sont lus pour leur empreinte : un paquet
+    entier n'est pas relu pour rien."""
+
+    def __init__(self, dossiers: Iterable[Path], voulus: Iterable[FichierCible]) -> None:
+        tailles = {f.taille for f in voulus}
+        self._par_sha: dict[str, Path] = {}
+        for dossier in dossiers:
+            for chemin in sorted(p for p in dossier.rglob("*") if p.is_file() and not p.is_symlink()):
+                if chemin.stat().st_size in tailles:
+                    self._par_sha.setdefault(_sha_fichier(chemin), chemin)
+
+    def __contains__(self, f: object) -> bool:
+        return isinstance(f, FichierCible) and f.sha256 in self._par_sha
+
+    def __call__(self, f: FichierCible, cible: Path) -> None:
+        source = self._par_sha.get(f.sha256)
+        if source is None:
+            raise ImportRefuse(f"{f.chemin} : dans aucun paquet extrait")
+        h = hashlib.sha256()
+        with source.open("rb") as entree, cible.open("wb") as sortie:
+            while bloc := entree.read(MORCEAU):
+                h.update(bloc)
+                sortie.write(bloc)
+        if h.hexdigest() != f.sha256:
+            raise ImportRefuse(f"{f.chemin} : le fichier du paquet a changé pendant la copie")

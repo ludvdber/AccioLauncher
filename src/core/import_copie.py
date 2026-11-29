@@ -1,0 +1,317 @@
+"""Import « Apportez votre copie » (1.6) : ce que le joueur possède déjà de notre jeu, et ce qui reste à télécharger.
+
+La règle (Ludo, 2026-11-18 ; atelier `notes/IMPORT_1.6.md` § 6) : **le jeu importé est, fichier par fichier et à
+l'octet, notre archive.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible ; sinon il est
+ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu, et le correctif ne
+rencontre que les fichiers sur lesquels il a été mis au point. La source du joueur n'est jamais modifiée.
+
+Trois temps :
+1. `Inventaire(source)` ouvre ce qu'on lui donne (dossier : CD monté, jeu installé, copie ; `.iso` ; `.bin` + `.cue`)
+   et relève le SHA-256 de chaque fichier, y compris ceux des cabinets InstallShield (HP1, HP2) et des zips (HP3 à
+   HP5) qu'il contient.
+2. `planifier(cible, inventaire)` dit, pour chaque fichier de la cible, s'il vient du joueur ou se télécharge, et
+   quelle part du jeu est reconnue (le seuil en dessous duquel l'import est refusé est à fixer par Ludo : question
+   ouverte de l'atelier).
+3. `poser(plan, destination, telecharger)` bâtit le jeu dans un dossier provisoire à côté de la destination, revérifie
+   chaque fichier contre la cible, refuse s'il en manque un ou s'il en reste un en trop, puis seulement le met en place.
+"""
+
+import hashlib
+import json
+import shutil
+import struct
+import zipfile
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack
+from dataclasses import dataclass, field
+from functools import partial
+from pathlib import Path, PurePosixPath
+from types import TracebackType
+from typing import IO, Any, BinaryIO, Self
+
+from src.core.cab_installshield import Cabinet, CabinetIllisible
+from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
+
+MORCEAU = 1 << 20
+IMAGES = (".iso", ".bin", ".cue")
+ENTETES_CABINET = ("data1.hdr", "data1.cab")
+
+# (octets relevés jusqu'ici, octets à relever) ; appelé souvent, il doit rester bon marché.
+Progression = Callable[[int, int], None]
+
+
+class ImportRefuse(Exception):
+    """L'import ne peut pas aller au bout ; le message dit pourquoi au joueur (déjà traduit par l'appelant)."""
+
+
+@dataclass(frozen=True)
+class FichierCible:
+    """Un fichier de notre jeu tel que publié : chemin dans l'archive (séparateur `/`), taille, SHA-256."""
+
+    chemin: str
+    taille: int
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Piece:
+    """Un fichier que le joueur possède : d'où il vient (pour le dire) et comment relire son contenu."""
+
+    origine: str
+    taille: int
+    sha256: str
+    lire: Callable[[], Iterator[bytes]] = field(compare=False, repr=False)
+
+
+def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCible]:
+    """La liste d'une archive publiée, depuis une table d'empreintes (schéma 1 de l'atelier, `archives.<version>`).
+
+    Chaque fichier doit porter son SHA-256 : sans lui, rien du joueur ne pourrait être reconnu à coup sûr."""
+    donnees: dict[str, Any] = (json.loads(table.read_text(encoding="utf-8")) if isinstance(table, Path) else table)
+    if donnees.get("schema") != 1:
+        raise ImportRefuse(f"table d'empreintes de schéma {donnees.get('schema')!r}, seul le schéma 1 est lu")
+    archive = donnees.get("archives", {}).get(version)
+    if archive is None:
+        raise ImportRefuse(f"aucune archive {version} dans la table")
+    cible: list[FichierCible] = []
+    for f in archive["fichiers"]:
+        sha = f.get("sha256")
+        if not sha:
+            raise ImportRefuse(f"{f['chemin']} : la table n'a pas son SHA-256")
+        chemin = PurePosixPath(f["chemin"])
+        if chemin.is_absolute() or ".." in chemin.parts:
+            raise ImportRefuse(f"{f['chemin']} : chemin hors du jeu dans la table")
+        cible.append(FichierCible(str(chemin), int(f["taille"]), sha.lower()))
+    return cible
+
+
+def _sha(morceaux: Iterator[bytes]) -> tuple[str, int]:
+    h = hashlib.sha256()
+    taille = 0
+    for m in morceaux:
+        h.update(m)
+        taille += len(m)
+    return h.hexdigest(), taille
+
+
+def _morceaux(ouvrir: Callable[[], IO[bytes]]) -> Iterator[bytes]:
+    with ouvrir() as flux:
+        while bloc := flux.read(MORCEAU):
+            yield bloc
+
+
+def _ouvrir_fichier(chemin: Path) -> IO[bytes]:
+    return chemin.open("rb")
+
+
+def _ouvrir_voisin(image: ImageDisque, voisins: dict[str, EntreeDisque], nom: str) -> BinaryIO | None:
+    trouve = voisins.get(nom.lower())
+    return image.ouvrir(trouve) if trouve is not None else None
+
+
+class Inventaire:
+    """Les fichiers d'une source, avec leur empreinte. Garde la source ouverte jusqu'à `fermer` (ou la fin du `with`) :
+    `poser` relit le contenu des pièces retenues."""
+
+    def __init__(self, source: Path, progression: Progression | None = None) -> None:
+        self.source = source
+        self.pieces: list[Piece] = []
+        self.illisibles: list[str] = []   # cabinets ou zips que le lecteur n'a pas su ouvrir : signalés, pas bloquants
+        self._pile = ExitStack()
+        self._fait = 0
+        self._progression = progression
+        self._cabinets_vus: set[str] = set()
+        try:
+            if source.is_dir():
+                self._dossier(source)
+            elif source.suffix.lower() in IMAGES:
+                self._image(source)
+            else:
+                raise ImportRefuse(f"{source.name} : ni un dossier, ni une image .iso, .bin ou .cue")
+        except BaseException:
+            self._pile.close()
+            raise
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+        self.fermer()
+
+    def fermer(self) -> None:
+        self._pile.close()
+
+    # --- relevé -------------------------------------------------------------------------------------------------
+
+    def _ajouter(self, origine: str, lire: Callable[[], Iterator[bytes]], total: int) -> None:
+        sha, taille = _sha(lire())
+        self.pieces.append(Piece(origine, taille, sha, lire))
+        self._fait += taille
+        if self._progression is not None:
+            self._progression(self._fait, total)
+
+    def _premier_du_cabinet(self, dossier: str) -> bool:
+        """`data1.hdr` et `data1.cab` désignent le même jeu de cabinets : il ne se relève qu'une fois."""
+        cle = dossier.lower()
+        if cle in self._cabinets_vus:
+            return False
+        self._cabinets_vus.add(cle)
+        return True
+
+    def _dossier(self, racine: Path) -> None:
+        fichiers = sorted(p for p in racine.rglob("*") if p.is_file())
+        total = sum(p.stat().st_size for p in fichiers)
+        for chemin in fichiers:
+            nom = chemin.relative_to(racine).as_posix()
+            ouvrir = partial(_ouvrir_fichier, chemin)
+            self._ajouter(nom, partial(_morceaux, ouvrir), total)
+            if chemin.name.lower() in ENTETES_CABINET and self._premier_du_cabinet(str(chemin.parent)):
+                self._cabinet(nom, partial(Cabinet, chemin.parent), total)
+            elif chemin.suffix.lower() == ".zip":
+                self._zip(nom, ouvrir, total)
+
+    def _image(self, chemin: Path) -> None:
+        try:
+            image = self._pile.enter_context(ImageDisque(chemin))
+        except (ImageIllisible, OSError) as erreur:
+            raise ImportRefuse(f"{chemin.name} : {erreur}") from erreur
+        entrees = image.fichiers()
+        total = sum(entree.taille for entree in entrees)
+        par_dossier: dict[str, dict[str, EntreeDisque]] = {}
+        for entree in entrees:
+            dossier, _, nom = entree.chemin.rpartition("/")
+            par_dossier.setdefault(dossier.lower(), {})[nom.lower()] = entree
+        for entree in entrees:
+            self._ajouter(entree.chemin, partial(image.lire, entree), total)
+            dossier, _, nom = entree.chemin.rpartition("/")
+            if nom.lower() in ENTETES_CABINET and self._premier_du_cabinet(dossier):
+                ouvreur = partial(_ouvrir_voisin, image, par_dossier[dossier.lower()])
+                self._cabinet(entree.chemin, partial(Cabinet, ouvreur), total)
+            elif nom.lower().endswith(".zip"):
+                self._zip(entree.chemin, partial(image.ouvrir, entree), total)
+
+    def _cabinet(self, origine: str, ouvrir: Callable[[], Cabinet], total: int) -> None:
+        try:
+            cabinet = ouvrir()
+            for f in cabinet.fichiers:
+                if f.valide:
+                    self._ajouter(f"{origine} → {f.chemin}", partial(cabinet.contenu, f), total)
+        except (CabinetIllisible, OSError, ValueError, struct.error) as erreur:
+            self.illisibles.append(f"{origine} : {erreur}")
+
+    def _zip(self, origine: str, ouvrir: Callable[[], IO[bytes]], total: int) -> None:
+        try:
+            archive = self._pile.enter_context(zipfile.ZipFile(self._pile.enter_context(ouvrir())))
+            for info in archive.infolist():
+                if not info.is_dir():
+                    self._ajouter(f"{origine} → {info.filename}",
+                                  partial(_morceaux, partial(archive.open, info)), total)
+        except (zipfile.BadZipFile, OSError, ValueError) as erreur:
+            self.illisibles.append(f"{origine} : {erreur}")
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Ce que l'import fera : chaque fichier de la cible vient du joueur (avec sa pièce) ou se télécharge."""
+
+    du_joueur: tuple[tuple[FichierCible, Piece], ...]
+    a_telecharger: tuple[FichierCible, ...]
+
+    @property
+    def octets_a_telecharger(self) -> int:
+        return sum(f.taille for f in self.a_telecharger)
+
+    @property
+    def part_reconnue(self) -> float:
+        """La part de la cible (en octets) que le joueur possède à l'octet, de 0 à 1."""
+        total = sum(f.taille for f, _ in self.du_joueur) + self.octets_a_telecharger
+        return 1.0 if total == 0 else sum(f.taille for f, _ in self.du_joueur) / total
+
+
+def planifier(cible: list[FichierCible], inventaire: Inventaire) -> Plan:
+    par_sha: dict[str, Piece] = {}
+    for piece in inventaire.pieces:
+        par_sha.setdefault(piece.sha256, piece)
+    du_joueur: list[tuple[FichierCible, Piece]] = []
+    a_telecharger: list[FichierCible] = []
+    for f in cible:
+        trouvee = par_sha.get(f.sha256)
+        if trouvee is not None and trouvee.taille == f.taille:
+            du_joueur.append((f, trouvee))
+        else:
+            a_telecharger.append(f)
+    return Plan(tuple(du_joueur), tuple(a_telecharger))
+
+
+def reconnaitre(table: dict[str, Any], inventaire: Inventaire) -> tuple[bool, str | None]:
+    """(c'est bien ce jeu, édition reconnue ou None) d'après les clés `commun` et `signature` de la table.
+
+    Jamais d'après l'empreinte de l'image entière : deux pressages d'un même disque diffèrent (IMPORT_1.6 § 5)."""
+    possedes = {p.sha256 for p in inventaire.pieces}
+    jeu = all(f["sha256"] in possedes for f in table.get("commun", []))
+    for identifiant, edition in table.get("editions", {}).items():
+        signature = edition.get("signature", [])
+        if signature and all(f["sha256"] in possedes for f in signature):
+            return jeu, str(identifiant)
+    return jeu, None
+
+
+# Pour un fichier à télécharger : l'écrire dans le chemin donné (le dossier parent existe). Le contrôle de l'empreinte
+# est fait ensuite par `poser`, l'appelant n'a pas à le refaire.
+Telecharger = Callable[[FichierCible, Path], None]
+
+
+def _destination_de(racine: Path, f: FichierCible) -> Path:
+    return racine.joinpath(*PurePosixPath(f.chemin).parts)
+
+
+def poser(plan: Plan, destination: Path, telecharger: Telecharger,
+          progression: Progression | None = None) -> None:
+    """Bâtit le jeu dans `<destination>.import`, le revérifie en entier, puis le met en place sous `destination`.
+
+    `destination` ne doit pas exister : un import ne remplace jamais un jeu déjà là. En cas d'échec, le dossier
+    provisoire est effacé et rien d'autre n'a bougé."""
+    if destination.exists():
+        raise ImportRefuse(f"{destination} existe déjà")
+    provisoire = destination.with_name(destination.name + ".import")
+    if provisoire.exists():
+        shutil.rmtree(provisoire)
+    total = sum(f.taille for f, _ in plan.du_joueur) + plan.octets_a_telecharger
+    fait = 0
+    try:
+        for f, piece in plan.du_joueur:
+            cible = _destination_de(provisoire, f)
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            with cible.open("wb") as sortie:
+                for bloc in piece.lire():
+                    sortie.write(bloc)
+            fait += f.taille
+            if progression is not None:
+                progression(fait, total)
+        for f in plan.a_telecharger:
+            cible = _destination_de(provisoire, f)
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            telecharger(f, cible)
+            fait += f.taille
+            if progression is not None:
+                progression(fait, total)
+        _verifier(provisoire, [f for f, _ in plan.du_joueur] + list(plan.a_telecharger))
+        provisoire.rename(destination)
+    except BaseException:
+        shutil.rmtree(provisoire, ignore_errors=True)
+        raise
+
+
+def _verifier(racine: Path, attendus: list[FichierCible]) -> None:
+    """Chaque fichier de la cible, à l'octet, et rien d'autre."""
+    par_chemin = {PurePosixPath(f.chemin).as_posix().lower(): f for f in attendus}
+    presents = {p.relative_to(racine).as_posix().lower(): p for p in racine.rglob("*") if p.is_file()}
+    en_trop = sorted(set(presents) - set(par_chemin))
+    manquants = sorted(set(par_chemin) - set(presents))
+    if en_trop or manquants:
+        raise ImportRefuse(f"{len(manquants)} fichier(s) manquant(s), {len(en_trop)} en trop "
+                           f"({', '.join((manquants + en_trop)[:3])})")
+    for cle, f in par_chemin.items():
+        sha, taille = _sha(_morceaux(partial(_ouvrir_fichier, presents[cle])))
+        if sha != f.sha256 or taille != f.taille:
+            raise ImportRefuse(f"{f.chemin} : contenu différent de la cible")

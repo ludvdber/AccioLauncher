@@ -88,6 +88,8 @@ class ActionPanel(QWidget):
     # ABSENT là où aucun preset ne change encore rien : grisé sur HP3, il
     # passait pour un bouton cassé (Ludo, 2026-10-31 : « l'épée fonctionne pas »).
     difficulte_clicked = pyqtSignal()
+    # « J'ai déjà le jeu » (1.6) : seulement quand une table d'empreintes décrit l'archive à installer.
+    import_copie_clicked = pyqtSignal()
     # La course (1.5) : seulement là où le correctif installé la connaît (`mode_course.ini`).
     course_clicked = pyqtSignal()
 
@@ -344,6 +346,19 @@ class ActionPanel(QWidget):
             btn.setEnabled(False)
             btn.setToolTip(tr("Hors ligne : une connexion est nécessaire pour télécharger."))
         self._action_layout.addWidget(btn)
+        self._ajouter_import_copie()
+
+    def _ajouter_import_copie(self) -> None:
+        from src.core import import_preparation
+        if not import_preparation.disponible(self._game):
+            return
+        lien_import = lien(tr("J'ai déjà le jeu"), discret=True)
+        lien_import.setObjectName("lienImportCopie")
+        lien_import.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers identiques aux "
+                                  "nôtres sont repris, le reste se télécharge."))
+        lien_import.setEnabled(self._online)
+        lien_import.clicked.connect(self.import_copie_clicked)
+        self._action_layout.addWidget(lien_import)
 
     def _largeur_bouton(self, libelle: str, police, detail: str = "",
                         police_detail=None) -> int:
