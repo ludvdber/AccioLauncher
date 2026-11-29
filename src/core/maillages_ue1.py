@@ -42,13 +42,14 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache, partial
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import encyclopedie, textures_ue1
 from src.core.textures_ue1 import Paquet, _Lecteur
 
 log = logging.getLogger(__name__)
 
 _COMPTE_MAX = 65536
-_CLES_MAX = 1 << 24   # clés d'animation d'un objet (Harry en a 80 686)
 _K_ANIM = math.pi / 2 / 32767   # `FAnimVec` : composante = sin(entier × _K_ANIM)
 _IMAGES_PAR_S = 30.0
 _BRAS_BAISSE = 60.0   # degrés sous l'horizontale au-delà desquels un bras est laissé tel quel
@@ -272,77 +273,24 @@ def _quat_de(a: int, b: int, c: int) -> Quat:
 
 def lire_animation(p: Paquet, nom: str) -> Animation | None:
     """L'objet `Animation` `nom` du paquet, toutes clés décodées ; None s'il
-    n'y est pas. Lecture bornée : tout écart au format relevé lève ValueError."""
+    n'y est pas. Lecture bornée : tout écart au format relevé lève ValueError.
+
+    Les en-têtes (os, mouvements, pistes, séquences) et toutes les bornes se
+    lisent en Rust (`accio_lecteurs.animation_ue1`, 2026-11-29) ; seul le
+    calcul des clés attend qu'on joue le mouvement."""
     objet = p.objet(nom, "Animation")
     if objet is None:
         return None
     lec, fin = objet
-    os_ = []
-    for _ in range(_compte(lec, 9, fin)):   # RefBones : nom, drapeaux, parent
-        os_.append(p.noms[lec.index()])
-        lec.p += 8
-    en_tetes = []                             # par mouvement : durée, os, pistes
-    for _ in range(_compte(lec, 25, fin)):   # Moves
-        lec.p += 12                           # RootSpeed3D
-        duree = _reels(lec, 1)[0]
-        lec.p += 8                            # StartBone, Flags
-        indices = []
-        for _ in range(_compte(lec, 4, fin)):
-            indices.append(lec.i32())
-        pistes = []
-        for _ in range(_compte(lec, 15, fin)):
-            lec.p += 4                        # drapeaux, toujours 0
-            nq, npos, nt = lec.index(), lec.index(), lec.index()
-            echelle, pas = _reels(lec, 2)
-            if nt != nq or npos not in (1, nq) or min(nq, npos, nt) < 0:
-                raise ValueError("piste hors du format relevé")
-            pistes.append((nq, npos, echelle, pas))
-        if not indices:                       # sans table : une piste par os, dans l'ordre
-            indices = list(range(len(pistes)))
-        if len(pistes) != len(indices) or any(not 0 <= i < len(os_) for i in indices):
-            raise ValueError("pistes et os ne se répondent pas")
-        en_tetes.append((duree, indices, pistes))
-    sequences = []
-    for _ in range(_compte(lec, 11, fin)):   # AnimSeqs
-        nom_seq, groupe = p.noms[lec.index()], p.noms[lec.index()]
-        lec.p += 4                            # StartFrame
-        images = lec.i32()
-        for _ in range(_compte(lec, 5, fin)):   # Notifys : temps, fonction
-            lec.p += 4
-            lec.index()
-        lec.p += 4                            # Rate
-        sequences.append((nom_seq, groupe, images))
-    if len(sequences) != len(en_tetes):
-        raise ValueError("séquences et mouvements ne se répondent pas")
-    nq_total = _compte(lec, 6, fin, _CLES_MAX)
-    quats = struct.unpack_from(f"<{3 * nq_total}h", lec.d, lec.p)
-    lec.p += 6 * nq_total
-    npos_total = _compte(lec, 6, fin, _CLES_MAX)
-    positions = struct.unpack_from(f"<{3 * npos_total}h", lec.d, lec.p)
-    lec.p += 6 * npos_total
-    nt_total = _compte(lec, 1, fin, _CLES_MAX)
-    temps = lec.d[lec.p:lec.p + nt_total]
-    lec.p += nt_total
-    if lec.p != fin:
-        raise ValueError("fin d'animation inattendue")
-    # Les bornes se vérifient ICI, pour tous : un format inattendu lève encore
-    # à la lecture. Seul le calcul des clés attend qu'on joue le mouvement.
-    iq = ip = it = 0
-    mouvements = []
-    for (duree, indices, pistes), (nom_seq, groupe, images) in zip(en_tetes, sequences, strict=True):
-        noms_os: list[str] = []
-        plan: list[tuple[int, int, int, int, int, float, float]] = []
-        for rang_os, (nq, npos, echelle, pas) in zip(indices, pistes, strict=True):
-            if iq + nq > nq_total or ip + npos > npos_total or it + nq > nt_total:
-                raise ValueError("plus de clés annoncées que rangées")
-            noms_os.append(os_[rang_os])
-            plan.append((iq, ip, it, nq, npos, echelle, pas))
-            iq, ip, it = iq + nq, ip + npos, it + nq
-        mouvements.append(Mouvement(nom_seq, groupe, duree, images, tuple(noms_os),
-                                    partial(_pistes, quats, positions, temps, tuple(plan))))
-    if (iq, ip, it) != (nq_total, npos_total, nt_total):
-        raise ValueError("clés rangées sans piste")
-    return Animation(nom, tuple(mouvements))
+    noms_os, lus, (dq, nq), (dp, npos), (dt, nt) = accio_lecteurs.animation_ue1(lec.d, lec.p, fin, len(p.noms))
+    os_ = [p.noms[i] for i in noms_os]
+    quats = struct.unpack_from(f"<{3 * nq}h", lec.d, dq)
+    positions = struct.unpack_from(f"<{3 * npos}h", lec.d, dp)
+    temps = lec.d[dt:dt + nt]
+    return Animation(nom, tuple(
+        Mouvement(p.noms[nom_seq], p.noms[groupe], duree, images, tuple(os_[r] for r in rangs),
+                  partial(_pistes, quats, positions, temps, tuple(plan)))
+        for nom_seq, groupe, duree, images, rangs, plan in lus))
 
 
 def _pistes(quats: tuple[int, ...], positions: tuple[int, ...], temps: bytes,

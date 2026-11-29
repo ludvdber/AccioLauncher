@@ -1,7 +1,7 @@
 """Construit et installe `accio_lecteurs`, le module Rust du launcher (`rust/`), dans ce Python.
 
-Les lecteurs des formats d'EA (modèles FPM de HP5 et HP6, décodage DXT des textures de HP3 à
-HP6) sont en Rust depuis le 2026-11-29 : mêmes octets que le Python d'avant, deux à dix fois plus
+Les lecteurs des formats des jeux (modèles FPM de HP5 et HP6, décodage DXT des textures de HP3 à
+HP6, en-têtes des animations de HP1 à HP3) sont en Rust depuis le 2026-11-29 : mêmes octets que le Python d'avant, deux à dix fois plus
 vite, et sans tenir le GIL. `src/core` les importe ; sans ce module, le launcher ne démarre pas
 depuis les sources et les tests échouent à l'import.
 

@@ -62,7 +62,7 @@ jobs:
       # Le module Rust du launcher (rust/, build/module_rust.py) : les folios que les cibles
       # de tests/fuzz importent en dépendent (une roue abi3, lisible par la 3.14). rustup est
       # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
-      - name: Module Rust (lecteurs des formats d'EA)
+      - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
 
       # Le vrai catalogue comme point de départ : muté, il atteint les

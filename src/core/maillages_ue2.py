@@ -53,6 +53,8 @@ from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import encyclopedie, textures_ue1
 from src.core.maillages_ue1 import (
     PF_DEUX_FACES,
@@ -269,68 +271,22 @@ def _lire(p: Paquet, nom: str) -> tuple[Maillage, Repere] | None:
 _Piste = tuple[int, int, int, int, int, int]
 
 
-def _piste(lec: _Lecteur, fin: int) -> _Piste:
-    lec.p += 4                             # drapeaux
-    lue: list[int] = []
-    for taille in (16, 12, 4):
-        n = _compte(lec, taille, fin)
-        lue += [lec.p, n]
-        lec.p += n * taille
-    dq, nq, dp, npos, dt, nt = lue
-    if nq and (nt != nq or npos not in (1, nq)):
-        raise ValueError("piste hors du format relevé")
-    return dq, nq, dp, npos, dt, nt
-
-
 def lire_animation(p: Paquet, nom: str, repere: Repere) -> Animation | None:
     """Le `MeshAnimation` `nom` du paquet ; None s'il n'y est pas. Tout écart
-    au format relevé lève ValueError ; les clés se décodent au premier usage."""
+    au format relevé lève ValueError ; les clés se décodent au premier usage.
+    Les en-têtes et leurs bornes se lisent en Rust (`accio_lecteurs.animation_ue2`,
+    2026-11-29)."""
     objet = p.objet(nom, "MeshAnimation")
     if objet is None:
         return None
     lec, fin = objet
-    if lec.i32() != _VERSION:
-        raise ValueError("version d'animation inattendue")
-    os_ = []
-    for _ in range(_compte(lec, 9, fin)):  # RefBones : nom, drapeaux, parent
-        os_.append(p.noms[lec.index()])
-        lec.p += 8
-    en_tetes = []
-    for _ in range(_compte(lec, 28, fin)):  # Moves
-        lec.p += 12 + 4 + 8                # vitesse racine, durée, os de départ, drapeaux
-        indices = [lec.i32() for _ in range(_compte(lec, 4, fin))]
-        pistes = [_piste(lec, fin) for _ in range(_compte(lec, 7, fin))]
-        _piste(lec, fin)                   # RootTrack
-        if not indices:                    # sans table : une piste par os, dans l'ordre
-            indices = list(range(len(pistes)))
-        if _compte(lec, 0, fin):
-            raise ValueError("tableau inattendu après la piste racine")
-        if len(pistes) != len(indices) or any(not 0 <= i < len(os_) for i in indices):
-            raise ValueError("pistes et os ne se répondent pas")
-        en_tetes.append((indices, pistes))
-    sequences = []
-    for _ in range(_compte(lec, 18, fin)):  # AnimSeqs
-        lec.p += 4
-        nom_seq = p.noms[lec.index()]
-        groupes = [p.noms[lec.index()] for _ in range(_compte(lec, 1, fin))]
-        lec.p += 4                         # StartFrame
-        images = lec.i32()
-        for _ in range(_compte(lec, 6, fin)):   # Notifys : temps, fonction, objet
-            lec.p += 4
-            lec.index()
-            lec.index()
-        cadence = _reels(lec, 1)[0]
-        if cadence <= 0 or images < 0:
-            raise ValueError("séquence hors du format relevé")
-        sequences.append((nom_seq, groupes[0] if groupes else "None", images, cadence))
-    if lec.p != fin:
-        raise ValueError("fin d'animation inattendue")
-    if len(sequences) != len(en_tetes):
-        raise ValueError("séquences et mouvements ne se répondent pas")
+    noms_os, lus = accio_lecteurs.animation_ue2(lec.d, lec.p, fin, len(p.noms))
+    os_ = [p.noms[i] for i in noms_os]
     mouvements = []
-    for (indices, pistes), (nom_seq, groupe, images, cadence) in zip(en_tetes, sequences, strict=True):
-        mouvements.append(Mouvement(nom_seq, groupe, images / cadence, images, tuple(os_[i] for i in indices),
-                                    partial(_pistes, lec.d, tuple(pistes), tuple(i == 0 for i in indices),
+    for nom_seq, groupe, images, cadence, rangs, pistes in lus:
+        mouvements.append(Mouvement(p.noms[nom_seq], "None" if groupe is None else p.noms[groupe],
+                                    images / cadence, images, tuple(os_[r] for r in rangs),
+                                    partial(_pistes, lec.d, tuple(pistes), tuple(r == 0 for r in rangs),
                                             cadence, repere)))
     return Animation(nom, tuple(mouvements))
 

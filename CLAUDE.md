@@ -7,7 +7,7 @@ Guide de travail pour Claude Code sur ce dépôt. **Toute règle ici a été pay
 Launcher PyQt6 pour 8 jeux Harry Potter PC (Windows 10/11). **Interface et commentaires en français.**
 
 - **Python 3.15 seul**, mais le code reste LISIBLE par la 3.14 (`fuzz.yml` y reste : Atheris n'a pas de paquet 3.15) : pas de syntaxe `lazy import`. Les imports paresseux passent par `ui/imports_paresseux.activer()`.
-- **Rust pour les lecteurs de formats** (2026-11-29) : les modèles FPM de HP5-HP6 et le décodage DXT vivent dans `rust/` (crate `lecteurs-ea`, sans dépendance), exposés par le module natif `accio_lecteurs` (abi3 : la 3.14 du fuzz et la 3.15). `src/core` l'importe : **sans lui, rien ne démarre ni ne se teste**. Le construire : `python build/module_rust.py` (Rust requis, version fixée par `rust/rust-toolchain.toml`). Détail : [docs/claude/ARCHITECTURE.md](docs/claude/ARCHITECTURE.md), section « Le module Rust ».
+- **Rust pour les lecteurs de formats** (2026-11-29) : les modèles FPM de HP5-HP6, le décodage DXT et les en-têtes des animations de HP1-HP3 vivent dans `rust/` (crate `lecteurs-ea`, sans dépendance), exposés par le module natif `accio_lecteurs` (abi3 : la 3.14 du fuzz et la 3.15). `src/core` l'importe : **sans lui, rien ne démarre ni ne se teste**. Le construire : `python build/module_rust.py` (Rust requis, version fixée par `rust/rust-toolchain.toml`). Détail : [docs/claude/ARCHITECTURE.md](docs/claude/ARCHITECTURE.md), section « Le module Rust ».
 - **Linux est un objectif déclaré** : tout appel win32 derrière `sys.platform == "win32"` avec un repli sensé ; jamais de lettre de lecteur hors code gardé. Le registre passe par `game_registry.disponible()` (Wine a le sien). [docs/LINUX.md](docs/LINUX.md) fait foi.
 
 ## Commands

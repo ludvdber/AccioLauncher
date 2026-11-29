@@ -49,7 +49,7 @@ jobs:
         run: pip install --require-hashes -r .github/requirements/tests.txt
       # Le module Rust du launcher (rust/, build/module_rust.py) : src/core l'importe. rustup est
       # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
-      - name: Module Rust (lecteurs des formats d'EA)
+      - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
       - name: Lint (jeu de regles fige dans pyproject.toml)
         run: python -m ruff check .
@@ -140,7 +140,7 @@ jobs:
         run: pip install --require-hashes -r .github/requirements/tests.txt
       # Le module Rust du launcher (rust/, build/module_rust.py) : src/core l'importe. rustup est
       # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
-      - name: Module Rust (lecteurs des formats d'EA)
+      - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
       # Les lecteurs Rust eux-mêmes : clippy sans avertissement, puis leurs tests (fichiers abîmés
       # compris : une erreur, jamais une panique). Une fois, ici : le code n'a rien de propre à Windows.
@@ -181,7 +181,7 @@ jobs:
         run: pip install --require-hashes -r .github/requirements/tests.txt
       # Le module Rust du launcher (rust/, build/module_rust.py) : src/core l'importe. rustup est
       # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
-      - name: Module Rust (lecteurs des formats d'EA)
+      - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
       - name: vgmstream (release officielle, empreintes vérifiées)
         run: python build/vgmstream.py
