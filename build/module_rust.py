@@ -32,9 +32,11 @@ def main() -> int:
     ROUES.mkdir(parents=True, exist_ok=True)
     for ancienne in ROUES.glob("*.whl"):
         ancienne.unlink()                 # nos propres roues : pip doit prendre la nouvelle
-    # Lancé depuis rust/python : rustup y lit rust/rust-toolchain.toml.
-    construit = subprocess.run([sys.executable, "-m", "maturin", "build", "--release", "--locked",
-                                "--interpreter", sys.executable, "--out", str(ROUES)], cwd=PROJET, check=False)
+    # Lancé depuis rust/python : rustup y lit rust/rust-toolchain.toml. Relu (S603) : ce Python,
+    # des arguments fixes et nos propres dossiers ; rien ne vient de l'extérieur.
+    construit = subprocess.run(  # nosec B603  # noqa: S603
+        [sys.executable, "-m", "maturin", "build", "--release", "--locked",
+         "--interpreter", sys.executable, "--out", str(ROUES)], cwd=PROJET, check=False)
     if construit.returncode != 0:
         print("ERREUR : construction du module Rust échouée.", file=sys.stderr)
         return construit.returncode
@@ -42,8 +44,10 @@ def main() -> int:
     if len(roues) != 1:
         print(f"ERREUR : une roue attendue dans {ROUES}, trouvé {len(roues)}.", file=sys.stderr)
         return 1
-    return subprocess.run([sys.executable, "-m", "pip", "install", "--force-reinstall", "--no-deps", "--no-index",
-                           "--quiet", str(roues[0])], check=False).returncode
+    # Relu (S603) : ce Python, des arguments fixes et la roue que nous venons de construire.
+    return subprocess.run(  # nosec B603  # noqa: S603
+        [sys.executable, "-m", "pip", "install", "--force-reinstall", "--no-deps", "--no-index",
+         "--quiet", str(roues[0])], check=False).returncode
 
 
 if __name__ == "__main__":
