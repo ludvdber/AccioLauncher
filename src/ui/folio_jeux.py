@@ -185,11 +185,15 @@ def _rangee(*tuiles: QFrame) -> QHBoxLayout:
 _LARGEUR_LECTURE = 1000
 
 
-def _page(construire, droite: QWidget | None = None,
+def _page(hote: QVBoxLayout, construire, droite: QWidget | None = None,
           largeur_max: int = 0) -> tuple[QWidget, QScrollArea]:
     """Le corps d'une page sans grille : une colonne qui défile, et `droite`
     fixe à côté (la carte choisie de HP4, comme la fiche de HP1). La zone revient
-    à la page (`_zone`) : sa hauteur de défilement se garde d'une partie à l'autre."""
+    à la page (`_zone`) : sa hauteur de défilement se garde d'une partie à l'autre.
+
+    Du haut vers le bas (règle 143) : le corps est posé, caché, dans `hote`, la zone autour
+    de la page VIDE, puis `construire` la remplit. Remplie puis rattachée, chacun de ses
+    widgets (les ~130 cartes de HP4) repassait son style : 109 ms de l'ouverture du folio."""
     corps = QWidget()
     h = QHBoxLayout(corps)
     h.setContentsMargins(0, 0, 0, 0)
@@ -200,12 +204,14 @@ def _page(construire, droite: QWidget | None = None,
     lay.setSpacing(0)
     if largeur_max:
         page.setMaximumWidth(largeur_max)
-    construire(lay)
-    lay.addStretch()
     zone = zone_defilable(page)
     h.addWidget(zone, stretch=1)
     if droite is not None:
         h.addWidget(droite)
+    corps.hide()                    # montré par `FolioPage._afficher`, une fois rempli
+    hote.addWidget(corps)
+    construire(lay)
+    lay.addStretch()
     return corps, zone
 
 
@@ -695,7 +701,7 @@ class FolioPageHP4(FolioPage):
             lay.addSpacing(12)
             lay.addWidget(self._cartes(partie.cartes))
 
-        corps, self._zone = _page(contenu, colonne)
+        corps, self._zone = _page(self._hote, contenu, colonne)
         return corps
 
     def _largeur_colonne(self) -> int:
@@ -1027,7 +1033,7 @@ class FolioPageHP5(FolioPage):
                 lay.addSpacing(12)
                 lay.addWidget(self._informations(partie.compteurs))
 
-        corps, self._zone = _page(contenu, largeur_max=_LARGEUR_LECTURE)
+        corps, self._zone = _page(self._hote, contenu, largeur_max=_LARGEUR_LECTURE)
         return corps
 
     @staticmethod
@@ -1142,7 +1148,7 @@ class FolioPageHP6(FolioPage):
             lay.addWidget(_BadgesEtLieux(self._badges(partie),
                                          self._lieux(folio_hp6.par_lieu(partie.trouves))))
 
-        corps, self._zone = _page(contenu)
+        corps, self._zone = _page(self._hote, contenu)
         return corps
 
     def _badges(self, partie) -> QWidget | None:
@@ -1351,7 +1357,7 @@ class FolioPageHP7(FolioPage):
                 lay.addSpacing(12)
                 lay.addWidget(self._combats(combats))
 
-        corps, self._zone = _page(contenu, largeur_max=_LARGEUR_LECTURE)
+        corps, self._zone = _page(self._hote, contenu, largeur_max=_LARGEUR_LECTURE)
         return corps
 
     @staticmethod

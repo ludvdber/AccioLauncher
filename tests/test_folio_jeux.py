@@ -417,3 +417,48 @@ def tuiles_min(qtbot) -> int:
     t = _tuile("6 / 80", "Cartes trouvées")
     qtbot.addWidget(t)
     return t.minimumSizeHint().width()
+
+
+class TestBatiDuHautVersLeBas:
+    """Le folio de HP4 dépassait la demi-seconde (517 à 639 ms, banc du 2026-11-19 sur les parties
+    de Ludo) : page intégrée née fenêtre puis rattachée, partie remplie puis rattachée, filtres
+    globaux actifs. Chaque rattachement repassait le style de ses ~130 cartes (règle 143)."""
+
+    def _hp4(self, racines):
+        from tests.test_folio_hp4 import _hpgof
+        dossier = racines / "Local" / "EA" / "HPGOF"
+        dossier.mkdir(parents=True)
+        (dossier / "HPGOF").write_bytes(_hpgof())
+        return _jeu("hp4", "HP4/gof_f.exe", {"root": "localappdata", "folders": ["EA/HPGOF"],
+                                              "files": "HPGOF", "first": 1, "slots": "hp4"})
+
+    def test_integree_elle_nait_widget(self, qtbot, racines):
+        from PyQt6.QtWidgets import QWidget
+
+        from src.ui.folio_jeux import page_folio
+        hote = QWidget()
+        qtbot.addWidget(hote)
+        page = page_folio(self._hp4(racines), racines / "Jeux", hote, integree=True)
+        assert not page.isWindow(), "un `setWindowFlags` après coup la rattachait toute bâtie"
+
+    def test_la_partie_se_remplit_une_fois_posee_filtres_suspendus(self, qtbot, racines, monkeypatch):
+        from src.ui import filtres_globaux, folio_jeux
+        vues = []
+        vrai = folio_jeux._page
+
+        def guette(*args, **kwargs):
+            args = list(args)
+            k = next(i for i, a in enumerate(args) if callable(a) and not hasattr(a, "addWidget"))
+            construire = args[k]
+
+            def dans(lay):
+                page = lay.parentWidget()
+                vues.append((page.window() is not page, filtres_globaux._profondeur > 0))
+                construire(lay)
+            args[k] = dans
+            return vrai(*args, **kwargs)
+        monkeypatch.setattr(folio_jeux, "_page", guette)
+        page = folio_jeux.page_folio(self._hp4(racines), racines / "Jeux")
+        qtbot.addWidget(page)
+        assert vues == [(True, True)], "posée dans la page avant d'être remplie, sans les filtres"
+        assert page._corps is not None and not page._corps.isHidden()

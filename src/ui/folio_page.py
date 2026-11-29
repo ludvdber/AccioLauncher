@@ -534,6 +534,11 @@ class FolioPage(QDialog):
     def __init__(self, game, install_path: Path, parent: QWidget | None = None,
                  integree: bool = False) -> None:
         super().__init__(parent)
+        # Intégrée (Carnet), widget avant d'avoir un enfant (`QDialog` impose `Dialog` à sa
+        # naissance) : `setWindowFlags` après coup (`CarnetPage._poser`) la rattachait toute
+        # bâtie, et chacun de ses widgets repassait son style (règle 143).
+        if integree:
+            self.setWindowFlags(Qt.WindowType.Widget)
         self.setObjectName("folio")
         self.game = game
         # Dans le Carnet (`carnet_page.py`), qui porte le retour et le choix du jeu.
@@ -678,8 +683,8 @@ class FolioPage(QDialog):
         ancienne = self._corps
         if ancienne is None:                 # première page : rien à l'écran à préserver
             self.releve = releve
-            self._corps = self._construire(releve)
-            self._hote.addWidget(self._corps)
+            self._corps = self._batir(releve)
+            self._corps.show()
             self._pages[id(releve)] = (releve, self._corps, self._etat())
             return
         zone = getattr(self, "_zone", None)
@@ -696,8 +701,7 @@ class FolioPage(QDialog):
                 for nom, valeur in gardee[2].items():
                     setattr(self, nom, valeur)
             else:
-                self._corps = self._construire(releve)
-                self._hote.addWidget(self._corps)
+                self._corps = self._batir(releve)
                 self._pages[id(releve)] = (releve, self._corps, self._etat())
             ancienne.hide()
             self._corps.show()
@@ -710,6 +714,16 @@ class FolioPage(QDialog):
                 zone.verticalScrollBar().setValue(defilement)
         finally:
             self.setUpdatesEnabled(True)
+
+    def _batir(self, releve: folio.Releve | None) -> QWidget:
+        """La page d'une partie, dans l'hôte, filtres globaux suspendus. Une page bâtie par `_page`
+        y est déjà, posée vide puis remplie (règle 143) ; les autres s'y posent ici."""
+        from src.ui import filtres_globaux
+        with filtres_globaux.suspendus():
+            corps = self._construire(releve)
+            if self._hote.indexOf(corps) < 0:
+                self._hote.addWidget(corps)
+        return corps
 
     def _etat(self) -> dict[str, object]:
         return {nom: getattr(self, nom) for nom in self._ETAT_DE_PAGE if hasattr(self, nom)}

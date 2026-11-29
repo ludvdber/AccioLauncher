@@ -228,9 +228,10 @@ class CarnetPage(QDialog):
             self._pile.setCurrentWidget(self._vide)
             return
         if self._folio is None:
+            from src.ui import filtres_globaux
             from src.ui.folio_jeux import page_folio
-            self._folio = self._poser(page_folio(game, self.manager.config.install_path, self,
-                                                 integree=True, config=self.manager.config))
+            self._folio = self._poser(filtres_globaux.batie(lambda: page_folio(
+                game, self.manager.config.install_path, self, integree=True, config=self.manager.config)))
         self._pile.setCurrentWidget(self._folio)
 
     def _sans_folio(self, jeu: str) -> None:
