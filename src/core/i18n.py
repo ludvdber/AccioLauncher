@@ -28,6 +28,7 @@ import locale
 import logging
 import os
 import re
+import string
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -73,7 +74,7 @@ def _read_pack(path: Path) -> tuple[dict[str, str], dict[str, Any]]:
     """
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:     # RecursionError : `[[[[…` sur 100 000 niveaux (B3)
         log.warning("Fichier de langue illisible (%s) : %s", path.name, exc)
         return {}, {}
     if not isinstance(raw, dict):
@@ -88,11 +89,23 @@ def _read_pack(path: Path) -> tuple[dict[str, str], dict[str, Any]]:
         return {}, meta
     # On ne garde que les paires réellement exploitables — une valeur non-texte
     # ferait planter le premier setText() qui la reçoit.
-    clean = {k: v for k, v in strings.items() if isinstance(k, str) and isinstance(v, str)}
+    # Et dont les champs `{…}` sont ceux de la clé : un fichier déposé dans `_Launcher/i18n/` avec « {n} games »
+    # pour « {} jeux » faisait lever le `.format()` de l'appelant (B7, audit du 2026-11-18).
+    clean = {k: v for k, v in strings.items() if isinstance(k, str) and isinstance(v, str)
+             and _gabarits(v) == _gabarits(k)}
     if len(clean) != len(strings):
-        log.warning("%d entrée(s) ignorée(s) dans %s (valeur non-texte)",
+        log.warning("%d entrée(s) ignorée(s) dans %s (valeur non-texte ou champs {…} différents de la clé)",
                     len(strings) - len(clean), path.name)
     return clean, meta
+
+
+def _gabarits(texte: str) -> list[str] | None:
+    """Les champs `{…}` d'un texte, triés (l'ordre des champs nommés change d'une langue à l'autre) ; None s'il
+    est mal formé (une `{` seule)."""
+    try:
+        return sorted(champ for _, champ, _, _ in string.Formatter().parse(texte) if champ is not None)
+    except ValueError:
+        return None
 
 
 def _discover() -> dict[str, LanguageInfo]:

@@ -204,8 +204,9 @@ def apply_ini_patches(game: GameData, config: Config) -> None:
 def _meme_nom(a: str, b: str) -> bool:
     """Sections et clés d'un ini d'UE1 se comparent SANS casse, comme le moteur :
     « [engine.engine] » est la section du catalogue, et l'écriture en ajoutait
-    une seconde à côté, l'ancienne valeur restant lue (audit du 2026-11-16)."""
-    return a.casefold() == b.casefold()
+    une seconde à côté, l'ancienne valeur restant lue (audit du 2026-11-16). Sans les espaces autour : une clé du
+    catalogue « Reconfig  » n'était jamais reconnue, et chaque lancement AJOUTAIT une ligne (B6, 2026-11-18)."""
+    return a.strip().casefold() == b.strip().casefold()
 
 
 def _entete(ligne: str) -> str | None:
@@ -246,7 +247,7 @@ def lire_section(fichier: str, section: str, game: GameData, config: Config) -> 
 def lire_cle_ini(patch: IniPatch, game: GameData, config: Config) -> str | None:
     """La valeur que porte `[section] clé` du fichier du patch, None si absente."""
     cles = lire_section(patch.file, patch.section, game, config)
-    return None if cles is None else cles.get(patch.key.casefold())
+    return None if cles is None else cles.get(patch.key.strip().casefold())
 
 
 def ecrire_cle_ini(patch: IniPatch, game: GameData, config: Config,
@@ -272,9 +273,10 @@ def ecrire_cles_ini(fichier: str, section: str, valeurs: Mapping[str, str],
     if not ini_path.exists():
         log.warning("Fichier INI introuvable, skip : %s", ini_path)
         return False
-    restant = {cle: substituer_pour_le_jeu(v, game, config) for cle, v in valeurs.items()}
-    # Un saut de ligne ajouterait ses propres lignes à l'ini.
-    if any(c in s for s in (section, *restant, *restant.values()) for c in "\r\n"):
+    restant = {cle.strip(): substituer_pour_le_jeu(v, game, config) for cle, v in valeurs.items()}
+    # Un saut de ligne ajouterait ses propres lignes à l'ini. Tous ceux que `splitlines` connaît (`\x0b`, `\x0c`,
+    # `\x1c`…) : la relecture coupait la valeur, réécrite à chaque lancement (B4, 2026-11-18).
+    if any(len(f"x{s}x".splitlines()) > 1 for s in (section, *restant, *restant.values())):
         log.warning("Patch INI refusé (saut de ligne) : [%s] %s", section, ", ".join(restant))
         return False
     poses = dict(restant)

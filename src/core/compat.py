@@ -117,7 +117,9 @@ def dossiers_proton() -> list[Path]:
 
 def _cle_version(nom: str) -> list[int | str]:
     """« GE-Proton10-15 » après « GE-Proton9-27 » : ordre NUMÉRIQUE. Pure."""
-    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", nom)]
+    # Chiffres ASCII seulement : « ¹ » passe `isdigit()` et faisait lever `int()` (B8, audit du 2026-11-18). Les
+    # morceaux d'indice impair sont ceux que le groupe capture.
+    return [int(t) if i % 2 else t.lower() for i, t in enumerate(re.split(r"([0-9]+)", nom))]
 
 
 def proton_installe(dossiers: list[Path] | None = None) -> str:
