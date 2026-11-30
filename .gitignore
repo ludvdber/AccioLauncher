@@ -16,6 +16,9 @@ env/
 dist/
 build/accio_launcher/
 build/output/
+# Le module Rust (build/module_rust.py) : compilation et roue construite.
+rust/target/
+build/rust/
 # AppImage (build.sh) : l'AppDir assemblé, et les outils épinglés téléchargés
 # (appimagetool, runtime), vérifiés par empreinte à chaque build.
 build/appimage/

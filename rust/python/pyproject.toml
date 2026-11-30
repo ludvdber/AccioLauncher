@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "accio-lecteurs"
+version = "0.1.0"
+description = "Lecteurs des formats d'EA pour Accio Launcher (module natif)"
+requires-python = ">=3.14"
+license = "GPL-3.0-only"
+
+[tool.maturin]
+module-name = "accio_lecteurs"
+features = []

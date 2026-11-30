@@ -60,6 +60,10 @@ if [ -z "${ACCIO_PY:-}" ]; then
     echo "Installation des dépendances de build..."
     "$PY" -m pip install -r requirements-dev.txt --quiet || echec "installation des dépendances échouée."
 fi
+# Le module Rust (lecteurs des formats d'EA) : toujours, release comprise. Il ne recompile que ce
+# qui a changé ; src/core l'importe, les tests aussi.
+echo "Module Rust (accio_lecteurs)..."
+"$PY" build/module_rust.py || echec "module Rust non construit (voir build/module_rust.py)."
 echo
 
 # L'icône n'est pas générée : c'est un asset dessiné (7 tailles), vérifié ici.
