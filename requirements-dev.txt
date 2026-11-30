@@ -10,5 +10,5 @@ pytest-qt>=4.5
 pytest-xdist>=3.8    # -n auto --dist loadfile : 6 min → 1 min
 pytest-timeout>=2.4  # un test bloqué échoue au lieu de geler la suite
 hypothesis>=6.140    # les 17 propriétés de tests/test_proprietes.py (audit du 2026-11-18), sautées sans lui
-ruff>=0.17.5
+ruff>=0.17.6
 mypy>=2.4.1
