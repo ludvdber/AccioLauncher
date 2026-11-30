@@ -1,0 +1,6 @@
+# La version de Rust du module natif : celle du PC de Ludo et de la CI du moteur. Une nouvelle
+# version de clippy ne rend pas la CI rouge sans changement du code ; rustup l'installe au besoin.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["clippy"]

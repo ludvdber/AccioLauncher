@@ -1,0 +1,16 @@
+# Le Rust du launcher : les lecteurs des formats d'EA (lecteurs/, sans Python) et le module
+# Python natif qui les expose (python/, importé comme `accio_lecteurs`).
+[workspace]
+resolver = "2"
+members = ["lecteurs", "python"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "GPL-3.0-only"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1

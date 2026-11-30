@@ -22,6 +22,10 @@ lecteur `fpm_obj2.py`, comptes justes sur 7 modèles des trois jeux) :
 - Repère : Y en haut, le modèle regarde +Z. Converti vers celui des modèles
   Unreal de la visionneuse (X devant, Y à sa gauche, Z en haut).
 
+La lecture du FPM est en Rust (`rust/lecteurs/src/fpm.rs`, module `accio_lecteurs`,
+2026-11-29) : mêmes points et triangles qu'avant sur les 5 302 FPM des archives de HP5
+et HP6, refus compris.
+
 Seule la pose de liaison se montre : les mouvements sont des banques CCT
 (`.rcb` + `.bnk`) que personne n'a encore décodées. Le niveau de détail 0
 (le plus fin) de chaque partie est gardé.
@@ -31,6 +35,8 @@ import logging
 import struct
 from collections.abc import Iterable
 from pathlib import Path
+
+import accio_lecteurs
 
 from src.core import archives_ea, images_ea
 from src.core.maillages_ue1 import PF_DEUX_FACES, PF_MASQUE, Face, Maillage, Materiau, Point, UV
@@ -57,11 +63,6 @@ Textures = dict[str, tuple[int, int, bytes]]
 
 def _u32(d: bytes, p: int) -> int:
     v: int = struct.unpack_from("<I", d, p)[0]
-    return v
-
-
-def _u16(d: bytes, p: int) -> int:
-    v: int = struct.unpack_from("<H", d, p)[0]
     return v
 
 
@@ -98,62 +99,9 @@ def assets_strm(flux: bytes) -> list[tuple[int, str, bytes]]:
     return sortie
 
 
-def _bande(indices: tuple[int, ...]) -> list[tuple[int, int, int]]:
-    tris = []
-    for i in range(2, len(indices)):
-        a, b, c = indices[i - 2], indices[i - 1], indices[i]
-        if a == b or b == c or a == c:
-            continue
-        tris.append((a, b, c) if i % 2 == 0 else (a, c, b))
-    return tris
-
-
-def lire(d: bytes) -> tuple[list[Point], list[tuple[tuple[int, int, int], tuple[UV, UV, UV], str]]]:
-    """Les points (repère de la visionneuse) et les triangles (sommets, UV,
-    nom de texture) du niveau de détail 0 d'un FPM4 ou FPM8."""
-    if d[:4] not in _MAGIES:
-        raise ValueError("pas un FPM4 / FPM8")
-    base_idx = _u32(d, 0x0C)
-    nb_mat, off_mat = _u32(d, 0x88), _u32(d, 0x8C)
-    nb_tex, off_tex = _u32(d, 0x90), _u32(d, 0x94)
-    textures = [_chaine(d, _u32(d, off_tex + 4 * i)) for i in range(nb_tex)]
-    mat_tex = [_u16(d, _u32(d, off_mat + 16 * i)) for i in range(nb_mat)]
-    points: list[Point] = []
-    faces: list[tuple[tuple[int, int, int], tuple[UV, UV, UV], str]] = []
-    for a in range(_u32(d, 0x80)):
-        partie = _u32(d, 0x84) + 0x30 * a
-        if _u32(d, partie + 0x20) == 0:
-            continue
-        niveau = _u32(d, partie + 0x24)            # le niveau 0 : le plus fin
-        for c in range(_u32(d, niveau + 0x20)):
-            fiche = _u32(d, niveau + 0x28) + 0x30 * c
-            s = _u32(d, fiche + 0x20)
-            if d[s:s + 2] != b"PH":
-                raise ValueError("sous-maillage introuvable")
-            nb_idx, nb_som = _u16(d, s + 2), _u16(d, s + 0x26)
-            pas, haute = d[s + 0x24], bool(d[s + 0x25] & 0x80)
-            o_uv = pas - 8 if haute else 24
-            i0 = base_idx + _u32(d, s + 0x14)
-            if pas < 32 or s + 0x40 + nb_som * pas > i0 or i0 + 2 * nb_idx > len(d):
-                raise ValueError("sous-maillage hors du fichier")
-            m = d[fiche + 0x2C]
-            texture = textures[mat_tex[m]] if m < len(mat_tex) and mat_tex[m] < len(textures) else ""
-            premier = len(points)
-            uvs: list[UV] = []
-            p = s + 0x40
-            for _ in range(nb_som):
-                x, y, z = struct.unpack_from("<3f", d, p)
-                points.append((z, x, y))
-                u, v = struct.unpack_from("<2f", d, p + o_uv)
-                uvs.append((u, v))
-                p += pas
-            indices: tuple[int, ...] = struct.unpack_from(f"<{nb_idx}H", d, i0)
-            for t in _bande(indices):
-                if max(t) >= nb_som:
-                    raise ValueError("indice hors du sous-maillage")
-                faces.append(((premier + t[0], premier + t[1], premier + t[2]),
-                              (uvs[t[0]], uvs[t[1]], uvs[t[2]]), texture))
-    return points, faces
+# Les points (repère de la visionneuse) et les triangles (sommets, UV, nom de texture) du niveau de
+# détail 0 d'un FPM4 ou FPM8 ; ValueError s'il ne se lit pas comme relevé.
+lire = accio_lecteurs.lire_fpm
 
 
 def _fpms(flux: bytes) -> list[bytes]:
@@ -174,13 +122,6 @@ def _textures(flux: bytes, voulues: set[str], cote: int = _COTE_TEXTURE) -> Text
         if image is not None:
             sortie[nom] = image
     return sortie
-
-
-def _a_de_la_transparence(image: tuple[int, int, bytes]) -> bool:
-    # `min` sur la tranche des alphas : en C. Le générateur pixel par pixel
-    # prenait 15 % du chargement d'un modèle (2026-10-31).
-    alphas = image[2][3::4]
-    return bool(alphas) and min(alphas) < 128
 
 
 def _hausse_de_la_tete(points: list[Point],
@@ -210,14 +151,12 @@ def assembler(flux: list[bytes], annexes: Iterable[bytes] = (),
             hausse = _hausse_de_la_tete(points, faces_brutes)
         for fpm in _fpms(un):
             hp5 = hp5 or (rang == 0 and fpm[:4] == b"FPM4")
-            pts, fcs = lire(fpm)
             # Le halo d'un fantôme (blanc uni : `ct_moa_body_bloom` de HP5,
             # `ct_gen_hbp_ghost_bloom_ps3_bm` de HP6) : une enveloppe
             # que le jeu ajoute en lumière par-dessus ; opaque, elle cachait Mimi.
-            fcs = [f for f in fcs if "_bloom" not in f[2].lower()]
-            decalage = len(points)
-            points.extend((x, y, z + hausse) for x, y, z in pts)
-            faces_brutes.extend(((a + decalage, b + decalage, c + decalage), uv, t) for (a, b, c), uv, t in fcs)
+            pts, fcs = lire(fpm, len(points), hausse, "_bloom")
+            points.extend(pts)
+            faces_brutes.extend(fcs)
             textures.update(_textures(un, {t for _s, _uv, t in fcs if t} - set(textures), cote))
     noms = sorted({t for _s, _uv, t in faces_brutes})
     for annexe in annexes:
@@ -227,7 +166,7 @@ def assembler(flux: list[bytes], annexes: Iterable[bytes] = (),
         textures.update(_textures(annexe, manquantes, cote))
     # Deux faces partout : l'ordre des bandes ne dit pas l'endroit d'une face.
     # Une texture à trous (cheveux, cils) se découpe au lieu de se mélanger.
-    materiaux = tuple(Materiau(n, PF_DEUX_FACES | (PF_MASQUE if n in textures and _a_de_la_transparence(textures[n])
+    materiaux = tuple(Materiau(n, PF_DEUX_FACES | (PF_MASQUE if n in textures and accio_lecteurs.a_de_la_transparence(textures[n][2])
                                                    else 0)) for n in noms)
     indice = {n: i for i, n in enumerate(noms)}
     faces = tuple(Face(s, uv, indice[t]) for s, uv, t in faces_brutes)

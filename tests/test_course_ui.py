@@ -243,7 +243,8 @@ class TestPage:
         page.show()
         assert page._note.isHidden()
         page.pastilles["100%"].click()
-        assert not page._note.isHidden() and "speedrun.com" in page._note.text()
+        # Égalité exacte, pas « "speedrun.com" in … » : CodeQL y voyait une adresse mal vérifiée (alerte #29).
+        assert not page._note.isHidden() and page._note.text() == page.regles.categorie("100%").note != ""
 
     def test_correctif_trop_ancien(self, make_window, monkeypatch, qtbot):
         _, page = self._page(make_window, monkeypatch, qtbot, version=(2, 4, 0, 0))
@@ -490,7 +491,9 @@ class TestCarnet:
         monkeypatch.setattr(courses_page, "open_url", ouvertes.append)
         videos[0].click()
         assert ouvertes == ["https://youtu.be/abc"] and page.note_place is None
-        source = next(b for b in page.findChildren(QPushButton) if "speedrun.com" in b.text())
+        # Le bouton par son texte exact (alerte CodeQL #30 sur « "speedrun.com" in … ») ; son adresse : plus bas.
+        source = next(b for b in page.findChildren(QPushButton)
+                      if b.text() == "Les records du jeu d'origine sur speedrun.com ›")
         source.click()
         assert ouvertes[-1] == "https://www.speedrun.com/hp2pc", "les records du jeu d'origine"
 

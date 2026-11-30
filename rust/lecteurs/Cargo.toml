@@ -1,0 +1,8 @@
+[package]
+name = "lecteurs-ea"
+description = "Lecteurs des formats d'EA des jeux Harry Potter 4 à 6 (modèles FPM), sans dépendance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
