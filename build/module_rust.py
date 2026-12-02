@@ -15,6 +15,7 @@ au besoin. maturin construit une roue abi3 (une seule pour Python 3.14 et 3.15) 
 l'appellent avant les tests ; refait à chaque fois, il ne recompile que ce qui a changé.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -25,8 +26,25 @@ PROJET = RACINE / "rust" / "python"
 ROUES = RACINE / "build" / "rust"
 
 
+def _trouver_cargo() -> bool:
+    """Vrai si cargo est joignable ; sinon, cherche le dossier où rustup le pose et l'ajoute au PATH.
+
+    rustup installé sans toucher au PATH (ou un PATH réécrit depuis) laisse cargo dans
+    `CARGO_HOME/bin`, par défaut `~/.cargo/bin` : build.bat s'arrêtait là le 2026-12-02 alors que
+    Rust était bien installé. maturin, lancé ensuite, hérite du PATH complété.
+    """
+    if shutil.which("cargo") is not None:
+        return True
+    maison = os.environ.get("CARGO_HOME")
+    dossier = (Path(maison) if maison else Path.home() / ".cargo") / "bin"
+    if shutil.which("cargo", path=str(dossier)) is None:
+        return False
+    os.environ["PATH"] = f"{dossier}{os.pathsep}{os.environ.get('PATH', '')}"
+    return True
+
+
 def main() -> int:
-    if shutil.which("cargo") is None:
+    if not _trouver_cargo():
         print("ERREUR : Rust est absent (cargo introuvable). L'installer depuis https://rustup.rs, "
               "puis relancer ce script.", file=sys.stderr)
         return 1
