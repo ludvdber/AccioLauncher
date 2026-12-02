@@ -1,6 +1,6 @@
 """Fuzzing des archives EA de HP4 à HP6 lues par la Médiathèque (Atheris, Linux).
 
-    python fuzz/fuzz_ea.py -max_total_time=300
+    python tests/fuzz/fuzz_ea.py -max_total_time=300
 
 Les archives viennent du dossier du jeu, qu'un mod ou une copie abîmée peut
 avoir changé : leur lecture ne doit ni lever, ni sortir du fichier, ni tourner
@@ -15,11 +15,11 @@ from pathlib import Path
 
 import atheris
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 logging.disable(logging.CRITICAL)
 
 with atheris.instrument_imports():
-    from fuzz import invariants
+    from tests.fuzz import invariants
 
 _FICHIER = Path(tempfile.mkdtemp()) / "music.big"
 

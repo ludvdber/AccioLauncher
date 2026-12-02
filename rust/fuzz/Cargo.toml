@@ -1,0 +1,61 @@
+# Fuzzing des lecteurs (cargo-fuzz, libFuzzer) : chaque cible donne des octets quelconques à un lecteur de
+# lecteurs-ea, qui doit rendre une erreur et jamais paniquer, ni lire hors du tampon. Hors de l'espace de travail
+# (cargo-fuzz exige le sien et une chaîne nightly) : `cargo +nightly fuzz run <cible>`, job `rust` de fuzz.yml.
+[package]
+name = "lecteurs-ea-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+lecteurs-ea = { path = "../lecteurs" }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "tables_ue"
+path = "fuzz_targets/tables_ue.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "maillages_ue"
+path = "fuzz_targets/maillages_ue.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "animations_ue"
+path = "fuzz_targets/animations_ue.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fpm"
+path = "fuzz_targets/fpm.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dxt"
+path = "fuzz_targets/dxt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "peau"
+path = "fuzz_targets/peau.rs"
+test = false
+doc = false
+bench = false

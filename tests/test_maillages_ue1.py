@@ -146,9 +146,9 @@ class TestPose:
 
     def test_rotation_entre(self):
         q = mu.rotation_entre((1, 0, 0), (0, 1, 0))
-        assert mu.tourner_point(q, (1, 0, 0)) == pytest.approx((0, 1, 0))
+        assert mu.tourner_points(q, ((1, 0, 0),))[0] == pytest.approx((0, 1, 0))
         q = mu.rotation_entre((1, 0, 0), (-1, 0, 0))
-        assert mu.tourner_point(q, (1, 0, 0)) == pytest.approx((-1, 0, 0))
+        assert mu.tourner_points(q, ((1, 0, 0),))[0] == pytest.approx((-1, 0, 0))
 
     def _bonhomme(self, gauche_y: float, bras_z: float) -> mu.Maillage:
         """Un squelette : bassin, cuisses, bras et avant-bras, sans points."""
@@ -177,18 +177,12 @@ class TestPose:
         assert mu.face(self._bonhomme(1, 0)) is None            # gauche vers +Y : déjà de face
         q = mu.face(self._bonhomme(-1, 0))                      # de dos : demi-tour
         assert q is not None
-        assert mu.tourner_point(q, (0, -1, 0)) == pytest.approx((0, 1, 0))
+        assert mu.tourner_points(q, ((0, -1, 0),))[0] == pytest.approx((0, 1, 0))
         assert mu.face(mu.Maillage((), (), ())) is None          # sans os
 
 
 class TestAnimation:
     """Les mouvements du jeu : lecture de l'objet `Animation`, pose à un instant."""
-
-    def test_les_composantes_sont_des_sinus(self):
-        x, y, z, w = mu._quat_de(16384, 0, 0)                   # asin(√2/2) = π/4 = 16 384 pas
-        assert (x, y, z) == pytest.approx((math.sqrt(0.5), 0, 0), abs=1e-4)
-        assert w == pytest.approx(math.sqrt(0.5), abs=1e-4)
-        assert mu._quat_de(32767, 0, 0)[3] == 0                 # demi-tour : w nul, jamais négatif
 
     def test_lecture(self):
         a = mu.lire_animation(_Paquet(modele_brut(), animation_brute()), "x")

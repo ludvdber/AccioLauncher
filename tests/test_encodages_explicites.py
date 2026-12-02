@@ -56,11 +56,11 @@ def _fichiers_texte_sans_encodage(source: str) -> list[int]:
 
 
 def _sources():
-    # build/ et fuzz/ aussi : un outil de build qui décode au hasard publie
+    # build/ et tests/fuzz/ aussi : un outil de build qui décode au hasard publie
     # un exe faux (audit du 2026-10-29 : `build/linux/dependances.py`).
     return [*RACINE.joinpath("src").rglob("*.py"), RACINE / "main.py",
             *RACINE.joinpath("tools").rglob("*.py"), *RACINE.joinpath("build").rglob("*.py"),
-            *RACINE.joinpath("fuzz").rglob("*.py")]
+            *RACINE.joinpath("tests", "fuzz").rglob("*.py")]
 
 
 def test_aucune_sortie_de_programme_decodee_au_hasard():

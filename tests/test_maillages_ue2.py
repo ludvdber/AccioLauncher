@@ -10,6 +10,11 @@ from src.core import maillages_ue2 as m2
 from src.core.textures_ue1 import Paquet, _Lecteur
 from tests.test_textures_ue1 import _compact
 
+# Le format relevé, tel que le lecteur Rust l'attend (rust/lecteurs/src/maillages_ue.rs et ue.rs).
+_VERSION = 4                 # d'un SkeletalMesh et d'un MeshAnimation de HP3
+_ENTRE_LOD_ET_OS = 24 + 62   # réglages de niveaux de détail, puis d'imposteur
+_FIN = 8                     # octets nuls qui ferment le modèle
+
 
 def _tab(n: int, octets: bytes = b"") -> bytes:
     assert n < 64
@@ -30,13 +35,13 @@ def modele_brut(rot=(0, 0, 0), fin_coupee: bool = False) -> bytes:
     """Un triangle porté par deux os : la racine, et un enfant décalé de 10 en
     X qui porte le troisième point."""
     d = bytearray(b"\0" * 41)                                 # boîte et sphère
-    d += struct.pack("<ii", m2._VERSION, 3)
+    d += struct.pack("<ii", _VERSION, 3)
     d += _tab(0)                                              # Verts
     d += _tab(1, _compact(-2))                                # matériaux : l'import 1
     d += struct.pack("<3f3f3i", 2, 2, 2, 0, 0, 5, *rot)       # échelle, origine, rotation
     d += _tab(0) * 4                                          # FaceLevel, Faces, CollapseWedgeThus, Wedges
     d += _tab(1, struct.pack("<Ii", 0, 0))                    # Materials
-    d += b"\0" * m2._ENTRE_LOD_ET_OS
+    d += b"\0" * _ENTRE_LOD_ET_OS
     d += _tab(2, _os(1, (0, 0, 5), 0) + _os(2, (10, 0, 0), 0))
     d += _compact(0) + struct.pack("<i", 1)                   # animation, SkeletalDepth
     d += _tab(0) * 5                                          # attaches
@@ -53,7 +58,7 @@ def modele_brut(rot=(0, 0, 0), fin_coupee: bool = False) -> bytes:
     d += _tab(0)
     for _ in range(6):                                        # l'ancien format, vide
         d += _paresseux(len(d))
-    d += b"\0" * m2._FIN
+    d += b"\0" * _FIN
     return bytes(d[:-1] if fin_coupee else d)
 
 
@@ -110,7 +115,7 @@ def animation_brute(fin_coupee: bool = False) -> bytes:
     quart de tour autour de Z à l'image 1 ; l'enfant reste en place. Sans
     table d'os : une piste par os. Une notification dans la séquence."""
     quart = (0.0, 0.0, 2 ** -0.5, 2 ** -0.5)
-    d = bytearray(struct.pack("<i", m2._VERSION))
+    d = bytearray(struct.pack("<i", _VERSION))
     d += _tab(2, bytes([1]) + struct.pack("<ii", 0, 0) + bytes([2]) + struct.pack("<ii", 0, 0))
     d += _tab(1, struct.pack("<3ffii", 0, 0, 0, 2, 0, 0) + _tab(0)
               + _tab(2, _piste_brute([(0, 0, 0, 1), quart], [(0, 0, 5)], [0, 1])
@@ -153,18 +158,6 @@ class TestMouvements:
         p = _PaquetAnime(modele_brut(), animation_brute(fin_coupee=True))
         with pytest.raises((ValueError, struct.error)):    # deux erreurs qu'attrape `de_la_fiche`
             m2.lire_animation(p, "x", m2._lire(p, "x")[1])
-
-
-class TestRedressement:
-    def test_le_haut_du_fichier_est_moins_y(self):
-        """La rotation d'origine des personnages de HP3 : −Y monte en +Z, le
-        devant (+Z) va vers la caméra (+X)."""
-        q = m2.redressement((0, -16384, 16384))
-        assert mu.tourner_point(q, (0, -1, 0)) == pytest.approx((0, 0, 1), abs=1e-9)
-        assert mu.tourner_point(q, (0, 0, 1)) == pytest.approx((1, 0, 0), abs=1e-9)
-
-    def test_sans_rotation(self):
-        assert m2.redressement((0, 0, 0)) == pytest.approx((0, 0, 0, 1))
 
 
 class TestMateriaux:

@@ -223,7 +223,8 @@ python build/module_rust.py
 python main.py
 ```
 
-Les lecteurs des formats d'EA (modèles 3D de HP5 et HP6, textures DXT) sont
+Les lecteurs des formats des jeux (modèles 3D de HP5 et HP6, textures DXT,
+animations de HP1 à HP3) sont
 écrits en Rust, dans `rust/`. `build/module_rust.py` les construit et les
 installe comme module Python : il faut donc [Rust](https://rustup.rs), dont
 la version est fixée par `rust/rust-toolchain.toml`.

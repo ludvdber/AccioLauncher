@@ -23,6 +23,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import folio_hp4, sans_casse, textures_ue1
 from src.core.config import ENCYCLOPEDIE_PATH
 from src.core.i18n import TexteTraduit, texte_traduit
@@ -192,18 +194,11 @@ def _flux(big: str, entree: str) -> bytes:
 def bgra_de_palette(tex: textures_ue1.TexturePaletee) -> ImageBgra:
     """Une texture de 256 couleurs en B V R A ; l'indice 0 transparent si masquée.
 
-    Une table de conversion par canal (`bytes.translate`, en C) : la jointure
-    pixel par pixel en Python tenait le GIL près d'une seconde pour les modèles
-    de HP2, et la fenêtre se figeait pendant ce temps (2026-10-29).
+    En Rust, sans le GIL : la jointure pixel par pixel en Python le tenait près
+    d'une seconde pour les modèles de HP2, et la fenêtre se figeait pendant ce
+    temps (2026-10-29).
     """
-    palette = list(tex.palette)[:256]
-    palette += [(0, 0, 0, 0)] * (256 - len(palette))
-    canaux = (bytes(c[2] for c in palette), bytes(c[1] for c in palette), bytes(c[0] for c in palette),
-              bytes(0 if (tex.masquee and i == 0) or i >= len(tex.palette) else 255 for i in range(256)))
-    pixels = bytearray(4 * len(tex.indices))
-    for decalage, table in enumerate(canaux):
-        pixels[decalage::4] = tex.indices.translate(table)
-    return tex.largeur, tex.hauteur, bytes(pixels)
+    return tex.largeur, tex.hauteur, accio_lecteurs.bgra_de_palette(tex.indices, list(tex.palette), tex.masquee)
 
 
 def recadrer(img: ImageBgra, cadre: tuple[int, int, int, int]) -> ImageBgra | None:

@@ -1,13 +1,13 @@
 # Fuzzing (Atheris) : des centaines de milliers d'entrées tordues contre les
 # barrières qui séparent le catalogue DISTANT du disque et du registre de
-# l'utilisateur. Les cibles et ce qu'elles vérifient sont dans fuzz/ (les barrières)
-# et tests/fuzz/ (les lecteurs d'entrées : sauvegardes, paquets partagés, langues,
+# l'utilisateur. Les cibles et ce qu'elles vérifient sont dans tests/fuzz/ : les barrières
+# (invariants.py) et les lecteurs d'entrées (sauvegardes, paquets partagés, langues,
 # réponses de GitHub, ini ; audit du 2026-11-18, docs/claude/AUDIT_MUTATIONS_FUZZ_2026-11.md).
 #
 # Deux minutes par cible à chaque push et chaque PR : assez pour attraper une
 # barrière cassée par un changement. Dix minutes le dimanche, pour chercher
 # plus loin. Un échec dépose l'entrée fautive en artefact : c'est elle qu'il
-# faut rejouer (python <dossier>/fuzz_x.py <fichier>), puis ajouter à
+# faut rejouer (python tests/fuzz/fuzz_x.py <fichier>), puis ajouter à
 # tests/test_fuzz.py ou tests/test_fuzz_entrees.py une fois corrigée.
 name: fuzz
 
@@ -31,16 +31,6 @@ jobs:
       fail-fast: false
       matrix:
         cible: [catalogue, registre, archive, ea, sauvegardes, paquet, langue, maj, ini]
-        include:
-          - {cible: catalogue, dossier: fuzz}
-          - {cible: registre, dossier: fuzz}
-          - {cible: archive, dossier: fuzz}
-          - {cible: ea, dossier: fuzz}
-          - {cible: sauvegardes, dossier: tests/fuzz}
-          - {cible: paquet, dossier: tests/fuzz}
-          - {cible: langue, dossier: tests/fuzz}
-          - {cible: maj, dossier: tests/fuzz}
-          - {cible: ini, dossier: tests/fuzz}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +52,7 @@ jobs:
       # Le module Rust du launcher (rust/, build/module_rust.py) : les folios que les cibles
       # de tests/fuzz importent en dépendent (une roue abi3, lisible par la 3.14). rustup est
       # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
-      - name: Module Rust (lecteurs des formats d'EA)
+      - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
 
       # Le vrai catalogue comme point de départ : muté, il atteint les
@@ -71,18 +61,17 @@ jobs:
         run: |
           mkdir -p corpus artefacts
           if [ "${{ matrix.cible }}" = catalogue ]; then cp src/data/games.json corpus/; fi
-          # Les cibles de tests/fuzz/ partent d'amorces fabriquées (vraies sauvegardes,
-          # paquets, langues livrées…), sans quoi elles s'arrêtent au premier octet d'en-tête.
-          if [ "${{ matrix.dossier }}" = tests/fuzz ]; then
-            python tests/fuzz/amorces.py amorces
-            cp -r "amorces/${{ matrix.cible }}/." corpus/
-          fi
+          # Les cibles qui en ont partent d'amorces fabriquées (vraies sauvegardes, paquets,
+          # langues livrées, noms d'archive piégés…), sans quoi elles s'arrêtent au premier
+          # octet d'en-tête.
+          python tests/fuzz/amorces.py amorces
+          if [ -d "amorces/${{ matrix.cible }}" ]; then cp -r "amorces/${{ matrix.cible }}/." corpus/; fi
 
       - name: Fuzz ${{ matrix.cible }}
         env:
           DUREE: ${{ github.event_name == 'schedule' && '600' || '120' }}
         run: >-
-          python ${{ matrix.dossier }}/fuzz_${{ matrix.cible }}.py corpus
+          python tests/fuzz/fuzz_${{ matrix.cible }}.py corpus
           -max_total_time="$DUREE" -artifact_prefix=artefacts/
 
       - name: Keep the failing input
@@ -91,3 +80,37 @@ jobs:
         with:
           name: fuzz-${{ matrix.cible }}-echec
           path: artefacts/
+
+  # Les lecteurs Rust du launcher (rust/lecteurs) fuzzés en natif par cargo-fuzz (libFuzzer et
+  # AddressSanitizer) : Atheris ne voit pas le code Rust qu'il appelle. Une cible par lecteur
+  # (rust/fuzz/fuzz_targets) : des octets quelconques donnent une erreur, jamais une panique, et
+  # ce qui est rendu se tient. cargo-fuzz exige une chaîne nightly, figée à une date ici.
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cible: [tables_ue, maillages_ue, animations_ue, fpm, dxt, peau]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install cargo-fuzz
+        run: |
+          rustup toolchain install nightly-2026-12-01 --profile minimal
+          cargo +nightly-2026-12-01 install cargo-fuzz --locked --version 0.13.2
+
+      - name: Fuzz ${{ matrix.cible }}
+        working-directory: rust/fuzz
+        env:
+          DUREE: ${{ github.event_name == 'schedule' && '600' || '120' }}
+        run: cargo +nightly-2026-12-01 fuzz run "${{ matrix.cible }}" -- -max_total_time="$DUREE"
+
+      - name: Keep the failing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-rust-${{ matrix.cible }}-echec
+          path: rust/fuzz/artifacts/

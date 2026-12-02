@@ -1,4 +1,4 @@
-"""Les amorces (corpus de départ) des cibles de tests/fuzz/ et de fuzz/fuzz_archive.py.
+"""Les amorces (corpus de départ) des cibles de tests/fuzz/.
 
     python tests/fuzz/amorces.py corpus      # crée corpus/<cible>/…
 
@@ -109,7 +109,7 @@ def _inis() -> dict[str, bytes]:
 
 
 def _archives() -> dict[str, bytes]:
-    """Pour fuzz/fuzz_archive.py : un nom d'entrée par amorce (UTF-8 brut)."""
+    """Pour fuzz_archive.py : un nom d'entrée par amorce (UTF-8 brut)."""
     noms = ["../evil.dll", "/etc/passwd", "C:\\Windows\\System32\\x.dll", "\\\\?\\C:\\x", "\\\\serveur\\p\\x",
             "HP1/../../x", "HP1/CON", "HP1/con.txt", "HP1/NUL.ini", "HP1/COM1", "HP1/LPT9.dat", "HP1/aux",
             "HP1/x. ", "HP1/x.", "HP1/a:b", "HP1/x\0y", "HP1/" + "a" * 300, "HP1/\u202egnp.exe",

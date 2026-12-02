@@ -237,7 +237,7 @@ class TestReglesDeSecuriteEnCI:
         workflow = (_RACINE / ".github/workflows/security.yml").read_text(encoding="utf-8")
         commandes = [ligne.strip() for ligne in workflow.splitlines()
                      if "ruff check" in ligne and "--select S" in ligne]
-        assert commandes == ["run: ruff check --select S --ignore S311 --extend-exclude tests,fuzz "
+        assert commandes == ["run: ruff check --select S --ignore S311 --extend-exclude tests "
                              "--output-format github ."]
         assert "bandit -r" not in workflow
 

@@ -1,4 +1,6 @@
-//! Les lecteurs des formats d'EA des jeux 4 à 6, pour le launcher.
+//! Les lecteurs des formats des jeux, pour le launcher : modèles et textures d'EA (HP4 à HP6),
+//! tables, modèles, animations et images à palette des paquets Unreal (HP1 à HP3), et la pose des
+//! modèles à chaque image.
 //!
 //! Ils lisent des fichiers venus du disque de l'utilisateur : aucune lecture ne sort du tampon (toute
 //! position passe par [`Octets`]) et un fichier mal formé donne une [`Erreur`], jamais une panique.
@@ -6,6 +8,11 @@
 
 pub mod dxt;
 pub mod fpm;
+pub mod maillages_ue;
+pub mod paquet_ue;
+pub mod palette;
+pub mod peau;
+pub mod ue;
 
 /// Une erreur de lecture : le message dit ce qui ne se lit pas.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,6 +52,11 @@ impl Octets<'_> {
     pub fn u32(&self, p: usize) -> Resultat<usize> {
         let b = self.tranche(p, 4)?;
         Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+    }
+
+    pub fn i32(&self, p: usize) -> Resultat<i32> {
+        let b = self.tranche(p, 4)?;
+        Ok(i32::from_le_bytes([b[0], b[1], b[2], b[3]]))
     }
 
     pub fn f32(&self, p: usize) -> Resultat<f32> {
