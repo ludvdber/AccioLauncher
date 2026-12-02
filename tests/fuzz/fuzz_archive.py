@@ -1,6 +1,6 @@
 """Fuzzing du garde-fou anti-Zip-Slip des archives de jeu (Atheris, Linux).
 
-    python fuzz/fuzz_archive.py -max_total_time=300
+    python tests/fuzz/fuzz_archive.py -max_total_time=300
 """
 
 import logging
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import atheris
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 logging.disable(logging.CRITICAL)
 
 with atheris.instrument_imports():
-    from fuzz import invariants
+    from tests.fuzz import invariants
 
 # Un vrai dossier, créé une fois : `resolve()` suit les liens symboliques, et
 # une destination inexistante ne l'exercerait pas comme à l'extraction.

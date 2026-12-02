@@ -409,4 +409,8 @@ la ligne correspondante de `CONNUS` dans `tests/fuzz/_commun.py`.
 - **§ 7** : `hypothesis` est déclaré (`pyproject.toml`, `requirements-dev.txt`, `tests.txt`), et les cinq cibles
   de `tests/fuzz/` sont dans la matrice de `fuzz.yml`, amorcées par `amorces.py` (PyQt6 ajouté à `fuzz.txt` :
   `updater` en dépend). Les propriétés des chemins Wine sont réservées à Linux.
-- Reste ouvert : le test qui dépend de l'ordre (§ 2), et la réunion de `fuzz/` et `tests/fuzz/` en un seul dossier.
+- **Fermé le 2026-12-02** : le test qui dépendait de l'ordre (§ 2) supposait l'ABSENCE du filtre de focus
+  (`focus_visible`), que `main.py` pose au démarrage et qu'un test de `test_focus_visible.py` laissait posé pour la
+  suite du processus ; il le pose désormais lui-même et attend le vrai comportement (↑ depuis la page rentre dans le
+  rail par la rubrique cochée). `fuzz/` est réuni dans `tests/fuzz/` : neuf cibles, un dossier, `fuzz.yml` sans
+  colonne `dossier`.

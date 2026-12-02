@@ -18,6 +18,9 @@ build/accio_launcher/
 build/output/
 # Le module Rust (build/module_rust.py) : compilation et roue construite.
 rust/target/
+# cargo-fuzz (rust/fuzz) : sa compilation et les entrées qui ont planté.
+rust/fuzz/target/
+rust/fuzz/artifacts/
 build/rust/
 # AppImage (build.sh) : l'AppDir assemblé, et les outils épinglés téléchargés
 # (appimagetool, runtime), vérifiés par empreinte à chaque build.
@@ -96,7 +99,7 @@ htmlcov/
 rapport-tests*.xml
 *.prof
 .benchmarks/
-# Fuzzing local (fuzz/, Atheris) : corpus, et les entrées qui ont planté, que
+# Fuzzing local (tests/fuzz/, Atheris) : corpus, et les entrées qui ont planté, que
 # libFuzzer écrit dans le dossier courant (crash-<sha1>, timeout-…, oom-…).
 corpus/
 artefacts/

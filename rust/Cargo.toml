@@ -3,6 +3,8 @@
 [workspace]
 resolver = "2"
 members = ["lecteurs", "python"]
+# fuzz/ : cargo-fuzz, son propre espace de travail (chaîne nightly), job `rust` de fuzz.yml.
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"

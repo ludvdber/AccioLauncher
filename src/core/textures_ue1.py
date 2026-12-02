@@ -31,11 +31,12 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import images_ea
 
-log =logging.getLogger(__name__)
+log = logging.getLogger(__name__)
 
-_SIGNATURE = 0x9E2A83C1
 _TAILLE_MAX = 64 * 1024 * 1024
 _COTE_MAX = 2048
 # Taille des données d'une propriété selon son code (bits 4 à 6 de l'octet d'info).
@@ -99,50 +100,19 @@ class Paquet:
     """Les tables d'un paquet ; les objets se lisent à la demande."""
 
     def __init__(self, data: bytes) -> None:
-        lec = _Lecteur(data)
-        signature = lec.i32() & 0xFFFFFFFF
-        if signature != _SIGNATURE:
-            raise ValueError("pas un paquet Unreal")
-        version = lec.i32() & 0xFFFF
-        if version < 63:
-            raise ValueError(f"version {version} non prise en charge")
-        lec.i32()   # drapeaux
-        nb_noms, pos_noms, nb_exports, pos_exports, nb_imports, pos_imports = (
-            lec.i32() for _ in range(6))
-        # Chaque entrée occupe au moins un octet : un compteur plus grand que le
-        # fichier ne peut être que faux (sinon des millions de tours avant l'erreur).
-        if not all(0 <= n <= len(data) for n in (nb_noms, nb_exports, nb_imports)):
-            raise ValueError("tables plus grandes que le paquet")
+        """Les tables se lisent et se vérifient en Rust (`accio_lecteurs.tables_ue`, 2026-12-02 :
+        13 ms par paquet en Python, l'entier compact d'Unreal lu octet par octet)."""
+        self.noms, imports, exports = accio_lecteurs.tables_ue(data)
         self._d = data
-        self.noms: list[str] = []
-        lec.p = pos_noms
-        for _ in range(nb_noms):
-            taille = lec.index()
-            if not 0 <= taille <= 1024:
-                raise ValueError("nom illisible")
-            self.noms.append(data[lec.p:lec.p + taille].rstrip(b"\0").decode("latin-1"))
-            lec.p += taille + 4
-        self._imports: list[str] = []
-        self._dans: list[int] = []      # l'objet qui contient chaque import (son paquet…)
-        lec.p = pos_imports
-        for _ in range(nb_imports):
-            lec.index()
-            lec.index()
-            self._dans.append(lec.i32())
-            self._imports.append(self.noms[lec.index()])
+        self._dans = [dans for dans, _ in imports]   # l'objet qui contient chaque import (son paquet…)
+        self._imports = [self.noms[nom] for _, nom in imports]
         # classe, nom, taille, position, drapeaux
         self._exports: list[tuple[int, str, int, int, int]] = []
         self._par_nom: dict[str, int] = {}
         self._parents: list[int] = []   # la classe parente (super) de chaque export
-        lec.p = pos_exports
-        for _ in range(nb_exports):
-            classe = lec.index()
-            self._parents.append(lec.index())
-            lec.i32()
-            nom = self.noms[lec.index()]
-            drapeaux = lec.i32() & 0xFFFFFFFF
-            taille = lec.index()
-            position = lec.index() if taille > 0 else 0
+        for classe, parent, rang, drapeaux, taille, position in exports:
+            nom = self.noms[rang]
+            self._parents.append(parent)
             self._par_nom.setdefault(nom, len(self._exports))
             self._exports.append((classe, nom, taille, position, drapeaux))
 

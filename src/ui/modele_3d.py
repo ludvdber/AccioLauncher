@@ -360,7 +360,6 @@ class Visionneuse:
         m = self._modele
         if m is None:
             return ()
-        points = m.points
         if self._mouvement is not None:
             # La clé de la racine porte déjà l'orientation du personnage : la
             # correction `face` (déduite du squelette de référence) s'y
@@ -368,11 +367,10 @@ class Visionneuse:
             return maillages_ue1.pose(m, self._mouvement, self.instant())
         if self._bras:
             retouches = maillages_ue1.bras_baisses(m, _BRAS + 2.5 * math.sin(self._phase))
-            points = maillages_ue1.poser(m, retouches)
+            return maillages_ue1.poser(m, retouches, self._face)
         if self._face is not None:
-            q = self._face
-            points = tuple(maillages_ue1.tourner_point(q, p) for p in points)
-        return points
+            return maillages_ue1.tourner_points(self._face, m.points)
+        return m.points
 
     def camera(self) -> Camera:
         """Ce qui place le modèle à l'écran, commun aux deux rendus."""

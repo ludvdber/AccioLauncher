@@ -45,12 +45,10 @@ from pathlib import Path
 import accio_lecteurs
 
 from src.core import encyclopedie, textures_ue1
-from src.core.textures_ue1 import Paquet, _Lecteur
+from src.core.textures_ue1 import Paquet
 
 log = logging.getLogger(__name__)
 
-_COMPTE_MAX = 65536
-_K_ANIM = math.pi / 2 / 32767   # `FAnimVec` : composante = sin(entier × _K_ANIM)
 _IMAGES_PAR_S = 30.0
 _BRAS_BAISSE = 60.0   # degrés sous l'horizontale au-delà desquels un bras est laissé tel quel
 # L'os du haut du bras (fin de son nom) et le mot de l'os du coude, son enfant.
@@ -103,6 +101,14 @@ class Maillage:
     echelle: Point = (1.0, 1.0, 1.0)
     animation: str = ""             # l'objet `Animation` par défaut du maillage, vide sans
 
+    @cached_property
+    def peau(self) -> accio_lecteurs.Peau:
+        """Les os et la peau en Rust, bâtis au premier usage : recalculer les points d'une image
+        prenait de 1,7 à 3,6 ms de GIL en Python, à chaque image de la visionneuse (2026-12-02)."""
+        return accio_lecteurs.Peau([(o.rotation, o.position, o.parent) for o in self.squelette],
+                                   [(i.point, i.os, i.poids, i.local) for i in self.influences],
+                                   self.points, self.origine, self.echelle)
+
 
 @dataclass(frozen=True)
 class Piste:
@@ -142,133 +148,28 @@ class Animation:
     mouvements: tuple[Mouvement, ...]
 
 
-def _compte(lec: _Lecteur, taille: int, fin: int, maxi: int = _COMPTE_MAX) -> int:
-    n = lec.index()
-    if not 0 <= n <= maxi or lec.p + n * taille > fin:
-        raise ValueError("tableau hors de l'objet")
-    return n
-
-
-def _sauter(lec: _Lecteur, taille: int, fin: int) -> None:
-    n = _compte(lec, taille, fin)   # pas `lec.p += _compte(…)` : lec.p serait lu AVANT l'appel
-    lec.p += n * taille
-
-
-def _paresseux(lec: _Lecteur, taille: int, fin: int) -> None:
-    """Un tableau « paresseux » : sa position de fin, puis le tableau."""
-    apres = lec.i32()
-    _sauter(lec, taille, fin)
-    if apres != lec.p:
-        raise ValueError("tableau paresseux mal borné")
-
-
-def _reels(lec: _Lecteur, n: int) -> tuple[float, ...]:
-    v: tuple[float, ...] = struct.unpack_from(f"<{n}f", lec.d, lec.p)
-    lec.p += 4 * n
-    return v
-
-
-def _uv(coin: tuple[int, ...]) -> UV:
-    """Les UV d'un coin, rangés sur un octet chacun."""
-    return coin[1] / 255, coin[2] / 255
-
-
 def lire(p: Paquet, nom: str) -> Maillage | None:
-    """Le `SkeletalMesh` `nom` du paquet, en pose de référence."""
+    """Le `SkeletalMesh` `nom` du paquet, en pose de référence. Tout l'objet se lit et se vérifie
+    en Rust (`accio_lecteurs.maillage_ue1`, 2026-12-02) ; les noms se résolvent ici."""
     objet = p.objet(nom, "SkeletalMesh")
     if objet is None:
         return None
     lec, fin = objet
-    # UPrimitive puis UMesh.
-    lec.p += 25 + 16                       # boîte (2 vecteurs + validité), sphère
-    _paresseux(lec, 4, fin)                # Verts
-    _paresseux(lec, 20, fin)               # Tris
-    if _compte(lec, 0, fin):               # AnimSeqs : vide sur un SkeletalMesh
-        raise ValueError("séquences d'animation inattendues")
-    _paresseux(lec, 8, fin)                # Connects
-    lec.p += 25 + 16
-    _paresseux(lec, 4, fin)                # VertLinks
-    textures = [p.nom_objet(lec.index()) for _ in range(_compte(lec, 1, fin))]
-    _sauter(lec, 25, fin)                  # BoundingBoxes
-    _sauter(lec, 16, fin)                  # BoundingSpheres
-    lec.p += 4 * 4                         # FrameVerts, AnimFrames, AndFlags, OrFlags
-    echelle, origine = _reels(lec, 3), _reels(lec, 3)
-    lec.p += 12 + 8                        # RotOrigin, CurPoly, CurVertex
-    _sauter(lec, 4, fin)                   # TextureLOD
-    # ULodMesh.
-    _sauter(lec, 2, fin)                   # CollapsePointThus
-    _sauter(lec, 2, fin)                   # FaceLevel
-    brutes = [struct.unpack_from("<4H", lec.d, lec.p + 8 * i) for i in range(_compte(lec, 8, fin))]
-    lec.p += 8 * len(brutes)
-    _sauter(lec, 2, fin)                   # CollapseWedgeThus
-    coins = [struct.unpack_from("<H2B", lec.d, lec.p + 4 * i) for i in range(_compte(lec, 4, fin))]
-    lec.p += 4 * len(coins)
-    materiaux = []
-    for _ in range(_compte(lec, 8, fin)):
-        drapeaux, rang = struct.unpack_from("<Ii", lec.d, lec.p)
-        lec.p += 8
-        texture = textures[rang] if 0 <= rang < len(textures) else ""
-        materiaux.append(Materiau("" if texture == "None" else texture, drapeaux))
-    _sauter(lec, 8, fin)                   # SpecialFaces
-    lec.p += 4 * 8                         # ModelVerts… LODZDisplace
-    _sauter(lec, 2, fin)                   # ReMapAnimVerts
-    lec.p += 4                             # OldFrameVerts
-    # USkeletalMesh.
-    _sauter(lec, 12, fin)                  # ExtWedges
-    n = _compte(lec, 12, fin)
-    brut = struct.unpack_from(f"<{3 * n}f", lec.d, lec.p)
-    lec.p += 12 * n
-    points = tuple(((brut[3 * i] - origine[0]) * echelle[0],
-                    (brut[3 * i + 1] - origine[1]) * echelle[1],
-                    (brut[3 * i + 2] - origine[2]) * echelle[2]) for i in range(n))
-    squelette = []
-    for _ in range(_compte(lec, 1, fin)):  # RefSkeleton
-        nom_os = p.noms[lec.index()]
-        rotation = struct.unpack_from("<4f", lec.d, lec.p + 4)
-        position = struct.unpack_from("<3f", lec.d, lec.p + 20)
-        parent = struct.unpack_from("<i", lec.d, lec.p + 52)[0]
-        lec.p += 4 + 44 + 8
-        squelette.append(Os(nom_os, rotation, position, parent))
-    if any(not 0 <= o.parent < len(squelette) for o in squelette):
-        raise ValueError("os sans parent")
-    paquets = [struct.unpack_from("<2H", lec.d, lec.p + 8 * i)
-               for i in range(_compte(lec, 8, fin))]                         # BoneWeightIdx
-    lec.p += 8 * len(paquets)
-    poids = [struct.unpack_from("<2H", lec.d, lec.p + 4 * i) for i in range(_compte(lec, 4, fin))]
-    lec.p += 4 * len(poids)
-    nl = _compte(lec, 12, fin)                                               # LocalPoints
-    locaux = struct.unpack_from(f"<{3 * nl}f", lec.d, lec.p)
-    lec.p += 12 * nl + 4
-    ref_animation = lec.index()            # DefaultAnimation
-    lec.p += 4 + 48                        # WeaponBoneIndex, WeaponAdjust
-    if lec.p != fin:
-        raise ValueError("fin de modèle inattendue")
-    faces = []
-    for a, b, c, m in brutes:
-        if max(a, b, c) >= len(coins) or m >= len(materiaux):
-            raise ValueError("face hors des tableaux")
-        sommets = (coins[a][0], coins[b][0], coins[c][0])
-        if max(sommets) >= n:
-            raise ValueError("coin hors des points")
-        faces.append(Face(sommets, (_uv(coins[a]), _uv(coins[b]), _uv(coins[c])), m))
-    influences = []
-    if len(paquets) == len(squelette) and nl == len(poids):
-        for rang_os, (debut, nombre) in enumerate(paquets):
-            for k in range(debut, debut + nombre):
-                if k >= nl or poids[k][0] >= n:
-                    raise ValueError("poids hors des tableaux")
-                influences.append(Influence(poids[k][0], rang_os, poids[k][1] / 65535,
-                                            (locaux[3 * k], locaux[3 * k + 1], locaux[3 * k + 2])))
-    animation = p.nom_objet(ref_animation) if ref_animation else ""
-    return Maillage(points, tuple(faces), tuple(materiaux), tuple(squelette), tuple(influences),
-                    (origine[0], origine[1], origine[2]), (echelle[0], echelle[1], echelle[2]),
-                    "" if animation == "None" else animation)
+    textures, materiaux, points, faces, os_, influences, origine, echelle, animation = (
+        accio_lecteurs.maillage_ue1(lec.d, lec.p, fin, len(p.noms)))
+    noms = [p.nom_objet(r) for r in textures]
+    return Maillage(
+        tuple(points), tuple(Face(*f) for f in faces),
+        tuple(Materiau(_sans_none(noms[rang] if 0 <= rang < len(noms) else ""), drapeaux)
+              for drapeaux, rang in materiaux),
+        tuple(Os(p.noms[n], q, v, parent) for n, q, v, parent in os_),
+        tuple(Influence(*i) for i in influences), origine, echelle,
+        _sans_none(p.nom_objet(animation) if animation else ""))
 
 
-def _quat_de(a: int, b: int, c: int) -> Quat:
-    """Un quaternion `FAnimVec` : trois sinus, w positif."""
-    x, y, z = math.sin(a * _K_ANIM), math.sin(b * _K_ANIM), math.sin(c * _K_ANIM)
-    return x, y, z, math.sqrt(max(0.0, 1.0 - x * x - y * y - z * z))
+def _sans_none(nom: str) -> str:
+    """Le nom d'un objet, vide pour la référence nulle du paquet (« None »)."""
+    return "" if nom == "None" else nom
 
 
 def lire_animation(p: Paquet, nom: str) -> Animation | None:
@@ -276,39 +177,24 @@ def lire_animation(p: Paquet, nom: str) -> Animation | None:
     n'y est pas. Lecture bornée : tout écart au format relevé lève ValueError.
 
     Les en-têtes (os, mouvements, pistes, séquences) et toutes les bornes se
-    lisent en Rust (`accio_lecteurs.animation_ue1`, 2026-11-29) ; seul le
-    calcul des clés attend qu'on joue le mouvement."""
+    lisent en Rust (`accio_lecteurs.animation_ue1`, 2026-11-29) ; les clés se
+    décodent en Rust aussi (`cles_ue1`), quand on joue le mouvement."""
     objet = p.objet(nom, "Animation")
     if objet is None:
         return None
     lec, fin = objet
-    noms_os, lus, (dq, nq), (dp, npos), (dt, nt) = accio_lecteurs.animation_ue1(lec.d, lec.p, fin, len(p.noms))
+    noms_os, lus, (dq, _), (dp, _), (dt, _) = accio_lecteurs.animation_ue1(lec.d, lec.p, fin, len(p.noms))
     os_ = [p.noms[i] for i in noms_os]
-    quats = struct.unpack_from(f"<{3 * nq}h", lec.d, dq)
-    positions = struct.unpack_from(f"<{3 * npos}h", lec.d, dp)
-    temps = lec.d[dt:dt + nt]
     return Animation(nom, tuple(
         Mouvement(p.noms[nom_seq], p.noms[groupe], duree, images, tuple(os_[r] for r in rangs),
-                  partial(_pistes, quats, positions, temps, tuple(plan)))
+                  partial(_pistes, lec.d, dq, dp, dt, plan))
         for nom_seq, groupe, duree, images, rangs, plan in lus))
 
 
-def _pistes(quats: tuple[int, ...], positions: tuple[int, ...], temps: bytes,
-            plan: tuple[tuple[int, int, int, int, int, float, float], ...]) -> tuple[Piste, ...]:
-    """Les clés d'un mouvement, décodées à la demande (bornes déjà vérifiées)."""
-    lues = []
-    for iq, ip, it, nq, npos, echelle, pas in plan:
-        rotations = tuple(_quat_de(quats[3 * k], quats[3 * k + 1], quats[3 * k + 2])
-                          for k in range(iq, iq + nq))
-        k_pos = echelle / 32767
-        pos = tuple((positions[3 * k] * k_pos, positions[3 * k + 1] * k_pos, positions[3 * k + 2] * k_pos)
-                    for k in range(ip, ip + npos))
-        instants, t = [], 0.0
-        for delta in temps[it:it + nq]:
-            t += delta * pas
-            instants.append(t)
-        lues.append(Piste(rotations, pos, tuple(instants)))
-    return tuple(lues)
+def _pistes(d: bytes, dq: int, dp: int, dt: int,
+            plan: list[tuple[int, int, int, int, int, float, float]]) -> tuple[Piste, ...]:
+    """Les clés d'un mouvement, décodées à la demande en Rust (bornes déjà vérifiées)."""
+    return tuple(Piste(*cles) for cles in accio_lecteurs.cles_ue1(d, dq, dp, dt, plan))
 
 
 def _lerp(a: Point, b: Point, k: float) -> Point:
@@ -362,20 +248,7 @@ def pose(modele: Maillage, mouvement: Mouvement, t: float) -> tuple[Point, ...]:
         rangs = libres.get(nom_os.lower())
         if rangs and piste.rotations:
             locaux[rangs.pop(0)] = _cle(piste, t)
-    return _peau(modele, os_monde(modele, locaux=locaux))
-
-
-def _qmul(a: Quat, b: Quat) -> Quat:
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
-
-
-def _qrot(q: Quat, v: Point) -> Point:
-    x, y, z, w = q
-    r = _qmul(_qmul(q, (v[0], v[1], v[2], 0.0)), (-x, -y, -z, w))
-    return r[0], r[1], r[2]
+    return modele.peau.points(locaux=locaux)
 
 
 def rotation_entre(de: Point, vers: Point) -> Quat:
@@ -402,55 +275,26 @@ def os_monde(modele: Maillage, retouches: dict[int, Quat] | None = None,
     recalculés, les points des 79 modèles des fiches de HP1 et HP2 retombent
     sur leur pose de référence à 0,05 unité près (relevé le 2026-10-26 ; la
     racine de Harry vaut l'identité et ne tranchait pas, celle de McGonagall
-    si)."""
-    retouches = retouches or {}
-    locaux = locaux or {}
-    monde: list[tuple[Quat, Point]] = []
-    for rang, o in enumerate(modele.squelette):
-        (x, y, z, w), position = locaux.get(rang, (o.rotation, o.position))
-        if rang == 0:
-            q, v = (-x, -y, -z, w), position
-        else:
-            pq, pv = monde[o.parent]
-            t = _qrot(pq, position)
-            q, v = _qmul(pq, (-x, -y, -z, w)), (pv[0] + t[0], pv[1] + t[1], pv[2] + t[2])
-        if rang in retouches:
-            q = _qmul(retouches[rang], q)
-        monde.append((q, v))
-    return monde
+    si). Le calcul est en Rust (`Maillage.peau`)."""
+    return modele.peau.monde(retouches, locaux)
 
 
-def poser(modele: Maillage, retouches: dict[int, Quat] | None = None) -> tuple[Point, ...]:
-    """Les points recalculés par les os retouchés, dans le repère de `points`."""
-    if not modele.influences:
-        return modele.points
-    return _peau(modele, os_monde(modele, retouches))
-
-
-def _peau(modele: Maillage, monde: list[tuple[Quat, Point]]) -> tuple[Point, ...]:
-    """Les points pondérés par les os posés dans le repère du modèle.
+def poser(modele: Maillage, retouches: dict[int, Quat] | None = None,
+          tourner: Quat | None = None) -> tuple[Point, ...]:
+    """Les points recalculés par les os retouchés, dans le repère de `points`, puis tournés par
+    `tourner` s'il est donné.
 
     Un point qu'aucun os ne porte garde sa place de repos : sans poids, la
     somme nulle le jetait en `-origine × échelle`, une pointe hors du modèle
-    (audit du 2026-11-16).
-    """
-    somme = [[0.0, 0.0, 0.0] for _ in modele.points]
-    portes = bytearray(len(somme))
-    for inf in modele.influences:
-        q, v = monde[inf.os]
-        r = _qrot(q, inf.local)
-        s = somme[inf.point]
-        s[0] += (r[0] + v[0]) * inf.poids
-        s[1] += (r[1] + v[1]) * inf.poids
-        s[2] += (r[2] + v[2]) * inf.poids
-        portes[inf.point] = 1
-    (ox, oy, oz), (ex, ey, ez) = modele.origine, modele.echelle
-    return tuple(((x - ox) * ex, (y - oy) * ey, (z - oz) * ez) if porte else repos
-                 for (x, y, z), porte, repos in zip(somme, portes, modele.points, strict=True))
+    (audit du 2026-11-16)."""
+    if not modele.influences:
+        return tourner_points(tourner, modele.points) if tourner is not None else modele.points
+    return modele.peau.points(retouches, tourner=tourner)
 
 
-def tourner_point(q: Quat, v: Point) -> Point:
-    return _qrot(q, v)
+def tourner_points(q: Quat, points: tuple[Point, ...]) -> tuple[Point, ...]:
+    """Les points tournés par `q` (en Rust : une image de la visionneuse en tourne des milliers)."""
+    return accio_lecteurs.tourner(q, points)
 
 
 def _os_lateraux(modele: Maillage, suffixe: str) -> tuple[int, int] | None:

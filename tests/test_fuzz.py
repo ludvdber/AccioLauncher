@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from fuzz import invariants
+from tests.fuzz import invariants
 from src.core.config import GAMES_JSON_PATH
 
 

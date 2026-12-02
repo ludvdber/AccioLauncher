@@ -10,50 +10,52 @@
 //! Chaque lecture commence après les propriétés de l'objet (`Paquet.objet`) et doit finir pile sur
 //! sa fin, comme le Python d'avant : tout écart au format relevé est une erreur.
 
+use crate::maillages_ue::Repere;
+use crate::peau::{Point, Quat};
 use crate::{erreur, plus, Erreur, Octets, Resultat};
 
 /// Plus grand tableau d'un objet (`_COMPTE_MAX` de `maillages_ue1`).
-const COMPTE_MAX: i64 = 65536;
+pub(crate) const COMPTE_MAX: i64 = 65536;
 /// Plus de clés d'un objet `Animation` (Harry en a 80 686).
 const CLES_MAX: i64 = 1 << 24;
 /// Version attendue d'un `MeshAnimation` de HP3.
 const VERSION_UE2: i32 = 4;
 
 /// Un curseur sur le tampon d'un paquet.
-struct Lecteur<'a> {
-    d: Octets<'a>,
-    p: usize,
-    fin: usize,
+pub(crate) struct Lecteur<'a> {
+    pub(crate) d: Octets<'a>,
+    pub(crate) p: usize,
+    pub(crate) fin: usize,
     /// Taille de la table des noms du paquet.
     noms: usize,
 }
 
 impl Lecteur<'_> {
-    fn sauter(&mut self, n: usize) -> Resultat<()> {
+    pub(crate) fn sauter(&mut self, n: usize) -> Resultat<()> {
         self.p = plus(self.p, n)?;
         Ok(())
     }
 
-    fn octet(&mut self) -> Resultat<u8> {
+    pub(crate) fn octet(&mut self) -> Resultat<u8> {
         let v = self.d.u8(self.p)?;
         self.p += 1;
         Ok(v)
     }
 
-    fn i32(&mut self) -> Resultat<i32> {
+    pub(crate) fn i32(&mut self) -> Resultat<i32> {
         let v = self.d.i32(self.p)?;
         self.p += 4;
         Ok(v)
     }
 
-    fn f32(&mut self) -> Resultat<f32> {
+    pub(crate) fn f32(&mut self) -> Resultat<f32> {
         let v = self.d.f32(self.p)?;
         self.p += 4;
         Ok(v)
     }
 
     /// L'entier compact d'Unreal : signe et 6 bits, puis 7 bits par octet (cinq octets au plus).
-    fn index(&mut self) -> Resultat<i64> {
+    pub(crate) fn index(&mut self) -> Resultat<i64> {
         let b = self.octet()?;
         let negatif = b & 0x80 != 0;
         let mut valeur = i64::from(b & 0x3F);
@@ -73,7 +75,7 @@ impl Lecteur<'_> {
 
     /// L'indice d'un nom : dans la table, ou compté depuis sa fin s'il est négatif (comme Python
     /// le résolvait, `noms[-1]`).
-    fn nom(&mut self) -> Resultat<i64> {
+    pub(crate) fn nom(&mut self) -> Resultat<i64> {
         let i = self.index()?;
         let n = self.noms as i64;
         if !(-n..n).contains(&i) {
@@ -84,7 +86,7 @@ impl Lecteur<'_> {
 
     /// Le compte d'un tableau dont chaque élément occupe au moins `taille` octets : entre 0 et
     /// `maxi`, et le tableau doit tenir avant la fin de l'objet.
-    fn compte(&mut self, taille: usize, maxi: i64) -> Resultat<usize> {
+    pub(crate) fn compte(&mut self, taille: usize, maxi: i64) -> Resultat<usize> {
         let n = self.index()?;
         let hors = || Erreur("tableau hors de l'objet".into());
         if !(0..=maxi).contains(&n) {
@@ -99,7 +101,7 @@ impl Lecteur<'_> {
     }
 
     /// Un tableau rangé tel quel : (position, nombre) de ses éléments, le curseur passé derrière.
-    fn tableau(&mut self, taille: usize, maxi: i64) -> Resultat<(usize, usize)> {
+    pub(crate) fn tableau(&mut self, taille: usize, maxi: i64) -> Resultat<(usize, usize)> {
         let n = self.compte(taille, maxi)?;
         let debut = self.p;
         self.sauter(n * taille)?;
@@ -107,7 +109,7 @@ impl Lecteur<'_> {
     }
 
     /// Les os de référence : l'indice du nom de chacun (drapeaux et parent sautés).
-    fn os(&mut self) -> Resultat<Vec<i64>> {
+    pub(crate) fn os(&mut self) -> Resultat<Vec<i64>> {
         let n = self.compte(9, COMPTE_MAX)?;
         let mut os = Vec::with_capacity(n);
         for _ in 0..n {
@@ -118,7 +120,7 @@ impl Lecteur<'_> {
     }
 
     /// La table des os d'un mouvement : des entiers sur 4 octets.
-    fn indices(&mut self) -> Resultat<Vec<i64>> {
+    pub(crate) fn indices(&mut self) -> Resultat<Vec<i64>> {
         let n = self.compte(4, COMPTE_MAX)?;
         (0..n).map(|_| self.i32().map(i64::from)).collect()
     }
@@ -136,7 +138,7 @@ fn os_des_pistes(indices: Vec<i64>, pistes: usize, nb_os: usize) -> Resultat<Vec
 }
 
 /// Le lecteur d'un objet du paquet : `debut` après ses propriétés, `fin` sa fin.
-fn lecteur(donnees: &[u8], debut: usize, fin: usize, noms: usize) -> Lecteur<'_> {
+pub(crate) fn lecteur(donnees: &[u8], debut: usize, fin: usize, noms: usize) -> Lecteur<'_> {
     Lecteur { d: Octets(donnees), p: debut, fin, noms }
 }
 
@@ -353,12 +355,87 @@ impl AnimationUe2 {
     }
 }
 
+/// La position du `k`-ième élément de `taille` octets d'un tableau rangé à `debut` : les positions viennent
+/// de Python, un décalage absurde est une erreur, jamais un débordement.
+fn element(debut: usize, taille: usize, k: usize) -> Resultat<usize> {
+    k.checked_mul(taille).and_then(|o| debut.checked_add(o)).ok_or_else(|| Erreur("clé hors du fichier".into()))
+}
+
+/// Les clés décodées d'une piste : rotations, positions, temps (secondes depuis le début).
+pub type Cles = (Vec<Quat>, Vec<Point>, Vec<f64>);
+
+/// `FAnimVec` : composante = sin(entier × π/2/32767) (le Python d'avant, à l'opération près).
+const K_ANIM: f64 = std::f64::consts::PI / 2.0 / 32767.0;
+
+/// Les clés des pistes d'un mouvement de HP1-HP2 : rotations en 3 × int16 (trois sinus, w ≥ 0),
+/// positions en 3 × int16 × échelle/32767, temps en un octet d'images depuis la clé d'avant.
+/// `rotations`, `positions` et `temps` : où commencent les tableaux plats du paquet.
+pub fn cles_ue1(donnees: &[u8], rotations: usize, positions: usize, temps: usize, pistes: &[PisteUe1]) -> Resultat<Vec<Cles>> {
+    let d = Octets(donnees);
+    let entier = |p: usize, k: usize| -> Resultat<f64> { Ok(f64::from(d.u16(plus(p, 2 * k)?)? as i16)) };
+    pistes
+        .iter()
+        .map(|piste| {
+            let mut quats = Vec::new();
+            for k in piste.iq..plus(piste.iq, piste.nq)? {
+                let p = element(rotations, 6, k)?;
+                let (x, y, z) = ((entier(p, 0)? * K_ANIM).sin(), (entier(p, 1)? * K_ANIM).sin(), (entier(p, 2)? * K_ANIM).sin());
+                quats.push([x, y, z, (1.0 - x * x - y * y - z * z).max(0.0).sqrt()]);
+            }
+            let k_pos = f64::from(piste.echelle) / 32767.0;
+            let mut pos = Vec::new();
+            for k in piste.ip..plus(piste.ip, piste.npos)? {
+                let p = element(positions, 6, k)?;
+                pos.push([entier(p, 0)? * k_pos, entier(p, 1)? * k_pos, entier(p, 2)? * k_pos]);
+            }
+            let (mut instants, mut t) = (Vec::new(), 0.0);
+            for k in piste.it..plus(piste.it, piste.nq)? {
+                t += f64::from(d.u8(plus(temps, k)?)?) * f64::from(piste.pas);
+                instants.push(t);
+            }
+            Ok((quats, pos, instants))
+        })
+        .collect()
+}
+
+/// Les clés des pistes d'un mouvement de HP3, en clair : rotations (`FQuat`), positions, temps en
+/// images divisés par `cadence`. La piste de la racine (`racines`) reçoit le redressement du modèle,
+/// les autres positions l'échelle.
+pub fn cles_ue2(donnees: &[u8], pistes: &[PisteUe2], racines: &[bool], cadence: f64, repere: &Repere) -> Resultat<Vec<Cles>> {
+    if racines.len() != pistes.len() {
+        return erreur("pistes et racines ne se répondent pas");
+    }
+    let d = Octets(donnees);
+    let reel = |p: usize, k: usize| -> Resultat<f64> { Ok(f64::from(d.f32(plus(p, 4 * k)?)?)) };
+    let k = repere.echelle;
+    pistes
+        .iter()
+        .zip(racines)
+        .map(|(piste, &racine)| {
+            let mut quats = Vec::new();
+            for i in 0..piste.rotations.1 {
+                let p = element(piste.rotations.0, 16, i)?;
+                let q = [reel(p, 0)?, reel(p, 1)?, reel(p, 2)?, reel(p, 3)?];
+                quats.push(if racine { repere.racine(q) } else { q });
+            }
+            let mut pos = Vec::new();
+            for i in 0..piste.positions.1 {
+                let p = element(piste.positions.0, 12, i)?;
+                let v = [reel(p, 0)?, reel(p, 1)?, reel(p, 2)?];
+                pos.push(if racine { repere.placer(v) } else { v.map(|x| x * k) });
+            }
+            let temps = (0..piste.temps.1).map(|i| Ok(reel(element(piste.temps.0, 4, i)?, 0)? / cadence)).collect::<Resultat<_>>()?;
+            Ok((quats, pos, temps))
+        })
+        .collect()
+}
+
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// L'entier compact d'Unreal, comme le fichier le range.
-    fn index(v: i64) -> Vec<u8> {
+    pub(crate) fn index(v: i64) -> Vec<u8> {
         let (negatif, mut v) = (v < 0, v.unsigned_abs());
         let mut b = (v & 0x3F) as u8 | if negatif { 0x80 } else { 0 };
         v >>= 6;
@@ -416,6 +493,25 @@ mod tests {
         d.extend(index(5));
         d.extend([3u8; 5]);
         d
+    }
+
+    #[test]
+    fn les_composantes_sont_des_sinus() {
+        // Deux clés : 16 384 pas = π/4 (sin = √2/2), puis 32 767 = un demi-tour (w nul, jamais négatif).
+        let mut d = Vec::new();
+        for v in [16384i16, 0, 0, 32767, 0, 0] {
+            d.extend(v.to_le_bytes());
+        }
+        d.extend([7u8, 0, 3, 0, 0, 0]); // une position
+        d.extend([2u8, 4]); // les temps, en images
+        let piste = PisteUe1 { iq: 0, ip: 0, it: 0, nq: 2, npos: 1, echelle: 32767.0, pas: 0.5 };
+        let (q, v, t) = cles_ue1(&d, 0, 12, 18, &[piste]).unwrap().remove(0);
+        let r = std::f64::consts::FRAC_1_SQRT_2;
+        assert!((q[0][0] - r).abs() < 1e-4 && (q[0][3] - r).abs() < 1e-4 && q[0][1] == 0.0);
+        assert_eq!(q[1][3], 0.0);
+        assert_eq!(v, vec![[7.0, 3.0, 0.0]]);
+        assert_eq!(t, vec![1.0, 3.0]);
+        assert!(cles_ue1(&d, 0, 12, 19, &[piste]).is_err()); // temps hors du tampon
     }
 
     #[test]

@@ -412,8 +412,14 @@ class TestDansLaVraieFenetre:
         """Audit du 2026-11-13 : un groupe exclusif (rail des Paramètres et des Réglages,
         emplacements du folio…) n'est qu'UN arrêt de Tab ; à la manette, ↓ sautait
         de la première rubrique dans la page : « Intégrations », où se règle la
-        manette elle-même, restait hors d'atteinte."""
+        manette elle-même, restait hors d'atteinte.
+
+        Le filtre de focus est posé, comme au démarrage (`main.py`) : sans lui, ↑ depuis la page
+        rentrait par le DERNIER choix, et ce test ne passait que s'il tournait avant un test qui
+        le posait (`test_focus_visible`), dans le même processus (audit du 2026-11-18)."""
         from PyQt6.QtWidgets import QButtonGroup
+        from src.ui import focus_visible
+        focus_visible.install(QApplication.instance())
         w = QWidget()
         lay = QVBoxLayout(w)
         groupe = QButtonGroup(w)
@@ -440,7 +446,7 @@ class TestDansLaVraieFenetre:
         nav.agir(lec.BAS)                        # dernier choix : on sort vers la page
         assert apres.hasFocus()
         nav.agir(lec.HAUT)
-        assert rail[-1].hasFocus()
+        assert rail[0].hasFocus(), "on rentre dans le rail par la rubrique cochée"
         assert rail[0].isChecked(), "passer ne change pas de rubrique : A choisit"
 
     def test_on_sort_de_la_liste_des_copies_par_ses_extremites(self, nav, qtbot):

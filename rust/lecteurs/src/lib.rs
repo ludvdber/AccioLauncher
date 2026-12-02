@@ -1,5 +1,6 @@
 //! Les lecteurs des formats des jeux, pour le launcher : modèles et textures d'EA (HP4 à HP6),
-//! animations des paquets Unreal (HP1 à HP3).
+//! tables, modèles, animations et images à palette des paquets Unreal (HP1 à HP3), et la pose des
+//! modèles à chaque image.
 //!
 //! Ils lisent des fichiers venus du disque de l'utilisateur : aucune lecture ne sort du tampon (toute
 //! position passe par [`Octets`]) et un fichier mal formé donne une [`Erreur`], jamais une panique.
@@ -7,6 +8,10 @@
 
 pub mod dxt;
 pub mod fpm;
+pub mod maillages_ue;
+pub mod paquet_ue;
+pub mod palette;
+pub mod peau;
 pub mod ue;
 
 /// Une erreur de lecture : le message dit ce qui ne se lit pas.

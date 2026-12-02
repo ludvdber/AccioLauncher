@@ -1,6 +1,6 @@
 """Fuzzing du .reg importé par un regedit ADMINISTRATEUR (Atheris, Linux).
 
-    python fuzz/fuzz_registre.py -max_total_time=300
+    python tests/fuzz/fuzz_registre.py -max_total_time=300
 
 Pure fabrication de texte : rien n'est écrit dans aucun registre.
 """
@@ -11,11 +11,11 @@ from pathlib import Path
 
 import atheris
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 logging.disable(logging.CRITICAL)
 
 with atheris.instrument_imports():
-    from fuzz import invariants
+    from tests.fuzz import invariants
 
 
 def test_un(data: bytes) -> None:

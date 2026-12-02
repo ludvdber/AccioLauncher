@@ -31,3 +31,63 @@ def animation_ue2(donnees: bytes, debut: int, fin: int, noms: int) -> tuple[
     groupe ou None, images, cadence, rangs des os, pistes à plat : position et nombre des rotations,
     des positions et des temps) ;
     ValueError hors format."""
+
+Quat = tuple[float, float, float, float]
+Face = tuple[tuple[int, int, int], tuple[UV, UV, UV], int]
+Os = tuple[int, Quat, Point, int]                 # nom, rotation, position, parent
+Influence = tuple[int, int, float, Point]          # point, os, poids, point dans le repère de l'os
+
+def maillage_ue1(donnees: bytes, debut: int, fin: int, noms: int) -> tuple[
+        list[int], list[tuple[int, int]], list[Point], list[Face], list[Os], list[Influence],
+        Point, Point, int]:
+    """Un `SkeletalMesh` d'Unreal 1 (HP1, HP2) en pose de référence, bornes vérifiées : textures
+    (références d'objets), matériaux (drapeaux, rang de la texture), points placés, faces (sommets,
+    UV, matériau), os, influences, origine, échelle, animation (référence) ; ValueError hors format."""
+
+def maillage_ue2(donnees: bytes, debut: int, fin: int, noms: int) -> tuple[
+        list[int], list[tuple[int, int]], list[Point], list[Face], list[Os], list[Influence],
+        tuple[Quat, float, Point], int]:
+    """Un `SkeletalMesh` d'Unreal 2 (HP3), debout, l'origine nulle et l'échelle 1 : références des
+    matériaux, matériaux, points, faces, os, influences, repère (rotation, échelle, origine),
+    animation ; ValueError hors format."""
+
+def tourner(q: Quat, points: tuple[Point, ...]) -> tuple[Point, ...]:
+    """Les points tournés par le quaternion `q`."""
+
+class Peau:
+    """Les os et la peau d'un modèle, prêts à recalculer ses points à chaque image."""
+
+    def __init__(self, os: list[tuple[Quat, Point, int]], influences: list[Influence],
+                 repos: tuple[Point, ...], origine: Point, echelle: Point) -> None:
+        """ValueError si un os vient avant son parent ou si un rang sort de ses tableaux."""
+
+    def monde(self, retouches: dict[int, Quat] | None = None,
+              locaux: dict[int, tuple[Quat, Point]] | None = None) -> list[tuple[Quat, Point]]:
+        """(rotation, position) de chaque os dans le repère du modèle."""
+
+    def points(self, retouches: dict[int, Quat] | None = None,
+               locaux: dict[int, tuple[Quat, Point]] | None = None,
+               tourner: Quat | None = None) -> tuple[Point, ...]:
+        """Les points pondérés par les os posés, tournés par `tourner` s'il est donné."""
+
+def tables_ue(donnees: bytes) -> tuple[list[str], list[tuple[int, int]],
+                                       list[tuple[int, int, int, int, int, int]]]:
+    """Les tables d'un paquet Unreal (HP1 à HP3) : noms, imports (objet qui le contient, nom),
+    exports (classe, parent, nom, drapeaux, taille, position), noms en indices vérifiés ;
+    ValueError si le paquet ne se lit pas."""
+
+def bgra_de_palette(indices: bytes, palette: list[tuple[int, int, int, int]], masquee: bool) -> bytes:
+    """Pixels B V R A d'une image à palette : un indice hors de la palette est transparent, l'indice 0
+    aussi si `masquee`."""
+
+Cles = tuple[tuple[Quat, ...], tuple[Point, ...], tuple[float, ...]]   # rotations, positions, temps
+
+def cles_ue1(donnees: bytes, rotations: int, positions: int, temps: int,
+             pistes: list[tuple[int, int, int, int, int, float, float]]) -> list[Cles]:
+    """Les clés décodées des pistes d'un mouvement de HP1-HP2 (pistes et tableaux rendus par
+    `animation_ue1`) ; ValueError hors du tampon."""
+
+def cles_ue2(donnees: bytes, pistes: list[tuple[int, int, int, int, int, int]], racines: list[bool],
+             cadence: float, repere: tuple[Quat, float, Point]) -> list[Cles]:
+    """Les clés décodées des pistes d'un mouvement de HP3 (pistes rendues par `animation_ue2`), la
+    piste de la racine redressée par `repere` ; ValueError hors du tampon."""

@@ -7,7 +7,7 @@ Guide de travail pour Claude Code sur ce dépôt. **Toute règle ici a été pay
 Launcher PyQt6 pour 8 jeux Harry Potter PC (Windows 10/11). **Interface et commentaires en français.**
 
 - **Python 3.15 seul**, mais le code reste LISIBLE par la 3.14 (`fuzz.yml` y reste : Atheris n'a pas de paquet 3.15) : pas de syntaxe `lazy import`. Les imports paresseux passent par `ui/imports_paresseux.activer()`.
-- **Rust pour les lecteurs de formats** (2026-11-29) : les modèles FPM de HP5-HP6, le décodage DXT et les en-têtes des animations de HP1-HP3 vivent dans `rust/` (crate `lecteurs-ea`, sans dépendance), exposés par le module natif `accio_lecteurs` (abi3 : la 3.14 du fuzz et la 3.15). `src/core` l'importe : **sans lui, rien ne démarre ni ne se teste**. Le construire : `python build/module_rust.py` (Rust requis, version fixée par `rust/rust-toolchain.toml`). Détail : [docs/claude/ARCHITECTURE.md](docs/claude/ARCHITECTURE.md), section « Le module Rust ».
+- **Rust pour les lecteurs de formats** (2026-11-29) : les modèles FPM de HP5-HP6, le décodage DXT, et pour HP1-HP3 les tables des paquets, les modèles, les animations, les images à palette et la pose de chaque image de la visionneuse vivent dans `rust/` (crate `lecteurs-ea`, sans dépendance), exposés par le module natif `accio_lecteurs` (abi3 : la 3.14 du fuzz et la 3.15). `src/core` l'importe : **sans lui, rien ne démarre ni ne se teste**. Le construire : `python build/module_rust.py` (Rust requis, version fixée par `rust/rust-toolchain.toml`). Détail : [docs/claude/ARCHITECTURE.md](docs/claude/ARCHITECTURE.md), section « Le module Rust ».
 - **Linux est un objectif déclaré** : tout appel win32 derrière `sys.platform == "win32"` avec un repli sensé ; jamais de lettre de lecteur hors code gardé. Le registre passe par `game_registry.disponible()` (Wine a le sien). [docs/LINUX.md](docs/LINUX.md) fait foi.
 
 ## Commands
@@ -47,7 +47,7 @@ Un module absent d'ARCHITECTURE_CORE.md ou d'ARCHITECTURE_UI.md n'est pas docume
 ## Testing
 
 - `pytest-qt>=4.5` ; `qtbot` est la façon standard de tester un widget. `tests/conftest.py` force `QT_QPA_PLATFORM=offscreen`. La logique pure (tout `src/core/` sauf les QThread) se teste sans fixture Qt.
-- **Compte au dernier point (2026-11-29, Windows, Python 3.15.2, après les fusions de l'import 1.6, de `perf/reglages-a-la-demande` et de l'audit par mutations et fuzzing, `hypothesis` installé) : 6113 réussis, 57 sautés, en 2 min 21 (pytest -n auto)** (53 tests Linux qui exigent le système, 4 qui exigent le droit de créer un lien symbolique sous Windows). Ce que chaque lot a ajouté et les comptes d'avant : [docs/claude/TESTS.md](docs/claude/TESTS.md). Un `s` n'est jamais un échec ; ce qui doit alerter, c'est leur NOMBRE qui grimpe. **Dans le Bash de Claude, `python` est la 3.14** : lancer `py -3.15 -m pytest`.
+- **Le compte de tests qui fait foi est dans [docs/claude/TESTS.md](docs/claude/TESTS.md), section « Compte et tests sautés »**, avec ce que chaque lot a ajouté : ne pas le recopier ici. Un `s` n'est jamais un échec ; ce qui doit alerter, c'est leur NOMBRE qui grimpe. **Dans le Bash de Claude, `python` est la 3.14** : lancer `py -3.15 -m pytest`.
 - Tout nouveau module → au moins un test sentinelle. Le câblage de bout en bout se teste sur une vraie MainWindow (`make_window*`, `test_fenetre_*.py`, `test_parcours.py`).
 - Ne JAMAIS appeler une police par son nom système (règle 89) : offscreen mesurerait une autre police.
 - Aucun test n'écrit dans le vrai Documents (`conftest._documents_hors_du_vrai_dossier`).

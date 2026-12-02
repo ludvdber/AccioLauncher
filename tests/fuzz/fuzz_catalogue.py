@@ -1,7 +1,7 @@
 """Fuzzing de l'analyse du catalogue distant (Atheris, Linux).
 
     mkdir corpus && cp src/data/games.json corpus/
-    python fuzz/fuzz_catalogue.py corpus -max_total_time=300
+    python tests/fuzz/fuzz_catalogue.py corpus -max_total_time=300
 
 Le corpus de départ est le vrai `games.json` (cf. fuzz.yml) : les mutations
 partent d'un catalogue valide, donc atteignent les validations au lieu de
@@ -15,11 +15,11 @@ from pathlib import Path
 
 import atheris
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 logging.disable(logging.CRITICAL)   # un avertissement par jeu rejeté ralentirait tout
 
 with atheris.instrument_imports():
-    from fuzz import invariants
+    from tests.fuzz import invariants
 
 
 def test_un(data: bytes) -> None:
