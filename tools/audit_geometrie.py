@@ -29,8 +29,10 @@ Usage :
 Sortie : code 0 si tout va bien, 1 sinon (et la liste des cas fautifs).
 """
 
+import atexit
 import logging
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -130,6 +132,7 @@ def _mesure(langue: str, scenario: str = "nominal") -> list[str]:
     ce qui mange le budget vertical du panneau.
     """
     tmp = Path(tempfile.mkdtemp(prefix="accio_geo_"))
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     import src.core.config as cfgmod
 
     cfgmod.CONFIG_FILE_PATH = tmp / "config.json"

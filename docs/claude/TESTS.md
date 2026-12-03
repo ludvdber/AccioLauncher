@@ -12,6 +12,8 @@ Déplacé tel quel depuis `CLAUDE.md` le 2026-10-26 (le fichier, chargé à chaq
 
 **Deux tests sensibles à la charge.** `test_securite.py::TestAucunProgrammeLanceParSonSeulNom::test_la_detection_d_un_jeu_marche_toujours` lance le vrai `tasklist.exe`, qui a pris de 0,1 à 4,1 s sous `-n auto` et une fois plus des 5 s du launcher (2026-11-01, échec sur 3 passages sur 4) : le test porte `_TASKLIST_DELAI_S` à 60 s (il vérifie la détection, pas la vitesse), et le launcher lit un dépassement comme « on ne sait pas » (`test_process_monitor.py`). `test_self_update.py::TestRemplacementSousVerrou::test_contre_epreuve_l_ancien_move_unique_echouait` a échoué une fois sous la même charge, sans cause trouvée.
 
+**Dossiers temporaires** : `conftest.py` envoie tous les `mkdtemp` de la suite, sous-processus compris, dans un seul dossier `accio_tests_*` effacé à la fin (2026-12-03 : environ 500 dossiers oubliés dans Temp en une semaine). Un test n'a rien à ranger lui-même ; un outil lancé hors de pytest, si (`atexit`, comme `audit_geometrie.py`).
+
 ## Mesurer le rendu, pas la feuille de style
 
 Une feuille de style peut dire vrai et l'écran montrer autre chose (audit UI f20). Un test de rendu (couleur, alignement, taille peinte) mesure l'IMAGE avec `tests/pixels.py` : `sur_noir` (le widget peint sans son fond), `encre` (la couleur la plus claire peinte), `cadre_de_l_encre` (ce qui s'écarte de la couleur dominante), `cadre_du_texte` (ce qui change quand on retire le texte d'un bouton : le dégradé natif s'annule). Chaque mesure a été contre-éprouvée sur un rendu faux.

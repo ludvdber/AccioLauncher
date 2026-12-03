@@ -19,9 +19,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # tire le chemin du config.json et de sessions.json réels. Les gardes par test ne couvrent que la durée
 # du test : une écriture différée, partie après leur retrait, a remplacé le vrai config.json (dossier
 # d'installation, temps de jeu) le 2026-11-08 ; elle tombe maintenant ici.
+# Elle reçoit aussi tous les `mkdtemp` de la suite : ceux des sous-processus (dont certains plantent exprès)
+# et des travailleurs de xdist, qui ne peuvent pas ranger eux-mêmes. Le processus principal efface le tout à
+# la fin. Les `tmp_path` de pytest restent à leur place habituelle, où pytest garde les trois derniers passages.
+os.environ.setdefault("PYTEST_DEBUG_TEMPROOT", tempfile.gettempdir())
 _MAISON_DE_TEST = tempfile.mkdtemp(prefix="accio_tests_")
 atexit.register(shutil.rmtree, _MAISON_DE_TEST, ignore_errors=True)
 os.environ["USERPROFILE"] = os.environ["HOME"] = _MAISON_DE_TEST
+os.environ["TMPDIR"] = tempfile.tempdir = _MAISON_DE_TEST
 # Les fenêtres de test gardent le fond peint par le processeur : une scène Qt
 # Quick par MainWindow, hors écran et sur 20 processus, faisait tomber un
 # travailleur de xdist (2026-11-01). Le fond sur la carte graphique a ses propres
