@@ -4,7 +4,9 @@ Deux images par réglage et par jeu, tirées de paires prises EN JEU (même part
 réglage changé) : la valeur Accio livrée et une autre valeur, sur la fenêtre 640 × 360 de la capture
 2560 × 1440 où l'effet se voit le plus, pixels d'origine. Fabriquées par l'atelier
 (`apercus_image.py`), rangées dans `assets/apercus_image/<jeu>/<ident>_accio.jpg` et `_autre.jpg`,
-décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur (clé tr()), …}}}`.
+décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur (clé tr()), …}}}`. Un réglage
+peut se montrer à trois endroits du jeu : `<ident>_2_accio.jpg`, `<ident>_3_accio.jpg` et leur `_autre`. Un
+préréglage a les siennes sous `prereglage_<ident>`.
 
 HP1, HP2, HP3, HP5 et HP6 en ont (2026-11-29) ; HP4 aucun (sa caméra ne revient jamais au même point),
 HP7 et HP8 n'ont pas de réglage d'image. Un réglage sans aperçu n'en montre aucun.
@@ -33,16 +35,15 @@ class Apercu:
     libelle: str      # le nom de l'autre valeur (clé tr())
 
 
-def apercu(jeu: str, ident: str, dossier: Path = DOSSIER) -> Apercu | None:
-    """L'aperçu du réglage `ident` dans le jeu `jeu` ; None s'il n'y en a pas ou s'il manque un fichier."""
+def apercus(jeu: str, ident: str, dossier: Path = DOSSIER) -> tuple[Apercu, ...]:
+    """Les vues (trois au plus) du réglage `ident` dans le jeu `jeu` ; vide s'il n'en a pas."""
     try:
         index = json_garde.lire(dossier / "index.json")
     except (OSError, ValueError):
-        return None
+        return ()
     fiche = index.get(jeu, {}).get(ident) if isinstance(index, dict) else None
     if not isinstance(fiche, dict) or (libelle := fiche.get("autre")) not in LIBELLES or not isinstance(libelle, str):
-        return None
-    accio, autre = dossier / jeu / f"{ident}_accio.jpg", dossier / jeu / f"{ident}_autre.jpg"
-    if not (accio.is_file() and autre.is_file()):
-        return None
-    return Apercu(accio, autre, libelle)
+        return ()
+    vues = (Apercu(dossier / jeu / f"{ident}{n}_accio.jpg", dossier / jeu / f"{ident}{n}_autre.jpg", libelle)
+            for n in ("", "_2", "_3"))
+    return tuple(v for v in vues if v.accio.is_file() and v.autre.is_file())

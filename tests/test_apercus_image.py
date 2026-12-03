@@ -19,29 +19,29 @@ def _dossier(tmp_path, index, fichiers=("lissage_accio.jpg", "lissage_autre.jpg"
 class TestApercu:
     def test_un_reglage_qui_a_ses_deux_images(self, tmp_path):
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}})
-        a = apercus_image.apercu("hp5", "lissage", d)
-        assert a == Apercu(d / "hp5" / "lissage_accio.jpg", d / "hp5" / "lissage_autre.jpg", "Coupé")
+        a = apercus_image.apercus("hp5", "lissage", d)
+        assert a == (Apercu(d / "hp5" / "lissage_accio.jpg", d / "hp5" / "lissage_autre.jpg", "Coupé"),)
 
     def test_rien_pour_un_autre_jeu_ou_un_autre_reglage(self, tmp_path):
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}})
-        assert apercus_image.apercu("hp4", "lissage", d) is None
-        assert apercus_image.apercu("hp5", "halo", d) is None
+        assert apercus_image.apercus("hp4", "lissage", d) == ()
+        assert apercus_image.apercus("hp5", "halo", d) == ()
 
     def test_une_image_manquante_ne_montre_rien(self, tmp_path):
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}}, fichiers=("lissage_accio.jpg",))
-        assert apercus_image.apercu("hp5", "lissage", d) is None
+        assert apercus_image.apercus("hp5", "lissage", d) == ()
 
     def test_un_index_absent_ou_mal_forme_ne_leve_pas(self, tmp_path):
-        assert apercus_image.apercu("hp5", "lissage", tmp_path) is None
+        assert apercus_image.apercus("hp5", "lissage", tmp_path) == ()
         (tmp_path / "index.json").write_text("{pas du json", encoding="utf-8")
-        assert apercus_image.apercu("hp5", "lissage", tmp_path) is None
+        assert apercus_image.apercus("hp5", "lissage", tmp_path) == ()
         (tmp_path / "index.json").write_text(json.dumps({"hp5": {"lissage": {"autre": 3}}}), encoding="utf-8")
-        assert apercus_image.apercu("hp5", "lissage", tmp_path) is None
+        assert apercus_image.apercus("hp5", "lissage", tmp_path) == ()
 
     def test_un_libelle_hors_liste_n_est_pas_montre(self, tmp_path):
         """Il ne s'afficherait qu'en français : pas de traduction sans littéral dans le code."""
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Inventé"}}})
-        assert apercus_image.apercu("hp5", "lissage", d) is None
+        assert apercus_image.apercus("hp5", "lissage", d) == ()
 
     def test_chaque_libelle_est_traduit(self):
         for langue in ("en", "es"):
@@ -55,7 +55,7 @@ class TestApercu:
         assert index, "aucun aperçu livré"
         for jeu, reglages in index.items():
             for ident, fiche in reglages.items():
-                assert apercus_image.apercu(jeu, ident) is not None, (jeu, ident)
+                assert apercus_image.apercus(jeu, ident), (jeu, ident)
                 assert fiche["autre"] in en, fiche["autre"]
 
 
@@ -66,33 +66,64 @@ class TestComparateur:
         c = Comparateur(264)
         qtbot.addWidget(c)
         assert c.isHidden()
-        c.montrer(apercus_image.apercu("hp5", "lissage", d))
+        c.montrer(apercus_image.apercus("hp5", "lissage", d))
         assert not c.isHidden()
-        c.montrer(None)
+        c.montrer(())
         assert c.isHidden()
 
-    def test_le_trait_suit_la_souris_et_revient_au_milieu(self, qtbot, tmp_path):
+    def test_le_trait_ne_bouge_que_tire_et_reste_en_place(self, qtbot, tmp_path):
         from PyQt6.QtCore import QPoint, Qt
         from src.ui.comparateur_image import Comparateur
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}})
         c = Comparateur(264)
         qtbot.addWidget(c)
-        c.montrer(apercus_image.apercu("hp5", "lissage", d))
+        c.montrer(apercus_image.apercus("hp5", "lissage", d))
         c.show()
         qtbot.mouseMove(c, QPoint(66, 40))
-        qtbot.waitUntil(lambda: abs(c._part - 0.25) < 0.01)
-        c.leaveEvent(None)
-        assert c._part == 0.5
+        assert c._part == 0.5, "le survol ne le bouge pas"
+        qtbot.mouseClick(c, Qt.MouseButton.LeftButton, pos=QPoint(66, 40))
+        assert abs(c._part - 0.25) < 0.01
+        c.montrer(())
+        c.montrer(apercus_image.apercus("hp5", "lissage", d))
+        assert abs(c._part - 0.25) < 0.01, "il reste où on l'a mis d'un réglage à l'autre"
         assert c.cursor().shape() == Qt.CursorShape.SizeHorCursor
 
-    def test_le_meme_apercu_ne_ramene_pas_le_trait(self, qtbot, tmp_path):
-        """La fiche se refait à chaque cran d'un curseur : le trait ne doit pas sauter au milieu."""
+    def test_l_image_s_ouvre_sur_toute_la_fenetre(self, qtbot, tmp_path):
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtWidgets import QDialog, QWidget
         from src.ui.comparateur_image import Comparateur
         d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}})
+        fenetre = QWidget()
+        qtbot.addWidget(fenetre)
+        fenetre.resize(1300, 800)
+        c = Comparateur(264)
+        c.setParent(fenetre)
+        c.montrer(apercus_image.apercus("hp5", "lissage", d))
+        c._part = 0.3
+        fenetre.show()
+        qtbot.mouseClick(c.plein, Qt.MouseButton.LeftButton)
+        voile = fenetre.findChild(QDialog, "avantApresGrand")
+        grand = voile.findChild(Comparateur)
+        assert voile.isVisible() and grand.width() > 1200 and grand._part == 0.3
+        with qtbot.waitSignal(voile.destroyed):
+            qtbot.mouseClick(grand.plein, Qt.MouseButton.LeftButton)
+
+    def test_le_bouton_passe_d_un_endroit_a_l_autre(self, qtbot, tmp_path):
+        from PyQt6.QtCore import Qt
+        from src.ui.comparateur_image import Comparateur
+        d = _dossier(tmp_path, {"hp5": {"lissage": {"autre": "Coupé"}}}, fichiers=(
+            "lissage_accio.jpg", "lissage_autre.jpg", "lissage_3_accio.jpg", "lissage_3_autre.jpg", "lissage_2_accio.jpg"))
+        vues = apercus_image.apercus("hp5", "lissage", d)
+        assert [v.accio.stem for v in vues] == ["lissage_accio", "lissage_3_accio"], "la deuxième n'a qu'une image"
         c = Comparateur(264)
         qtbot.addWidget(c)
-        a = apercus_image.apercu("hp5", "lissage", d)
-        c.montrer(a)
-        c._part = 0.8
-        c.montrer(apercus_image.apercu("hp5", "lissage", d))
-        assert c._part == 0.8
+        c.montrer(vues)
+        c.show()
+        assert c.suivant.text() == "1 / 2"
+        qtbot.mouseClick(c.suivant, Qt.MouseButton.LeftButton)
+        c.montrer(apercus_image.apercus("hp5", "lissage", d))
+        assert c._vue == 1 and c.suivant.text() == "2 / 2", "l'endroit choisi reste"
+        qtbot.mouseClick(c.suivant, Qt.MouseButton.LeftButton)
+        assert c._vue == 0
+        c.montrer(vues[:1])
+        assert c.suivant.isHidden()

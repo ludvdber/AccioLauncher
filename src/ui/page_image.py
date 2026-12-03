@@ -69,6 +69,10 @@ _COULEUR_AVERTIR = "#e8955a"
 # La fiche de droite, et la largeur sous laquelle elle laisse sa place à la liste (la description
 # passe alors dans l'infobulle de la ligne).
 _LARGEUR_FICHE = 300
+# En grande fenêtre, la fiche de la page Image s'élargit jusqu'à montrer l'avant/après en 640 px, sa taille
+# d'origine (Ludo, 2026-12-03 : « la colonne reste petite en plein écran »). La liste garde d'abord ceci.
+_LARGEUR_FICHE_MAX = 640 + 36
+_LISTE_AVANT_FICHE = 600
 # La colonne des contrôles : un curseur y tient avec ses étiquettes, sa valeur et son retour à Accio.
 _LARGEUR_CONTROLE = 330
 # La liste ne s'étire pas au-delà : en plein écran, 800 à 980 px séparaient un nom de son
@@ -512,6 +516,11 @@ class _Fiche(QFrame):
             for w in (self.apercu, self.valeurs, self.notes, self.bouton_accio, self.bouton_jeu):
                 w.hide()
 
+    def elargir(self, largeur: int) -> None:
+        """La fiche et son avant/après, qui en suit la largeur."""
+        self.setFixedWidth(largeur)
+        self.apercu.elargir(largeur - 36)
+
 
 class PageAvecFiche(QWidget):
     """Une page de lignes (Jeu, Difficulté) et, à sa droite, la même fiche que la page Image (audit UI
@@ -927,7 +936,8 @@ class PageImage(QWidget):
         self.recherche.setVisible(cherchable)
         tete.setVisible(onglets or cherchable)
 
-        corps = QHBoxLayout()
+        self._tete = tete
+        self._corps = corps = QHBoxLayout()
         corps.setSpacing(20)
         self.pile = QStackedWidget()
         transparent(self.pile)
@@ -1107,6 +1117,11 @@ class PageImage(QWidget):
         v.addSpacing(12)
         v.addWidget(self._bloc_prereglages())
         v.addSpacing(18)
+        # Le jeu d'origine contre le préréglage, pris en jeu : il reste quand la souris quitte la carte, pour
+        # que l'on puisse en tirer le trait (Ludo, 2026-12-03).
+        self.image_prereglage = Comparateur(_LARGEUR_FICHE)
+        v.addWidget(self.image_prereglage)
+        v.addSpacing(12)
         self.titre_apercu = petit_titre("")
         v.addWidget(self.titre_apercu)
         v.addSpacing(6)
@@ -1153,6 +1168,12 @@ class PageImage(QWidget):
 
     def _apercu(self, ident: str) -> None:
         """La carte sous les préréglages : ce que change celui qu'on survole, sinon rien."""
+        montre = ident
+        if not ident and self.image_prereglage.isHidden():
+            montre = rc.prereglage_courant(self._prereglages, self._valeurs) or self._prereglages[-1][0]
+        if montre:
+            self.image_prereglage.montrer(apercus_image.apercus(self.game.id, f"prereglage_{montre}"),
+                                          next(tr(n) for i, n, _t, _v in self._prereglages if i == montre))
         if not ident:
             self.titre_apercu.hide()
             self.carte_apercu.hide()
@@ -1492,7 +1513,8 @@ class PageImage(QWidget):
         f = self.fiche
         e = html.escape
         r = self.reglages.get(self._actif)
-        f.apercu.montrer(apercus_image.apercu(self.game.id, r.ident) if r is not None else None)
+        f.apercu.montrer(apercus_image.apercus(self.game.id, r.ident) if r is not None else (),
+                         self._nom_livree(self._actif))
         if self._actif == RESOLUTION:
             f.titre.setText(tr("Résolution"))
             f.texte.setText(typo(f"<p>{e(self._aide_resolution())}</p>"))
@@ -1533,6 +1555,12 @@ class PageImage(QWidget):
         f.notes.setText(typo(_html_cout(r)))
         f.bouton_accio.setEnabled(accio is not None and not rc.meme_valeur(v, accio))
         f.bouton_jeu.setEnabled(jeu is not None and not rc.meme_valeur(v, jeu))
+
+    def _nom_livree(self, ident: str) -> str:
+        """Le nom du côté livré de l'avant/après : « D'origine » quand Accio y laisse le jeu tel quel, sinon
+        l'image la moins belle portait le nom d'Accio (Ludo, 2026-12-03)."""
+        jeu = self._jeu.get(ident)
+        return tr("D'origine") if jeu is not None and rc.meme_valeur(self._accio.get(ident), jeu) else "Accio"
 
     @staticmethod
     def _html_valeurs(jeu: str, accio: str, actuel: str) -> str:
@@ -1648,6 +1676,15 @@ class PageImage(QWidget):
         if self._zone_fiche.isVisibleTo(self) != voulue:
             self._zone_fiche.setVisible(voulue)
             self._marquer()
+        place = self.width() - (0 if self._tete.isHidden() else self._tete.width() + 24)
+        if self._prereglages:
+            self.image_prereglage.elargir(max(_LARGEUR_FICHE, min(LARGEUR_LISTE, place) - 8))
+        if voulue:
+            place -= self._corps.spacing() + _LISTE_AVANT_FICHE + 12
+            largeur = max(_LARGEUR_FICHE, min(_LARGEUR_FICHE_MAX, place))
+            if self.fiche.width() != largeur:
+                self.fiche.elargir(largeur)
+                self._zone_fiche.setFixedWidth(largeur + 12)
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().resizeEvent(event)

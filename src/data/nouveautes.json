@@ -47,6 +47,14 @@
             "en": "HP2: with a controller, Harry moves forward and back while you charge a spell.",
             "es": "HP2: con el mando, Harry avanza y retrocede mientras cargas un hechizo."
           }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Avant/après de l'onglet Image : tirez le trait à la souris et agrandissez l'image pour voir les détails.",
+            "en": "Before/after in the Graphics tab: drag the line with the mouse and enlarge the picture to see the details.",
+            "es": "Antes/después de la pestaña Imagen: arrastra la línea con el ratón y amplía la imagen para ver los detalles."
+          }
         }
       ]
     },

@@ -1294,14 +1294,48 @@ class TestPageImage:
 
         def apercu(jeu, ident):
             demandes.append((jeu, ident))
-            return apercus_image.Apercu(tmp_path / "a.jpg", tmp_path / "b.jpg", "Coupé") if ident == "lissage" else None
+            return (apercus_image.Apercu(tmp_path / "a.jpg", tmp_path / "b.jpg", "Coupé"),) if ident == "lissage" else ()
 
-        monkeypatch.setattr(page_image.apercus_image, "apercu", apercu)
+        monkeypatch.setattr(page_image.apercus_image, "apercus", apercu)
         _dlg, page, _ini = self._fenetre(qtbot, tmp_path)
         page._activer("lissage")
         assert not page.fiche.apercu.isHidden() and ("hp4", "lissage") in demandes
         page._activer("nettete")
         assert page.fiche.apercu.isHidden()
+
+    def test_l_avant_apres_dit_d_origine_quand_accio_garde_le_jeu(self, qtbot, tmp_path):
+        """Ludo, 2026-12-03 : l'image la moins belle portait le nom d'Accio, qui n'y touche pas."""
+        _dlg, page, _ini = self._fenetre(qtbot, tmp_path)
+        page._accio["surechantillonnage"], page._jeu["surechantillonnage"] = 1, 1
+        assert page._nom_livree("surechantillonnage") == tr("D'origine")
+        page._accio["surechantillonnage"] = 1.5
+        assert page._nom_livree("surechantillonnage") == "Accio"
+        page._accio["inconnu"] = None
+        assert page._nom_livree("inconnu") == "Accio"
+
+    def test_la_fiche_et_son_avant_apres_s_elargissent_en_plein_ecran(self, qtbot, tmp_path):
+        from src.ui.page_image import _LARGEUR_FICHE, _LARGEUR_FICHE_MAX
+        dlg, page, _ini = self._fenetre(qtbot, tmp_path)
+        dlg.resize(1250, 800)
+        dlg.show()
+        qtbot.waitExposed(dlg)
+        qtbot.waitUntil(lambda: _LARGEUR_FICHE <= page.fiche.width() < _LARGEUR_FICHE + 20)
+        dlg.resize(1920, 1000)
+        qtbot.waitUntil(lambda: page.fiche.width() > 450)
+        assert page.fiche.width() <= _LARGEUR_FICHE_MAX
+        assert page.fiche.apercu.width() == page.fiche.width() - 36
+
+    def test_un_prereglage_montre_son_avant_apres(self, qtbot, tmp_path, monkeypatch):
+        from src.core import apercus_image
+        from src.ui import page_image
+        monkeypatch.setattr(page_image.apercus_image, "apercus", lambda _jeu, ident: (apercus_image.Apercu(
+            tmp_path / f"{ident}.jpg", tmp_path / "b.jpg", "D'origine"),))
+        _dlg, page, _ini = self._fenetre(qtbot, tmp_path)
+        page._apercu("legere")
+        image = page.image_prereglage
+        assert image._apercus[0].accio.stem == "prereglage_legere" and image._livree == tr("Légère")
+        page._apercu("")
+        assert image._apercus[0].accio.stem == "prereglage_legere", "il reste pour qu'on en tire le trait"
 
     def test_la_ligne_dont_parle_la_fiche_est_en_surbrillance(self, qtbot, tmp_path):
         """La règle est sur la ligne elle-même : le « background: transparent » sans sélecteur
