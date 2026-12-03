@@ -38,8 +38,7 @@ def lire_lignes(chemin: Path) -> tuple[list[str], str]:
             _cache.move_to_end(cle)
             return list(garde[1]), garde[2]
     brut = chemin.read_bytes().decode("utf-8", errors="surrogateescape")
-    fin = "\r\n" if "\r\n" in brut else "\n"
-    lignes = brut.split(fin)
+    fin, lignes = decouper(brut)
     with _verrou:
         if signature is None:
             _cache.pop(cle, None)
@@ -49,6 +48,22 @@ def lire_lignes(chemin: Path) -> tuple[list[str], str]:
             while len(_cache) > _TAILLE:
                 _cache.popitem(last=False)
     return lignes, fin
+
+
+def decouper(brut: str) -> tuple[str, list[str]]:
+    """(fin de ligne, lignes) ; `fin.join(lignes) == brut` toujours.
+
+    Tout en CRLF : coupé sur CRLF. Sinon (LF, ou les deux mêlés) : coupé sur LF, et une ligne
+    finie par CRLF garde son « \\r ». Un ini mêlé coupé sur CRLF laissait ses lignes LF collées
+    en une seule : « section absente » sur un d3d9.ini d'essai (2026-12-03)."""
+    if "\r\n" in brut and brut.count("\n") == brut.count("\r\n"):
+        return "\r\n", brut.split("\r\n")
+    return "\n", brut.split("\n")
+
+
+def remplacer(ancienne: str, nouvelle: str) -> str:
+    """`nouvelle`, avec le « \\r » de fin d'`ancienne` (une ligne CRLF d'un ini mêlé le reste)."""
+    return nouvelle + "\r" if ancienne.endswith("\r") else nouvelle
 
 
 def oublier(chemin: Path) -> None:

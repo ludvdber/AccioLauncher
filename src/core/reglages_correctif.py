@@ -54,7 +54,7 @@ from src.core.reglages_table import (  # noqa: F401  (réexportés)
 )
 from src.core.reglages_table import ValeurChoix
 from src.core.ecriture_atomique import ecrire_octets_atomique
-from src.core.lecture_ini import differe, lire_lignes, oublier
+from src.core.lecture_ini import differe, lire_lignes, oublier, remplacer
 
 # La valeur d'un réglage : un interrupteur (bool) ou l'un de ses choix.
 type Valeur = ValeurChoix | bool
@@ -380,11 +380,11 @@ def _poser(lignes: list[str], section: str, cle: str, valeur: str | None) -> boo
     actives = [i for i in range(debut, fin) if active.match(lignes[i])]
     if valeur is None:
         for i in actives:   # toutes : une seconde ligne active reprendrait la main
-            lignes[i] = f";{cle}={_ancienne(lignes[i])}"
+            lignes[i] = remplacer(lignes[i], f";{cle}={_ancienne(lignes[i])}")
         return True
     cibles = actives[:1] or [i for i in range(debut, fin) if commentee.match(lignes[i])][:1]
     if cibles:
-        lignes[cibles[0]] = f"{cle}={valeur}"
+        lignes[cibles[0]] = remplacer(lignes[cibles[0]], f"{cle}={valeur}")
         return True
     # Clé absente : juste après la dernière ligne non vide de la section.
     j = fin

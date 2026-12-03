@@ -105,3 +105,26 @@ def test_le_cache_est_borne(tmp_path, vieillir):
 def test_fichier_absent_leve_oserror(tmp_path):
     with pytest.raises(OSError):
         lecture_ini.lire_lignes(tmp_path / "absent.ini")
+
+
+# ─── Ini aux fins de ligne mêlées (2026-12-03 : « section absente » sur un d3d9.ini d'essai) ───
+
+MELE = "[Accio.Window]\nWindowStyle=1\n[Accio.Graphics]\r\nSharpness=0.40\r\nFXAA=1\r\n"
+
+
+def test_un_ini_mele_se_lit_et_s_ecrit(tmp_path):
+    ini = tmp_path / "d3d9.ini"
+    ini.write_bytes(MELE.encode("ascii"))
+    fxaa = REGLAGES["lissage"]
+    assert rc.lire(ini, fxaa).valeur is True
+    rc.ecrire(ini, fxaa, False)
+    assert rc.lire(ini, fxaa).valeur is False
+    # Seule la ligne changée change ; elle garde sa fin CRLF, les lignes LF gardent la leur.
+    assert ini.read_bytes() == MELE.replace("FXAA=1", "FXAA=0").encode("ascii")
+
+
+@pytest.mark.parametrize("brut", ["", "a", "a\nb", "a\r\nb", "a\r\nb\nc", "a\rb\r\n", "\r\n\n\r\n", "a\r\r\nb"])
+def test_decouper_rend_le_texte_a_l_octet(brut):
+    fin, lignes = lecture_ini.decouper(brut)
+    assert fin.join(lignes) == brut
+    assert all("\n" not in ligne for ligne in lignes)

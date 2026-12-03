@@ -39,7 +39,7 @@ import sys
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from src.core.lecture_ini import differe, lire_lignes
+from src.core.lecture_ini import differe, lire_lignes, remplacer
 from src.core.reglages_correctif import Etat, Prereglage, _bornes, _ecrire, _lire
 from src.core.reglages_table import Reglage, ValeurChoix
 
@@ -240,7 +240,7 @@ def _poser(lignes: list[str], section: str, cle: str, valeur: str) -> None:
     for i in range(debut, fin):
         m = motif.match(lignes[i])
         if m:
-            lignes[i] = m.group(1) + valeur
+            lignes[i] = remplacer(lignes[i], m.group(1) + valeur)
             return
     # Clé absente : après la dernière ligne non vide de la section, alignée
     # comme le fichier aligne les siennes.
