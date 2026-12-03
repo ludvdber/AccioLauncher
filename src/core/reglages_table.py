@@ -140,6 +140,8 @@ class Reglage:
     # jeu », `[Accio.Window] Monitor`, 2.5.0) : `reglages_correctif.portes_par` ne la montre pas sous une DLL
     # plus ancienne, qui l'ignorerait (séance d'essais du 2026-11-27 : archives 1.4.2 en 2.4.0, sans la clé).
     correctif_min: tuple[int, ...] = ()
+    # Interrupteur à plusieurs clés : (clé, sa valeur allumée), posées avec `cle` ; éteint, elles valent 0.
+    cles_liees: tuple[tuple[str, str], ...] = ()
 
 
 # L'ordre est celui de l'affichage. L'aide est une description COMPLÈTE : elle
@@ -196,6 +198,18 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Harry court : la course ne donne plus une impression de vitesse excessive. Éteint, le champ de "
             "vision choisi vaut partout.",
             onglet="affichage", depend_de="champ_vision"),
+    # HP6, source/camera.cpp du correctif, éteintes dans l'ini livré. La version 2.6 : avant elle, la caméra
+    # libre pouvait poser Harry hors de toute cellule. L'orbite va avec le retour de distance : sans lui, la
+    # caméra rapprochée par un mur ne recule plus (VU le 2026-11-11). En bêta : combats et passages étroits pas vus.
+    Reglage("camera_libre", "Accio.Game", "FreeCamera",
+            "Caméra libre",
+            "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.",
+            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6)),
+    Reglage("camera_orbite", "Accio.Game", "CameraOrbit",
+            "Caméra qui ne tourne pas seule",
+            "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
+            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6),
+            cles_liees=(("CameraDistanceReturn", "2"),)),
     # [Accio.Window] Monitor du correctif (2026-11-24, ticket #47 ; VU le 2026-11-24 : HP4 en 3840x2160 sur
     # l'écran 4K secondaire, essais 76-77) : fenêtre ET carte graphique de l'écran DISPLAYN de Windows ; 0 = là
     # où Windows le met. Il passe avant « Toujours sur l'écran principal ».
@@ -510,6 +524,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(1, 2, 0), zero="D'origine",
             etiquettes=((2, "En caméra libre"), (0, "Toujours")),
             onglet="image", cout=(("GPU", 2), ("CPU", 2)), se_voit=True, beta=True),
+    # HP5 et HP6, [Accio.Graphics] ModelLodBias du correctif (ticket #52 ; VU le 2026-11-09). Livré allumé (Ludo,
+    # 2026-12-03) : les archives d'avant portent 0, que `livrer_modeles_detailles` passe à -8 une fois.
+    Reglage("modeles_detailles", "Accio.Graphics", "ModelLodBias",
+            "Visages et modèles détaillés",
+            "De loin, le jeu remplace les personnages et les objets par des versions simplifiées : les visages deviennent grossiers à quelques mètres. « Toujours » garde leur version détaillée à toute distance.",
+            choix=(0, -8), zero="D'origine", etiquettes=((-8, "Toujours"),),
+            onglet="image", cout=(("GPU", 1),), se_voit=True),
     # HP4, [Accio.Graphics] CullDistance et MaxFarClip du correctif (livrés 64 et 100 dans l'exe ; la clé
     # absente ou 0 les laisse). Posés ensemble le 2026-10-22 au camping de la Coupe du monde (16 et 1000) :
     # rien de cassé, mais le camping est fermé. En bêta jusqu'à un extérieur dégagé (lac, Forêt).
@@ -886,6 +907,7 @@ VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
     "ombres_douces": False, "ombres_floutees": 0, "particules_lointaines": 0, "decor_entier": 1, "halo": False,
     "force_halo": 100, "rayons": False, "couleurs": False, "vivacite": 0, "contraste": 0,
     "vignette": 0, "brouillard": True, "vert_relief": 0, "ciel": 0,
+    "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False,
     "ombres_fines": 0, "halo_fin": 0, "petits_objets_lointains": 0, "horizon": 0,
     "tons_moyens": 1, "temperature": 0, "noirs_releves": 0, "exposition": 1, "teinte": 0, "virage": 0,
     "retenue_jaune": 0, "retenue_vert": 0,

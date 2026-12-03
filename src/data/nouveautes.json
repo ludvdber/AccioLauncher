@@ -1,6 +1,48 @@
 {
   "versions": [
     {
+      "version": "1.5.1",
+      "nom": "Specialis Revelio",
+      "depuis": "1.5.0",
+      "points_forts": [
+        {
+          "icone": "pinceau",
+          "jeux": [
+            "hp5",
+            "hp6"
+          ],
+          "titre": {
+            "fr": "Visages détaillés, même de loin",
+            "en": "Detailed faces, even far away",
+            "es": "Caras detalladas, incluso de lejos"
+          },
+          "texte": {
+            "fr": "Les personnages et les objets gardent leur version détaillée à toute distance. Pour l'image d'origine : Image, « Visages et modèles détaillés ».",
+            "en": "Characters and objects keep their detailed version at any distance. For the original picture: Graphics, “Detailed faces and models”.",
+            "es": "Los personajes y los objetos conservan su versión detallada a cualquier distancia. Para la imagen original: Imagen, «Caras y modelos detallados»."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP6 : la caméra libre pour vos photos et une caméra qui ne tourne pas seule, en bêta, dans les réglages du jeu.",
+            "en": "HP6: a free camera for your photos and a camera that does not turn on its own, in beta, in the game settings.",
+            "es": "HP6: una cámara libre para tus fotos y una cámara que no gira sola, en beta, en los ajustes del juego."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "HP2 : à la manette, Harry avance et recule pendant que vous chargez un sort.",
+            "en": "HP2: with a controller, Harry moves forward and back while you charge a spell.",
+            "es": "HP2: con el mando, Harry avanza y retrocede mientras cargas un hechizo."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "nom": "Tempus Fugit",
       "depuis": "1.4.2",

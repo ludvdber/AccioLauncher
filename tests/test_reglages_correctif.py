@@ -339,10 +339,11 @@ class TestModeDifficile:
         # HP6 (TextureReplace, pack HD bêta de la 1.3.4), et la définition des ombres, « expérimentale »
         # dans l'ini livré et qui tache HP6 à ×4 (audit UI f101), et le bord des ombres flouté de HP5 et
         # HP6 (ShadowBlur, écrit le 2026-11-18, pas encore vu en jeu), et les petits objets et l'horizon
-        # de HP4 (CullDistance, MaxFarClip : posés au camping fermé, pas encore vus dans un extérieur).
+        # de HP4 (CullDistance, MaxFarClip : posés au camping fermé, pas encore vus dans un extérieur),
+        # et les deux caméras de HP6 (vues au cercle de pierres, pas en combat ni dans un passage étroit).
         assert {r.ident for r in rc.REGLAGES.values() if r.beta and r.ident not in hardcore} == {
             "quidditch", "camera_fluide", "decor_entier", "textures_hd", "ombres_nettes", "ombres_floutees",
-            "petits_objets_lointains", "horizon"}
+            "petits_objets_lointains", "horizon", "camera_libre", "camera_orbite"}
 
     def test_le_bord_des_ombres_floute_attend_son_archive(self, tmp_path):
         """ShadowBlur : l'écart entre les prélèvements du flou, écrit tel quel ; aucun jeu ne le propose tant
@@ -1984,6 +1985,66 @@ class TestLePlafondDuSurechantillonnageEstLeve:
         monkeypatch.setattr("src.core.game_manager.subprocess.Popen", lambda *a, **k: object())
         assert m.launch_game(GAME_DICT["id"]) is not None
         assert "SSAAMaxHeight=0" in ini.read_text(encoding="ascii")
+
+
+class TestLesModelesDetaillesSontLivres:
+    """Ticket #52 (Ludo, 2026-12-03) : allumés d'office sur HP5 et HP6, sans nouvelle archive, et un joueur
+    peut les éteindre pour de bon."""
+
+    REGLAGE = rc.REGLAGES["modeles_detailles"]
+
+    def _ini(self, tmp_path, valeur="0"):
+        ini = tmp_path / "d3d9.ini"
+        ini.write_bytes(f"[Accio.Window]\r\nFPSLimit=60\r\n[Accio.Graphics]\r\nModelLodBias={valeur}\r\n".encode("ascii"))
+        return ini
+
+    def test_allumes_une_fois_puis_le_choix_du_joueur_reste(self, tmp_path):
+        ini = self._ini(tmp_path)
+        rc.rattraper(ini)
+        assert rc.lire(ini, self.REGLAGE).valeur == -8
+        assert rc.valeur_accio(ini, self.REGLAGE) == -8
+        rc.ecrire(ini, self.REGLAGE, 0)
+        rc.rattraper(ini)
+        assert rc.lire(ini, self.REGLAGE).valeur == 0
+
+    def test_une_valeur_posee_a_la_main_reste(self, tmp_path):
+        ini = self._ini(tmp_path, "-1")
+        assert rc.livrer_modeles_detailles(ini) is False
+        assert rc.valeur_posee(ini, "Accio.Graphics", "ModelLodBias") == "-1"
+
+    def test_sans_la_cle_ou_sans_fichier_rien(self, tmp_path):
+        ini = tmp_path / "d3d9.ini"
+        rc.rattraper(ini)
+        assert not ini.exists()
+        ini.write_bytes(b"[Accio.Graphics]\r\nSSAAFactor=2\r\n")
+        assert rc.livrer_modeles_detailles(ini) is False
+        assert not rc.chemin_origine(ini).exists()
+
+    def test_eteints_ils_le_restent_apres_une_reinstallation(self, tmp_path):
+        from types import SimpleNamespace
+        from src.core import reglages_conserves
+        jeu = SimpleNamespace(executable="Game.exe")
+        ini = self._ini(tmp_path)
+        rc.rattraper(ini)
+        rc.ecrire(ini, self.REGLAGE, 0)
+        gardes = reglages_conserves.mettre_de_cote(jeu, tmp_path)
+        rc.chemin_origine(ini).unlink()
+        self._ini(tmp_path)          # l'archive d'avant la 1.5.1, extraite de nouveau
+        reglages_conserves.reposer(jeu, tmp_path, gardes)
+        rc.rattraper(ini)
+        assert rc.lire(ini, self.REGLAGE).valeur == 0
+
+
+def test_l_orbite_pose_et_retire_ses_deux_cles(tmp_path):
+    ini = tmp_path / "d3d9.ini"
+    ini.write_bytes(b"[Accio.Game]\r\nFOV=0\r\n")
+    r = rc.REGLAGES["camera_orbite"]
+    for valeur, orbite, retour in ((True, "1", "2"), (False, "0", "0")):
+        rc.ecrire(ini, r, valeur)
+        assert rc.valeur_posee(ini, "Accio.Game", "CameraOrbit") == orbite
+        assert rc.valeur_posee(ini, "Accio.Game", "CameraDistanceReturn") == retour
+    rc.remettre_origine(ini, [r])
+    assert rc.valeur_posee(ini, "Accio.Game", "CameraDistanceReturn") is None
 
 
 class TestHp7NeDepassePas60:

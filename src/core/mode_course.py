@@ -104,6 +104,7 @@ A_TENIR: dict[str, tuple[Tenue, ...]] = {
             _egal(DURETE, "PlayerHealth", "1"), _egal(DURETE, "Invincible", "0")),
     "hp6": (*_CADENCE_D3D9, _egal(JEU, "UnlockFrameRate", "1"), _egal(JEU, "ModsFolder", "0"),
             _egal(JEU, "LuaFolder", ""), _egal(JEU, "FreeCamera", "0"),
+            _egal(JEU, "CameraOrbit", "0"), _egal(JEU, "CameraDistanceReturn", "0"),
             # Les modes 2 et 3 imposent l'heure que le jeu lit (`SPEEDRUN_PLAN.md` § 9) ; 0 et 1 sont visuels.
             Tenue("Accio.Graphics", "SkyMode", "1", permis=frozenset(("0",))),
             *_VIE, *_OUTILS, *_DEGATS, _egal(DURETE, "EnemyReaction", "1"), _egal(DURETE, "RemovedSpells", ""),

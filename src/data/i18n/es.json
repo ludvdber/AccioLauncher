@@ -1902,6 +1902,12 @@
     "La couleur des images par seconde, en tête du panneau.": "El color de los fotogramas por segundo, en la parte superior del panel.",
     "Or": "Oro",
     "Blanc": "Blanco",
-    "Jaune": "Amarillo"
+    "Jaune": "Amarillo",
+    "Visages et modèles détaillés": "Caras y modelos detallados",
+    "De loin, le jeu remplace les personnages et les objets par des versions simplifiées : les visages deviennent grossiers à quelques mètres. « Toujours » garde leur version détaillée à toute distance.": "De lejos, el juego cambia los personajes y los objetos por versiones simplificadas: las caras se vuelven toscas a pocos metros. «Siempre» mantiene su versión detallada a cualquier distancia.",
+    "Caméra libre": "Cámara libre",
+    "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.": "Para fotos: F9, o los dos sticks pulsados a la vez, congela el juego y libera la cámara; el mismo mando devuelve el control. F8 coloca a Harry donde está la cámara.",
+    "Caméra qui ne tourne pas seule": "Cámara que no gira sola",
+    "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.": "La cámara ya no gira sola cuando Harry camina de lado: solo el ratón y el stick derecho giran la vista."
   }
 }

@@ -643,7 +643,7 @@ def _cles(reglage: Reglage) -> tuple[str, ...]:
         return _PANNEAU
     if reglage.ident == "resolution":
         return _RESOLUTION
-    return (reglage.cle,)
+    return (reglage.cle, *(cle for cle, _allumee in reglage.cles_liees))
 
 
 # Le plafond que le correctif tient DANS le jeu (HP4-HP6 : 120, livré égal à la
@@ -713,6 +713,26 @@ def lever_plafond_ssaa(ini: Path) -> bool:
     return poser_valeur(ini, *_PLAFOND_SSAA, "0")
 
 
+_MODELES = ("Accio.Graphics", "ModelLodBias")
+_MODELES_DETAILLES = "-8"
+
+
+def livrer_modeles_detailles(ini: Path) -> bool:
+    """HP5, HP6 : les modèles détaillés, livrés éteints par les archives d'avant la 1.5.1, s'allument une fois.
+
+    La copie d'origine change aussi : c'est elle qui dit ensuite qu'un 0 est le choix du joueur, et qu'il
+    reste. Rend True s'il a écrit. Lève OSError si un des deux fichiers ne peut pas être lu ou écrit.
+    """
+    if valeur_posee(ini, *_MODELES) != "0":
+        return False
+    _garder_origine(ini)
+    origine = chemin_origine(ini)
+    if valeur_posee(origine, *_MODELES) != "0":
+        return False
+    poser_valeur(origine, *_MODELES, _MODELES_DETAILLES)
+    return poser_valeur(ini, *_MODELES, _MODELES_DETAILLES)
+
+
 def aligner_plafond(ini: Path) -> bool:
     """Au lancement : remet le plafond du jeu à la limite d'images s'ils diffèrent.
 
@@ -727,6 +747,23 @@ def aligner_plafond(ini: Path) -> bool:
     if not limite or not plafond or limite < 0 or plafond < 0 or limite == plafond:
         return False
     return poser_valeur(ini, *_PLAFOND, str(limite))
+
+
+def rattraper(ini: Path) -> None:
+    """Remet à jour les valeurs livrées d'un ini déjà installé, sans toucher aux choix du joueur.
+
+    Avant chaque lancement et à l'ouverture des réglages. N'échoue jamais : le jeu démarre avec ses valeurs d'avant.
+    """
+    if not ini.is_file() or not est_nouveau_correctif(ini):
+        return
+    for geste, fait in ((aligner_plafond, "plafond d'images aligné sur la limite"),
+                        (lever_plafond_ssaa, "plafond du suréchantillonnage levé"),
+                        (livrer_modeles_detailles, "modèles détaillés allumés")):
+        try:
+            if geste(ini):
+                log.info("Correctif : %s dans %s", fait, ini)
+        except (OSError, ValueError):
+            log.warning("Correctif : %s non mis à jour (%s)", ini, geste.__name__, exc_info=True)
 
 
 def a_une_origine(ini: Path) -> bool:
@@ -798,7 +835,8 @@ def ecrire(ini: Path, reglage: Reglage, valeur: Any) -> None:
         if reglage.cle == "FPSLimit":
             _aligner_plafond(lignes, valeur, chemin_origine(ini))
     else:
-        if not _poser(lignes, reglage.section, reglage.cle, "1" if valeur else "0"):
-            raise ValueError(f"section [{reglage.section}] absente")
+        for cle, allumee in ((reglage.cle, "1"), *reglage.cles_liees):
+            if not _poser(lignes, reglage.section, cle, allumee if valeur else "0"):
+                raise ValueError(f"section [{reglage.section}] absente")
     _ecrire(ini, lignes, fin)
     log.info("Correctif : %s = %r dans %s", reglage.ident, valeur, ini)

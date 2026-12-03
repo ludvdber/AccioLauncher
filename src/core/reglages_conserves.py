@@ -158,6 +158,8 @@ def reposer(game: GameData, install_path: Path, gardes: dict[Path, bytes]) -> in
                 if livre is not None or not origine.exists():
                     # Réparation : l'ancienne copie est encore là, elle devient celle de la version posée.
                     shutil.copy2(chemin, origine)
+                    # Avant la fusion : un joueur qui les a éteints les garde éteints.
+                    reglages_correctif.livrer_modeles_detailles(chemin)
                 neuf = chemin.read_bytes().decode("utf-8", errors="surrogateescape")
                 texte, changees = fusionner(
                     neuf, ancien, livre.decode("utf-8", errors="surrogateescape") if livre is not None else None)

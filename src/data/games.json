@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.64",
+  "catalog_version": "0.65",
   "contributors": [
     {
       "name": "ASTeam",
@@ -711,7 +711,6 @@
         }
       },
       "fix_settings": [
-        "son_arriere_plan",
         "plein_ecran",
         "quidditch",
         "degats_recus",
@@ -758,9 +757,33 @@
         "winmm"
       ],
       "cover_image": "hp2_cover.jpg",
-      "latest_version": "1.9",
-      "recommended_version": "1.9",
+      "latest_version": "1.10",
+      "recommended_version": "1.10",
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-12-03",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.10/hp2.7z",
+          "size_mb": 664,
+          "changes": [
+            "À la manette, Harry avance et recule pendant que vous chargez un sort",
+            "Correctif PC 2.6.1"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "With a controller, Harry moves forward and back while you charge a spell",
+                "PC fix 2.6.1"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Con el mando, Harry avanza y retrocede mientras cargas un hechizo",
+                "Parche de PC 2.6.1"
+              ]
+            }
+          }
+        },
         {
           "version": "1.9",
           "date": "2026-12-03",
@@ -2897,7 +2920,8 @@
         "retenue_vert",
         "vert_relief",
         "ombres_fines",
-        "halo_fin"
+        "halo_fin",
+        "modeles_detailles"
       ],
       "dll_overrides": [
         "d3d9",
@@ -3481,7 +3505,10 @@
         "halo_fin",
         "fov_course",
         "ombres_douces",
-        "particules_lointaines"
+        "particules_lointaines",
+        "modeles_detailles",
+        "camera_libre",
+        "camera_orbite"
       ],
       "dll_overrides": [
         "d3d9",

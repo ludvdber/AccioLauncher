@@ -136,6 +136,9 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         declares = reglages_correctif.reglages_du_jeu(game.fix_settings, game.id)
         self._ini: Path | None = (reglages_correctif.ini_du_correctif(
             manager.config.install_path / Path(game.executable).parent) if declares else None)
+        if self._ini is not None:
+            # Avant de le lire : la page montrerait sinon des valeurs que le lancement changerait.
+            reglages_correctif.rattraper(self._ini)
         self._reglages = reglages_correctif.portes_par(self._ini, declares)
         # HP3 : l'image passe par son traducteur D3D8 (`reglages_graphiques`), le
         # reste par son correctif (dinput8.ini) ; les deux cohabitent depuis le
