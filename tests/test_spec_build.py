@@ -51,6 +51,17 @@ def _garde(chemin_windows: str) -> bool:
     return windows
 
 
+def test_src_se_passe_des_docstrings_et_des_assert():
+    """L'exe est construit avec `optimize=2`, qui les retire : un code qui s'y fierait ne casserait que l'exe."""
+    fautifs = []
+    for fichier in [RACINE / "main.py", *(RACINE / "src").rglob("*.py")]:
+        for n in ast.walk(ast.parse(fichier.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Assert) or (isinstance(n, ast.Attribute) and n.attr == "__doc__") \
+                    or (isinstance(n, ast.Name) and n.id in ("__doc__", "__debug__")):
+                fautifs.append(f"{fichier.relative_to(RACINE)}:{n.lineno}")
+    assert not fautifs
+
+
 class TestCeQuiEstMortSort:
 
     @pytest.mark.parametrize("chemin", [
@@ -64,6 +75,7 @@ class TestCeQuiEstMortSort:
         r"PyQt6\Qt6\plugins\generic\qtuiotouchplugin.dll",
         r"PyQt6\Qt6\translations\qtbase_fr.qm",
         r"assets\videos\hp1_video.mp4",
+        r"PyQt6\Qt6\qml\QtQuick\plugins.qmltypes",
         # Qt Quick : tout ce que le fond de l'accueil n'importe pas (2026-11-01).
         r"PyQt6\Qt6\qml\QtQuick3D\Physics\qquick3dphysicsplugin.dll",
         r"PyQt6\Qt6\qml\QtQuick\Controls\qtquickcontrols2plugin.dll",

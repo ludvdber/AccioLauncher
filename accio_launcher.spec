@@ -124,6 +124,10 @@ a = Analysis(
     ],
     cipher=block_cipher,
     noarchive=False,
+    # Docstrings et `assert` retirés du code embarqué : l'exe de la 1.5.0 passait
+    # le plafond de 60 Mo (60,18 le 2026-12-03), et les docstrings de `src` n'y
+    # servent à rien. Aucun `__doc__` ni `assert` dans src/ (tests/test_spec_build.py).
+    optimize=2,
 )
 
 
@@ -236,6 +240,9 @@ def _keep(entry):
     if "qt6pdf" in chemin:
         return False
     if chemin.startswith("assets/videos"):
+        return False
+    # Description des types QML pour les éditeurs de code : le moteur lit `qmldir`.
+    if chemin.endswith(".qmltypes"):
         return False
     if chemin.endswith(_JAMAIS_ATTEINTS):
         return False
