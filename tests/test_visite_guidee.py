@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QWidget
 pytest.importorskip("pytestqt")
 
 from src.core.config import Config  # noqa: E402
+from src.core.game_manager import GameState  # noqa: E402
 from src.ui.visite_guidee import Etape, VisiteGuidee  # noqa: E402
 
 
@@ -134,8 +135,15 @@ class TestDansLaFenetre:
         qtbot.waitExposed(win)
         win._visite.proposer()
         win._visite.calque.suivant()
-        assert win._visite.calque.rang == 1, "l'étape du bouton principal a été sautée"
-        assert win._visite.calque._etapes[1].cible().objectName() == "btnDownload"
+        win._visite.calque.suivant()
+        assert win._visite.calque.rang == 2, "l'étape du bouton principal a été sautée"
+        assert win._visite.calque._etapes[2].cible().objectName() == "btnDownload"
+
+    def test_le_mot_aux_nouveaux_disparait_des_qu_un_jeu_est_installe(self, make_window):
+        win = make_window()   # dossier de jeux vide
+        assert win._carousel.vignette_pour_debuter().game.id == "hp1"
+        win._carousel._manager.set_game_state("hp6", GameState.INSTALLED)
+        assert win._carousel.vignette_pour_debuter() is None
 
     def test_une_page_ouverte_la_fait_attendre_la_bibliotheque(self, make_window, qtbot):
         win = make_window(visite_vue=False)

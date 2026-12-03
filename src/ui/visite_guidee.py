@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayou
 
 from src.core.config import Config
 from src.core.i18n import tr
+from src.ui.carousel import Carousel
 from src.ui.composants import ENCRE, bouton, feuille_de_style, police, surtitre, texte
 from src.ui.theme import RAYON_CARTE, accent_qcolor, bg_qcolor, themed
 
@@ -60,7 +61,7 @@ def _visible(widget: QWidget | None) -> QWidget | None:
     return widget if widget is not None and widget.isVisible() else None
 
 
-def etapes_launcher(carrousel: QWidget, fiche: QWidget, barre: QWidget,
+def etapes_launcher(carrousel: Carousel, fiche: QWidget, barre: QWidget,
                     onglet: Callable[[str], QWidget], contribuer: QWidget) -> list[Etape]:
     """Les étapes, dans l'ordre où l'œil parcourt la fenêtre : bas, centre, haut."""
     from src.ui.resume_partie import BlocFolio
@@ -70,6 +71,10 @@ def etapes_launcher(carrousel: QWidget, fiche: QWidget, barre: QWidget,
         Etape(tr("Vos huit jeux"),
               tr("Choisissez un jeu ici, à la souris, avec les flèches du clavier ou à la manette."),
               lambda: carrousel),
+        Etape(tr("Vous découvrez les jeux ?"),
+              tr("Commencez par celui-ci : comptez 4 à 6 heures. Les flèches pour avancer, "
+                 "le clic gauche pour les sorts, le clic droit pour sauter."),
+              carrousel.vignette_pour_debuter),
         Etape(tr("Jouer"),
               tr("Le bouton principal installe le jeu, puis le lance. Pour les trois premiers jeux, "
                  "il rouvre directement votre dernière partie."),
@@ -320,7 +325,7 @@ class PiloteVisite(QObject):
     `main_window.py` a un plafond de lignes, et ce n'est que de la plomberie.
     """
 
-    def __init__(self, fenetre: QWidget, config: Config, pages, carrousel: QWidget,
+    def __init__(self, fenetre: QWidget, config: Config, pages, carrousel: Carousel,
                  fiche: QWidget, barre, en_jeu: Callable[[], bool]) -> None:
         super().__init__(fenetre)
         self._fenetre = fenetre

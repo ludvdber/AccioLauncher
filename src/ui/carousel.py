@@ -181,6 +181,12 @@ class Carousel(QWidget):
                 zone -= QRegion(item.geometry())
         return zone
 
+    def vignette_pour_debuter(self) -> CarouselItem | None:
+        """La vignette de HP1 tant qu'aucun jeu n'est installé (visite guidée)."""
+        if any(self._manager.is_installed(item.game.id) for item in self._items):
+            return None
+        return next((item for item in self._items if item.game.id == "hp1"), None)
+
     def zones_jaquettes(self) -> list[QRect]:
         """Les jaquettes visibles, en coordonnées de la fenêtre : les particules
         passent derrière (`ParticleOverlay.masquer`)."""

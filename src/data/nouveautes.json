@@ -27,6 +27,14 @@
         {
           "genre": "nouveau",
           "texte": {
+            "fr": "Vous découvrez les jeux ? La visite du launcher dit par lequel commencer.",
+            "en": "New to the games? The launcher tour tells you which one to start with.",
+            "es": "¿No conoces los juegos? La visita del launcher te dice por cuál empezar."
+          }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
             "fr": "HP6 : la caméra libre pour vos photos et une caméra qui ne tourne pas seule, en bêta, dans les réglages du jeu.",
             "en": "HP6: a free camera for your photos and a camera that does not turn on its own, in beta, in the game settings.",
             "es": "HP6: una cámara libre para tus fotos y una cámara que no gira sola, en beta, en los ajustes del juego."
