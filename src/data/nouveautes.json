@@ -1,6 +1,113 @@
 {
   "versions": [
     {
+      "version": "1.5.0",
+      "nom": "Tempus Fugit",
+      "depuis": "1.4.2",
+      "points_forts": [
+        {
+          "icone": "chrono",
+          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp5", "hp6"],
+          "titre": {
+            "fr": "Mode course (bêta)",
+            "en": "Race mode (beta)",
+            "es": "Modo carrera (beta)"
+          },
+          "texte": {
+            "fr": "Chronométrez vos parties : Any%, 100 % ou Glitchless, temps sans les chargements, carnet de vos courses et export LiveSplit. Un fantôme vous donne l'écart à votre record à chaque niveau.",
+            "en": "Time your runs: Any%, 100% or Glitchless, load-free timing, a log of your runs and LiveSplit export. A ghost shows how far you are from your record at every level.",
+            "es": "Cronometra tus partidas: Any%, 100 % o Glitchless, tiempo sin las cargas, cuaderno de tus carreras y exportación a LiveSplit. Un fantasma te da la diferencia con tu récord en cada nivel."
+          }
+        },
+        {
+          "icone": "ecran",
+          "jeux": ["hp4", "hp5", "hp6"],
+          "titre": {
+            "fr": "Écran du jeu",
+            "en": "Game screen",
+            "es": "Pantalla del juego"
+          },
+          "texte": {
+            "fr": "Choisissez l'écran où s'ouvre le jeu ; la résolution proposée suit cet écran.",
+            "en": "Choose the screen the game opens on; the resolutions offered follow that screen.",
+            "es": "Elige la pantalla donde se abre el juego; las resoluciones propuestas siguen esa pantalla."
+          }
+        },
+        {
+          "icone": "pinceau",
+          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp5", "hp6"],
+          "titre": {
+            "fr": "Compteur à votre goût",
+            "en": "Your own counter",
+            "es": "Contador a tu gusto"
+          },
+          "texte": {
+            "fr": "Placez le compteur d'images et le panneau de performances dans le coin de votre choix, et choisissez la couleur des images par seconde.",
+            "en": "Put the frame counter and the performance panel in the corner of your choice, and pick the colour of the frames per second.",
+            "es": "Coloca el contador de fotogramas y el panel de rendimiento en la esquina que prefieras y elige el color de los fotogramas por segundo."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Onglet Image : de nouveaux avant/après pour HP1 (filtrage), HP2 (lissage, feuillage) et HP5 (suréchantillonnage).",
+            "en": "Graphics tab: new before/after previews for HP1 (filtering), HP2 (smoothing, foliage) and HP5 (supersampling).",
+            "es": "Pestaña Imagen: nuevas comparaciones antes/después para HP1 (filtrado), HP2 (suavizado, follaje) y HP5 (supermuestreo)."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP1 et HP2 : sur un écran agrandi à 150 % ou plus dans Windows, le jeu remplit de nouveau tout l'écran.",
+            "en": "HP1 and HP2: on a screen scaled to 150% or more in Windows, the game fills the whole screen again.",
+            "es": "HP1 y HP2: en una pantalla ampliada al 150 % o más en Windows, el juego vuelve a ocupar toda la pantalla."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP4 : en 4K avec une résolution de rendu élevée, une nouvelle partie se charge de nouveau.",
+            "en": "HP4: in 4K with a high render resolution, a new game loads again.",
+            "es": "HP4: en 4K con una resolución de renderizado alta, una partida nueva vuelve a cargar."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP5 : les sorts de combat partent de nouveau droit vers leur cible.",
+            "en": "HP5: combat spells fly straight at their target again.",
+            "es": "HP5: los hechizos de combate vuelven a ir directos a su objetivo."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "HP4 à HP6 : avec une résolution de rendu élevée, les textures fines scintillent moins.",
+            "en": "HP4 to HP6: with a high render resolution, fine textures shimmer less.",
+            "es": "HP4 a HP6: con una resolución de renderizado alta, las texturas finas parpadean menos."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP6 : la caméra libre ne pose plus Harry derrière un mur, dans le vide.",
+            "en": "HP6: the free camera no longer puts Harry behind a wall, in the void.",
+            "es": "HP6: la cámara libre ya no coloca a Harry detrás de un muro, en el vacío."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Un fichier de réglages aux fins de ligne mélangées se lit et s'enregistre de nouveau.",
+            "en": "A settings file with mixed line endings can be read and saved again.",
+            "es": "Un archivo de ajustes con finales de línea mezclados vuelve a leerse y guardarse."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.4.2",
       "nom": "Oculus Reparo",
       "depuis": "1.4.1",

@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.63",
+  "catalog_version": "0.64",
   "contributors": [
     {
       "name": "ASTeam",
@@ -118,9 +118,36 @@
         "winmm"
       ],
       "cover_image": "hp1_cover.jpg",
-      "latest_version": "1.9",
-      "recommended_version": "1.9",
+      "latest_version": "1.10",
+      "recommended_version": "1.10",
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-12-03",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.10/hp1.7z",
+          "size_mb": 466,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
+            "Sur un écran agrandi à 150 % ou plus dans Windows, le jeu remplit de nouveau tout l'écran",
+            "Compteur d'images en haut à droite, couleur au choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): load-free timer, speedrun.com start and finish",
+                "On a screen scaled to 150% or more in Windows, the game fills the whole screen again",
+                "Frame counter at the top right, colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro sin las cargas, inicio y final de speedrun.com",
+                "En una pantalla ampliada al 150 % o más en Windows, el juego vuelve a ocupar toda la pantalla",
+                "Contador de fotogramas arriba a la derecha, color a elegir"
+              ]
+            }
+          }
+        },
         {
           "version": "1.9",
           "date": "2026-11-20",
@@ -731,9 +758,36 @@
         "winmm"
       ],
       "cover_image": "hp2_cover.jpg",
-      "latest_version": "1.8",
-      "recommended_version": "1.8",
+      "latest_version": "1.9",
+      "recommended_version": "1.9",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-12-03",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.9/hp2.7z",
+          "size_mb": 664,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
+            "Sur un écran agrandi à 150 % ou plus dans Windows, le jeu remplit de nouveau tout l'écran",
+            "Compteur d'images en haut à droite, couleur au choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): load-free timer, speedrun.com start and finish",
+                "On a screen scaled to 150% or more in Windows, the game fills the whole screen again",
+                "Frame counter at the top right, colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro sin las cargas, inicio y final de speedrun.com",
+                "En una pantalla ampliada al 150 % o más en Windows, el juego vuelve a ocupar toda la pantalla",
+                "Contador de fotogramas arriba a la derecha, color a elegir"
+              ]
+            }
+          }
+        },
         {
           "version": "1.8",
           "date": "2026-11-20",
@@ -1402,9 +1456,33 @@
         "msvcr70"
       ],
       "cover_image": "hp3_cover.jpg",
-      "latest_version": "1.9",
-      "recommended_version": "1.9",
+      "latest_version": "1.10",
+      "recommended_version": "1.10",
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-12-03",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.10/hp3.7z",
+          "size_mb": 1792,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
+            "Compteur d'images dans le coin et la couleur de votre choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): load-free timer, speedrun.com start and finish",
+                "Frame counter in the corner and colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro sin las cargas, inicio y final de speedrun.com",
+                "Contador de fotogramas en la esquina y el color que prefieras"
+              ]
+            }
+          }
+        },
         {
           "version": "1.9",
           "date": "2026-11-20",
@@ -2364,9 +2442,42 @@
         "slots": "hp4"
       },
       "cover_image": "hp4_cover.jpg",
-      "latest_version": "1.9",
-      "recommended_version": "1.9",
+      "latest_version": "1.10",
+      "recommended_version": "1.10",
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-12-03",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.10/hp4.7z",
+          "size_mb": 2598,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
+            "Écran du jeu : choisissez l'écran où il s'ouvre",
+            "Avec une résolution de rendu élevée, les textures fines scintillent moins",
+            "En 4K avec une résolution de rendu élevée, une nouvelle partie se charge de nouveau",
+            "Compteur d'images dans le coin et la couleur de votre choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): real-time timer, speedrun.com start and finish",
+                "Game screen: choose the screen it opens on",
+                "With a high render resolution, fine textures shimmer less",
+                "In 4K with a high render resolution, a new game loads again",
+                "Frame counter in the corner and colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro en tiempo real, inicio y final de speedrun.com",
+                "Pantalla del juego: elige la pantalla donde se abre",
+                "Con una resolución de renderizado alta, las texturas finas parpadean menos",
+                "En 4K con una resolución de renderizado alta, una partida nueva vuelve a cargar",
+                "Contador de fotogramas en la esquina y el color que prefieras"
+              ]
+            }
+          }
+        },
         {
           "version": "1.9",
           "date": "2026-11-21",
@@ -2793,9 +2904,46 @@
         "xinput1_3"
       ],
       "cover_image": "hp5_cover.jpg",
-      "latest_version": "1.10",
-      "recommended_version": "1.10",
+      "latest_version": "1.11",
+      "recommended_version": "1.11",
       "versions": [
+        {
+          "version": "1.11",
+          "date": "2026-12-03",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.11/hp5.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.11/hp5.7z.002"
+          ],
+          "size_mb": 5909,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
+            "Écran du jeu : choisissez l'écran où il s'ouvre",
+            "Avec une résolution de rendu élevée, les textures fines scintillent moins",
+            "Les sorts de combat partent de nouveau droit vers leur cible",
+            "Compteur d'images dans le coin et la couleur de votre choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): real-time timer, speedrun.com start and finish",
+                "Game screen: choose the screen it opens on",
+                "With a high render resolution, fine textures shimmer less",
+                "Combat spells fly straight at their target again",
+                "Frame counter in the corner and colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro en tiempo real, inicio y final de speedrun.com",
+                "Pantalla del juego: elige la pantalla donde se abre",
+                "Con una resolución de renderizado alta, las texturas finas parpadean menos",
+                "Los hechizos de combate vuelven a ir directos a su objetivo",
+                "Contador de fotogramas en la esquina y el color que prefieras"
+              ]
+            }
+          }
+        },
         {
           "version": "1.10",
           "date": "2026-11-21",
@@ -3340,9 +3488,46 @@
         "xinput1_3"
       ],
       "cover_image": "hp6_cover.jpg",
-      "latest_version": "1.7",
-      "recommended_version": "1.7",
+      "latest_version": "1.8",
+      "recommended_version": "1.8",
       "versions": [
+        {
+          "version": "1.8",
+          "date": "2026-12-03",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.8/hp6.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.8/hp6.7z.002"
+          ],
+          "size_mb": 4417,
+          "changes": [
+            "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
+            "Écran du jeu : choisissez l'écran où il s'ouvre",
+            "Avec une résolution de rendu élevée, les textures fines scintillent moins",
+            "Caméra libre : Harry n'est plus posé derrière un mur, dans le vide",
+            "Compteur d'images dans le coin et la couleur de votre choix"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Race mode, beta (launcher 1.5): real-time timer, speedrun.com start and finish",
+                "Game screen: choose the screen it opens on",
+                "With a high render resolution, fine textures shimmer less",
+                "Free camera: Harry is no longer put behind a wall, in the void",
+                "Frame counter in the corner and colour of your choice"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Modo carrera en beta (launcher 1.5): cronómetro en tiempo real, inicio y final de speedrun.com",
+                "Pantalla del juego: elige la pantalla donde se abre",
+                "Con una resolución de renderizado alta, las texturas finas parpadean menos",
+                "Cámara libre: Harry ya no se coloca detrás de un muro, en el vacío",
+                "Contador de fotogramas en la esquina y el color que prefieras"
+              ]
+            }
+          }
+        },
         {
           "version": "1.7",
           "date": "2026-11-21",
