@@ -370,6 +370,8 @@ def _valeur(lignes: list[str], section: str, cle: str) -> str | None:
 
 def _poser(lignes: list[str], section: str, cle: str, valeur: str | None) -> bool:
     """Pose `cle=valeur` (ou la commente si valeur est None). False si la section manque."""
+    if cle.lstrip().startswith("["):
+        raise ValueError("une clé INI ne peut pas commencer par un crochet ouvrant")
     bornes = _bornes(lignes, section)
     if bornes is None:
         return False
@@ -583,8 +585,8 @@ def poser_valeur(ini: Path, section: str, cle: str, valeur: str) -> bool:
 
     N'écrit que si la valeur change : le fichier n'est pas réécrit à chaque
     lancement pour rien. Rend True s'il a été écrit. Lève OSError si le fichier
-    ne peut pas l'être, ValueError si la section manque ou si la valeur ferait
-    une seconde ligne.
+    ne peut pas l'être, ValueError si la section manque, si la clé commence par
+    un crochet ouvrant ou si la valeur ferait une seconde ligne.
     """
     if any(c in valeur for c in "\r\n\x00"):
         raise ValueError(f"{cle} : valeur sur plusieurs lignes")

@@ -145,8 +145,12 @@ class TestSansTasklist:
         assert pm.ProcessMonitor._is_exe_running(moi.upper()) is True
         assert pm.ProcessMonitor._is_exe_running("pas_un_jeu_lance.exe") is False
 
-    def test_liste_refusee_repli_sur_tasklist(self, monkeypatch):
-        from types import SimpleNamespace
+    @pytest.mark.parametrize(
+        ("code", "sortie", "attendu"),
+        [(0, "hp.exe   42 Console", True), (0, "", False), (1, "", None)],
+    )
+    def test_liste_refusee_repli_sur_tasklist(self, monkeypatch, code, sortie, attendu):
+        from subprocess import CompletedProcess
 
         from src.ui import process_monitor as pm
 
@@ -154,5 +158,5 @@ class TestSansTasklist:
             raise OSError("refusé")
         monkeypatch.setattr(pm, "processus_lance", refuse)
         monkeypatch.setattr(pm.subprocess, "run",
-                            lambda *_a, **_k: SimpleNamespace(stdout="hp.exe   42 Console"))
-        assert pm.ProcessMonitor._is_exe_running("HP.exe") is True
+                            lambda args, **_k: CompletedProcess(args, code, stdout=sortie))
+        assert pm.ProcessMonitor._is_exe_running("HP.exe") is attendu

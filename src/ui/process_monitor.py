@@ -127,7 +127,7 @@ class ProcessMonitor(QObject):
     def _is_exe_running(exe_name: str) -> bool | None:
         """Un processus avec ce nom d'exe tourne-t-il encore ?
 
-        `None` : on ne sait pas (`tasklist` hors délai ou introuvable). Rendre
+        `None` : on ne sait pas (`tasklist` en échec, hors délai ou introuvable). Rendre
         `False` à la place terminait la session d'un jeu qui tournait.
         """
         if not exe_name:
@@ -151,6 +151,9 @@ class ProcessMonitor(QObject):
                 capture_output=True, encoding="oem", errors="replace",
                 timeout=_TASKLIST_DELAI_S, creationflags=_SANS_FENETRE,
             )
+            if result.returncode != 0:
+                log.warning("tasklist a échoué pour %s (code %s)", exe_name, result.returncode)
+                return None
             return exe_name.lower() in result.stdout.lower()
         except (OSError, subprocess.TimeoutExpired) as e:
             log.warning("tasklist sans réponse pour %s : %s", exe_name, e)

@@ -123,6 +123,15 @@ def test_un_ini_mele_se_lit_et_s_ecrit(tmp_path):
     assert ini.read_bytes() == MELE.replace("FXAA=1", "FXAA=0").encode("ascii")
 
 
+def test_une_cle_ne_peut_pas_ecrire_un_entete_de_section(ini):
+    avant = ini.read_bytes()
+
+    with pytest.raises(ValueError, match="crochet ouvrant"):
+        rc.poser_valeur(ini, "Accio.Graphics", "[Essai", "0]")
+
+    assert ini.read_bytes() == avant
+
+
 @pytest.mark.parametrize("brut", ["", "a", "a\nb", "a\r\nb", "a\r\nb\nc", "a\rb\r\n", "\r\n\n\r\n", "a\r\r\nb"])
 def test_decouper_rend_le_texte_a_l_octet(brut):
     fin, lignes = lecture_ini.decouper(brut)

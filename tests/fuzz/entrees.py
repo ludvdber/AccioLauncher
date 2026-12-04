@@ -166,7 +166,7 @@ def reglage_correctif(texte: str, section: str, cle: str, valeur: str) -> None:
     """`reglages_correctif` en mémoire : ce que `_poser` a posé, `_valeur` le relit."""
     if not section.strip() or not cle.strip() or any(c in FINS_DE_LIGNE + "]" for c in section):
         return
-    if any(c in FINS_DE_LIGNE + "=;/" for c in cle) or cle != cle.strip():
+    if any(c in FINS_DE_LIGNE + "=;/" for c in cle) or cle != cle.strip() or cle.startswith("["):
         return
     if any(c in FINS_DE_LIGNE + ";/" for c in valeur):
         return

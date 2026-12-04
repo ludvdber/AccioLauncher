@@ -17,6 +17,8 @@ Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la 
 
 Le propriétaire arbitre le périmètre, les comportements visibles, la provenance des éléments distribués et le feu vert des essais réels. Le fichier `notes/DECISIONS_LUDO_2026-11.md` de l’atelier sert d’index historique. Pour une note dont l’attribution est incertaine, vérifier le passage d’origine ou demander un arbitrage sur le point précis. Les analyses de sécurité et les autorisations de redistribution relèvent de validations distinctes. Les dossiers privés restent sur leur support autorisé.
 
+Codex coordonne le développement et les livraisons. Il tient les priorités, répartit les lots, relit les changements et consolide les résultats. Claude Code intervient sur les lots attribués par Ludo ou préparés avec Codex. Avant de modifier quoi que ce soit, il vérifie le dépôt, le worktree et l’état Git. Après son lot, il transmet à Codex les fichiers modifiés, les tests réellement exécutés et les blocages. Ludo garde les décisions produit et le feu vert des essais en jeu et des publications.
+
 ## Sources de référence
 
 - Le comportement constaté se vérifie dans le code, les tests, les catalogues et les artefacts à la révision considérée. Pour un état de publication, relever la release et ses assets, ainsi que l’origine des DLL. Pour un état de travail, lire Git dans chaque worktree.
@@ -67,5 +69,7 @@ La [procédure avant release](AVANT_RELEASE.md) couvre les essais en jeu. Pour W
 | 1.6.1 | Quidditch Coupe du Monde et son import, dans un lot distinct. |
 | Bazzite | Migration après les imports, Quidditch compris. Valider séparément la restauration et la compatibilité sur une machine réelle. |
 | Après | Utiliser la feuille de route interne de l’atelier pour les lots ultérieurs. Le contenu détaillé et son ordre restent en discussion avec le propriétaire. |
+
+Pour la 1.5.1, utiliser la section 1 de `notes/RESTE_A_FAIRE.md` de l’atelier comme liste de départ et vérifier chaque étape sur les révisions et les releases réelles. Préparer les essais des nouveaux correctifs et vérifier l’archive HP2 1.10 avant qu’un catalogue la recommande. Après les essais autorisés, mettre les assets en ligne avant le catalogue qui les référence, puis valider le brouillon Windows et Linux et ses artefacts. Garder la refonte de l’import et ses données dans le lot 1.6.
 
 Le travail d’import s’appuie sur `notes/IMPORT_1.6.md` et ses données par jeu dans l’atelier. La décision du propriétaire du 4 décembre 2026 prévoit que l’import peut fournir l’exécutable de compatibilité autorisé correspondant au jeu et au build cible. La section 0 donne la décision produit et la section 10 décrit l’état du prototype. Avant de livrer, vérifier la référence et l’empreinte de chaque exécutable, la couverture des éditions et le flux de réparation. La mise en ligne de chaque release reste soumise au feu vert du propriétaire.
