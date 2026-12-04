@@ -127,6 +127,7 @@ class TestFenetreAgrandie:
         qtbot.mouseRelease(barre, Qt.MouseButton.LeftButton, pos=point)
         assert win.windowState() & Qt.WindowState.WindowMaximized
         qtbot.mouseDClick(barre, Qt.MouseButton.LeftButton, pos=point)
+        qtbot.mouseRelease(barre, Qt.MouseButton.LeftButton, pos=point)
         assert not win.windowState() & Qt.WindowState.WindowMaximized, \
             "le double-clic doit rétablir la fenêtre agrandie"
 

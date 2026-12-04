@@ -1299,6 +1299,7 @@ class TestCinematiqueSurLaCarteGraphique:
         page.jouer("hp3", "SiriusPhoto", "x")
         ecran = page._ecran
         qtbot.mouseDClick(ecran, Qt.MouseButton.LeftButton)
+        qtbot.mouseRelease(ecran, Qt.MouseButton.LeftButton)
         plein = page._plein_ecran
         assert plein is not None, "le double-clic ouvre le plein écran sans image QPainter"
         assert plein._gpu.focusPolicy() == Qt.FocusPolicy.NoFocus
