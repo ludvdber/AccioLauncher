@@ -129,6 +129,8 @@ _PLACES: dict[str, tuple[str, str]] = {
     "images_a_l_heure": ("fluidite", "Images par seconde"),
     "camera_fluide": ("fluidite", "Images par seconde"),
     "fermeture_sans_plantage": ("fluidite", "Stabilité"),
+    "sauvegarde_sans_plantage": ("fluidite", "Stabilité"),
+    "demarrage_sans_blocage": ("fluidite", "Stabilité"),
     "compteur_fps": ("fluidite", "Compteurs"),
     "compteur_fps_hp3": ("fluidite", "Compteurs"),
     "panneau_perfs": ("fluidite", "Compteurs"),

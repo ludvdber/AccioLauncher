@@ -297,6 +297,21 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "En se fermant, le jeu lisait encore un fichier qu'il venait de fermer, et plantait. Allumé, cette "
             "lecture est sautée et le jeu se ferme proprement.",
             defaut=True, onglet="perfs"),
+    # HP4, [Accio.Game] AudioStreamGuard du correctif : deux secondes après « Oui » à la sauvegarde automatique, le
+    # jeu lisait parfois un flux de son avant que son tampon existe (environ un démarrage sur dix). Livré à 1 ; une
+    # réparation, comme `fermeture_sans_plantage` : la règle « toute clé livrée se règle » (Ludo, 2026-12-05).
+    Reglage("sauvegarde_sans_plantage", "Accio.Game", "AudioStreamGuard",
+            "Sauvegarde automatique sans plantage",
+            "Juste après « Oui » à la sauvegarde automatique, le jeu lisait parfois un son pas encore prêt, et "
+            "plantait (environ une partie sur dix). Allumé, cette lecture compte pour vide et le jeu continue.",
+            defaut=True, onglet="perfs"),
+    # HP5, [Accio.Game] VideoStreamGuard du correctif 2.6.2 : au démarrage, le jeu cherchait sans fin un morceau de
+    # vidéo et restait figé sur le journal. Livré à 1 ; une DLL plus ancienne ignore la clé.
+    Reglage("demarrage_sans_blocage", "Accio.Game", "VideoStreamGuard",
+            "Démarrage sans blocage",
+            "Au démarrage, le jeu restait parfois figé sur le journal, à chercher sans fin un morceau de vidéo. "
+            "Allumé, il abandonne au bout d'une fraction de seconde et continue.",
+            defaut=True, onglet="perfs", correctif_min=(2, 6)),
     Reglage("synchro_verticale", "Accio.Graphics", "VSync",
             "Synchronisation verticale",
             "Cale les images sur la fréquence de l'écran : plus de déchirure horizontale "

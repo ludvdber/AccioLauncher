@@ -2449,7 +2449,8 @@
         "virage",
         "retenue_jaune",
         "petits_objets_lointains",
-        "horizon"
+        "horizon",
+        "sauvegarde_sans_plantage"
       ],
       "dll_overrides": [
         "d3d9",
@@ -2921,7 +2922,8 @@
         "vert_relief",
         "ombres_fines",
         "halo_fin",
-        "modeles_detailles"
+        "modeles_detailles",
+        "demarrage_sans_blocage"
       ],
       "dll_overrides": [
         "d3d9",
@@ -3867,7 +3869,22 @@
         "premier_plan",
         "manette_playstation",
         "vibrations",
-        "son_arriere_plan"
+        "son_arriere_plan",
+        "filtrage",
+        "lissage",
+        "nettete",
+        "anticrenelage",
+        "anticrenelage_transparence",
+        "surechantillonnage",
+        "halo",
+        "rayons",
+        "couleurs",
+        "vivacite",
+        "vignette",
+        "contraste",
+        "textures_lointaines",
+        "feuillage_lointain",
+        "mipmaps_fins"
       ],
       "pre_launch": {
         "ini_patches": [
@@ -4144,7 +4161,22 @@
         "premier_plan",
         "manette_playstation",
         "vibrations",
-        "son_arriere_plan"
+        "son_arriere_plan",
+        "filtrage",
+        "lissage",
+        "nettete",
+        "anticrenelage",
+        "anticrenelage_transparence",
+        "surechantillonnage",
+        "halo",
+        "rayons",
+        "couleurs",
+        "vivacite",
+        "vignette",
+        "contraste",
+        "textures_lointaines",
+        "feuillage_lointain",
+        "mipmaps_fins"
       ],
       "cover_image": "hp7b_cover.jpg",
       "latest_version": "1.3",
