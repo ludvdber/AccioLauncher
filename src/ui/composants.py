@@ -403,9 +403,10 @@ def lien(libelle: str, *, discret: bool = False) -> QPushButton:
     return btn
 
 
-def html_lien(cible: str, contenu: str, *, discret: bool = False) -> str:
-    """Le même lien dans un texte riche. `contenu` est du HTML déjà échappé ; `cible` l'est ici."""
-    encre = ENCRE_LIEN_DISCRET if discret else current().accent
+def html_lien(cible: str, contenu: str, *, discret: bool = False, encre: str | None = None) -> str:
+    """Le même lien dans un texte riche. `contenu` est du HTML déjà échappé ; `cible` l'est ici.
+    `encre` : un fond qui n'est pas sombre (le papier de la Gazette) demande sa propre encre."""
+    encre = encre or (ENCRE_LIEN_DISCRET if discret else current().accent)
     return (f'<a href="{escape(cible)}" style="color:{encre}; text-decoration:underline;">'
             f"{contenu}</a>")
 

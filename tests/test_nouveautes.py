@@ -255,6 +255,20 @@ class TestPage:
         qtbot.waitUntil(lambda: barre.maximum() == 0)
         assert not page.fondu.isVisible()
 
+    def test_la_gazette_et_sa_une(self, qtbot):
+        """Gazette (Ludo, 2026-12-03) : la manchette, puis le premier point fort à la une quand la
+        version n'a pas d'annonce ; les autres en articles."""
+        from PyQt6.QtWidgets import QLabel
+        from src.ui.nouveautes_page import NouveautesPage, _CartePointFort
+        page = NouveautesPage(nouveautes.charger("1.3.4"), apres_mise_a_jour=True)
+        qtbot.addWidget(page)
+        textes = self._textes(page)
+        assert "La Gazette d'Accio" in textes
+        assert textes.count("À LA UNE") == 1
+        cartes = page.findChildren(_CartePointFort)
+        assert len(cartes) == len(page.nouveautes.points_forts)
+        assert "À LA UNE" in [lbl.text() for lbl in cartes[0].findChildren(QLabel)]
+
     def test_chaque_changement_a_sa_ligne(self, qtbot):
         from src.ui.nouveautes_page import _LigneChangement
         page = self._page(qtbot)

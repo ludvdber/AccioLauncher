@@ -157,8 +157,6 @@ class TestRayonDesCartes:
         ("src.ui.difficulte_panneau", "_STYLE", "QFrame#preset"),
         ("src.ui.difficulte_panneau", "_STYLE", "QFrame#surMesure"),
         ("src.ui.folio_page", "_STYLE", "QFrame#tuile, QFrame#coupe, QFrame#objet"),
-        ("src.ui.nouveautes_page", "_STYLE", "QFrame#pointFort"),
-        ("src.ui.nouveautes_page", "_STYLE", "QFrame#annonce"),
         ("src.ui.atelier_page", "_STYLE", "QFrame#besoins"),
         ("src.ui.visite_guidee", "_STYLE_CARTE", "QFrame#carteVisite"),
         ("src.ui.resume_partie", "_STYLE", "QFrame#blocFolio"),
