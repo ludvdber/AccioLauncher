@@ -2466,9 +2466,36 @@
         "slots": "hp4"
       },
       "cover_image": "hp4_cover.jpg",
-      "latest_version": "1.10",
-      "recommended_version": "1.10",
+      "latest_version": "1.11",
+      "recommended_version": "1.11",
       "versions": [
+        {
+          "version": "1.11",
+          "date": "2026-12-06",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.11/hp4.7z",
+          "size_mb": 2598,
+          "changes": [
+            "Réparation des plantages à la sauvegarde, réglable dans le launcher",
+            "Alt+Tab rend vraiment la main : un clic sur une autre fenêtre ne ramène plus le jeu devant",
+            "Correctif PC 2.6.4"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Fix for crashes when saving, adjustable in the launcher",
+                "Alt+Tab really lets go: clicking another window no longer brings the game back",
+                "PC fix 2.6.4"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Reparación de los cierres al guardar, ajustable en el launcher",
+                "Alt+Tab suelta de verdad: un clic en otra ventana ya no devuelve el juego al frente",
+                "Parche de PC 2.6.4"
+              ]
+            }
+          }
+        },
         {
           "version": "1.10",
           "date": "2026-12-03",
@@ -2930,9 +2957,43 @@
         "xinput1_3"
       ],
       "cover_image": "hp5_cover.jpg",
-      "latest_version": "1.11",
-      "recommended_version": "1.11",
+      "latest_version": "1.12",
+      "recommended_version": "1.12",
       "versions": [
+        {
+          "version": "1.12",
+          "date": "2026-12-06",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.12/hp5.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.12/hp5.7z.002"
+          ],
+          "size_mb": 5909,
+          "changes": [
+            "Personnages et objets détaillés à toute distance (réglable dans Image)",
+            "Ne se fige plus au démarrage quand une autre fenêtre passe devant",
+            "Alt+Tab rend vraiment la main : un clic sur une autre fenêtre ne ramène plus le jeu devant",
+            "Correctif PC 2.6.4"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Characters and objects detailed at any distance (adjustable in Graphics)",
+                "No longer freezes at startup when another window comes to the front",
+                "Alt+Tab really lets go: clicking another window no longer brings the game back",
+                "PC fix 2.6.4"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Personajes y objetos detallados a cualquier distancia (ajustable en Imagen)",
+                "Ya no se congela al arrancar cuando otra ventana pasa delante",
+                "Alt+Tab suelta de verdad: un clic en otra ventana ya no devuelve el juego al frente",
+                "Parche de PC 2.6.4"
+              ]
+            }
+          }
+        },
         {
           "version": "1.11",
           "date": "2026-12-03",
@@ -3517,9 +3578,43 @@
         "xinput1_3"
       ],
       "cover_image": "hp6_cover.jpg",
-      "latest_version": "1.8",
-      "recommended_version": "1.8",
+      "latest_version": "1.9",
+      "recommended_version": "1.9",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-12-06",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.9/hp6.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.9/hp6.7z.002"
+          ],
+          "size_mb": 4417,
+          "changes": [
+            "Personnages et objets détaillés à toute distance (réglable dans Image)",
+            "Occlusion ambiante refaite : plus d'ombres noires sur le sol ni au loin",
+            "Alt+Tab rend vraiment la main : un clic sur une autre fenêtre ne ramène plus le jeu devant",
+            "Correctif PC 2.6.4"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Characters and objects detailed at any distance (adjustable in Graphics)",
+                "Ambient occlusion redone: no more black shadows on the ground or far away",
+                "Alt+Tab really lets go: clicking another window no longer brings the game back",
+                "PC fix 2.6.4"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Personajes y objetos detallados a cualquier distancia (ajustable en Imagen)",
+                "Oclusión ambiental rehecha: ya no hay sombras negras en el suelo ni a lo lejos",
+                "Alt+Tab suelta de verdad: un clic en otra ventana ya no devuelve el juego al frente",
+                "Parche de PC 2.6.4"
+              ]
+            }
+          }
+        },
         {
           "version": "1.8",
           "date": "2026-12-03",
@@ -3897,9 +3992,45 @@
         ]
       },
       "cover_image": "hp7a_cover.jpg",
-      "latest_version": "1.3",
-      "recommended_version": "1.3",
+      "latest_version": "1.4",
+      "recommended_version": "1.4",
       "versions": [
+        {
+          "version": "1.4",
+          "date": "2026-12-06",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.002",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.003",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.004"
+          ],
+          "size_mb": 7026,
+          "changes": [
+            "Réglages d'image dans le launcher : filtrage, lissage, netteté, halo, rayons, couleurs…",
+            "4K et qualité Maximale avec des menus entiers, écran choisi gardé en plein écran sans bordure",
+            "Alt+Tab rend vraiment la main : un clic sur une autre fenêtre ne ramène plus le jeu devant",
+            "Correctif PC 2.6.4"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Graphics settings in the launcher: filtering, anti-aliasing, sharpness, bloom, light rays, colours…",
+                "4K and Maximum quality with complete menus, chosen screen kept in borderless fullscreen",
+                "Alt+Tab really lets go: clicking another window no longer brings the game back",
+                "PC fix 2.6.4"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Ajustes de imagen en el launcher: filtrado, suavizado, nitidez, halo, rayos, colores…",
+                "4K y calidad Máxima con menús completos, la pantalla elegida se mantiene sin bordes",
+                "Alt+Tab suelta de verdad: un clic en otra ventana ya no devuelve el juego al frente",
+                "Parche de PC 2.6.4"
+              ]
+            }
+          }
+        },
         {
           "version": "1.3",
           "date": "2026-11-05",
@@ -4179,9 +4310,45 @@
         "mipmaps_fins"
       ],
       "cover_image": "hp7b_cover.jpg",
-      "latest_version": "1.3",
-      "recommended_version": "1.3",
+      "latest_version": "1.4",
+      "recommended_version": "1.4",
       "versions": [
+        {
+          "version": "1.4",
+          "date": "2026-12-06",
+          "download_url": null,
+          "download_parts": [
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.001",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.002",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.003",
+            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.004"
+          ],
+          "size_mb": 7701,
+          "changes": [
+            "Réglages d'image dans le launcher : filtrage, lissage, netteté, halo, rayons, couleurs…",
+            "4K et qualité Maximale avec des menus entiers, écran choisi gardé en plein écran sans bordure",
+            "Alt+Tab rend vraiment la main : un clic sur une autre fenêtre ne ramène plus le jeu devant",
+            "Correctif PC 2.6.4"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Graphics settings in the launcher: filtering, anti-aliasing, sharpness, bloom, light rays, colours…",
+                "4K and Maximum quality with complete menus, chosen screen kept in borderless fullscreen",
+                "Alt+Tab really lets go: clicking another window no longer brings the game back",
+                "PC fix 2.6.4"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Ajustes de imagen en el launcher: filtrado, suavizado, nitidez, halo, rayos, colores…",
+                "4K y calidad Máxima con menús completos, la pantalla elegida se mantiene sin bordes",
+                "Alt+Tab suelta de verdad: un clic en otra ventana ya no devuelve el juego al frente",
+                "Parche de PC 2.6.4"
+              ]
+            }
+          }
+        },
         {
           "version": "1.3",
           "date": "2026-10-27",
