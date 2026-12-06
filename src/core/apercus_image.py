@@ -25,7 +25,9 @@ DOSSIER = ASSETS_DIR / "apercus_image"
 # ne s'afficherait qu'en français, l'aperçu n'est pas montré.
 LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "Pack HD", "Filtrage ×4", "MSAA ×4", "×1,5",
             # HP1 à HP3 (2026-11-28) : les noms que leurs réglages donnent déjà à l'autre valeur.
-            "Éteint", "Forts", "Plus nettes", "Aucun", "Celui du jeu", "Celle du jeu")
+            "Éteint", "Forts", "Plus nettes", "Aucun", "Celui du jeu", "Celle du jeu",
+            # HP6, étalonnage (paires du 2026-12-06).
+            "Plus sombre", "Relevés", "Forte")
 
 
 @dataclass(frozen=True, slots=True)

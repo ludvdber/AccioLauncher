@@ -58,6 +58,18 @@
   },
   "smaa": {
    "autre": "Allumé"
+  },
+  "contraste": {
+   "autre": "D'origine"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "noirs_releves": {
+   "autre": "Relevés"
+  },
+  "vignette": {
+   "autre": "Forte"
   }
  }
 }
