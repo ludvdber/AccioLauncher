@@ -150,7 +150,10 @@ jobs:
       # le 2026-11-03, PATH propre) : Qt Quick pour le fond sur la carte graphique
       # (~6 Mo, déjà rogné aux seuls modules importés) et les huit fonds en haute
       # définition (+3,8 Mo de JPEG, incompressibles). La taille de chaque build
-      # est dans le résumé.
+      # est dans le résumé. 80 Mo depuis la 1.5.2 (59,63 Mo pour la 1.5.1) : les
+      # aperçus avant/après de la page Image passent de 640×360 (scène réduite,
+      # floue une fois agrandie) à des découpes 1280×720 en pixels d'origine
+      # (décision de Ludo du 2026-12-06), environ +12 Mo de JPEG.
       # L'exe PUBLIÉ se vérifie lui-même : chaque module s'importe, catalogue, langues,
       # polices, 7-Zip (`--verifier-exe`, src/ui/verification_exe.py). Un oubli de la
       # recette PyInstaller ne se voyait qu'au premier lancement chez un joueur.
@@ -165,8 +168,8 @@ jobs:
         shell: pwsh
         run: |
           $mo = (Get-Item dist/AccioLauncher.exe).Length / 1e6
-          "AccioLauncher.exe : $([math]::Round($mo, 2)) Mo (plafond 60)" >> $env:GITHUB_STEP_SUMMARY
-          if ($mo -gt 60) { Write-Error "L'exécutable fait $mo Mo, plafond 60 Mo (règles 90 et 94)."; exit 1 }
+          "AccioLauncher.exe : $([math]::Round($mo, 2)) Mo (plafond 80)" >> $env:GITHUB_STEP_SUMMARY
+          if ($mo -gt 80) { Write-Error "L'exécutable fait $mo Mo, plafond 80 Mo (règles 90 et 94)."; exit 1 }
 
       - name: Empreinte SHA-256
         shell: pwsh
@@ -345,7 +348,8 @@ jobs:
       # = environ +10 %. Le relever en DISANT pourquoi, jamais en silence. 80 Mo
       # depuis la 1.3.2 (72,79 Mo mesurés le 2026-11-03, même Python que la
       # release) : Qt Quick du fond sur la carte graphique et fonds en haute
-      # définition, comme l'exe.
+      # définition, comme l'exe. 100 Mo depuis la 1.5.2 (75,26 Mo pour la 1.5.1) :
+      # aperçus avant/après en découpes 1280×720, comme l'exe.
       # Comme l'exe : l'AppImage PUBLIÉE se vérifie elle-même. Extraite sans FUSE (le
       # conteneur n'en a pas), sur un écran virtuel : l'AppImage n'embarque que les
       # plateformes Qt xcb et wayland, PAS offscreen (release v1.3.4 du 2026-11-15 :
@@ -365,9 +369,9 @@ jobs:
       - name: Plafond de taille de l'AppImage
         run: |
           octets=$(stat -c %s dist/AccioLauncher-x86_64.AppImage)
-          echo "AccioLauncher-x86_64.AppImage : $((octets / 1000000)) Mo (plafond 80)" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$octets" -gt 80000000 ]; then
-            echo "::error::L'AppImage fait $octets octets, plafond 80 Mo (règles 130 à 132)."
+          echo "AccioLauncher-x86_64.AppImage : $((octets / 1000000)) Mo (plafond 100)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$octets" -gt 100000000 ]; then
+            echo "::error::L'AppImage fait $octets octets, plafond 100 Mo (règles 130 à 132)."
             exit 1
           fi
 
