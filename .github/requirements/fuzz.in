@@ -4,6 +4,6 @@
 atheris
 # PyQt6 : les cibles de tests/fuzz/ importent src.core.updater, qui en dépend (QThread). Mêmes bornes que
 # requirements.txt.
-PyQt6>=6.11,<6.13
+PyQt6>=6.12.1,<6.13
 # maturin : construit le module Rust du launcher (build/module_rust.py), que les cibles importent.
 maturin>=1.16,<2
