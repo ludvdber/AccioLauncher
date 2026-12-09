@@ -34,7 +34,7 @@ jobs:
 
       # Versions ET empreintes figées (.github/requirements/securite.txt) : un
       # outil d'audit installé sans vérification serait le maillon faible de
-      # l'audit lui-même. Dependabot tient le fichier à jour.
+      # l'audit lui-même. relock.yml tient le fichier à jour.
       - name: Install security tools
         run: pip install --require-hashes -r .github/requirements/securite.txt
 

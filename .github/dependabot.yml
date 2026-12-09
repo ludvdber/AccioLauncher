@@ -38,17 +38,7 @@ updates:
     commit-message:
       prefix: "deps"
 
-  # Les paquets de la CI, figés avec leurs empreintes (Scorecard,
-  # « Pinned-Dependencies ») : Dependabot met à jour version et empreintes.
-  - package-ecosystem: pip
-    directory: "/.github/requirements"
-    schedule:
-      interval: weekly
-      day: monday
-    cooldown:
-      default-days: 7
-    groups:
-      ci:
-        patterns: ["*"]
-    commit-message:
-      prefix: "ci"
+  # Les paquets de la CI (.github/requirements/*.txt, figés avec leurs
+  # empreintes) ne passent PLUS par Dependabot : il ne rejoue pas la commande
+  # `uv pip compile --universal` de leur en-tête et perdait les lignes de
+  # Windows (PR #50, #55 rouges). Le workflow relock.yml s'en charge le lundi.
