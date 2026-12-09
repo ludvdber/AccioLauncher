@@ -1,15 +1,17 @@
 """Les aperçus avant/après des réglages de la page Image (décision de Ludo du 2026-11-12, point 4).
 
 Deux images par réglage et par jeu, tirées de paires prises EN JEU (même partie, même vue, un seul
-réglage changé) : la valeur Accio livrée et une autre valeur, sur la fenêtre 640 × 360 de la capture
-2560 × 1440 où l'effet se voit le plus, pixels d'origine. Fabriquées par l'atelier
+réglage changé) : la valeur Accio livrée et une autre valeur, en 1280 × 720 pixels d'origine autour de la
+fenêtre de la capture 2560 × 1440 où l'effet se voit le plus (quelques-unes de HP6 restent en 640 × 360) ; un
+effet sur toute l'image (couleurs, halo, vignette…) montre la scène entière réduite. Fabriquées par l'atelier
 (`apercus_image.py`), rangées dans `assets/apercus_image/<jeu>/<ident>_accio.jpg` et `_autre.jpg`,
 décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur (clé tr()), …}}}`. Un réglage
 peut se montrer à trois endroits du jeu : `<ident>_2_accio.jpg`, `<ident>_3_accio.jpg` et leur `_autre`. Un
 préréglage a les siennes sous `prereglage_<ident>`.
 
 HP1, HP2, HP3, HP5 et HP6 en ont (2026-11-29) ; HP4 aucun (sa caméra ne revient jamais au même point),
-HP7 et HP8 n'ont pas de réglage d'image. Un réglage sans aperçu n'en montre aucun.
+HP7 et HP8 pas encore (2026-12-09 : leurs captures, prises en cinématique, changent plus par les personnages que
+par le réglage). Un réglage sans aperçu n'en montre aucun.
 Aucune fonction ne lève.
 """
 
