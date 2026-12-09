@@ -1,6 +1,42 @@
 {
   "versions": [
     {
+      "version": "1.5.2",
+      "nom": "Lumos Solem",
+      "depuis": "1.5.1",
+      "points_forts": [
+        {
+          "icone": "ecran",
+          "jeux": [
+            "hp4",
+            "hp5",
+            "hp7a",
+            "hp7b"
+          ],
+          "titre": {
+            "fr": "Des avant/après plus nets",
+            "en": "Sharper before/after views",
+            "es": "Antes/después más nítidos"
+          },
+          "texte": {
+            "fr": "Les aperçus de l'onglet Image passent en haute définition, pris en jeu avec les réglages au maximum. HP4, HP5 et les deux parties de HP7 gagnent leurs propres aperçus : vous voyez ce que change chaque réglage avant de lancer le jeu.",
+            "en": "The previews in the Graphics tab are now in high definition, captured in game with maxed-out settings. HP4, HP5 and both parts of HP7 get their own previews: you see what each setting changes before starting the game.",
+            "es": "Las vistas previas de la pestaña Gráficos pasan a alta definición, capturadas en el juego con los ajustes al máximo. HP4, HP5 y las dos partes de HP7 tienen sus propias vistas previas: ves lo que cambia cada ajuste antes de iniciar el juego."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "HP7 partie 1 : le jeu tourne à 60 images par seconde, cinématiques et sous-titres à la bonne vitesse. Pour moins faire chauffer l'ordinateur, 30 reste au choix dans les réglages du jeu.",
+            "en": "HP7 part 1: the game runs at 60 frames per second, with cutscenes and subtitles at the right speed. To keep your computer cooler, 30 is still available in the game settings.",
+            "es": "HP7 parte 1: el juego funciona a 60 imágenes por segundo, con cinemáticas y subtítulos a la velocidad correcta. Para que el ordenador se caliente menos, 30 sigue disponible en los ajustes del juego."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.5.1",
       "nom": "Specialis Revelio",
       "depuis": "1.5.0",
