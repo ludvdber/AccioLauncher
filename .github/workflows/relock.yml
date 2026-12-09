@@ -1,0 +1,87 @@
+# Mise à jour des paquets figés de la CI (.github/requirements/*.txt).
+#
+# Dependabot les cassait (PR #50, #55) : il ne rejoue pas la commande
+# `uv pip compile --universal` écrite en tête de chaque fichier. Il résout pour
+# Linux seul et perd les lignes réservées à Windows (pefile, colorama,
+# pywin32-ctypes), si bien que `pip install --require-hashes` refuse le fichier
+# sous Windows (« pefile>=2022.5.30 » non figé). Il descendait aussi atheris.
+#
+# Ici, chaque lundi, la commande de l'en-tête est rejouée telle quelle, sans
+# les anciennes versions figées (donc les plus récentes), avec le même délai de
+# 7 jours que Dependabot (UV_EXCLUDE_NEWER). Si quelque chose change, une PR
+# « ci: relock » est ouverte ou mise à jour, puis les tests sont lancés dessus :
+# une PR ouverte avec GITHUB_TOKEN ne lance pas la CI d'elle-même, un
+# workflow_dispatch, si.
+#
+# Réglage du dépôt nécessaire : Settings > Actions > General > « Allow GitHub
+# Actions to create and approve pull requests ».
+name: relock
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relock
+  cancel-in-progress: false
+
+jobs:
+  relock:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # pousser la branche relock/ci
+      pull-requests: write   # ouvrir la PR
+      actions: write         # lancer tests, fuzz et security sur la branche
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Rejouer la commande de chaque en-tête
+        working-directory: .github/requirements
+        run: |
+          set -euo pipefail
+          export UV_EXCLUDE_NEWER="$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          for txt in *.txt; do
+            commande="$(sed -n 's/^#    \(uv pip compile .*\)$/\1/p' "$txt")"
+            case "$commande" in
+              "uv pip compile "*) ;;
+              *) echo "::error::$txt : pas de commande uv pip compile en tête"; exit 1 ;;
+            esac
+            rm "$txt"
+            # shellcheck disable=SC2086 # la commande est découpée exprès en arguments
+            $commande
+          done
+          git diff --stat
+
+      - name: Ouvrir ou mettre à jour la PR, lancer la CI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPOT: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "Rien à mettre à jour."
+            exit 0
+          fi
+          branche=relock/ci
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branche"
+          git commit -am "ci: relock des paquets de la CI"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${DEPOT}.git" "$branche"
+          if [ -z "$(gh pr list --head "$branche" --state open --json number -q '.[].number')" ]; then
+            gh pr create --head "$branche" --base main --title "ci: relock des paquets de la CI" \
+              --body "Commandes des en-têtes de .github/requirements rejouées (délai de 7 jours). Workflow relock.yml."
+          fi
+          for wf in tests.yml fuzz.yml security.yml; do
+            gh workflow run "$wf" --ref "$branche"
+          done

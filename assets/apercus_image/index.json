@@ -35,6 +35,21 @@
   },
   "smaa": {
    "autre": "Allumé"
+  },
+  "nettete": {
+   "autre": "Aucune"
+  },
+  "contraste": {
+   "autre": "D'origine"
+  },
+  "noirs_releves": {
+   "autre": "Relevés"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "lissage": {
+   "autre": "Coupé"
   }
  },
  "hp6": {
@@ -42,13 +57,13 @@
    "autre": "D'origine"
   },
   "filtrage": {
-   "autre": "Filtrage ×4"
+   "autre": "Éteint"
   },
   "feuillage_lointain": {
    "autre": "Allumé"
   },
   "nettete": {
-   "autre": "Maximale"
+   "autre": "Aucune"
   },
   "textures_hd": {
    "autre": "Pack HD"
@@ -70,6 +85,42 @@
   },
   "vignette": {
    "autre": "Forte"
+  }
+ },
+ "hp7a": {
+  "lissage": {
+   "autre": "Allumé"
+  },
+  "filtrage": {
+   "autre": "Filtrage ×4"
+  },
+  "contraste": {
+   "autre": "Allumé"
+  }
+ },
+ "hp4": {
+  "lissage": {
+   "autre": "Coupé"
+  },
+  "nettete": {
+   "autre": "Aucune"
+  },
+  "couleurs": {
+   "autre": "D'origine"
+  }
+ },
+ "hp7b": {
+  "lissage": {
+   "autre": "Allumé"
+  },
+  "vignette": {
+   "autre": "Forte"
+  },
+  "contraste": {
+   "autre": "Allumé"
+  },
+  "nettete": {
+   "autre": "Aucune"
   }
  }
 }
