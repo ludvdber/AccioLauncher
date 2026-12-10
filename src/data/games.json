@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.65",
+  "catalog_version": "0.66",
   "contributors": [
     {
       "name": "ASTeam",
@@ -3954,6 +3954,7 @@
       "fix_settings": [
         "arriere_plan",
         "synchro_verticale",
+        "limite_fps_60",
         "compteur_fps",
         "panneau_perfs",
         "coin_compteur",
@@ -3977,20 +3978,21 @@
         "vivacite",
         "vignette",
         "contraste",
+        "format_image",
+        "exposition",
+        "noirs_releves",
+        "tons_moyens",
+        "temperature",
+        "teinte",
+        "virage",
+        "intensite_halo",
+        "seuil_halo",
+        "force_rayons",
+        "longueur_rayons",
         "textures_lointaines",
         "feuillage_lointain",
         "mipmaps_fins"
       ],
-      "pre_launch": {
-        "ini_patches": [
-          {
-            "file": "%INSTALL_DIR%\\pc\\d3d9.ini",
-            "section": "Accio.Window",
-            "key": "FPSLimit",
-            "value": "30"
-          }
-        ]
-      },
       "cover_image": "hp7a_cover.jpg",
       "latest_version": "1.4",
       "recommended_version": "1.4",
@@ -4305,6 +4307,16 @@
         "vivacite",
         "vignette",
         "contraste",
+        "exposition",
+        "noirs_releves",
+        "tons_moyens",
+        "temperature",
+        "teinte",
+        "virage",
+        "intensite_halo",
+        "seuil_halo",
+        "force_rayons",
+        "longueur_rayons",
         "textures_lointaines",
         "feuillage_lointain",
         "mipmaps_fins"

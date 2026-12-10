@@ -108,6 +108,34 @@ def poser(exe: Path, oui: bool = True) -> bool:
     return True
 
 
+def avant_le_drapeau(donnees: bytes, sommes: tuple[int, ...] = ()) -> tuple[bytes, ...]:
+    """L'exe tel qu'il était avant `poser`, si `donnees` porte le drapeau ; sinon rien.
+
+    `poser` recalcule la somme de contrôle ; celle d'avant n'est pas gardée. Deux candidats, donc : la somme à zéro
+    (cas de HP.exe et hppoa.exe, retrouvés à l'octet le 2026-12-10, atelier `notes/IMPORT_1.6.md` § 11) et la somme
+    recalculée sans le drapeau (un exe dont l'éditeur avait posé la bonne). `sommes` en ajoute d'autres : celle
+    qu'écrivait l'exe de notre archive quand elle n'est ni zéro ni la bonne (hp7.exe de hp7-v1.4 : 0x0030D5BF écrite,
+    0x003041CD calculée ; la table d'import la donne, `somme_pe`). L'import d'un dossier installé par Accio reconnaît
+    ainsi l'exe du joueur à l'empreinte de notre archive, au lieu de le télécharger."""
+    if len(donnees) > _TAILLE_MAX:
+        return ()
+    pos = _entete(donnees[:4096])
+    if pos is None:
+        return ()
+    caract = struct.unpack_from("<H", donnees, pos[0])[0]
+    if not caract & _LAA:
+        return ()
+    sans = bytearray(donnees)
+    struct.pack_into("<H", sans, pos[0], caract & ~_LAA)
+    struct.pack_into("<I", sans, pos[1], 0)
+    a_zero = bytes(sans)
+    variantes = [a_zero]
+    for somme in (somme_de_controle(a_zero, pos[1]), *sommes):
+        struct.pack_into("<I", sans, pos[1], somme & 0xFFFFFFFF)
+        variantes.append(bytes(sans))
+    return tuple(variantes)
+
+
 def appliquer(jeu: str, exe: Path) -> None:
     """Avant un lancement : le drapeau pour les jeux vus avec."""
     # L'en-tête d'abord (4 Ko) : `poser` relit tout l'exe, 18 Mo pour rien à

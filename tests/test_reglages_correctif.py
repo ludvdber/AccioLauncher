@@ -2090,16 +2090,16 @@ class TestHp7NeDepassePas60:
         assert reglage.cle == "FPSLimit" and max(reglage.choix) == 60
         assert 0 not in reglage.choix, "« Aucune » laisserait le jeu filer"
 
-    def test_le_catalogue_tient_hp7a_a_30_sans_proposer_plus(self):
-        """Catalogue 0.57 (Discord, 2026-11-06) : même à 60, cinématiques accélérées, son qui déborde,
-        dialogues décalés ; à 30, impeccable. `FPSLimit=30` posé à chaque lancement, et aucun réglage de
-        limite sur la fiche (il proposerait un 60 aussitôt effacé)."""
+    def test_le_catalogue_propose_hp7a_a_60_au_plus(self):
+        """De 0.57 à 0.65, `FPSLimit=30` était posé à chaque lancement (Discord, 2026-11-06 : à 60,
+        cinématiques accélérées). La DLL 2.6.4 tient les vidéos à leur vitesse (`VideoRealTime`) ; VU par
+        Ludo le 2026-12-09, cinématique avec dialogue à 60 : « hp7 60 fps fonctionne bien ». La fiche
+        propose la limite bornée à 60, et rien ne la remet à 30 au lancement."""
         from src.core.game_data import load_catalog
         hp7a = next(g for g in load_catalog().games if g.id == "hp7a")
-        assert "limite_fps" not in hp7a.fix_settings and "limite_fps_60" not in hp7a.fix_settings
-        assert hp7a.pre_launch is not None
-        patch = next(p for p in hp7a.pre_launch.ini_patches if p.key == "FPSLimit")
-        assert (patch.file, patch.section, patch.value) == ("%INSTALL_DIR%\\pc\\d3d9.ini", "Accio.Window", "30")
+        assert "limite_fps_60" in hp7a.fix_settings and "limite_fps" not in hp7a.fix_settings
+        patches = hp7a.pre_launch.ini_patches if hp7a.pre_launch else ()
+        assert not any(p.key == "FPSLimit" for p in patches)
 
 
 class TestRechercheDeLaPageImage:

@@ -289,3 +289,55 @@ def test_disque_reel_hp2():
         assert reconnaitre(table, inv) == (True, "hp2_us_2003")
         assert inv.illisibles == []
     assert len(plan.du_joueur) >= 590 and plan.part_reconnue > 0.9
+
+
+def _exe_d_origine(somme: int = 0) -> bytes:
+    """Un exe 32 bits minimal sans le drapeau 4 Go, avec la somme de contrôle donnée (0 : celle de HP.exe, hppoa.exe)."""
+    d = bytearray(4096)
+    d[:2] = b"MZ"
+    struct.pack_into("<I", d, 0x3C, 0x80)
+    d[0x80:0x84] = b"PE\0\0"
+    struct.pack_into("<H", d, 0x84, 0x14C)
+    struct.pack_into("<H", d, 0x80 + 22, 0x010F)
+    struct.pack_into("<I", d, 0x80 + 24 + 64, somme)
+    for i in range(0x200, len(d), 7):
+        d[i] = i & 0xFF
+    return bytes(d)
+
+
+class TestDossierInstalleParAccio:
+    """Un dossier gardé d'une installation Accio : le launcher a posé le drapeau 4 Go sur l'exe (`memoire_4go`, à
+    chaque lancement). L'exe d'avant le drapeau est reconnu, repris et posé à l'octet (atelier IMPORT_1.6 § 11)."""
+
+    @pytest.mark.parametrize("somme", ["zero", "juste", "perimee"])
+    def test_l_exe_du_joueur_est_repris_sans_le_drapeau(self, tmp_path, somme):
+        from src.core import memoire_4go
+        origine = _exe_d_origine()
+        if somme == "juste":   # un exe dont l'éditeur avait posé la bonne somme
+            origine = _exe_d_origine(memoire_4go.somme_de_controle(origine, 0x80 + 24 + 64))
+        elif somme == "perimee":   # hp7.exe de hp7-v1.4 : ni zéro ni la bonne ; la table la donne
+            origine = _exe_d_origine(0x0030D5BF)
+        jeu = {**JEU, "System/Game.exe": origine}
+        source = tmp_path / "sauvegarde" / "HPX"
+        for c, v in jeu.items():
+            (source / c).parent.mkdir(parents=True, exist_ok=True)
+            (source / c).write_bytes(v)
+        assert memoire_4go.poser(source / "System" / "Game.exe")
+        assert (source / "System" / "Game.exe").read_bytes() != origine
+        table = table_du_jeu(jeu)
+        if somme == "perimee":
+            exe, = (f for f in table["archives"]["v1"]["fichiers"] if f["chemin"].endswith(".exe"))
+            exe["somme_pe"] = 0x0030D5BF
+        with Inventaire(source) as inv:
+            plan = planifier(charger_cible(table, "v1"), inv)
+            assert plan.a_telecharger == ()
+            poser(plan, tmp_path / "jeu", lambda f, chemin: pytest.fail(f"{f.chemin} téléchargé"))
+        assert (tmp_path / "jeu" / "HPX" / "System" / "Game.exe").read_bytes() == origine
+        assert memoire_4go.a_le_drapeau(source / "System" / "Game.exe") is True   # la source n'est pas touchée
+
+    def test_un_exe_sans_drapeau_n_ajoute_rien(self, tmp_path):
+        source = tmp_path / "HPX"
+        source.mkdir()
+        (source / "Game.exe").write_bytes(_exe_d_origine())
+        with Inventaire(source) as inv:
+            assert len(inv.pieces) == 1

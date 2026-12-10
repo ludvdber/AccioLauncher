@@ -104,13 +104,20 @@ class TestReglages:
         hp7b = next(j for j in catalogue["games"] if j["id"] == "hp7b")
         assert "format_image" not in hp7b["fix_settings"]
 
-    def test_hp7a_n_expose_pas_le_format_tant_que_l_effet_n_est_pas_vu(self, catalogue):
-        """Audit du 2026-10-07 (P4-002, ACT-039) : `PatchAspect` y cherche « le premier
-        flottant égal à 16/9 » dans l'exécutable, motif jamais vérifié. Un réglage dont
-        on n'a pas vu l'effet n'a pas à être proposé (règle 118). À remettre le jour où
-        un essai en jeu l'aura vu."""
+    def test_hp7a_expose_le_format_vu_en_jeu(self, catalogue):
+        """Audit du 2026-10-07 (P4-002, ACT-039) : le motif de `PatchAspect` (« le premier flottant égal
+        à 16/9 ») n'était pas vérifié. VU le 2026-12-10 (atelier `Q-HP7-317`, `notes/HP7a.md`) :
+        « aspect ratio 2.3333 … set », la projection change ; le réglage est donc proposé."""
         hp7a = next(j for j in catalogue["games"] if j["id"] == "hp7a")
-        assert "format_image" not in hp7a["fix_settings"]
+        assert "format_image" in hp7a["fix_settings"]
+
+    def test_hp7_ne_propose_pas_le_smaa_jamais_vu(self, catalogue):
+        """Essais du 2026-12-10 (`Q-HP7-317`, `Q-HP8-315`) : au préréglage maximal, SMAA coupé ne change
+        rien de plus que le bruit d'un relancement. Un réglage dont on n'a pas vu l'effet n'est pas
+        proposé (règle 118)."""
+        for gid in ("hp7a", "hp7b"):
+            jeu = next(j for j in catalogue["games"] if j["id"] == gid)
+            assert "smaa" not in jeu["fix_settings"], gid
 
     def test_hp7_ne_promet_pas_une_image_plus_nette(self, catalogue):
         """Audit du 2026-10-07 (P4-001, ACT-037) : les réglages d'image de HP7a/HP7b sont

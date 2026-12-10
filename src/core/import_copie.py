@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath
 from types import TracebackType
 from typing import IO, Any, BinaryIO, Self
 
+from src.core import memoire_4go
 from src.core.cab_installshield import Cabinet, CabinetIllisible
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 
@@ -46,11 +47,14 @@ class ImportRefuse(Exception):
 
 @dataclass(frozen=True)
 class FichierCible:
-    """Un fichier de notre jeu tel que publié : chemin dans l'archive (séparateur `/`), taille, SHA-256."""
+    """Un fichier de notre jeu tel que publié : chemin dans l'archive (séparateur `/`), taille, SHA-256.
+
+    `somme_pe` : pour un exe, la somme de contrôle qu'il écrit, quand la table la donne (`memoire_4go.avant_le_drapeau`)."""
 
     chemin: str
     taille: int
     sha256: str
+    somme_pe: int | None = None
 
 
 @dataclass(frozen=True)
@@ -81,7 +85,8 @@ def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCib
         chemin = PurePosixPath(f["chemin"])
         if chemin.is_absolute() or ".." in chemin.parts:
             raise ImportRefuse(f"{f['chemin']} : chemin hors du jeu dans la table")
-        cible.append(FichierCible(str(chemin), int(f["taille"]), sha.lower()))
+        somme = f.get("somme_pe")
+        cible.append(FichierCible(str(chemin), int(f["taille"]), sha.lower(), None if somme is None else int(somme)))
     return cible
 
 
@@ -121,6 +126,7 @@ class Inventaire:
         self._fait = 0
         self._progression = progression
         self._cabinets_vus: set[str] = set()
+        self._avec_drapeau: list[tuple[str, Path]] = []   # exes à qui le launcher a posé le drapeau 4 Go
         try:
             if source.is_dir():
                 self._dossier(source)
@@ -165,10 +171,45 @@ class Inventaire:
             nom = chemin.relative_to(racine).as_posix()
             ouvrir = partial(_ouvrir_fichier, chemin)
             self._ajouter(nom, partial(_morceaux, ouvrir), total)
+            if chemin.suffix.lower() == ".exe":
+                self._avant_le_drapeau(nom, chemin)
             if chemin.name.lower() in ENTETES_CABINET and self._premier_du_cabinet(str(chemin.parent)):
                 self._cabinet(nom, partial(Cabinet, chemin.parent), total)
             elif chemin.suffix.lower() == ".zip":
                 self._zip(nom, ouvrir, total)
+
+    def _avant_le_drapeau(self, nom: str, chemin: Path) -> None:
+        """Un exe d'un dossier installé par Accio porte le drapeau 4 Go (`memoire_4go`, posé à chaque lancement) :
+        l'exe d'avant le drapeau est une pièce de plus, que `poser` écrit à la place du fichier du joueur."""
+        try:
+            variantes = memoire_4go.avant_le_drapeau(chemin.read_bytes())
+        except OSError:
+            return
+        if variantes:
+            self._avec_drapeau.append((nom, chemin))
+        for octets in variantes:
+            self._piece_sans_le_drapeau(nom, octets)
+
+    def _piece_sans_le_drapeau(self, nom: str, octets: bytes) -> Piece:
+        sha, taille = _sha(iter((octets,)))
+        piece = Piece(f"{nom} (sans le drapeau 4 Go)", taille, sha, partial(iter, (octets,)))
+        self.pieces.append(piece)
+        return piece
+
+    def sans_le_drapeau(self, f: FichierCible) -> Piece | None:
+        """L'exe `f` retrouvé parmi ceux à qui le launcher a posé le drapeau, avec la somme que la table donne."""
+        if f.somme_pe is None:
+            return None
+        for nom, chemin in self._avec_drapeau:
+            try:
+                if chemin.stat().st_size != f.taille:
+                    continue
+                octets = memoire_4go.avant_le_drapeau(chemin.read_bytes(), (f.somme_pe,))[-1:]
+            except OSError:
+                continue
+            if octets and hashlib.sha256(octets[0]).hexdigest() == f.sha256:
+                return self._piece_sans_le_drapeau(nom, octets[0])
+        return None
 
     def _image(self, chemin: Path) -> None:
         try:
@@ -235,7 +276,7 @@ def planifier(cible: list[FichierCible], inventaire: Inventaire) -> Plan:
     du_joueur: list[tuple[FichierCible, Piece]] = []
     a_telecharger: list[FichierCible] = []
     for f in cible:
-        trouvee = par_sha.get(f.sha256)
+        trouvee = par_sha.get(f.sha256) or inventaire.sans_le_drapeau(f)
         if trouvee is not None and trouvee.taille == f.taille:
             du_joueur.append((f, trouvee))
         else:
