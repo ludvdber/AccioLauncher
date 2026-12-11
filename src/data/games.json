@@ -3995,39 +3995,9 @@
         "mipmaps_fins"
       ],
       "cover_image": "hp7a_cover.jpg",
-      "latest_version": "1.5",
-      "recommended_version": "1.5",
+      "latest_version": "1.4",
+      "recommended_version": "1.4",
       "versions": [
-        {
-          "version": "1.5",
-          "date": "2026-12-11",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.5/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.5/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.5/hp7.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.5/hp7.7z.004"
-          ],
-          "size_mb": 7026,
-          "changes": [
-            "Réglage « Passer les logos au démarrage » : le jeu s'ouvre directement sur l'écran titre",
-            "Correctif PC 2.6.5"
-          ],
-          "i18n": {
-            "en": {
-              "changes": [
-                "\"Skip the start-up logos\" setting: the game opens straight on the title screen",
-                "PC fix 2.6.5"
-              ]
-            },
-            "es": {
-              "changes": [
-                "Ajuste «Saltar los logotipos al inicio»: el juego se abre directamente en la pantalla de título",
-                "Parche de PC 2.6.5"
-              ]
-            }
-          }
-        },
         {
           "version": "1.4",
           "date": "2026-12-06",
