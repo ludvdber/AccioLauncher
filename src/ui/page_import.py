@@ -381,10 +381,12 @@ class ImportPage(QDialog):
         tuiles.addWidget(_provenance("bonneNouvelle", "disque", visuel.VERT, tr("Depuis votre copie"), trn(
             n, "{} fichier", "{} fichiers").format(n) + " · " + format_bytes(analyse.octets_du_joueur), tr(
             "Cartes, musiques, textures et voix : identiques aux nôtres, rien à télécharger.")), 0, 0)
+        apport = (tr("Votre copie porte déjà tout, correctif compris.") if not m
+                  else tr("Le correctif d'Accio dans sa dernière version.") if analyse.depuis_accio
+                  else tr("Le correctif d'Accio, le programme qui démarre sous Windows 10 et 11, et ce qu'aucun "
+                          "disque ne porte, comme les autres langues."))
         tuiles.addWidget(_provenance("tuileCourse", "telechargement", visuel.OR, tr("D'Accio"), trn(
-            m, "{} fichier", "{} fichiers").format(m) if m else tr("Rien"), tr(
-            "Le correctif d'Accio, le programme qui démarre sous Windows 10 et 11, et ce qu'aucun disque ne porte, "
-            "comme les autres langues.") if m else tr("Votre copie porte déjà tout, correctif compris.")), 0, 1)
+            m, "{} fichier", "{} fichiers").format(m) if m else tr("Rien"), apport), 0, 1)
         tuiles.setColumnStretch(0, 1)
         tuiles.setColumnStretch(1, 1)
         lay.addLayout(tuiles)
