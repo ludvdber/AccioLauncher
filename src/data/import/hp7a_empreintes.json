@@ -1,0 +1,803 @@
+{
+ "schema": 1,
+ "jeu": "hp7a",
+ "commun": [
+  {
+   "chemin": "pc/Deathly_Hallows.pck",
+   "sha256": "f6eebb2b3b688fda459f9cdbec644a325b46edea02c7698fc584fcb870a80587"
+  },
+  {
+   "chemin": "pc/DH1_English.pck",
+   "sha256": "6d1b16750bb7ab087e65ec240a0e81851409bed8be7a9719e9c2ebd43682fce8"
+  },
+  {
+   "chemin": "pc/DH1_French.pck",
+   "sha256": "b53abdc2114b59eefa348c3be316afb7f5e465e4e9bffe4bb72eaca7d0c9bc1f"
+  },
+  {
+   "chemin": "pc/DH1_Polish.pck",
+   "sha256": "f3579402cf42aee185d5021c4fe7b7943b267806d3b171cf163d69e97fa58732"
+  },
+  {
+   "chemin": "pc/DH1_Russian.pck",
+   "sha256": "400d435948da0c65a01809e6a778208d1c0595ecf1c3e22f9e015e36e8a6dee4"
+  },
+  {
+   "chemin": "pc/DH1_Spanish.pck",
+   "sha256": "c22180fc0980ab432d6417e815bae817c8cb7d8e2ec85356e1bc59955f21abaa"
+  },
+  {
+   "chemin": "pc/DH1_German.pck",
+   "sha256": "702b05ae137e9bd8fb13368908c12db55244b915052990ff642b649ab0442102"
+  },
+  {
+   "chemin": "pc/DH1_Italian.pck",
+   "sha256": "591f5489f91f62a0833704a051a4a270a24d60d741c1e6ff346c754d27332785"
+  }
+ ],
+ "editions": {
+  "hp7a_eu_multi": {
+   "titre": "Harry Potter and the Deathly Hallows Part 1, DVD européen (2010)",
+   "langues": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es",
+    "pl",
+    "ru"
+   ],
+   "signature": [
+    {
+     "chemin": "autorun.inf",
+     "sha256": "52d8f2fed0b87e5df92e114acc6a5bde50e9b984ee319977436541a23d3a08d2"
+    },
+    {
+     "chemin": "hpdh1.ico",
+     "sha256": "5cabeffa740bb82520c52367fe13616de48348c0d92d0c7189964a4a10504e4d"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "ecc46364f3fa142d14a1234301edc2cb61be3630b3c679d1195b9e17327f4aef"
+    },
+    {
+     "chemin": "EASetup.exe",
+     "sha256": "40335da34a47fdfaa21e7e8c02e5ce25d659386b4975454169b3de6ac1f58082"
+    },
+    {
+     "chemin": "GDFBinary.de.dll",
+     "sha256": "5d87ece9ba66981529772aebfefe40dece64abd6efda7a4a8ed4d27af161d26c"
+    },
+    {
+     "chemin": "GDFBinary.en-uk.dll",
+     "sha256": "02a0d5d93b9afb6567b8e8a25b76039ee95aa7a8595d3fbd02cc3059ce1e096a"
+    }
+   ]
+  }
+ },
+ "archives": {
+  "hp7-v1.4": {
+   "fichiers": [
+    {
+     "chemin": "HP7/01_TO_SKULL.vp6",
+     "taille": 859800,
+     "sha256": "2a1d678ec04435bb59e9ebc465f810c46d98b9ae7493ea8b3a4fce99935e5cd9"
+    },
+    {
+     "chemin": "HP7/02_SKULL_LOOP.vp6",
+     "taille": 1665408,
+     "sha256": "3e2e142c00e13520b9f5596718467f5f4d2dd489c876d7189459a179236e556b"
+    },
+    {
+     "chemin": "HP7/03_FROM_SKULL_TO_CLOUD.vp6",
+     "taille": 720456,
+     "sha256": "45331541737d575767a9a35f5788253abde8b7dd1d229baf03fef41905afd8a4"
+    },
+    {
+     "chemin": "HP7/04_CLOUD_LOOP.vp6",
+     "taille": 1289660,
+     "sha256": "4ea2ac9126e284a7f071054f2384c9a2444e8f76f5f5d8987adf84c338949af4"
+    },
+    {
+     "chemin": "HP7/05_FROM_CLOUD_TO_SKULL.vp6",
+     "taille": 369492,
+     "sha256": "1a5c9158ded90523603891bcf4d58773229a2ddebd4846136ea06bf1e2af2390"
+    },
+    {
+     "chemin": "HP7/06_FROM_SKULL_TO_DEATHEATER.vp6",
+     "taille": 1419168,
+     "sha256": "8f0e0aa820c36028e965a6d5ba3c2ad7d83a5a9d1c29900f42af44efa9b29ffc"
+    },
+    {
+     "chemin": "HP7/7p_theskies.bin.gz",
+     "taille": 105307671,
+     "sha256": "d59fdaf7f53162bde12bbbb0aa6789a06dee7f81de8a09fe0db37f5fecaf76f5"
+    },
+    {
+     "chemin": "HP7/7p_theskies_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/APTH1_1.vp6",
+     "taille": 15416004,
+     "sha256": "16b72e24d59f85bfcb1997c55e393248b4b0bb6818edccd2da83e0cb05845c03"
+    },
+    {
+     "chemin": "HP7/APTH2_1.vp6",
+     "taille": 16834216,
+     "sha256": "d1cc5a16b92f68417dcae8a8b2f22b5addddb45bdbadd9fb839085006fb19fd2"
+    },
+    {
+     "chemin": "HP7/bb_bathildabagshots.bin.gz",
+     "taille": 48190809,
+     "sha256": "47297b0a2983e69142d636739d418346350b1782ebe4268c1721780170f76782"
+    },
+    {
+     "chemin": "HP7/bb_bathildabagshots_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/bu_theburrow.bin.gz",
+     "taille": 96807208,
+     "sha256": "c3385eec24610a12f0f55c1d8b630204a3062b32e5b55b64e1269ca7c6e9dfb2"
+    },
+    {
+     "chemin": "HP7/bu_theburrow_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/d3d9.ini",
+     "taille": 16005,
+     "sha256": "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17"
+    },
+    {
+     "chemin": "HP7/Deathly_Hallows.pck",
+     "taille": 65848967,
+     "sha256": "f6eebb2b3b688fda459f9cdbec644a325b46edea02c7698fc584fcb870a80587"
+    },
+    {
+     "chemin": "HP7/DH1_English.pck",
+     "taille": 408190855,
+     "sha256": "6d1b16750bb7ab087e65ec240a0e81851409bed8be7a9719e9c2ebd43682fce8"
+    },
+    {
+     "chemin": "HP7/DH1_French.pck",
+     "taille": 414143236,
+     "sha256": "b53abdc2114b59eefa348c3be316afb7f5e465e4e9bffe4bb72eaca7d0c9bc1f"
+    },
+    {
+     "chemin": "HP7/DH1_German.pck",
+     "taille": 437721620,
+     "sha256": "702b05ae137e9bd8fb13368908c12db55244b915052990ff642b649ab0442102"
+    },
+    {
+     "chemin": "HP7/DH1_Italian.pck",
+     "taille": 449216132,
+     "sha256": "591f5489f91f62a0833704a051a4a270a24d60d741c1e6ff346c754d27332785"
+    },
+    {
+     "chemin": "HP7/DH1_Polish.pck",
+     "taille": 424305024,
+     "sha256": "f3579402cf42aee185d5021c4fe7b7943b267806d3b171cf163d69e97fa58732"
+    },
+    {
+     "chemin": "HP7/DH1_Russian.pck",
+     "taille": 428903263,
+     "sha256": "400d435948da0c65a01809e6a778208d1c0595ecf1c3e22f9e015e36e8a6dee4"
+    },
+    {
+     "chemin": "HP7/DH1_Spanish.pck",
+     "taille": 432136111,
+     "sha256": "c22180fc0980ab432d6417e815bae817c8cb7d8e2ec85356e1bc59955f21abaa"
+    },
+    {
+     "chemin": "HP7/DH1_Streamed.pck",
+     "taille": 827344169,
+     "sha256": "25dad82857d6a58ffe4103dbdffa13e9e9c646b825228eb2f8423c6896b585fd"
+    },
+    {
+     "chemin": "HP7/DLA1_0.vp6",
+     "taille": 31315332,
+     "sha256": "bf1125b1690f67821b808b5cf4f9f823dc7840109567e638cc2fc05ea8f31276"
+    },
+    {
+     "chemin": "HP7/E3_logo.vp6",
+     "taille": 4723394,
+     "sha256": "a13d47537c7b21ef7a444547c003c11fb8dafad80c0208aabaa3659de8051571"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean1.bin.gz",
+     "taille": 101110812,
+     "sha256": "0860dce9dd7e2e44a466ccfaa6609c406fde55428fbd83659d4b149412c4dbb1"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean1_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean1_b.bin.gz",
+     "taille": 62973429,
+     "sha256": "5e60f2a6d17c1be9453b56aa0db6d875d22af8df5a0a3df3a5f22b3a0a1f899b"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean1_b_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean2.bin.gz",
+     "taille": 114899177,
+     "sha256": "45deaaa467c6d4a48163757948d357b39e1c0a8b53e452ae06f9d4bd0fb4211e"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean2_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean3.bin.gz",
+     "taille": 73696934,
+     "sha256": "bcd977c5419eaa5698369e91f50db4552dc8033bfdb3df095476989d30cdc1a9"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean3_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean4_quarry.bin.gz",
+     "taille": 61476094,
+     "sha256": "9bd82efd1e836403aa602d294f150542f04ba2f0748eecfa8aaf83ea9e27cfe8"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean4_quarry_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean5_inferi.bin.gz",
+     "taille": 71829460,
+     "sha256": "6dd00fd28972dd7fab3d3b7f1161ad5c8f4f26f85f7da5c6e698165166636937"
+    },
+    {
+     "chemin": "HP7/fd_forestofdean5_inferi_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_eng_gb.bin.gz",
+     "taille": 1134414,
+     "sha256": "e6ae1b64a9b6eec628ae54f5e552c9efd0dc2f21da9fb79cb47714896faedd72"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_eng_us.bin.gz",
+     "taille": 1134412,
+     "sha256": "c59ee49e344092fbcd01829859feb2a6e5b27659cd23ea8801ad9dc42484cf92"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_fre_fr.bin.gz",
+     "taille": 1132043,
+     "sha256": "0b4f69ca62d564322a600c1d1551501e83a42aa86c93db128fc265e0a09d4236"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_ger_de.bin.gz",
+     "taille": 1128674,
+     "sha256": "2107641eb2f6365926e605b1c1632c68c604ed926379c5821683c144194e6db9"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_ita_it.bin.gz",
+     "taille": 1124230,
+     "sha256": "c55047be8fd242c0d707e9a0d682633023e25ae633a8da5144626a8d8912d9a5"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_pol_pl.bin.gz",
+     "taille": 1124608,
+     "sha256": "79bae18690a1cd78cc6e5123bc5b1de4a624e2a125027e566180ab94b18840f2"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_rus_ru.bin.gz",
+     "taille": 1114613,
+     "sha256": "bc3968e49cd79adc0e8e7dfe78bd62b4de38e0825cf1fca7f1cda7bc7fe83fe7"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_spa_es.bin.gz",
+     "taille": 1126118,
+     "sha256": "cbf80dad2b4d53972d579f714f1fb7073f31f684867dd351dba61d5072768de0"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_eng_gb.bin.gz",
+     "taille": 1077534,
+     "sha256": "154bb6b8c744199f87d8dfe7c7030294787f473af314e15f0c06cf077d0bfa36"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_eng_us.bin.gz",
+     "taille": 1077417,
+     "sha256": "257687e70235535d108b762b6f60f313941ef43403fc835dc99dfecd4adbc2c1"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_fre_fr.bin.gz",
+     "taille": 1085995,
+     "sha256": "c159531f38c6390175d2f0e4fb917b9d4d4997281343d390ed8b273a9bd0d59e"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_ger_de.bin.gz",
+     "taille": 1085865,
+     "sha256": "b778ccc50813f487c84a6ba0234c11f59526d86d6fd9fddff505b261fb79b5bf"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_ita_it.bin.gz",
+     "taille": 1077498,
+     "sha256": "c4cebe2c1c91753c7dcee348a75f11d8f13c86c71a929f82362fb249623ba688"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_pol_pl.bin.gz",
+     "taille": 1033325,
+     "sha256": "04fbcef79fa9dcf9792e10fcc51e07a4d865daee41526561882961a3a0c8a931"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_rus_ru.bin.gz",
+     "taille": 1038239,
+     "sha256": "2d41bc9957852068a62bc2f429e1f4e3941f344e2bf368fd46568d79da786d31"
+    },
+    {
+     "chemin": "HP7/frontend~frontend_spa_es.bin.gz",
+     "taille": 1076782,
+     "sha256": "0d3f151888d601cf3e10cae4a700a4a688a005f1883f025132b53c17afe007b7"
+    },
+    {
+     "chemin": "HP7/frontend~tiny.bin.gz",
+     "taille": 79512,
+     "sha256": "0565e420d14d3129e0f21e05d403a2b2c929616392089615793f1938cc26c178"
+    },
+    {
+     "chemin": "HP7/GH1_4.vp6",
+     "taille": 19997580,
+     "sha256": "2f1e1589c3e4dbdefc39437ab3fdc68f1bb8c0c41b3d7e04767a458f283fed22"
+    },
+    {
+     "chemin": "HP7/GH2_0.vp6",
+     "taille": 34130332,
+     "sha256": "d37355cc4cb6fd28ef735e27af76183d2d4ded5ffca6d1fa8ce08b8ee18581de"
+    },
+    {
+     "chemin": "HP7/GH2_1_A.vp6",
+     "taille": 5490500,
+     "sha256": "de441c8ee3bc64ee0da5fd7b843197a01dfa6038228b7a26ee429e48c51dff4d"
+    },
+    {
+     "chemin": "HP7/GH2_1_B.vp6",
+     "taille": 3810148,
+     "sha256": "2f83fba1c8718b5db81533f202fe59e38a3b89a38f5da88a9c67172facca9be1"
+    },
+    {
+     "chemin": "HP7/GH2_1_C.vp6",
+     "taille": 6996496,
+     "sha256": "6f70cb12b982de1124f4dae8165a061e973aa878a29f66e152f49915d5d1ba21"
+    },
+    {
+     "chemin": "HP7/GH2_1_D.vp6",
+     "taille": 2404280,
+     "sha256": "e0eeca2f2b0eb1fe5fff6beff200b368bb62273f382f72b789f78458414730b3"
+    },
+    {
+     "chemin": "HP7/GH2_2.vp6",
+     "taille": 7771716,
+     "sha256": "5dbc505b22105ea8516c909945454e20f3927123b01ba8d4c3b83524469d06ed"
+    },
+    {
+     "chemin": "HP7/gh_godricshollow.bin.gz",
+     "taille": 107293525,
+     "sha256": "e069cc65ab1e84884cd591c4354d2949f268b71a96e1d26ce297bcccc9fa1d3d"
+    },
+    {
+     "chemin": "HP7/gh_godricshollow_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/gp_grimauld_place.bin.gz",
+     "taille": 97500348,
+     "sha256": "49a81efc5d4950619b07b105ac3ebe57c92ee88c86f01f1e81dac4aa66bef183"
+    },
+    {
+     "chemin": "HP7/gp_grimauld_place_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/KT1_0.vp6",
+     "taille": 18629952,
+     "sha256": "bb63c3f319070afe9bf49ef8b9999a154708a273e6c66fa5f0fd1443e6b957a2"
+    },
+    {
+     "chemin": "HP7/KT2_4.vp6",
+     "taille": 18965636,
+     "sha256": "00b6e2f48adec033c3191a47846ef18f7a65c35508f5eb940b680df0349045a8"
+    },
+    {
+     "chemin": "HP7/KT2_5.vp6",
+     "taille": 18647988,
+     "sha256": "f1e9b8292bda6eb2702f36a7efc0fcd06f33caf3e19f52e23ce770d8453f6302"
+    },
+    {
+     "chemin": "HP7/KT5_4.vp6",
+     "taille": 16296328,
+     "sha256": "8b915f4efce301caf8aa76f087e6ea405c634cb5226de88f860b3b47b7452ddd"
+    },
+    {
+     "chemin": "HP7/lh_lovegoodshouse~inside.bin.gz",
+     "taille": 88979351,
+     "sha256": "176c29897db95d939179f154bf576abf21f46166030a72dd348b2eb0e03328ad"
+    },
+    {
+     "chemin": "HP7/lh_lovegoodshouse~inside_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/lh_lovegoodshouse~outside.bin.gz",
+     "taille": 106659365,
+     "sha256": "fc32cc5ef545dfc3ef23873a509352c48f746226a9d2d44d13cc60ce0dfc82e9"
+    },
+    {
+     "chemin": "HP7/lh_lovegoodshouse~outside_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/ma_malfoymanor.bin.gz",
+     "taille": 69177227,
+     "sha256": "742718f62068b49ceebd12ecae46a59867bba8518768b6a1d3760efd9f166406"
+    },
+    {
+     "chemin": "HP7/ma_malfoymanor_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/ma_malfoymanor_end.bin.gz",
+     "taille": 104922731,
+     "sha256": "4920f111f1fa1db8c0d1b69b90f6a15e03e901e723671917c7f88251f82f7f77"
+    },
+    {
+     "chemin": "HP7/ma_malfoymanor_end_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest1.bin.gz",
+     "taille": 113952823,
+     "sha256": "c851fe54c93285260d842d5499d93409d311847f910962e1a77392da10ae0737"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest1_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest2.bin.gz",
+     "taille": 113091623,
+     "sha256": "b07ea91d33cc2d90a49920f9344f4cc28cb373f2342e17751c26e9124c981c3a"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest2_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest3_dragon.bin.gz",
+     "taille": 77710019,
+     "sha256": "df1a2c675803947c3588d341b295d6e9d73b2d51efe163234a687a36c315e9b0"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest3_dragon_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest4_snatcher.bin.gz",
+     "taille": 70568657,
+     "sha256": "6403829fe0a8b0929696edfe309334b2c176b7b231e57d128dc75fdca695c9fa"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest4_snatcher_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest5_snatch2.bin.gz",
+     "taille": 47810764,
+     "sha256": "f3a68ea0c4d467d5680876ed437ee25ed96e21737fef7f69d4c1cc0c96a699d9"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest5_snatch2_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest6_refugee.bin.gz",
+     "taille": 64520917,
+     "sha256": "ba8ed7de1868780f135469b5d392f287a88c68aeb876abd93545b7e74b8f1b0a"
+    },
+    {
+     "chemin": "HP7/mf_mixedforest6_refugee_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/MIM1_0.vp6",
+     "taille": 15798264,
+     "sha256": "812e594c97cb9e70d651b1970baf21e2f3b1bee529f159452400a9fd35ad699e"
+    },
+    {
+     "chemin": "HP7/MIM4_1.vp6",
+     "taille": 8277736,
+     "sha256": "f4470225f9f347a93871aeb18c0f304186f621d47a6c94e3e77f9205b7ec2182"
+    },
+    {
+     "chemin": "HP7/MIM5_1.vp6",
+     "taille": 5674356,
+     "sha256": "5e4cfef951029efc67fb6d3fee27f0e6704d08d688c24e41b835e240a2128eea"
+    },
+    {
+     "chemin": "HP7/MIM6_10.vp6",
+     "taille": 5700480,
+     "sha256": "8376a0c62412dc9fb1e158f2957ef9ba65c4f79644ff4d7e427cb3e6b1318a95"
+    },
+    {
+     "chemin": "HP7/MIM_1_11_pt1.vp6",
+     "taille": 20870676,
+     "sha256": "6f7ebc3afb1fa78743b431bf944ba954f11b86e7f3248ace05110f520883657f"
+    },
+    {
+     "chemin": "HP7/MIM_1_11_pt2.vp6",
+     "taille": 15921412,
+     "sha256": "d3af65327d9d1bd026283c64ee302f5a913f8887ed0ae8c5ec264fe5e16104d2"
+    },
+    {
+     "chemin": "HP7/mm~atriumlevel.bin.gz",
+     "taille": 101214001,
+     "sha256": "f779dc1004ce5df8acfc424777fdffd09d57b1504d5e6a4fe76e3d5e0506cff0"
+    },
+    {
+     "chemin": "HP7/mm~atriumlevel_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mm~courtroomlevel.bin.gz",
+     "taille": 102868463,
+     "sha256": "bfa0c893dd2c40057f55a4dd9ad9fa7742846c24ec06ad6343d66de0ad7d24ac"
+    },
+    {
+     "chemin": "HP7/mm~courtroomlevel_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mm~detentionfloor.bin.gz",
+     "taille": 96378773,
+     "sha256": "a02c753ddc37449d0636083a2498649fed7c6f45d298666eca7fe136a623209a"
+    },
+    {
+     "chemin": "HP7/mm~detentionfloor_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/mm~umbridgefloor.bin.gz",
+     "taille": 100820790,
+     "sha256": "41cd983eb955f90fe471c9686ac77f021a336a1ea755d8b22c3e0509397a99a4"
+    },
+    {
+     "chemin": "HP7/mm~umbridgefloor_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/mm~whitehall.bin.gz",
+     "taille": 112012376,
+     "sha256": "70446085e1574ef4f90006f70cacd8b9f0b729cec8b35ec8c0924cd82d2dc08b"
+    },
+    {
+     "chemin": "HP7/mm~whitehall_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/pd_privetdrive.bin.gz",
+     "taille": 44704277,
+     "sha256": "c3842b37612275ac809bfa7f808e1f7797b1bc474e208bca565d0e57df4988e5"
+    },
+    {
+     "chemin": "HP7/pd_privetdrive_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/sa_shaftesburyavenue.bin.gz",
+     "taille": 104247322,
+     "sha256": "6d9c41332317e57e7381df88abe1731ec1e095f8b94ab1ea1f42eec61dde6562"
+    },
+    {
+     "chemin": "HP7/sa_shaftesburyavenue_anim.bin",
+     "taille": 5590948,
+     "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/sc_shellcottage.bin.gz",
+     "taille": 30225058,
+     "sha256": "7dae4d9d65da934d57d84e85f65c63ac76e93346f86c05448ef7880ef2028043"
+    },
+    {
+     "chemin": "HP7/sc_shellcottage_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/SD1_0.vp6",
+     "taille": 26007036,
+     "sha256": "cae1ef6831b03e70594dc2be9c4803b1a7459fc8d236fd2f6a80d4cc67af32fe"
+    },
+    {
+     "chemin": "HP7/SD2_4.vp6",
+     "taille": 41912956,
+     "sha256": "3ad41ea6ca135dc8363c8ee80fc891a3d855a9f771513c734f238a1503a11c3f"
+    },
+    {
+     "chemin": "HP7/SD3_2.vp6",
+     "taille": 19965164,
+     "sha256": "4b610d607cef2a3e786ebeaf5e74a553e5e73cf9e9312baeb815369fe8c3bd9f"
+    },
+    {
+     "chemin": "HP7/SD3_5.vp6",
+     "taille": 28686392,
+     "sha256": "31e5cb9476c898b0fee5f39f0fb828df9967c3395d5b89936be9091643c738ac"
+    },
+    {
+     "chemin": "HP7/TGR1_1.vp6",
+     "taille": 28355332,
+     "sha256": "40655b90f37780b0ed622c3b8365b3b5d769be4d959f90e83a2473eb5b5d78ee"
+    },
+    {
+     "chemin": "HP7/TGR1_11.vp6",
+     "taille": 41635908,
+     "sha256": "6c78ef9d2584f81d0d3f79dcb9173d5f51ffb48e310d59b55f77f4315fc3a6ff"
+    },
+    {
+     "chemin": "HP7/ti_tentinterior.bin.gz",
+     "taille": 36035022,
+     "sha256": "f1666bc5c7effbe92f34c9b399b6d015d0fed6bdeff3b3fa5fba1fb704a13c59"
+    },
+    {
+     "chemin": "HP7/ti_tentinterior_anim.bin",
+     "taille": 19948,
+     "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
+    },
+    {
+     "chemin": "HP7/TSP1_0.vp6",
+     "taille": 7703664,
+     "sha256": "d5b8fdd14d0444690446a831c1d1f04f1216f2b5823ca3d06b0e7cc99c8eaa5b"
+    },
+    {
+     "chemin": "HP7/TSP2_10.vp6",
+     "taille": 7722240,
+     "sha256": "7101968d185b6a90935c6b56c0bac7a619608a4a399d47bf5ac19dc383ede095"
+    },
+    {
+     "chemin": "HP7/TSP2_12_01.vp6",
+     "taille": 2052196,
+     "sha256": "a59e6f2101b07e6cf197db06afd717004b5d226b06f909fb58c63752a170e959"
+    },
+    {
+     "chemin": "HP7/TSP2_12_02.vp6",
+     "taille": 5284292,
+     "sha256": "81d279b924138c2fea7ebe071640986f0242dac418ef9d292f12f6242f7b7ff6"
+    },
+    {
+     "chemin": "HP7/TSP2_3.vp6",
+     "taille": 2534300,
+     "sha256": "98fce6b98bc8e6e1077d25be6440b6593b7e1eecceecac01c59790dd2e158039"
+    },
+    {
+     "chemin": "HP7/TSP2_6.vp6",
+     "taille": 4570420,
+     "sha256": "f44172b14200958aa3d90c37010434ef9f7fb47551fe8df8c82327c393473835"
+    },
+    {
+     "chemin": "HP7/TW1_1.vp6",
+     "taille": 34052424,
+     "sha256": "7b327207499d6282b1504f6933ab4f9dbca0ee817636cc0975532a0812b4c999"
+    },
+    {
+     "chemin": "HP7/TW3_2.vp6",
+     "taille": 34239772,
+     "sha256": "7c3123b000a4ae1189695eeabce323d1e5ab477a46e544e9e42e8baf3a7e6093"
+    },
+    {
+     "chemin": "HP7/XL2_0_Combined.vp6",
+     "taille": 102054240,
+     "sha256": "2fd11127a0443618aa72b9242b5cd9b77ab2c55aeb48e9d48322efbb05049c43"
+    },
+    {
+     "chemin": "HP7/XL4_11.vp6",
+     "taille": 10918412,
+     "sha256": "630c86a0706cbf5675acbbb82dcb5b9b878db20ea729427cb6c704efac4e7112"
+    },
+    {
+     "chemin": "HP7/XL4_13.vp6",
+     "taille": 11694680,
+     "sha256": "c737a7181e2fa5a855b118f0a7cf5365d805ed3896a5e1f5150f6e5ca7250d24"
+    },
+    {
+     "chemin": "HP7/XL4_14.vp6",
+     "taille": 20271800,
+     "sha256": "cea11ec56368dca64070f36f3c0eaac5d19cae5d101538f3c817f3f921804d9c"
+    },
+    {
+     "chemin": "HP7/XL4_3.vp6",
+     "taille": 7911412,
+     "sha256": "b20f7458986d1180760570d3c992a93c6ce12ee2c7f411bf4c9135ae3ecc6367"
+    },
+    {
+     "chemin": "HP7/XL4_4.vp6",
+     "taille": 15063344,
+     "sha256": "d5e393c083ca4d54cb679366e3222444057b8738e180545586572d8ab19c48dc"
+    },
+    {
+     "chemin": "HP7/XL4_5.vp6",
+     "taille": 27280096,
+     "sha256": "64208aaa6ce8572d427193341a6879d85b0794c1920490ed97dd7b5ed58af9eb"
+    },
+    {
+     "chemin": "HP7/XL4_7.vp6",
+     "taille": 14032128,
+     "sha256": "d5dc8e3665307392c4189f4ea99ee0700e03feedbd0b2242ad346872c3e9be79"
+    },
+    {
+     "chemin": "HP7/XL4_8.vp6",
+     "taille": 35820776,
+     "sha256": "46e01375e801e8678b980aef63a49d7160b5b4441a8dbbb406fbd14967be1072"
+    },
+    {
+     "chemin": "HP7/d3d9.dll",
+     "taille": 788480,
+     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+    },
+    {
+     "chemin": "HP7/hp7.exe",
+     "taille": 3142928,
+     "sha256": "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
+     "somme_pe": 3200447
+    },
+    {
+     "chemin": "HP7/xinput1_3.dll",
+     "taille": 160768,
+     "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "hp7a_complement.7z",
+       "taille": 1438183,
+       "sha256": "6b199e955a3f85979ebebd0b9a9e7d032e2f65f8b31782d56e9c7e773ed0f5f9"
+      }
+     ],
+     "fichiers": [
+      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
+      "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17",
+      "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    }
+   ]
+  }
+ }
+}

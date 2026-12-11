@@ -1,0 +1,4288 @@
+{
+ "schema": 1,
+ "jeu": "hp3",
+ "commun": [
+  {
+   "chemin": "textures/HP3_MaterialSwitch_SW.utx",
+   "sha256": "6a11183c0721efa62470f45372ae3630cce214189464564c4803aa34fac13154"
+  },
+  {
+   "chemin": "textures/HP3_MaterialSwitch_HW.utx",
+   "sha256": "39bfc7904fffff73ef39b4f00b6a29232ef5e31b2f1bf47daf38eef90a8ca096"
+  },
+  {
+   "chemin": "system/Fire.u",
+   "sha256": "0aebd148d017ba2ec56f787dfe730682fd00b46a86d6d446e833cf703ff99fbf"
+  },
+  {
+   "chemin": "system/ogg.dll",
+   "sha256": "f9595ac4df7dae7408e4b69abf40a9c8bf4c941f30da4ca5361f4360e845f81b"
+  },
+  {
+   "chemin": "textures/HP3_MaterialSwitch_Tx.utx",
+   "sha256": "1cfe1707f49ca8e1d640c72f10b042ed1fd78687658a8c00d128eaecd17a048d"
+  },
+  {
+   "chemin": "system/vorbisfile.dll",
+   "sha256": "092a74de60b5148293ccd80b5f65fc5be2e8ead45909f91a5f4b60f3af71d633"
+  },
+  {
+   "chemin": "textures/QuidditchTerrain.utx",
+   "sha256": "c47a8eb8ffa6857a6578f79721331aa0fe0fcace3101c1a2f44c479e92b52700"
+  },
+  {
+   "chemin": "textures/EM_CubeMaps_T.utx",
+   "sha256": "24b08dbf486aeea4ac0b68d0a6b049a8e30f7ee079ceb4606232d51e2f10e872"
+  }
+ ],
+ "editions": {
+  "hp3_eu_en_da_no": {
+   "titre": "Harry Potter and the Prisoner of Azkaban, CD européen anglais, danois, norvégien (2004)",
+   "langues": [
+    "en",
+    "da",
+    "no"
+   ],
+   "signature": [
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "f765c91d41d3826873577efc8161345efdc9b71f0024dc9a5f79ee7f17f0cdc7"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "98d371f5b6fa839b00b5e7f9d57eace6eeb4e81f1da5af687a158dbd4b22a4e7"
+    },
+    {
+     "chemin": "Support/Readme_Nor.txt",
+     "sha256": "744caaa69371573dd6344bdd0b84c9b63f61f667e3a35b2df9ad858e5677c916"
+    },
+    {
+     "chemin": "Support/Readme_Dan.txt",
+     "sha256": "06a52ee5ce60bf4df727d951db5c811561ca9ea83d290ce57bb5c184da1c97e8"
+    },
+    {
+     "chemin": "System/kwGame.u",
+     "sha256": "1afe6ac02841c7c3afb2688867aa416bb5b0b6874e3eeb41e85416a761dd9dbc"
+    },
+    {
+     "chemin": "Support/no/readme.txt",
+     "sha256": "744caaa69371573dd6344bdd0b84c9b63f61f667e3a35b2df9ad858e5677c916"
+    }
+   ]
+  },
+  "hp3_eu_en_nl_sv": {
+   "titre": "Harry Potter and the Prisoner of Azkaban, CD européen anglais, néerlandais, suédois (2004)",
+   "langues": [
+    "en",
+    "nl",
+    "sv"
+   ],
+   "signature": [
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "fc5caacace44a8230cb1962da46e1450dae035632162d800d59a3469b59848a8"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "8d24ca48c204770c431f32b42885ef5e6e4cae9239eb7001c34550420a8509ff"
+    },
+    {
+     "chemin": "Support/sv_eula.txt",
+     "sha256": "895eb4956d04013ce9847847f4257d5669f09901e58c3c132757cbde231eb1d1"
+    },
+    {
+     "chemin": "Support/nl_eula.txt",
+     "sha256": "bfc5e096b0bd688552567420434c31fb7d50ec7cf465d0952fea613b537ed406"
+    },
+    {
+     "chemin": "Support/Readme_Swe.txt",
+     "sha256": "6619e3cbd5a184a8323d179c040ea7ea1fd3a5adb28683428b7a27d088d6fcdb"
+    },
+    {
+     "chemin": "Support/Readme_Dut.txt",
+     "sha256": "26ee04566d932d1c667d82a1ecabd9e0e3e727cdd11cb351406ab071bc35407d"
+    }
+   ]
+  },
+  "hp3_eu_es_pt": {
+   "titre": "Harry Potter y el Prisionero de Azkaban, CD européen espagnol, portugais (2004)",
+   "langues": [
+    "es",
+    "pt"
+   ],
+   "signature": [
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "c20d72b6557491d92e4f6f011df6e7f8c3544d45fba4dcd5df034b836a1b5437"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "8b70fcfb0c5d769377dbe1b31f37a3e39d6f51703838bd497d09829157df00d5"
+    },
+    {
+     "chemin": "Support/es_eula.txt",
+     "sha256": "ae41ad88baaf11208d3540126411d07e51fdd671b03ab889d16209fd7d553074"
+    },
+    {
+     "chemin": "Support/pt-br_eula.txt",
+     "sha256": "eef4067aca4b1232b8c1805aecc363959f78099474bd5e6daa3cf7d305bc5cb9"
+    },
+    {
+     "chemin": "Support/pt-pt_eula.txt",
+     "sha256": "eef4067aca4b1232b8c1805aecc363959f78099474bd5e6daa3cf7d305bc5cb9"
+    },
+    {
+     "chemin": "Support/Readme_BPor.txt",
+     "sha256": "74cb0fa8c9a1e985628464c7b0acc4c08d45af7a203217ffcb6cf96d682eedd9"
+    }
+   ]
+  },
+  "hp3_eu_fr_de_it": {
+   "titre": "Harry Potter et le Prisonnier d'Azkaban, CD européen français, allemand, italien (2004)",
+   "langues": [
+    "fr",
+    "de",
+    "it"
+   ],
+   "signature": [
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "c50947ef2169bd5bd72f5aec5d23edb6ee327c73206f721d875c6b62e6091c6b"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "7d4b968e097c586bd1b05a2ffa01431ca818281e36ef2487b04321c78da5c272"
+    },
+    {
+     "chemin": "Manuale.pdf",
+     "sha256": "580fd00a7d879557e5c518b9e41ff34794f3895dfc04e42f5241e4c82c11f484"
+    },
+    {
+     "chemin": "Support/fr-fr_eula.txt",
+     "sha256": "1adc9c0ec885d81164f59adc3cf258d007041a303519035bf263a68acd5a8adf"
+    },
+    {
+     "chemin": "Support/it_eula.txt",
+     "sha256": "31fd7b77839b928b43dea46b9aef17397290d1394198f34d8a5655bff488ddb0"
+    },
+    {
+     "chemin": "Support/readme_Ita.txt",
+     "sha256": "7945c5e829259b58a705f3626fec8522d944d34ec21e813308b86fed50602695"
+    }
+   ]
+  }
+ },
+ "archives": {
+  "hp3-v1.10": {
+   "fichiers": [
+    {
+     "chemin": "HP3/system/Cutscenes/0696Ch1FinalStar.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6096Ch1FinalStar.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620ReplayDracLevel.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/RoughOLD_PixieMiniGameInto.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "HP3/Animations/HPCharacters.ukx",
+     "taille": 15783072,
+     "sha256": "fdd618f39f7b2be7bf87073766dcc29e2d6ae00490c7e2940e355a192a95aae6"
+    },
+    {
+     "chemin": "HP3/Animations/HPCharacters_16.ukx",
+     "taille": 58573304,
+     "sha256": "fe68b9c0dea0d8f79af5cb16fa3177f1dac6ea2e364c647d6f05178e68408a7b"
+    },
+    {
+     "chemin": "HP3/Animations/HPCharacters_32.ukx",
+     "taille": 57631179,
+     "sha256": "0afff64756fdf381607ef88afd812eae543b195c5205cfd520fc9ac5f1eb3120"
+    },
+    {
+     "chemin": "HP3/Animations/HProps.ukx",
+     "taille": 8008715,
+     "sha256": "a89eaee35112e0d263fe284a8ea5e4c32d4caaf2217952d2f14249c9a567451f"
+    },
+    {
+     "chemin": "HP3/Animations/Joint.ukx",
+     "taille": 1954,
+     "sha256": "b28d6977b8cf789047506c1e1d85279e71d9c159eade1342f77b3d4c4a50c3fb"
+    },
+    {
+     "chemin": "HP3/config/hppoa.ini",
+     "taille": 10516,
+     "sha256": "6e88c7697fca77516f2eb0b1fdf48f25387dbc8912059ab84ba59a5174ac42c1"
+    },
+    {
+     "chemin": "HP3/config/User.ini",
+     "taille": 4403,
+     "sha256": "abe0a9f3b799b6e91dd7bf17a1020e32ee99e64626fe4c0be5aef7cece05bcfb"
+    },
+    {
+     "chemin": "HP3/help/hppoa.ico",
+     "taille": 7406,
+     "sha256": "6a9dfd8b49179ffa57deae6189845f952abe4c0b058b5d19257c83eabadf68fa"
+    },
+    {
+     "chemin": "HP3/help/hppoalogo.bmp",
+     "taille": 308280,
+     "sha256": "c76dff6bc4d652fc58ef0ddbf3474432ee30ade309bf0bd6c8ed34b3eb0ac8f5"
+    },
+    {
+     "chemin": "HP3/help/SafeLogo.bmp",
+     "taille": 29288,
+     "sha256": "dea1c656fbdf4560a2d7d41381d4feb0ebc3ae805ebf61cb6da79a627c053f5d"
+    },
+    {
+     "chemin": "HP3/maps/Entry.unr",
+     "taille": 179027,
+     "sha256": "ea5fa42471c62cd46758c8953a3e82623d2666fbdd012280aef92d23e8c757f9"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Adv1Express.unr",
+     "taille": 4649775,
+     "sha256": "f311a8d5e761422811050c4d31a3382dd1402ca25e5871a263e5ad2cb6e7f8e8"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Adv2ExpPatronum.unr",
+     "taille": 2308280,
+     "sha256": "c4359878c5bfdc27c57648346f667d12713484fc1d07be6b5773bdc080487b5f"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Adv3Library.unr",
+     "taille": 2563797,
+     "sha256": "99632fc413c938bea9a21f409edff3c73114c24447ac04812ccd3eece943fec4"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Adv5Shack.unr",
+     "taille": 6863292,
+     "sha256": "34a1cbeaffc07ca7402a8ae9837c3dee82efc8c5b702906a4dbdaccb46b44639"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Adv6Paddock.unr",
+     "taille": 3371173,
+     "sha256": "253533be6c76b87f6ba57ca1c13c8026e3312dc34ca63d76afe382e1bc5c0ea1"
+    },
+    {
+     "chemin": "HP3/maps/HP3_BeanBonus.unr",
+     "taille": 3257472,
+     "sha256": "0a8be15101084f3e4dc2a988040e89a88ae9d3bfe649174afd9f748878e40e0b"
+    },
+    {
+     "chemin": "HP3/maps/HP3_BuckyExecuted.unr",
+     "taille": 2829278,
+     "sha256": "1363ea8ac1ffe9d309b507893c31b9e73fc8ef32cf71e3f4ab7923a39202f28c"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch1CarpeRetractum.unr",
+     "taille": 5075050,
+     "sha256": "6a09530dee3ea8d62aefafd39571c74a93386705fb768f3a8fa1e31c5cc8b5d5"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch1CarpeRetractumB.unr",
+     "taille": 6552176,
+     "sha256": "983ab514f4f3a1690b53f6d54ecee0b16d8d51dc3e6e6bf067411b3c4dff5f08"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch2Draconifors.unr",
+     "taille": 6358291,
+     "sha256": "ce45b5a4ec07206995a850b397e7071e42d937e80e9d7bad1923efb51c0cacd1"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch2DraconiforsB.unr",
+     "taille": 6877601,
+     "sha256": "f4e185d9f5a7726c64a3ebe2d7cc05427d6e8f7a8b1d820d8e6bbb2b6e5e354e"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch3Glacius.unr",
+     "taille": 4603861,
+     "sha256": "1d292a4c6103e116da86ba7953b6224e5d21cc49f869b331d19e5d0ff257f5a0"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Ch3GlaciusB.unr",
+     "taille": 6986630,
+     "sha256": "3099c315bf40c161b5e817167e08100d8e0b4f2d3a036a49437e40b17e674597"
+    },
+    {
+     "chemin": "HP3/maps/HP3_COMC.unr",
+     "taille": 2465601,
+     "sha256": "f09db4c3987ee3ae5e54e5da90d4f4b444e7297d09d0682061bf5a53f76cff07"
+    },
+    {
+     "chemin": "HP3/maps/HP3_DarkTower.unr",
+     "taille": 4097870,
+     "sha256": "761cf87b76b060df965878acdb44a95bd89fad709aea393352f750929e67883b"
+    },
+    {
+     "chemin": "HP3/maps/HP3_DementorBattle.unr",
+     "taille": 1155596,
+     "sha256": "303ab7c1bc350e3e9884dd57cb33d2e168316024d2f9522318bbbf8424182983"
+    },
+    {
+     "chemin": "HP3/maps/HP3_DungeonHUB.unr",
+     "taille": 2540623,
+     "sha256": "3df7329c990cbac4693224eec14c4e264c5920872b232709564363e6dedcdd4d"
+    },
+    {
+     "chemin": "HP3/maps/HP3_FA1Ron.unr",
+     "taille": 6958509,
+     "sha256": "04adf65011f11d9e2f1b61a2535c42c55df383252929e08be380ef5e48d8215c"
+    },
+    {
+     "chemin": "HP3/maps/HP3_FA2Hermione.unr",
+     "taille": 6763993,
+     "sha256": "d51ccd4a3fca33c3836fd6156d48385fa26ad677c87ffd18b9d5360292cb8c41"
+    },
+    {
+     "chemin": "HP3/maps/HP3_FA3Harry.unr",
+     "taille": 4164325,
+     "sha256": "0f536830352fa2119f87fe193f074de76267b80f7f94f9c340535e75c757f5ac"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Final.unr",
+     "taille": 4225789,
+     "sha256": "c3b678cea8c21b39d857093dab2520c807d137254801f5caacf31815b5c2e67d"
+    },
+    {
+     "chemin": "HP3/maps/HP3_GroundsDada.unr",
+     "taille": 1842444,
+     "sha256": "860bb164d7b84296e243df9b6d34b472fdd6da860f6d6c29c2d343a5311d4813"
+    },
+    {
+     "chemin": "HP3/maps/HP3_GroundsHub.unr",
+     "taille": 3622501,
+     "sha256": "46127d2bdd686a442875f81368bef7d2187d724669212b93c6d36fb438c48459"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Infirmary.unr",
+     "taille": 1669290,
+     "sha256": "79c8736fac8d927ba5a901de3e57321486139929a166c9d26326e4f2e7ce99d9"
+    },
+    {
+     "chemin": "HP3/maps/HP3_InsideHub.unr",
+     "taille": 9766176,
+     "sha256": "baef1154fb4c74ee36f0cc94236ac2e395564ed0f1e5097a9cd5b36e93955cc8"
+    },
+    {
+     "chemin": "HP3/maps/HP3_PortraitPassword_B.unr",
+     "taille": 549566,
+     "sha256": "7cee842fdcc63cf4dbeda345baea365492895b43396c7449a96a354f3f0c4a41"
+    },
+    {
+     "chemin": "HP3/maps/HP3_PortraitPassword_C.unr",
+     "taille": 673747,
+     "sha256": "c1e10f7a9ed760d6a277139fe1c9d520f9203c600983210245836e4eb6002da8"
+    },
+    {
+     "chemin": "HP3/maps/HP3_PortraitPassword_D.unr",
+     "taille": 647120,
+     "sha256": "8cafc6129aef6503f7931ea5e2299ff1f49c1f69607158e2a61d943c679fcd28"
+    },
+    {
+     "chemin": "HP3/maps/HP3_PortraitPassword_E.unr",
+     "taille": 1271602,
+     "sha256": "20aa465754d81f8c78414c167691033daa03b8a4fc111804c8f3ee43cc6fb6e2"
+    },
+    {
+     "chemin": "HP3/maps/HP3_PortraitPassword_F.unr",
+     "taille": 317688,
+     "sha256": "073a0c042717528541c1ac5fd20e79200cf87e70551e33af5b062555cf396e3f"
+    },
+    {
+     "chemin": "HP3/maps/HP3_Quidditch.unr",
+     "taille": 533702,
+     "sha256": "68711e422478a6f44f6ef042b1b3f4c4fc2924eb6e888002601e2cbe328be68b"
+    },
+    {
+     "chemin": "HP3/maps/HP3_WhompingWillow.unr",
+     "taille": 2797110,
+     "sha256": "4eb351b6e6232a65ca5be5609b03e33d9dcc06782470a8a8673607c31b894b57"
+    },
+    {
+     "chemin": "HP3/maps/HP_Preamble.unr",
+     "taille": 174512,
+     "sha256": "b03ce13420bdfde549f38fdf1d23a6eff0cb30803ea7f223d21022abff280545"
+    },
+    {
+     "chemin": "HP3/Movies/DogSirius.bik",
+     "taille": 788608,
+     "sha256": "147a54e0611cf55cabc8e860fabeca5ca1b899ae954940dac9ff55bfbcf1a954"
+    },
+    {
+     "chemin": "HP3/Movies/eag_1920.bik",
+     "taille": 1276516,
+     "sha256": "b95f835642067d95bad93777f079ad12b882f7a64c162cdfc8913f273dc4b873"
+    },
+    {
+     "chemin": "HP3/Movies/HourGlassBac.bik",
+     "taille": 143408,
+     "sha256": "babed717b94ee7739cf87e6f84c2d0f4394d7706af1e1cc2985abe99fabce61c"
+    },
+    {
+     "chemin": "HP3/Movies/KWLogo.bik",
+     "taille": 2439756,
+     "sha256": "1a5e1bd457826231f3a2576a5c2f679fb6621ee33573310b4a5c2bfb75191287"
+    },
+    {
+     "chemin": "HP3/Movies/LoadLevel.bik",
+     "taille": 267300,
+     "sha256": "f7ce8b908d6ed7a07b86008338a95c4edc33c23a5ae349267b052e5e4e5d52fb"
+    },
+    {
+     "chemin": "HP3/Movies/LupinWolf.bik",
+     "taille": 2370580,
+     "sha256": "e62c6dc76c148ee574c7c10b026caa61bc8ecdcaad215a894c25513e9e949193"
+    },
+    {
+     "chemin": "HP3/Movies/McGonaCat.bik",
+     "taille": 1858140,
+     "sha256": "63f075ffe78975403441da02b01a5004ec59c79a8542b5332da7b488003a4f0e"
+    },
+    {
+     "chemin": "HP3/Movies/PettiScab.bik",
+     "taille": 765068,
+     "sha256": "9bc7805f83730572f8f930ff21783b3e47ba8dbeb67f407628ffda51e07f1ef4"
+    },
+    {
+     "chemin": "HP3/Movies/PinkLady.bik",
+     "taille": 1670072,
+     "sha256": "984cad3e570102dd1d6176a267acaf0bdb282bf142b7bd3808f0601fad226016"
+    },
+    {
+     "chemin": "HP3/Movies/SiriusDog.bik",
+     "taille": 1024752,
+     "sha256": "8f319202cc1eba8cef4744ca19fa41bfb7230b321e0d24aca8f4c1f5a3926c1c"
+    },
+    {
+     "chemin": "HP3/Movies/SiriusPhoto.bik",
+     "taille": 1841144,
+     "sha256": "2b43944f637e02e632d18ef11f1dc597e75b5dd26777d8091a8057531ddddf81"
+    },
+    {
+     "chemin": "HP3/Movies/wb_1920.bik",
+     "taille": 2848188,
+     "sha256": "c79a2028032e8ca127944730cc1bdcd8207a9e902e237f5db22a2d7ac91f1cf6"
+    },
+    {
+     "chemin": "HP3/music/beanbonus.ogg",
+     "taille": 931879,
+     "sha256": "eafb386c2849bce3cd475f0cc6d1210c58f6865b5fc8fb42d7435190ac675feb"
+    },
+    {
+     "chemin": "HP3/music/beanbonus_introcutscene.ogg",
+     "taille": 2145683,
+     "sha256": "9a9fd7f116df0f593fe9a1d745c137cfaaff75570a96b9c4694349a5713ba7f5"
+    },
+    {
+     "chemin": "HP3/music/buckyexecuted_SM_WWA_WillowBossOrch_01_edit.ogg",
+     "taille": 311448,
+     "sha256": "71d946d752d29905857c10f570f56858b6a3bdf7ae2a080a3a4cc40ab610b62b"
+    },
+    {
+     "chemin": "HP3/music/buckyexecuted_SM_WWA_WillowLevel1_01.ogg",
+     "taille": 336383,
+     "sha256": "8d843a8b72179e72b1b4c1bb0157c23fa36b774656b9b979961f58bf5ddd5ee7"
+    },
+    {
+     "chemin": "HP3/music/buckyexecuted_SM_WWA_WillowLevel2Orch_01_edit.ogg",
+     "taille": 1556910,
+     "sha256": "60b06cd0b77f86065d0dc1fcd778f220462bc892bd0bffde7006e9f631b2d535"
+    },
+    {
+     "chemin": "HP3/music/buckyexecuted_SM_WWA_WillowLevel3Hit_01.ogg",
+     "taille": 36726,
+     "sha256": "c2a36efe9801969e6a97e9ba645ebb417d32d5e263b30ab3f7f2e56bea02ef77"
+    },
+    {
+     "chemin": "HP3/music/carpe_Cue16_SM_PoA_GlaciusHermioneNormal_Orch.ogg",
+     "taille": 503525,
+     "sha256": "2513f9e10a5112c434bc645cabe2156655f684f7596ae9894af7f05a23b5adeb"
+    },
+    {
+     "chemin": "HP3/music/carpe_SM_2001_ChessMatch-Orch_01_edit.ogg",
+     "taille": 1039699,
+     "sha256": "bc67de08f5471b098e6ac1cd1421c9709555e97bbfce6669f95670671fe30acf"
+    },
+    {
+     "chemin": "HP3/music/carpe_SM_2001_DevilsSnareIntro_01.ogg",
+     "taille": 265482,
+     "sha256": "b931517387f68aa82afa45c0ea6b2d91adf8eec08ee5c437ef6e67cfa9f5d5a1"
+    },
+    {
+     "chemin": "HP3/music/carpe_SM_2001_DevilsSnare_01.ogg",
+     "taille": 927710,
+     "sha256": "0513a38b73e5845e9e893d45e81c31cae67aa0c7f605e3d25a2776b9db82d12b"
+    },
+    {
+     "chemin": "HP3/music/carpe_temp.ogg",
+     "taille": 814196,
+     "sha256": "a738db5fe18a6a481528d9a6d0f04fbdbd991ea451ce82e7ba0a151517f5f5c1"
+    },
+    {
+     "chemin": "HP3/music/challenge_cue_18.ogg",
+     "taille": 145429,
+     "sha256": "3bf5f383ed0b463c1159d1a07227954fa8c3a5668a4f4c4be4adb59c34aabbae"
+    },
+    {
+     "chemin": "HP3/music/challenge_cue_18_long.ogg",
+     "taille": 157984,
+     "sha256": "2c138de231b86787391c79fd62157f897f5eaa1135175a049bddccb9755b1825"
+    },
+    {
+     "chemin": "HP3/music/challenge_cue_21a.ogg",
+     "taille": 179314,
+     "sha256": "b61d3edcad26e7728d8681eed5c5d20b15088f797ff8f7aaa65e9a9a4e116042"
+    },
+    {
+     "chemin": "HP3/music/challenge_cue_39.ogg",
+     "taille": 231876,
+     "sha256": "a7d07ffcb7669c44f5aa6e1bbaa20e0041568746d980622bf7c235ef6a319ecc"
+    },
+    {
+     "chemin": "HP3/music/challenge_cue_39_short.ogg",
+     "taille": 194145,
+     "sha256": "ad6c44f1cde1534f3b52c42836dc5f5d317ea50ef457ae33ab1deb4026b1d3c8"
+    },
+    {
+     "chemin": "HP3/music/comc_Cue 37_SM_PoA_BuckBeakArrive_01.ogg",
+     "taille": 175892,
+     "sha256": "deaec4a0540c0734753c9922e05afa352de4636be4122a8627c4bdf349c2553c"
+    },
+    {
+     "chemin": "HP3/music/comc_Cue37_SM_PoA_BuckBeakArrive_01.ogg",
+     "taille": 175892,
+     "sha256": "deaec4a0540c0734753c9922e05afa352de4636be4122a8627c4bdf349c2553c"
+    },
+    {
+     "chemin": "HP3/music/comc_sm_hex_dayPursuit_02.ogg",
+     "taille": 867196,
+     "sha256": "4347d0e5ce151673ccea84a3f9fb99018ae17579082343acd84607ab7b18a285"
+    },
+    {
+     "chemin": "HP3/music/comc_SM_SCL_RescueNeville_01_edit.ogg",
+     "taille": 181577,
+     "sha256": "8451284d3f64267ce54f2eec042392ce60bd891264e88ff00dde5c72817dae35"
+    },
+    {
+     "chemin": "HP3/music/crab_intro.ogg",
+     "taille": 225661,
+     "sha256": "ff580d7a8e156adbfbe604ff2152777b14f59d19d97915342c17c10464bef2ee"
+    },
+    {
+     "chemin": "HP3/music/crab_SM_2001_DevilsSnareEnd_01.ogg",
+     "taille": 100859,
+     "sha256": "df9e5f8347eb871cb06002bcf828f68a721cea84787442c5446002350d4af381"
+    },
+    {
+     "chemin": "HP3/music/crab_SM_CCH_CharmsFirecrabs_01.ogg",
+     "taille": 995029,
+     "sha256": "9c10862a5a3e37ce4d5147751d9eb1b7abad22dd045b77edba7118eae4d27497"
+    },
+    {
+     "chemin": "HP3/music/creaturecar_spooky.ogg",
+     "taille": 443076,
+     "sha256": "634131d645f747bdedcec98de723361105924ae58a34fae1697b49873f6da0fd"
+    },
+    {
+     "chemin": "HP3/music/Cue10_SM_PoA_DementorPatronus_Orch_edit.ogg",
+     "taille": 887468,
+     "sha256": "e5881fcea28776440e6583404ca5c00025bcfab01cae3ae21b5eaaf64db01fdf"
+    },
+    {
+     "chemin": "HP3/music/Cue29_withloop.ogg",
+     "taille": 1544749,
+     "sha256": "afd69983db7f074f14e4e073069ce070fc4e49214d7a482c9811153932d538b7"
+    },
+    {
+     "chemin": "HP3/music/Cue2_SM_PoA_DementorAmbA_03.ogg",
+     "taille": 1132886,
+     "sha256": "7e37c0d07c22258891e4bdd1640b0942626e8c2da0dc27ff3aec904318f41723"
+    },
+    {
+     "chemin": "HP3/music/Cue3_SM_PoA_DementorAmbS_01.ogg",
+     "taille": 558797,
+     "sha256": "059b8771870d15cff82109ac2dcae0f83470690c685727423310ffe868e873a2"
+    },
+    {
+     "chemin": "HP3/music/Cue4_SM_PoA_DementorRetreat_01.ogg",
+     "taille": 199465,
+     "sha256": "95c02bdb1c9cfc3ad1d9cf533ad039fab75a2a69ae00fbaf66bd2c021ccbd0fd"
+    },
+    {
+     "chemin": "HP3/music/CUE5_hogwarts_intro.ogg",
+     "taille": 1043841,
+     "sha256": "fa312ed8e1674168b5f3a26353471994aeb8effb802072e20316fd81b2c8a3a0"
+    },
+    {
+     "chemin": "HP3/music/CUE5_hogwarts_intro_11_sec.ogg",
+     "taille": 205985,
+     "sha256": "e51a22bf05a72fcca9f4fa29d09e5380cfea280d06bbeead4e68d6e867ef58a5"
+    },
+    {
+     "chemin": "HP3/music/CUE5_ver2_combined.ogg",
+     "taille": 1014094,
+     "sha256": "aae17a47234ff5c489e6a1d2ddc72331d87db039d4702aae786cc3be3348b434"
+    },
+    {
+     "chemin": "HP3/music/Cue74_SM_PoA_ExtFollowSnow_01.ogg",
+     "taille": 1021494,
+     "sha256": "e9497710aa36cc89565e28b1a1c6f8fcff5e728733f7d2cd7ae46e36ce27aaeb"
+    },
+    {
+     "chemin": "HP3/music/Cue88_SM_PoA_PreSupremePatronus_Orch.ogg",
+     "taille": 648344,
+     "sha256": "e767979c9395e79f21e6487a038da5bfd51d3b1d2acac945a2e2ce3850b2cc1f"
+    },
+    {
+     "chemin": "HP3/music/cue_39_shortest.ogg",
+     "taille": 148601,
+     "sha256": "9d6df6cf23017b6f0dbf8fac13ba2b7c6b69a27cdc3036d3a7fe1e6c309596d7"
+    },
+    {
+     "chemin": "HP3/music/dementorbattle.ogg",
+     "taille": 1025029,
+     "sha256": "a53593a00be75dcbbde3ccadc9169a9ece5154d75342d1fc3bf75fb93172411a"
+    },
+    {
+     "chemin": "HP3/music/Dementor_Action.ogg",
+     "taille": 1018611,
+     "sha256": "733efefe822c60e9af89e4aaf606bcee510d4df776d327b4f1f54a0ec0780f34"
+    },
+    {
+     "chemin": "HP3/music/dementor_battle.ogg",
+     "taille": 190198,
+     "sha256": "5020a4d11d3d3c5812f5ea236e0f367eda8ebdca2b3a4acb940bf1306dab6ac7"
+    },
+    {
+     "chemin": "HP3/music/dementor_prepatronus.ogg",
+     "taille": 972444,
+     "sha256": "48231208085fed2cf6b4241cc429af54765f630df539f6b3e56a8cee4b2dc084"
+    },
+    {
+     "chemin": "HP3/music/Dementor_Threat.ogg",
+     "taille": 556786,
+     "sha256": "6c2f09fe0be7101a225c2bbb8915b349d6f1be3aebc6bf5a20821890b5b397f4"
+    },
+    {
+     "chemin": "HP3/music/dem_Cue10_Patronus_at_the_Shack.ogg",
+     "taille": 885599,
+     "sha256": "382e20aebd114b19108093d9d0589d9be28f1f577b58b4e6c12cf112b24eac9b"
+    },
+    {
+     "chemin": "HP3/music/dem_Cue3_SM_PoA_DementorAmbS_01.ogg",
+     "taille": 417819,
+     "sha256": "263c987ec35071bd3d52ce4b4e73e9412a8591195003197f797b186f2cc8f198"
+    },
+    {
+     "chemin": "HP3/music/dem_Cue54_Patronus_on_the_Boggart.ogg",
+     "taille": 1195519,
+     "sha256": "c3ddec7fcd24c51de5cb0c9512944d965fa67a53c6633c86e20a76cebd5d5dbf"
+    },
+    {
+     "chemin": "HP3/music/drac_cue_27.ogg",
+     "taille": 191635,
+     "sha256": "a5e067461c3a65426e49f949894196c7b20b9b7a04a465772c3b6e3c3dc9feb3"
+    },
+    {
+     "chemin": "HP3/music/drac_cue_28.ogg",
+     "taille": 1050464,
+     "sha256": "a6e342fdc6463395713c94a20dfd25336d501da2962441b69006131c71008034"
+    },
+    {
+     "chemin": "HP3/music/drac_fluffy_harp.ogg",
+     "taille": 509581,
+     "sha256": "29886382044e01c1217a51a9e58d2faf13371fb797d9163d52230d8b3352e966"
+    },
+    {
+     "chemin": "HP3/music/drac_SM_BUR_WashingOrch_01_edit.ogg",
+     "taille": 603953,
+     "sha256": "164275f6c117678d8f2b07eda224b94686c3d7c10c6041cdb376aea47d2ae636"
+    },
+    {
+     "chemin": "HP3/music/drac_SM_SLG_SlugChaseBroomLesson_01_edit.ogg",
+     "taille": 427612,
+     "sha256": "ff24bf39bc166779d48668475f175baba453edbf7c9f6d626fa8dcf809472801"
+    },
+    {
+     "chemin": "HP3/music/dungeon_SM_2001_DarkHogwarts_01.ogg",
+     "taille": 1020985,
+     "sha256": "e2521a79c320aa88f8969939cbf8cee6f8703c6598f2277c02ed6201e9b03106"
+    },
+    {
+     "chemin": "HP3/music/EntryHall_DungeonHall_music.ogg",
+     "taille": 322957,
+     "sha256": "190a30043223c9250fe76acf0e81ddd1bf3d0bec8b79094529fd71778c606733"
+    },
+    {
+     "chemin": "HP3/music/expecto_Cue54_SM_PoA_PatronusBogart_Orch.ogg",
+     "taille": 772861,
+     "sha256": "92f5c5c53f78e6a44cb9881be25bb0e6c8550de80481be5ffa3e33b6ddea6207"
+    },
+    {
+     "chemin": "HP3/music/expecto_Cue71_SM_PoA_ExtWanderRain_01.ogg",
+     "taille": 697604,
+     "sha256": "0cbeb4209b744d55989652efcd1ac3920db60e1a38af93709e533120fb65bdd6"
+    },
+    {
+     "chemin": "HP3/music/expecto_patronum.ogg",
+     "taille": 1044863,
+     "sha256": "e0e400ac14fc13581cf5b94f94b6ba57ca5a3b6965960987b1278645725f889e"
+    },
+    {
+     "chemin": "HP3/music/expecto_SM_ENT_HousePointGood_01.ogg",
+     "taille": 72790,
+     "sha256": "046527b898550b1b5bf93fd4986583fd77e1da5bafa2cd5dafbba3057fa52a31"
+    },
+    {
+     "chemin": "HP3/music/expecto_sm_myr_MyrtleTheme.ogg",
+     "taille": 522861,
+     "sha256": "cbd4991c3f6656f5b0298fb5df30588be0f5da971e3d4c5b3906018f9250723b"
+    },
+    {
+     "chemin": "HP3/music/fa_ron_SM_2001_Quirrell2_01.ogg",
+     "taille": 1066898,
+     "sha256": "5d94ec38f9e3f3ab720e72400fdbc8692922ee2c9b4cb05e1a7c02a75dee9c04"
+    },
+    {
+     "chemin": "HP3/music/fireseeds_loop_mx.ogg",
+     "taille": 747351,
+     "sha256": "0502fc28b2ecc7757879fd30794954d2dbdb3877a7c710a496de298f637f64e3"
+    },
+    {
+     "chemin": "HP3/music/glac_Cue64.ogg",
+     "taille": 971179,
+     "sha256": "908f3c32b2763a9727e5170072fec1484487cee99b2e278009c8332a1754c296"
+    },
+    {
+     "chemin": "HP3/music/glac_Cue90_SM_CCH_CharmsTension_Orch.ogg",
+     "taille": 928113,
+     "sha256": "17b856cd2a1ac929449ff2ef8df328ac7029c251d47c9b7d58a75dde7a753a2f"
+    },
+    {
+     "chemin": "HP3/music/glac_SM_AN1_AngliaFlying_01.ogg",
+     "taille": 531958,
+     "sha256": "3eb887ff9e1e7bcb125009c0eaf4c6aeb4ad0aef17fb00dc14e4475eb955bae9"
+    },
+    {
+     "chemin": "HP3/music/glac_SM_CCH_CharmsTension_01.ogg",
+     "taille": 755275,
+     "sha256": "fd5a130a6b0c03889e18bff9666f2c297ea5af7c6211cb860071c7620000d998"
+    },
+    {
+     "chemin": "HP3/music/grand_patronus.ogg",
+     "taille": 1097049,
+     "sha256": "eaad4625cce8c4a2aec7ebb9c36ebcaee678e7edd95d6fcfc43f0686a404f17c"
+    },
+    {
+     "chemin": "HP3/music/grounds_hub.ogg",
+     "taille": 1241874,
+     "sha256": "1cd73bcad6837867f22d6aa629107a4138b3f7e59793f83cef90f56e6821a010"
+    },
+    {
+     "chemin": "HP3/music/Happy_Hogwarts.ogg",
+     "taille": 475737,
+     "sha256": "8963008b930fb169b0a1cfe315529724cf37e05f76b37b87b6ca931fe98109f3"
+    },
+    {
+     "chemin": "HP3/music/he_intro.ogg",
+     "taille": 715370,
+     "sha256": "a3d271478d9911f93fb05646fe51af3185bdb30d1e40ac1aa3e3866e006954af"
+    },
+    {
+     "chemin": "HP3/music/he_intro02.ogg",
+     "taille": 1135087,
+     "sha256": "004975c447fe698b581ed394e787307eb551bfa8315772d1d9c13d55a8618f26"
+    },
+    {
+     "chemin": "HP3/music/he_malfoy_intro.ogg",
+     "taille": 255375,
+     "sha256": "39c99922aeb4068feac0d79db5056d97bf48b35882e3c9df1863e35c3687e0a2"
+    },
+    {
+     "chemin": "HP3/music/he_SM_2001_MalfoyFightEnd_01.ogg",
+     "taille": 73301,
+     "sha256": "f0b8d42bc9c7ac2ab5de389899c758283223d3554e97495ada99691fad1d72e2"
+    },
+    {
+     "chemin": "HP3/music/he_SM_QUD_DracoOrch_01_edit.ogg",
+     "taille": 519357,
+     "sha256": "7a7027fb6eccb8e462776cf7b2ead26ec80df071b130015eacc9b1cde543ff76"
+    },
+    {
+     "chemin": "HP3/music/hogwarts_intro.ogg",
+     "taille": 1456515,
+     "sha256": "d51adec2cbcd56b0d1595f79e40e534d76d368889b05687b64c4dd3f0e6b7321"
+    },
+    {
+     "chemin": "HP3/music/hogwarts_neutral_mx.ogg",
+     "taille": 440664,
+     "sha256": "878d2548f88292d7a20f8c50982e7dbd78bf12a8e2adb0fb96123a922577da61"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_2001_HappyHogwartsOrch_01.ogg",
+     "taille": 923784,
+     "sha256": "bf5f6fea7e27053c5dfb72e8efa25b60ec9c702c8270c37d5d302257caf3fa82"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_GRC_FredGeorge_01.ogg",
+     "taille": 1991875,
+     "sha256": "0c4e12a83b3e738896491ad7af2541352f8990e0e5a118020fd1bd2b4e1911d4"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_SCL_DayFollowOrch_01.ogg",
+     "taille": 1242359,
+     "sha256": "ac9d3beb7fa0137155272d8927326691493e1232d14299d406317052e165b014"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_SCL_DayWanderOrch_01.ogg",
+     "taille": 730562,
+     "sha256": "9cc870780f1b34637d4aecae37edd0853dce36c8827588f2ecd4c864428dfd39"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_SCL_DayWanderOrch_01_edit.ogg",
+     "taille": 562842,
+     "sha256": "b27c6cedca952a1fb6567ef6928a606dd6ed22f5b132f8ebaea890fba66928d4"
+    },
+    {
+     "chemin": "HP3/music/hub_SM_SCL_StealthSearch_01_edit.ogg",
+     "taille": 1161487,
+     "sha256": "74c9d97be3c28fd5d62d7d7c587d5a098e2736cd3d366a2783fb208f70583ecb"
+    },
+    {
+     "chemin": "HP3/music/hud_music.ogg",
+     "taille": 2503966,
+     "sha256": "8bea8a71736a6edaeddee23541fc1b75a0cdb02ea84b9a46fc1e9752b4e6ba3d"
+    },
+    {
+     "chemin": "HP3/music/hud_music_ingame.ogg",
+     "taille": 1532662,
+     "sha256": "2884439c9932d61bfb3d38b0fe304b653608686ec8de23cd8a7bf99b900d9bc8"
+    },
+    {
+     "chemin": "HP3/music/imp_cue35a_edit.ogg",
+     "taille": 101904,
+     "sha256": "eccb6de2101a69053e90167ce93260e88be9351efd8c2038ed37d03e8baa9fbc"
+    },
+    {
+     "chemin": "HP3/music/imp_cue35a_edit_short.ogg",
+     "taille": 54401,
+     "sha256": "5b6ed6f65edb3cc07d455a141ffee1b1408097c89969c2aae6b466ddf6335323"
+    },
+    {
+     "chemin": "HP3/music/imp_SM_CDA_CauldronsOrch_01_edit.ogg",
+     "taille": 503566,
+     "sha256": "d92415a064fde1cb04909d0f51afe692e36d2a118d757b389ba0782672421067"
+    },
+    {
+     "chemin": "HP3/music/indoor_hub.ogg",
+     "taille": 887215,
+     "sha256": "2ca56900499a71ae4a8ed52cd7b4d9b12ee5056f9107222f0d48ffb576eafd5c"
+    },
+    {
+     "chemin": "HP3/music/JS_malfoy_1.ogg",
+     "taille": 882439,
+     "sha256": "a9a0951f34f324ecf128f96bfb00b65cc147733fdd0b2b6393ac9412217b2526"
+    },
+    {
+     "chemin": "HP3/music/JS_Malfoy_end_mx.ogg",
+     "taille": 46350,
+     "sha256": "0dc868ee3a6536fcb25f92a0a8738943ee382fd2851c2a76e8c12cbc7bda1341"
+    },
+    {
+     "chemin": "HP3/music/JS_malfoy_fight_v3_mx.ogg",
+     "taille": 887687,
+     "sha256": "ebb7b2036c9fae4530022e209e491c6e267cd9908ce7fa1976860a6e33c7c272"
+    },
+    {
+     "chemin": "HP3/music/library_intro.ogg",
+     "taille": 351419,
+     "sha256": "5e85c51c0879cb1c64fad90d02fdb5bc7172b93faa8cfaf9915114980ffe7f96"
+    },
+    {
+     "chemin": "HP3/music/lib_imp_surprise.ogg",
+     "taille": 124439,
+     "sha256": "ad5c3487bce7bcc2bf51a9b77cc40e92dec8f277aef6ce253c3a9ea1a82148ca"
+    },
+    {
+     "chemin": "HP3/music/lib_SM_DIA_Ambient02_01.ogg",
+     "taille": 1042113,
+     "sha256": "f9f03e61bc7abf67e35d48728c02a4f5917b9f1c12d8fbde354823290de8e6d0"
+    },
+    {
+     "chemin": "HP3/music/lib_SM_HRY_Spellbook_01.ogg",
+     "taille": 125520,
+     "sha256": "5dcb87e9871e6c4b0c5be675d75e9dcce27d3905365f1464ae7180e844b03f5e"
+    },
+    {
+     "chemin": "HP3/music/lib_SM_PoA_MaraudersMainLoop_01.ogg",
+     "taille": 1108547,
+     "sha256": "bd203e969baa15be94875766523f8e2c0ff9ac6874abda97921174cc34268058"
+    },
+    {
+     "chemin": "HP3/music/lib_SM_PRV_StorybookOrch_01.ogg",
+     "taille": 1189048,
+     "sha256": "f3df662da6f53094a201a9b48b58535e9e7659663657abe90441797b930cdd4e"
+    },
+    {
+     "chemin": "HP3/music/lib_SM_SPB_SpellBookCollect_01.ogg",
+     "taille": 141366,
+     "sha256": "24709f810711ce056e54d11d399ea23cc0e033eddcaea655a4ccab153fa775a7"
+    },
+    {
+     "chemin": "HP3/music/lumos_cabinet_discovery.ogg",
+     "taille": 359125,
+     "sha256": "14a281dada2b5c438495fc5a255277c462d5313886e1a929c97cbe08202c399a"
+    },
+    {
+     "chemin": "HP3/music/lupin_as_werewolf.ogg",
+     "taille": 1351949,
+     "sha256": "b3db48ecbcd1f91efbfce5e4256cd6b54bded22605c82a09ac31fa37e574586a"
+    },
+    {
+     "chemin": "HP3/music/magic_book_battle.ogg",
+     "taille": 297375,
+     "sha256": "53fdc0967f2d98db3f4fc570bdc10528a62fab15a19b47be2aa0f6d059c92a96"
+    },
+    {
+     "chemin": "HP3/music/malfoy_intro.ogg",
+     "taille": 129927,
+     "sha256": "55d4f8e7530063fefc0a8927f3bb2fb10e2148bfa5613ff15f8aa04d01932ad4"
+    },
+    {
+     "chemin": "HP3/music/mbom_battle01.ogg",
+     "taille": 647954,
+     "sha256": "eed780d816116f13d862e6f800d69c55a3bce49a0266da910946a60be31e048e"
+    },
+    {
+     "chemin": "HP3/music/mbom_battle02.ogg",
+     "taille": 189932,
+     "sha256": "328446dee13d4d314de14f37dad7406e853d718ae8fb9ec0f2eb7c37ea64d512"
+    },
+    {
+     "chemin": "HP3/music/mbom_intro_anticipation.ogg",
+     "taille": 429688,
+     "sha256": "5a69e630d31a88de0a6902fd23bae415a1098f651a2243fdaf41a4153eca3302"
+    },
+    {
+     "chemin": "HP3/music/Music_StoryBook_v2.ogg",
+     "taille": 1339579,
+     "sha256": "1d2dce0d174565e74c23332a0a592801c158d45b25536cd18fca30907565a493"
+    },
+    {
+     "chemin": "HP3/music/paddock_Cue22_SM_PoA_MaraudersWormtail_Orch_edit.ogg",
+     "taille": 506910,
+     "sha256": "ac085403049bbb835292363b15761569b9de593826b533ae472330edf1cc6764"
+    },
+    {
+     "chemin": "HP3/music/paddock_Cue34_SM_PoA_CarpeEnter_Orch.ogg",
+     "taille": 281998,
+     "sha256": "18db560c8ddb5d43726a73a23edfbf8f8a0201af328d474b3863069046cfabd1"
+    },
+    {
+     "chemin": "HP3/music/paddock_Cue38_SM_PoA_FlyingHedwigA_Orch_edit.ogg",
+     "taille": 152762,
+     "sha256": "077298fc86214ecd1d15054e5a573c3b1304ca1c632aaebb6406d4e412e71914"
+    },
+    {
+     "chemin": "HP3/music/peeves_SM_2001_PeevesChaseEnd_01.ogg",
+     "taille": 55869,
+     "sha256": "1efc6a3e150167ca4c3d0c622eedfa782ae853b97d275919a468be59a23f8acf"
+    },
+    {
+     "chemin": "HP3/music/peeves_SM_2001_PeevesChase_01.ogg",
+     "taille": 1037037,
+     "sha256": "86459078adacacf768f904b6a1a57bf07897d6b8ceaa426de207bbac0b3cfcbb"
+    },
+    {
+     "chemin": "HP3/music/peeves_SM_BUR_PlayfulFailedOrch_01.ogg",
+     "taille": 137306,
+     "sha256": "819b1427c44d692c077819ce206dd81ed6768af7b9085fcb855a5d07d2a277a3"
+    },
+    {
+     "chemin": "HP3/music/pix_Cue_06v3_S.ogg",
+     "taille": 943184,
+     "sha256": "203b3f4091828c25db7071afee849552478b9ecc340de8453943e124a1c711c0"
+    },
+    {
+     "chemin": "HP3/music/quid_cue2_dementor_ambA_edit.ogg",
+     "taille": 358087,
+     "sha256": "9161d005b945c4651e83b68a5ba9e635971babe7e14f046f7cc1b1515b84e279"
+    },
+    {
+     "chemin": "HP3/music/quid_Cue3_SM_PoA_DementorAmbS_01.ogg",
+     "taille": 164771,
+     "sha256": "a1255177ccfcee08fd9c04de247f9941a461f6d00deb588a973314fc48368fd4"
+    },
+    {
+     "chemin": "HP3/music/rescue_Cue86_SM_PoA_BuckbeakNightFlightS_Orch.ogg",
+     "taille": 1503189,
+     "sha256": "7dae770cb15a9c1437bc6d31517b843706016df0fce974a5fab7829948d00ca4"
+    },
+    {
+     "chemin": "HP3/music/rescue_Cue86_SM_PoA_BuckbeakNightFlightS_Orch_edit.ogg",
+     "taille": 924909,
+     "sha256": "43fbc0f2f3aee0c53fd6ddf8292b68d11243e23be46705b403571fc1a27d83f4"
+    },
+    {
+     "chemin": "HP3/music/rescue_sirius.ogg",
+     "taille": 958122,
+     "sha256": "92c5a1f30492c348542fc991d99e3a64fcda24f4878479c62f55686111ce6552"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue20_21_Moony_and_Amb.ogg",
+     "taille": 1579757,
+     "sha256": "c23aceadb70ff0d10222af84a405514771fb17a723228740e00a0eb013acdc01"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue31_SM_PoA_ShriekingShack_Orch.ogg",
+     "taille": 950833,
+     "sha256": "34b9243b1fa5f1d69887162c4463e9085dd062e8a2f0fe0bb9978dfe7b72838b"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_20.ogg",
+     "taille": 504258,
+     "sha256": "feee35f2b49551ef49adfcc58d39ab5ca01d815e5a3528fcd1c8176e067fc4c0"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_21.ogg",
+     "taille": 1107468,
+     "sha256": "6e804bde50e6ee8372653d9c5220d544a6e5049e26037d80cad5c039540e64da"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_23.ogg",
+     "taille": 1047309,
+     "sha256": "9c863db64212ca4031149bcc8d48e77c69fafbc26eddc93811600154f88ae1d2"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_23_short.ogg",
+     "taille": 529218,
+     "sha256": "dafc60f233bcaec61108b3013b52fe923047678741e9ff2c458a81369a0cff75"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_24.ogg",
+     "taille": 522362,
+     "sha256": "4b51b004781e28315f4f4c5efa78a7973e85008dd4b544eb8ae746a2ba12d19d"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_26.ogg",
+     "taille": 84173,
+     "sha256": "0505868c36f2edff730652d5d228212c88b72ade7edbab6dfbe3f4a422561238"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_35a_SM_PoA_CarpeKnightEnd_01.ogg",
+     "taille": 128108,
+     "sha256": "14fe0582c35ffdd8191861ce8057b73dc54860bce24b94c169eac56dd13e5182"
+    },
+    {
+     "chemin": "HP3/music/Shack_Cue_35_SM_PoA_CarpeKnightBoss_01.ogg",
+     "taille": 704725,
+     "sha256": "dd4fb8eefb570839566f34ab4394b812634ed0eda5da20919e263aeb31e033b0"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_36_SM_PoA_CarpeLiftShock_01.ogg",
+     "taille": 267543,
+     "sha256": "77e92c1a57da067bc891c5fb374acd5431ae00897bce1e73178c38c5070d369b"
+    },
+    {
+     "chemin": "HP3/music/shack_POAM22.ogg",
+     "taille": 523004,
+     "sha256": "cbcc0e60bd6f449f05b536dc6eb8174649324c1e5be0a1a4aa822c6f7b5434a1"
+    },
+    {
+     "chemin": "HP3/music/shack_SM_ARA_SpiderDrop_01_edit.ogg",
+     "taille": 591754,
+     "sha256": "d16095f926faef7756a467bc92d11a3f874783d6ea808494a500c3ec11aee68a"
+    },
+    {
+     "chemin": "HP3/music/SM_2001_FlyingKeys_01.ogg",
+     "taille": 894429,
+     "sha256": "4098f8ba8af889a466b62a4a37a7a9e60353dbd4e4e13c8d6b06de3d387d7800"
+    },
+    {
+     "chemin": "HP3/music/SM_2001_HogwartsNeutralOrch_01.ogg",
+     "taille": 900635,
+     "sha256": "6a0ee91b40a08c242f45a6b75cc11bbc123929a3c1605cfca3e3662beda72e1c"
+    },
+    {
+     "chemin": "HP3/music/SM_BUR_Washing_02_V4_NOLOOP.ogg",
+     "taille": 945696,
+     "sha256": "e4753fd5bed1f6e359e6ae55bd11b91fa1163b18cbeabd2497dccb6c09267730"
+    },
+    {
+     "chemin": "HP3/music/SM_CDA_DADAActionOrch_01.ogg",
+     "taille": 1018014,
+     "sha256": "6f40c112b72f0f538d65971f77523740cfafa4596b772fbf6c7bda850baf4916"
+    },
+    {
+     "chemin": "HP3/music/sm_dia_AmbientLoop_01.ogg",
+     "taille": 370690,
+     "sha256": "471a6c5d982afca0d54c4b3b7b8a15dcc3895d059f84ec8e90e56670cabe1f7c"
+    },
+    {
+     "chemin": "HP3/music/SM_DIA_diagonPlayfulLoop_01.ogg",
+     "taille": 863937,
+     "sha256": "9e322b896c9739102bdfb63a3ce4ae0a70e26943e16c96cd8afbf4bb24f20732"
+    },
+    {
+     "chemin": "HP3/music/SM_DIA_DiagonPlayfulOrch_01.ogg",
+     "taille": 512125,
+     "sha256": "10f77a522819f40b3c4bade5edf5194ccc7768593b5e4fdf1e48fe94dab7c7f6"
+    },
+    {
+     "chemin": "HP3/music/SM_DIA_DiagonReward_01.ogg",
+     "taille": 57849,
+     "sha256": "92bddb3ba57818c456a1a2472ef2a1630302016bf18d050f4b9fe6058a1c864f"
+    },
+    {
+     "chemin": "HP3/music/SM_PoA_LightActionHarry.ogg",
+     "taille": 1246841,
+     "sha256": "37da2f109aed74210fd1a473e76b72f295153d3336afe107136628c05fe3f5a4"
+    },
+    {
+     "chemin": "HP3/music/SM_PoA_LightActionHarry_exam.ogg",
+     "taille": 1247010,
+     "sha256": "e04ea71b85e87fb452a3b7eb2fa5728721a233ea11a1a90f5c9faabfee25d71e"
+    },
+    {
+     "chemin": "HP3/music/SM_QUD_BoostOrch_01.ogg",
+     "taille": 576058,
+     "sha256": "d5fc22d23130b8d3f452553a45bcdbc1667f56e52e5b9e1c77cccafa7c4331d4"
+    },
+    {
+     "chemin": "HP3/music/SM_QUD_SnitchOrch_01.ogg",
+     "taille": 457750,
+     "sha256": "f0a35bd92544e6c23acd31def9a39a73373953cb9e57059538beee8117904e92"
+    },
+    {
+     "chemin": "HP3/music/spooky_music.ogg",
+     "taille": 456262,
+     "sha256": "7c48862deb1937420a92735a8f71fc93be65cf276b68d39903b23400350b2c14"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense01.ogg",
+     "taille": 47046,
+     "sha256": "519bd5b149e0bb562a679427064059ca04531dc89adca173d616254ac92581a0"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense02.ogg",
+     "taille": 124385,
+     "sha256": "50b838e2f5e84b79421b99cd6f06eb7a39c4a48c8ae3c966c9633f212bd4d9b6"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense03.ogg",
+     "taille": 69352,
+     "sha256": "60929a9c6ed414eec417b39a8a1b8e7f39a5d32a78ebf2d2cc116b998b4c62bf"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense04.ogg",
+     "taille": 39361,
+     "sha256": "4c5925f5d6a6912b7b7ea33cc1628e9f372e95b902d4f9caa06a94a0fa08a484"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense05.ogg",
+     "taille": 74340,
+     "sha256": "3c9aa11e323cb851d6e8b49ac0e7cf65699d219e91b9ee7344321ed9f76e8522"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense06.ogg",
+     "taille": 57372,
+     "sha256": "192c628ec10d52ae226f33e2446a37a60b4f5f569577f2d779bbff17ebbe0aff"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense07.ogg",
+     "taille": 51875,
+     "sha256": "0a197c58c1b9e636ed3f996636e3940cd9377efc9996cc33100ee2451002a8d8"
+    },
+    {
+     "chemin": "HP3/music/stab_suspense08.ogg",
+     "taille": 52998,
+     "sha256": "b6346d7dca4d0b26319201b6bd3854b10afdab91e79a3799934565b9bdb499d3"
+    },
+    {
+     "chemin": "HP3/music/Story_Book.ogg",
+     "taille": 1197196,
+     "sha256": "46dd995606a768b2bc5a03095e7ff0c8d8944d78e27f4ffb61b3b4dde32143d4"
+    },
+    {
+     "chemin": "HP3/music/Story_Book_edit.ogg",
+     "taille": 977519,
+     "sha256": "51ae3d22253d527e734ff5f3f91c368bd74e8809c5453bb0d4bdaf12e7c7b579"
+    },
+    {
+     "chemin": "HP3/music/success_Cue34a_Orch.ogg",
+     "taille": 87308,
+     "sha256": "edd31b4da74cd8053e058c43e5724d39c6096d9724aa5ff6d8b365beb33189fe"
+    },
+    {
+     "chemin": "HP3/music/success_Cue6a_Orch.ogg",
+     "taille": 58624,
+     "sha256": "d9e2424855dd8650897cb6cf794e01b4b26dd79c9ae9c7e2c79649d0bc4366ea"
+    },
+    {
+     "chemin": "HP3/music/success_cue6b_orch.ogg",
+     "taille": 70482,
+     "sha256": "8aad2a565579b4d5c3fd5d52be968eaefa1a0ca52760622fd1733093aedaa2b5"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.bra_uax",
+     "taille": 111415881,
+     "sha256": "c2239372db241838fb87b6edf159895cd0806974f84ec0a270aafd8223b7093a"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.dan_uax",
+     "taille": 103301906,
+     "sha256": "0e90239dfbc7d44b6083b4edffbb35fec03fea9f1cb28fb6fb6c496ac9e04410"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.dut_uax",
+     "taille": 106974301,
+     "sha256": "896d8f4e9e1ed966d54f378b612e7522cceb21e0c38edb5502650bd49de3d59e"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.fre_uax",
+     "taille": 104085251,
+     "sha256": "ae3d0e6846155a8c4a870c7d6321a45437cbefa5eae2922262abfade252081fc"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.ger_uax",
+     "taille": 113922033,
+     "sha256": "44d4e9271613abb9305ef6025c475fb8a4b1452619a6ea0030117229dee6f78d"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.ita_uax",
+     "taille": 113821780,
+     "sha256": "b695a7e3738caf4a79fd99079a33a19b246fd7c56ea575d6de481a2a5db30da8"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.nor_uax",
+     "taille": 97469785,
+     "sha256": "03680ed10ebb01e802eafd7188bf01d82bfcb7d7ac6cc38ef092ed411ed4e73f"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.por_uax",
+     "taille": 107057723,
+     "sha256": "75e11d20746dea8bd71bb19c8cbe85573c67dd523cc70e79635c4796cdb9380e"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.spa_uax",
+     "taille": 100886792,
+     "sha256": "5495c08864c3beac96b9361f3f06950c26657f1f9d798da117dc017f56ee8f82"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.swe_uax",
+     "taille": 102331875,
+     "sha256": "258f9e36deca8b5b978685c31b6269bb413237263258b8d4cd24b9cdd15dd92d"
+    },
+    {
+     "chemin": "HP3/sounds/alldialog.uax",
+     "taille": 107969575,
+     "sha256": "885ae0bafee77532368ca60736a6ecb815a9d38e5ad7f9d83cd9fae41056584b"
+    },
+    {
+     "chemin": "HP3/sounds/execdemo.uax",
+     "taille": 5606511,
+     "sha256": "44154ccc9a734f71f88485d3f23d4153ef347aa49b66986d28937b9b24d03917"
+    },
+    {
+     "chemin": "HP3/sounds/soundeffects.uax",
+     "taille": 49282767,
+     "sha256": "7cb9574eaae61275b2074b65590f07c162fc9e6568e40417f315d57f990ba9fe"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_CutScenes_SM.usx",
+     "taille": 351127,
+     "sha256": "2d4e05f246ca9a48f11691860ecda993201e9e5cfb63057ea1a02d60750cc8db"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_ExteriorArch_SM.usx",
+     "taille": 1632380,
+     "sha256": "82b3fdc400200e1ac5e7842ddec6b8970378c96bc87bdf171314e464402ffea8"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Furniture_SM.usx",
+     "taille": 1179334,
+     "sha256": "ea47cddfa2371bffa8aa2442571d0ca100204388f688cad26cc14de999912582"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Gameplay_SM.usx",
+     "taille": 2102124,
+     "sha256": "33bd4e355b0621c96f89d2d43d4332bda71964a353b49c2bb41b92a12726b06d"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Glacius_Placeholder.usx",
+     "taille": 908176,
+     "sha256": "394f652c4bceeff11a45a45a774b54dd7275941ca7ff26c37f61b0ee6db78ccc"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_HogwartsExpress_SM.usx",
+     "taille": 606607,
+     "sha256": "77932bc2069d7a4515fe29f09647c284d1721ef3053210954fa49e64e4fd75c2"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_InterArch_SM.usx",
+     "taille": 4109474,
+     "sha256": "9476d2dda1dd5322fc3a5badd553ded11910534b5d66331e77b363158114d307"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_InteriorAccents_SM.usx",
+     "taille": 4542800,
+     "sha256": "68f16255ce0244292b402ecd37949538c02422f658b6def17d65c33aa282d270"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Movers_SM.usx",
+     "taille": 181731,
+     "sha256": "8f2ce81aeb7146bf90c27118bff59db2aaed97ed03d4c2a69f75a615169c7a31"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Natural_SM.usx",
+     "taille": 1446991,
+     "sha256": "b04274e85d92d17c9721c9735fb4d81184a831629e8b43b2c71c2bd6c309b240"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Particles_SM.usx",
+     "taille": 155687,
+     "sha256": "645b5eb8531b89961b1aec653d4c27a0fb122359d7f1b64466ceb221bac66ae4"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Placeholder_SM.usx",
+     "taille": 556190,
+     "sha256": "f4f5e70a547eeabd9a13cce9790bd95d113cca01f8e200a7581f20543e941a1e"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_SkyBoxes.usx",
+     "taille": 162061,
+     "sha256": "1214a650a22c0b27a370aec0aacb1bd3e122c0429ad5efb825489056aff3109e"
+    },
+    {
+     "chemin": "HP3/StaticMeshes/HP3_Tester.usx",
+     "taille": 369688,
+     "sha256": "07ce2037eb5244b5654121d3fd424f1f5e2b03ab2954280dd08474ed7ef3b383"
+    },
+    {
+     "chemin": "HP3/system/00000000.016",
+     "taille": 307324,
+     "sha256": "13518102af6755f6679595544df46842e52fe9e0792f8c86c32277d0838d9ca8"
+    },
+    {
+     "chemin": "HP3/system/00000000.256",
+     "taille": 308280,
+     "sha256": "c76dff6bc4d652fc58ef0ddbf3474432ee30ade309bf0bd6c8ed34b3eb0ac8f5"
+    },
+    {
+     "chemin": "HP3/system/ALAudio.int",
+     "taille": 261,
+     "sha256": "c9e6e4cbfeab3487594f239dfe913dad11bc224bd757526268a86c60ff1d1cd7"
+    },
+    {
+     "chemin": "HP3/system/AmbientCreatures.u",
+     "taille": 342062,
+     "sha256": "301d6bf08659ce5381dfa40d8d56b43c9e0e141c4940cb252883db3ccbb57f8f"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Bra",
+     "taille": 142188,
+     "sha256": "080ddc84a31e77fd2ab5319652e177c336816a69b665f74552738ac3325e81a4"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Dan",
+     "taille": 150490,
+     "sha256": "2fe629617880b5c2fb41ebcaa4a7651676fe5c32fcc6950473358743e4486b10"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Dut",
+     "taille": 143278,
+     "sha256": "e1f866b4448c3c88c0b89424e30a8cefb02e9aa1f390e9db4782dfc8a523f9ed"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Fre",
+     "taille": 151592,
+     "sha256": "3a3ce546abe46cb269842a9357c553cd6d21ee23394fa717a75447f907418462"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Ger",
+     "taille": 149096,
+     "sha256": "643714bb6b8f0f97df3e8a42f293c7046bd1dadc0f21bf44ca1a72bde82cc525"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.int",
+     "taille": 141898,
+     "sha256": "fd178a3cffd50e1d77c49d2daf15b0b0f55dda0250cb294d782855c0e69fc06e"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Ita",
+     "taille": 147744,
+     "sha256": "0f4dc9de003849f02e1c6706c9a36ca244fb12f3d160342f8d8e265c18dd97a6"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Nor",
+     "taille": 139220,
+     "sha256": "be72287cfb00bbb867923c98f68af61df3ddd0f0cb7ad4f6abc5618a5accbb8d"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Por",
+     "taille": 146732,
+     "sha256": "c7ddb3687c56c1b05fbbd5cf3609c6237bfb69aa58dd0f3871af7ebd3d203dfb"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Spa",
+     "taille": 142260,
+     "sha256": "bd7c084cc0a451b519e4561025fe9ddb8d23bdba612bacd472ea1655c4efdd77"
+    },
+    {
+     "chemin": "HP3/system/BumpDialog.Swe",
+     "taille": 144794,
+     "sha256": "bf5090c45d493edce320c21bfc401720a8413df2de6670b9674bee25653a5b50"
+    },
+    {
+     "chemin": "HP3/system/BumpSet.int",
+     "taille": 33324,
+     "sha256": "b3ea1be8d1bd667d1d83129f5d879b20f40756fb019d1342b99f0e605bf7f386"
+    },
+    {
+     "chemin": "HP3/system/Core.int",
+     "taille": 3375,
+     "sha256": "fc408e789490034ffbc50fa0b67b9adce6189be5c258742c65dcf075277cbd21"
+    },
+    {
+     "chemin": "HP3/system/Core.u",
+     "taille": 78510,
+     "sha256": "cb6a84a03279b9f6c597c296b43a89b5d865e406e4654866c55216b3b0982b39"
+    },
+    {
+     "chemin": "HP3/system/Credits.txt",
+     "taille": 14478,
+     "sha256": "5f4be5dcf2ec49a2c7c9590ad6e4bf4959c43d68404d32888e3640bdc345f25c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0010Intro.int",
+     "taille": 11601,
+     "sha256": "20a9a138d58efe855453fefc2607903adf19c00d67bccb19a850e9d666345f82"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0010IntroTEMP.int",
+     "taille": 7799,
+     "sha256": "b67c9f2fe77c2aef7d41125bf08f0fd582256de34d7b1a2b2920bcdb21dac937"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0012ADV1Passenger1.int",
+     "taille": 322,
+     "sha256": "de31be58e0367b2c803fb069db51c06c8480d5ed7fc91721b23f2cb57707e684"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0013ADV1Passenger2.int",
+     "taille": 1614,
+     "sha256": "443e2b941f1c5b68c9055043f8c0c0f6e64852c8c7d7cdad002e76f59f441c4c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0020ADV1AloTut.int",
+     "taille": 2673,
+     "sha256": "410bd545c26b2555abd68e2313da75fcb5970ee166c6103f8ff095fbbf2f78ba"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0020ADV1AloTutPART2.int",
+     "taille": 194,
+     "sha256": "c7910216d314701bca1f42a578314462a3e5bcd7698110a55001182cf573019b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0030ADV1ClimbTut.int",
+     "taille": 1994,
+     "sha256": "ed6e165b03570aee96a9fb1e7c8b097212efd1dcf68c04062d78e01632b8cc37"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0040ADV1JmpClimbTut.int",
+     "taille": 1059,
+     "sha256": "d910d3dc37ed73693d7f80105d586fd3613c19ab7fbc451806319686f9295603"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0050ADV1BeanTut.int",
+     "taille": 109,
+     "sha256": "65a517874101bff5f19462e7b8ecb41b433eb109be0de448ca2c781190ac2eff"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0060ADV1JumpTut.int",
+     "taille": 1539,
+     "sha256": "d4568754c31c6e97f10c786c1870123d3cfe64a81cb26391c207c315ebdad970"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0070ADV1RictaTut.int",
+     "taille": 1513,
+     "sha256": "7444414b66b9ae93960479b78d37b527ef1a517ae020119a211bced4093ee42c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0080ADV1ChestTut.int",
+     "taille": 144,
+     "sha256": "c3d9f68194c0d6c2bf3c07886105b39638bf4040b0372b253b57a4c16d997675"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0090ADV1SaveTut.int",
+     "taille": 647,
+     "sha256": "5e41cf436937fe60b160b955da55014ee1e7c2277bb050b6655d8bd82af79629"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0100ADV1PumpkinTut.int",
+     "taille": 112,
+     "sha256": "8d2dfd299ff06def50765d05333b2a8314dd9107a93cefa52acf5419f95fab2c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0110ADV1LockBoxTut.int",
+     "taille": 2382,
+     "sha256": "fa487103f444802f981dd21c418d89693b30e8692874f0fec5a8ec8b4dd10375"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0115ADV1Lumos.int",
+     "taille": 1005,
+     "sha256": "f4eb624af5597498c0b18cfc41ff18033b4daa23ed727675bcde2c93c327d6da"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0120ADV1PixieIntro.int",
+     "taille": 297,
+     "sha256": "86c8cf4ed63c2618cfc3896cbdb5a3015e8b39be0b80f324310088d8110990a3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0127ADV1PixieExit.int",
+     "taille": 335,
+     "sha256": "c4ac44b99af920bff952e92243606709238568d295a1ff155cd58e75fa37a5f9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0130ADV1FrogTut.int",
+     "taille": 109,
+     "sha256": "78e4cc42bd5477d663a8d8319ba48b9da989db00bd988f4bf5fa82fb5e03e904"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0140ADV1Swap.int",
+     "taille": 2688,
+     "sha256": "ee73abcac21ac465d12f9f820d7cc8808a052bd0228ef9ecd1b2642259871eda"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0150ADV1Draco.int",
+     "taille": 5648,
+     "sha256": "ad2be7b33f401a75be32f2f81370b86d2866b83740ce548ac0ab0ef6c222b109"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0157ADV1MBOMVictory.int",
+     "taille": 2602,
+     "sha256": "3ceb49e6796719dd888585444fbc9cd1e2d0ae82f324d2893898221c615feedb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0160ADV1DemIntro.int",
+     "taille": 11876,
+     "sha256": "51095e998b6a46bf22827618bbf7efad715973b7d59525dad538c6ae9f37ee73"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0180ADV1DemExit.int",
+     "taille": 10675,
+     "sha256": "c136a238118765ea21a5b4b65b09371e38e20ae6604b0b8a5363efcb2e9a7a69"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0200DADAIntro.int",
+     "taille": 8404,
+     "sha256": "f031149899bfd9943a7c1835718ad8d6a3b4a450910fb3ebe589260d412a2009"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0200DADAIntro_02.int",
+     "taille": 6461,
+     "sha256": "33f8d6245a8146bfda2b6d68976fe2e6f64cfffc32d8e3063876da123de4b5d1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0612Ch1IntroAlt.int",
+     "taille": 1157,
+     "sha256": "42a2755fd7fe524a8d0aa1bf75c0228011d0be9f4e6ed5977f2268cf4223417c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0612Ch1LeaveAlt.int",
+     "taille": 1658,
+     "sha256": "6783214c3d1efdbe17f2b62f46a850a03b2a1d5c22617d00f3ba84954451474a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0628Ch1Emote01.int",
+     "taille": 147,
+     "sha256": "cc9a1ceefce6b5f043b96003acdc4082831674b033e8c543c6ec220816b61b7b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0695Ch1FinalStar.int",
+     "taille": 1008,
+     "sha256": "df964580906d9983c060b1d779879a7f07fcd4b43a6079013685344e031f74a2"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0696Ch1FinalStar_Pickup.int",
+     "taille": 573,
+     "sha256": "f993c5342e075f87ecc02a510e5fe95a04b225204e9136dd5519f6b57ff6b97d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0696Ch1FinalStrFail.int",
+     "taille": 462,
+     "sha256": "79ae314c1e28705b28496bfb9651973750a2bb5123f291a5e44a66596d17a56e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0697Ch1FinalStarALL.int",
+     "taille": 461,
+     "sha256": "0b13e822bb87f4609f8430b4b61ad6653253816db95ff7c01cfdc284bfaa1e17"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0698BeanBonusRon.int",
+     "taille": 973,
+     "sha256": "fd759354c3f189e90f7a6a93434282162d19361a4d43a794e9bf2af8a5757b3e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0698BeanBonusRonEXIT.int",
+     "taille": 259,
+     "sha256": "05059d1a33efcfe6474763f6917e881fc19c8fbfb33830df20f911f56cebe23d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0698BeanBonusRon_Start.int",
+     "taille": 277,
+     "sha256": "ae9d8618bb8d109ddc1737fa722ad4816ae29abcf8efd575112ddf94e549adc9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1ChalChReplay.int",
+     "taille": 2156,
+     "sha256": "c28a1fc42e7775152249933f22a5ae6a3f7f0c755cc6a708d9f367e1f2b96e18"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_BuckyEx.int",
+     "taille": 113,
+     "sha256": "c411d2e3d4f07cbf8d79d19aa344cbe162411c3337fdaebb50cee5ef42e00468"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_CRDoor.int",
+     "taille": 131,
+     "sha256": "ac60e8e3195a8e3ab0a3b354ce861515640439c543fd597b1aa3d3819bf0a3fc"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_DracDoor.int",
+     "taille": 114,
+     "sha256": "735e2c310ce8992996e2720158afaa70687e7c36a11f8c7a530445a603d65e3a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_GlacDoor.int",
+     "taille": 110,
+     "sha256": "aafaaff2f0a651f51acdfc25cc7edb3a28dc44c59021a538781b2b17c86a2be5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_InsHubDoor.int",
+     "taille": 109,
+     "sha256": "056dd80b8f1a28bbfa889263ee77e21a4910aebf4019a9085779530917236155"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_InsHubDoor_010.int",
+     "taille": 123,
+     "sha256": "aaf143495124624fc8bc46728eaa7254910606656b695338ef60a9b697f0c88a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1Chal_QuidDem_070.int",
+     "taille": 123,
+     "sha256": "9a5f8d18ceb280b57b8ddcaf6801ebc5e13b491a0c432c279a20394aa16d973f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0710Ch1ChalChamber.int",
+     "taille": 3156,
+     "sha256": "4fa82ca4ec26cd0dd9cdd7a9daf3d9fe8029e8ac996a5914827b60250f1faed0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RFAFinalStarPickUP.int",
+     "taille": 638,
+     "sha256": "186ccfc7d0e7b78fee38bdd26bdb9daf04122f108f262b658325ff6cda6e5d0e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamIntroPt2.int",
+     "taille": 1104,
+     "sha256": "d427c4f9687cded54f72449077b33e8da484daaf936850737817dc8cab139d91"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamIntroPt2_start.int",
+     "taille": 290,
+     "sha256": "c4c8686f911677ec360a1d2e36bebfcbf560d04c0d1d0560f34ae1a864c80387"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamQC_01.int",
+     "taille": 274,
+     "sha256": "e9499fd812be18c0153d5f6804966204b920c68d283fcda98e8c9d787fa76b6c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamQC_02.int",
+     "taille": 419,
+     "sha256": "476aa9d35be9e9a73c7c08834252deaedf3b1700f0efb42e3fcf7887dff4a345"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamQC_03.int",
+     "taille": 393,
+     "sha256": "186cee807634e0c83f5607d97148ff591afd965e9d937c84f5be98bec7bfcb51"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExamQC_04.int",
+     "taille": 284,
+     "sha256": "e24fe1bc40e844fd45b93e6a35affaf22cfd92232ea0fb0fe4a75240bb5cee70"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10000RonExINTROPt2_Start.int",
+     "taille": 316,
+     "sha256": "031f7b3f12f68b073aa606d8e3d1f1ed3a984077bbff501ffad9323274379bef"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1005TaskedShop.int",
+     "taille": 6337,
+     "sha256": "62456544b2784178cc3c568395306b81e2ced8baf60f2d4df303f596ba156173"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10100RonExamExitWIN.int",
+     "taille": 1056,
+     "sha256": "526028ce0ced9193a45abbf76a359c26ced1f7cfb03cdb7a0490632781b36d30"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10101RonExamExitLOSE.int",
+     "taille": 485,
+     "sha256": "efd7a95051a0a4f400cd9d89f0eb44d3ba520cde08f3326b944b1c5b0c61d596"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamdragon.int",
+     "taille": 274,
+     "sha256": "2964bdb0cae02cbe5bb9f58a8cf21633477997bb7825020dcef00e8e5835397f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamdragon2.int",
+     "taille": 426,
+     "sha256": "443210e73ebba8b831479f4668408e0e6807bece61f8595167b56759a57a2c36"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamdragon3.int",
+     "taille": 426,
+     "sha256": "94c5fe8c05c8775cc39fc1d0361e2f58e3b4979aaba5bb6bc0a4e061b4215011"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamdragonFinal.int",
+     "taille": 500,
+     "sha256": "ed07e32f4af1c506d4bbccc726216c2e4779b1ae14b645c30e5a3ee26770d83d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamIntro.int",
+     "taille": 1137,
+     "sha256": "f01d446e9cce49160e5c034d4717c7e866aa988d35eb158e5de740a79345032a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10110HermExamIntro_Start.int",
+     "taille": 318,
+     "sha256": "afab76d42d988138e619885b93e4028359014c0bf0b6847302f1ce66e2a60ae9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1020MeetHerm.int",
+     "taille": 1439,
+     "sha256": "afb6f86d5db7ee3b4039eb7995292b8b8b538d6cdfe0cc3956c108a50df81abd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10300HermExamExitWIN.int",
+     "taille": 1192,
+     "sha256": "05c9ca456ffe71f67e3a413608f5850f02e191f05c15b54b3a77e1cb226ed564"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10301HermExmExitLOSE.int",
+     "taille": 1118,
+     "sha256": "a187a0445e6f2b84fe02c133ff324716dc12877d7856eece65d5abe59583caa8"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1030MeetMcGandDumbl.int",
+     "taille": 4789,
+     "sha256": "255d1839cd63651e76856ce3ef93dbfe5ad028b740fcf9a20ae186469aab5106"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10310HarryExamIntro.int",
+     "taille": 1503,
+     "sha256": "c22977fd9630c47d014d9da59fd661ba7955620650deb48b5864d9229b52f496"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10310HarryExamIntro_Start.int",
+     "taille": 318,
+     "sha256": "3acb233db1f2a52c19579e92dbb1bd8794a2a20faeda3473f45345d68164c1cd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1035HermioneExit.int",
+     "taille": 4499,
+     "sha256": "1f81b28842a3fb6da45e0a219a4850d1aeea8662834ea8b8fc5d85a1cf100cd0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1040IntroShop.int",
+     "taille": 2421,
+     "sha256": "74c3f01c9d14589dd3a0045f9138d29dc55522b35383fc5ae04ceaf3bf0a35ab"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10500HarryExmExitWIN.int",
+     "taille": 726,
+     "sha256": "7d6f575f2a6467180b1fc32d2c9362ec01ae13ff862e27968120ba492b744074"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10501HarryExmExtLOSE.int",
+     "taille": 611,
+     "sha256": "9ef9a2b0178d6ab22f0b46687b18213303ce47c1acf7f0ff833326d4309d1e20"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10510TaskedLastDay.int",
+     "taille": 4145,
+     "sha256": "ea49713dbcf3bc5bb52e51e19ea793484f2250f969af332ef746af5b673909a8"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10510TaskedLastDay_1stBump.int",
+     "taille": 1672,
+     "sha256": "985ce7b8a67d7cb12e909fff671122e04125dd51b4053d642ff23043df03fb8d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10510TaskedLastDay_Start.int",
+     "taille": 1272,
+     "sha256": "e9402670bd4bd5eb7852a85a040e0d827ec2c58c980f4a257bb92d3c6299422b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1051GetMaraudersMap.int",
+     "taille": 2688,
+     "sha256": "3b8ec7de1d5bdb798307ac0b5f7783a58d72ccf6c2b2884799c45455134bb1a9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1051ShopExit.int",
+     "taille": 204,
+     "sha256": "10a922b5abcfd70cf6315eaaa752c36b45a9cbbb1a9dea6e53af2f0f692c1975"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10529EndLastDayQuit.int",
+     "taille": 1101,
+     "sha256": "c394eab3bfc6b30a8ae81a4d3c7262ced09d62ddb9dc366f09e68b853286584f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10529EndLastDayRetrn.int",
+     "taille": 1673,
+     "sha256": "71ff872163d57ba4c5163440b4afd6b141519999129a5c7a0d3c47f793387790"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10530EndLastDayYes.int",
+     "taille": 4169,
+     "sha256": "9592e9298e4ff0ab3b7ce1ddc6f806e2d6749bcdaeaaec48f75e142813d71f44"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10530EndLastDayYes_EndGame.int",
+     "taille": 2724,
+     "sha256": "4e36ca843ecd75197fe61cddcdd81daba8b0db3858e031673fcdf954669decfa"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/10531EndLastDayNO.int",
+     "taille": 1762,
+     "sha256": "fa0c85e866561ffc0957eb2f5144c088eece98582246dde33376899ad7bfd181"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1060PeevesIntro1.int",
+     "taille": 4745,
+     "sha256": "439c48615ba76b52cf1010e8aa708cfbb21089e0b571a78f3f5a3d8d6ede2df3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1070PeevesEnc1.int",
+     "taille": 359,
+     "sha256": "1418a8442708ae0c9ad225351ec5c225d835c960008e3f96840821821ebe1e89"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1080PortShort.int",
+     "taille": 9581,
+     "sha256": "8377d05367424eb284f6e5c08772d7b7d7feb6c3d9954c7d6a877511406f2061"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/1stStarReverttoHermione.int",
+     "taille": 250,
+     "sha256": "9d01d5fff101d5e0bdeb1788c8c17007c4c2b3f4018985d804a7f2caf3961ec6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/2010TaskPortrait.int",
+     "taille": 518,
+     "sha256": "d588cc17ca3cb34ccefdbcc3d1e1d0bd5f071c928c25b39e9c8680eb604a76ce"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/2020PinkLady.int",
+     "taille": 343,
+     "sha256": "f140e29c5326c7c3a2824756f7296d53a91fbca214b1b7d460799c54425ba41b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/2040Secrets.int",
+     "taille": 538,
+     "sha256": "a683708d14951853073a85a38339279bc29bd7b308aaa0513b5a45a192f8d49a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/2ndStarReverttoHermione.int",
+     "taille": 250,
+     "sha256": "9d01d5fff101d5e0bdeb1788c8c17007c4c2b3f4018985d804a7f2caf3961ec6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/3010PortShort.int",
+     "taille": 1002,
+     "sha256": "1172b464b0fdbd6b8065cf881ea6de9b10d755388a632de05a9794e5c4a139f7"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4000GroundsIntro.int",
+     "taille": 1953,
+     "sha256": "6516ad619bbd04afe8b573697a49922d6876e4acb33a9a9daa49bc38beb45347"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4010TaskedCOMC.int",
+     "taille": 2309,
+     "sha256": "bfd1bcfa9f199aa9020ce4bc66721e0e9ba6b0a028116f47c3ab2e48b2fd536e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4010TaskedCOMC_CRASH.int",
+     "taille": 1202,
+     "sha256": "02e2a6cf32c63cb0678db7b8d0541c7de0c4d9a6a6ae88a06b3ad0090383eaae"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4010TaskedCOMC_Start.int",
+     "taille": 369,
+     "sha256": "d8a3e24b6f7e7fed9cf0ea736fcfdd14d9e76b6240d12b61012385ec6480bcfb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4025PixieGameTeaser.int",
+     "taille": 6357,
+     "sha256": "03f2ba219d66ebcadf25d2a96ebc53474ee1cb51f8cf6631a21c6eaf35cbec46"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4025PixieGameTeaser_old.int",
+     "taille": 6368,
+     "sha256": "f9b5a4b948edee2c97325b8f9cbf0a7e69a4eed8723eeff61d0ba18deb197b5b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4030PixieGameIntro.int",
+     "taille": 7171,
+     "sha256": "a968cb15dfdee1e8631119d92cfa0744ef9016f9528d03d768d0a66e4b36b4f4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit.int",
+     "taille": 1208,
+     "sha256": "b976e40cf84a65a673a36bd80ee84f31da1d17f2d4d6778bd539376305ae686b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit_01.int",
+     "taille": 565,
+     "sha256": "713c594ab7233e51d5b8f9d44338f617b8be9330414b86622db6dd4ba0c6188a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit_02.int",
+     "taille": 539,
+     "sha256": "ae59c133d54c1de871246b22d55295df1d3c469a6f51c573ff7e894defe04f51"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit_03.int",
+     "taille": 539,
+     "sha256": "543604c6aae649a0e8cfe2a3a658aee36a97a51120a2bf80a2c6cb95c759f342"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit_04.int",
+     "taille": 539,
+     "sha256": "b79b260ee6bac36738d268376ed182fd2f1073cf1af387edc1a276940f1d42b3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4050PixieGameExit_05.int",
+     "taille": 1534,
+     "sha256": "02dc2ed2913f585d5b87659f5d638dc47f6a6445288deaef7bef39cf5c8eaa0b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4072COMCIntro.int",
+     "taille": 8120,
+     "sha256": "bc9f97f56ed0e14747adee10ef28dbcded2965b1876247a07a9467affa86b19b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4076COMCExit.int",
+     "taille": 12151,
+     "sha256": "07db685b9089af4cde6d86a7d894774b344d9460bcf116bc9ec1018ea601b616"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/4078HippoMiniIntro.int",
+     "taille": 2675,
+     "sha256": "c65994674aca04d0304a0af39ff989c25f9f07fa659afcc16a871cd887e75cd0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/5010COMCIntro.int",
+     "taille": 274,
+     "sha256": "30f882d48e80a5b2e23a0064c26df06217644f0b551092c8b66abef0f0d58769"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/5030COMCExit.int",
+     "taille": 430,
+     "sha256": "27b518b006b9550f5b859ee94d7eae2481a78e85fdc392a0532e2f92530b8c6d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/5070TaskedDADA.int",
+     "taille": 1395,
+     "sha256": "3cb295db91fccbab6d2cf2e8b7e8162329b1c795f63b93aada218fb68df33193"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/5090DADAIntro.int",
+     "taille": 3951,
+     "sha256": "bd2f78cfd48e27c0236073f7a948c08d747d084464373a2a377cce0686d45aa5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6010Ch1Intro.int",
+     "taille": 2709,
+     "sha256": "bb45ae745c60cb4ecff21c7e8c8fee1b96ec8d556854db2683cb613862bccbb4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6010Ch1Intro_Start.int",
+     "taille": 511,
+     "sha256": "29394cd020c8f4110e811e0c6d5226170f19970b1775ea2df2b556c5bf33517c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6010Ch1Intro_Start_B.int",
+     "taille": 520,
+     "sha256": "3d01cea9fb04bd5445baed4b14258391be2fe661ab276af82ba20d57a9931d8a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6015Ch1ShutterQC.int",
+     "taille": 153,
+     "sha256": "d0af6e6bf1e8a3d6d44ae43e74958a4007f2edf0872c86e5ee5f33801353fb09"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6020Ch1IntroLever.int",
+     "taille": 284,
+     "sha256": "1399113b923b6ed3b50addb9a04b8cc3401671360b31ce0f75930ab36fe73feb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6021Ch1IntroLever02.int",
+     "taille": 242,
+     "sha256": "122e64160dac49c085860ab77402f7291fb4c172d5e2f9801a766b5ce69dbe8d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6021Ch1IntroLever02_2.int",
+     "taille": 168,
+     "sha256": "104de16f50f81bfe4ac9570335d5fd94eca789abb2a2aa9cb242023ece252f28"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6025Ch1IntroBlock.int",
+     "taille": 235,
+     "sha256": "c92302bd3749942543dd7516cc6e8785c8b4b2556027d71256a784eab5b95c9d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6026Ch1IntroJump.int",
+     "taille": 255,
+     "sha256": "6df100a906e3bbdac1f05fe25c70a7a95bb57e2a756b2f096b55a27c2e85083e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6028Ch1IntroRope.int",
+     "taille": 864,
+     "sha256": "887d7331ded11634eba36c6f3eefa024096e150e66dc9c1ed1c57567ab345e8b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6030Ch1IntroGnome.int",
+     "taille": 2140,
+     "sha256": "c7686cbfd40f89085f4a3ec97ce02d950b76026563ee4c1aa07d6acff02be1f5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6030Ch1IntroGnome_02visit.int",
+     "taille": 110,
+     "sha256": "e780079a7cce89bd603fed45020eb627c42e22794f61322768d46e55d4adee8a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6032Ch1PickupGnome.int",
+     "taille": 48,
+     "sha256": "4aa0692b1ad637085e903cf59ea41fb9393e4b37dc5ceaad9a2c7d363f4e0b2c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6033Ch1GnomeGetsUp.int",
+     "taille": 388,
+     "sha256": "34fb474ae6a03f1dccba2ddf39cea60b2a4e0231b296569ee1f8500a50a6e38c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6033Ch1GnomeGetsUp_02.int",
+     "taille": 218,
+     "sha256": "71256c0e6d58b3b30debfdca167e0f0452bd65f7a7a83f7f2a837f1d0008d749"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6034Ch1ThrowGnome.int",
+     "taille": 102,
+     "sha256": "32f9aeeef9a56ad3132519ca476fc8aafb1651ee3d6c7c24a3a3532a39c6d065"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6035Ch1HoleQC.int",
+     "taille": 380,
+     "sha256": "75969d5bed582af6b1d2932a47922e5ad4453ad000af73eca476154cba61077a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6035Ch1HoleQC_02.int",
+     "taille": 226,
+     "sha256": "353805db0409580539b4243d4de6ab2df9fdb6e4feaf84166246bfd24b59c7d8"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6040Ch1PixiesQC.int",
+     "taille": 401,
+     "sha256": "1f7537c1e821b046f0d413e0799cfc4575a1bce2382b707db4874decbadcc176"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6040Ch1PixiesQC_02.int",
+     "taille": 312,
+     "sha256": "a7ae3173f999523d027f1db1c9767c30c7e1dfa53b46f26ecb3d298a190ecf6c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6045Ch1BeatPixiesQC.int",
+     "taille": 273,
+     "sha256": "0935eb0007a11ea87820b7a55d4237305ef014bde844c9707b565a457f9d9d49"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6045Ch1BeatPixiesQC_02.int",
+     "taille": 183,
+     "sha256": "6cd85a7fcb2dccd8fbfd7bc3a1521436b3ac411593430ba54c58bdadd8877e00"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6050Ch1PlatformsQC.int",
+     "taille": 102,
+     "sha256": "5a097410268396e4f00150f96712b9c848367ffa2d617781fd69d362ffd61e45"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6060Ch1IntroCrab.int",
+     "taille": 2559,
+     "sha256": "c6b89f193aaf72c96d9737acfcbad8e8b824750281239e5a1b9ff005111dede3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6060Ch1IntroCrab_02visit.int",
+     "taille": 897,
+     "sha256": "ff1d2157a4a0e5c171fa2b0bdad5496f0df91159d57bdbee0295028019b92abc"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6065Ch1BeatCrabQC.int",
+     "taille": 194,
+     "sha256": "2c7cd579165b16c7f3393d3fb5de7e8313c27c41ef37a6398549b900bdc5b5b0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6065Ch1BeatCrabQC_02.int",
+     "taille": 214,
+     "sha256": "1f7cf2d08484712bb9717faf376bf0c65e214e29b68caf90a893509d97a1d772"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6065Ch1SecretCrabQC_02.int",
+     "taille": 337,
+     "sha256": "36f3b8c827f087ebb139c030ee4743a081bd2f34ad1c1f29f664e3b8e17a58cd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6070Ch1PortcullisQC.int",
+     "taille": 430,
+     "sha256": "472481a6f4460b76b4ea9fa0749a2741263fbbfa224c6692b77bd604ae3b21d5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6075Ch1CrabStatueQC.int",
+     "taille": 299,
+     "sha256": "acf4ac3066cae05354baeadc5ff0314febfa6ccd1f15752fb3bf345d0fa3236f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6075Ch1Pixie_02QC.int",
+     "taille": 216,
+     "sha256": "d13bf79c88cbe213d887f356ec1143598da299ecc2916b2796c100a5c1b6cd82"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/607end_CheckSeeDoor.int",
+     "taille": 316,
+     "sha256": "5d4f73df02637aea6d4dae7a1ea6bf45336eefc0d335ea7133392487073bbf0d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6081Ch1lumRopeQC.int",
+     "taille": 1149,
+     "sha256": "e3694a363330027025e1af62bc048058e0f484eaf1fc5528dd49bcbb5956c9bf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6085Ch1CrabPit.int",
+     "taille": 1282,
+     "sha256": "518e0f58ff0ad079fb0ec4d110abe2293a25d10a65bb2209fd47372b51b2e03b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6085Ch1CrabPit_00.int",
+     "taille": 128,
+     "sha256": "2c280a75fa6dc1446ef47036eb1775d405240c2bc10b76687f0db289bb5bde80"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6085Ch1CrabPit_01.int",
+     "taille": 59,
+     "sha256": "47cf7b7d7468d1503c256a0cf145eac98c381e05ac2a448e47ca0d57f22ebf0b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6092Ch1IntroBoggart.int",
+     "taille": 1172,
+     "sha256": "09c96a1db70066dd858686377a52ea69b60dceec6486775784b7fd4dc23ea526"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6120BeanBonusRon.int",
+     "taille": 1211,
+     "sha256": "d3313e1c43389320f46329ac0bb98ed7f05974efb495775c1a208d412a099298"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6120BeanBonusRon_Start.int",
+     "taille": 169,
+     "sha256": "c6a777bcbcf1b2d05bbdc449925877a14a2c0629c8acce4a301e25ccb67617a4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6130TaskedTrans.int",
+     "taille": 4113,
+     "sha256": "cdb86948f1400c4b972972ea4d1a6d3d4e051da408c55f9571d2eb7d23388133"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6150PeevesIntro2.int",
+     "taille": 4447,
+     "sha256": "0b3abc1482d7436a155f8be885920026b6210ead8b61f5e8b228d9626d9cb188"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6170PeevesExit2.int",
+     "taille": 4235,
+     "sha256": "8ffcada771d3e3cb96f966a45d3a0d82b2a6c7e51effc2cb1f7ae59a341e4e74"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6180TransIntro.int",
+     "taille": 6990,
+     "sha256": "6cfd72e7d9e0a4197ac69092fbd02a7a9e14800d64b30dc727d37b41f08bfa46"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6180TransIntro_02.int",
+     "taille": 5348,
+     "sha256": "7dd838c6ea95c5de283e95c52b1ba5f25e1c36a5ae791ee365340b1fa36b9866"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2DracIntro_Start.int",
+     "taille": 1007,
+     "sha256": "cdbf67be403f2a5dd0368bf9c5716d2126167cf78148baa8637c17a29b901efb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2LapIntro.int",
+     "taille": 1461,
+     "sha256": "d11bb204f735b162c7b4257277091b3b4587c12f7a390c6948869bed93c7605e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2LapIntro_Alt.int",
+     "taille": 916,
+     "sha256": "1d56fbbf23915af5a5273ee1550f85a6fda2ed3c3a6f6b0f5e44c40575e54426"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2LapIntro_Start.int",
+     "taille": 310,
+     "sha256": "e97708f54bd397b4f58c2fc27c17b9f61d2f7058b35e0be5a833df3d0c12f65a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2LapIntro_StartB.int",
+     "taille": 277,
+     "sha256": "c285c65a7c833f65e8a5a45a369eeaf98c2f657d69cbee9db03515ededa9f414"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6500SP2LeaveAlt.int",
+     "taille": 1624,
+     "sha256": "a551d7607d2200f805e0e2ea4ebbbf496a8a5a332890e91e26f71ee38f781757"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6502SP2ChewGrass.int",
+     "taille": 584,
+     "sha256": "550ac546c251629ff4dd196016d2888eeb8b52c6619748d5a5c74f7cbf944945"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6502SP2RabbitSwitch.int",
+     "taille": 496,
+     "sha256": "68c1e33867d2deb353bc1183025ead8222f8e6e28aa8d28d660cafad4b3f7528"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6502SP2TimeSwitch.int",
+     "taille": 423,
+     "sha256": "3f287cec7e6957fe780c977a0fb0a033b7be31b4a623a277502b5adc814d79f9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6504SP2DracDirections.int",
+     "taille": 1369,
+     "sha256": "6291af1f83d0a0b0053162aff5d4973163dffa728f5b8c0ec8d8f4cb167e1c9b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6504SP2DracIntro.int",
+     "taille": 812,
+     "sha256": "7805a985e490c6d52f122c6ab07a30f5dcb575e767f47f2c86d244a4adfdde47"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6504SP2DracIntro_02.int",
+     "taille": 571,
+     "sha256": "086c2ca30cef0e049e8ffe6e8050b531cc1f621fae10583a8b099f0d30b55e38"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6504SP2DracoWacko.int",
+     "taille": 546,
+     "sha256": "5f233ec39b90779eb8fe67d81f94d60832dd913a9decd0c46e19adb5bbce4b81"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6506SP2BundIntro.int",
+     "taille": 1142,
+     "sha256": "6b4dc03266f40120bec7474ac4f10461a67e1684d2562d306f82afed5801fcfb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6506SP2Roosts.int",
+     "taille": 255,
+     "sha256": "50c22d7c8817dc3d020607259208b23bfc118dc0495ff29a5d6ad040b441c889"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6510DracFinalStar.int",
+     "taille": 1305,
+     "sha256": "b0724215237ef0ae863e03dfc8873cb8745e09a3f26209ca699da6a1439c2b76"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6511DracFinal_LOSE.int",
+     "taille": 620,
+     "sha256": "5b2cf9cb44e2ed971521e1e812dad41da7337fded74e2d53d7e4eaaa99a414f5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6512DracFinal_WIN.int",
+     "taille": 555,
+     "sha256": "81f9bf7d4c374880429c3a91e0849c7ea89bcac8b6cf9998a87cb9ffe536f56c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6524ExitBeanBonus.int",
+     "taille": 334,
+     "sha256": "cf3880051b6ec1ec9b1d6cd0822f5b03b94ff67b35824d40aa4848df60eb367f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6524SP2Exit.int",
+     "taille": 396,
+     "sha256": "c735ce7da36bfdaf4ed5b7924d57382f073ea946f18841f9806de3d1ff9983a0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6610ChChamber2.int",
+     "taille": 3152,
+     "sha256": "6cb0185b6aa4bdd30f974b6047d6fcc7bc68528857098a6d65a74a949ca6df75"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620BeanBonusHer.int",
+     "taille": 1073,
+     "sha256": "6a684fd042010db77fd413739a7d595171876d7c9cbd1c45aff4ff4589a75eac"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620BeanBonusHerOver.int",
+     "taille": 101,
+     "sha256": "6e6bad2f89e59d77e3beb22b0dbdceda393ce6623786f4d036bd81d2f3f8b2da"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620Ch2Chal_DracDoor.int",
+     "taille": 132,
+     "sha256": "fbe93f23a1219664772b4d62a891e32a47dce71194bf8df7d0c539603ad2566f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620ChChmber2replay.int",
+     "taille": 1712,
+     "sha256": "2af876ea67e88f661116ef847231a092866f35e9a36fcffca03cf7e23ff09679"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7010QuidDem.int",
+     "taille": 13002,
+     "sha256": "65c3b149c7117674af0d5f10678c3e28a35cdee2a7d1c41699956a9789202109"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7010QuidDem_ALL.int",
+     "taille": 26170,
+     "sha256": "2e5dd61143a284058067fb1370aea706208d09c38d97150fb9bb918ac72ecc0b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7010QuidDem_SpinFallShot.int",
+     "taille": 2766,
+     "sha256": "4e2bdfbb08c84bff813da02b0fda7890044d6985c990d6b080730ec192c120ac"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7020PatronusIntro.int",
+     "taille": 3602,
+     "sha256": "beda8a88aaa048d0f4e920aca2480209793619334816df67adf4348c052b8902"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7020PatronusIntro_Start.int",
+     "taille": 1857,
+     "sha256": "c5b6ddfcf62ef7d5eb934e054553e635729e101e7e4eecfdbe0ae7c1ef596a28"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7033Adv2PractHitOne.int",
+     "taille": 81,
+     "sha256": "e8f911eb35e39b9e9aedebb3a47252cf2656f8eecdff3cb2738caa75c9d22654"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7034Adv2PractHitTwo.int",
+     "taille": 92,
+     "sha256": "34ff3ea7533ffd0a26c2b4b13c5f5f47af5935d272f8322071e6e100ca692bc5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7035ADV2PractExit.int",
+     "taille": 597,
+     "sha256": "3a7b8c1f0d5674d66a0537f3d2720130b3b84da0b14ee1d3c37f422496a5efdd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7036ADV22ndroundBog.int",
+     "taille": 980,
+     "sha256": "02dd3543b68f4f81ca6f77d1cc3665b991a22e5a0a7c1e159579d582e60228c4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7036ADV2Bog1Intro.int",
+     "taille": 1621,
+     "sha256": "2ade53bea8dfa8f0cece2c99edd834dbd78e7edcfb86efadc9127c5707bad2f4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7037ADV2Bog1WizardCd.int",
+     "taille": 604,
+     "sha256": "839282315c13480ff678554f588ca759a0cb7b29f902c154b757b3f8b5734116"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7038ADV2Bog1Trapdoor.int",
+     "taille": 247,
+     "sha256": "8e38263a2e514f86e0cd886785c8627b9752490c7aeceb2c4ac42293f4c543d0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7038ADV2Boggart1EncTEMP.int",
+     "taille": 191,
+     "sha256": "8c75b2c8acb52b7b3708b44024af7674305b12326a4a9c4d393c2432a51a222c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/70392ndbogbatt.int",
+     "taille": 1929,
+     "sha256": "62480c677f2f19e89277c85c5b8b96bc5454465503f3352d3d4f049fc2e0c2a6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7039ADV22ndrdBog.int",
+     "taille": 267,
+     "sha256": "98b48b4571ce43bd968147ba697795ebe6fbd5a3bd0045817de93683b30af5de"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7039ADV2Bog1Exit.int",
+     "taille": 190,
+     "sha256": "9077f37afea8888f289d8a7544de38e80ccdb141ddd7bd7a8ed4405da1f85553"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7039ADV2Boggart2EncTEMP.int",
+     "taille": 172,
+     "sha256": "decbf60cccb56acb0d67bb2f776c6a97699715d23b3577ab1b0c0b74181ae725"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7040ADV2Bog2Intro.int",
+     "taille": 736,
+     "sha256": "e2e8bb4105219622f49dee1eccd1e17152dc71dfaf16883a75d929e8f6131130"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7043ADV2Bog2Exit.int",
+     "taille": 228,
+     "sha256": "776d30e2bffabdff95befa77b9fa078bda2de129e7992eb3f7394c60f2003ff0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7090PatronusExit.int",
+     "taille": 915,
+     "sha256": "9f23ee12751e4e9c47b9f3626b45a6b09188b57739defbf103ed57e8462c60cf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7100ScabbersGone.int",
+     "taille": 5679,
+     "sha256": "b7754250fde5dca82b14f6441d823ac01d87470d6c354a36c1bfce474a5c5aac"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7110Library_Intro.int",
+     "taille": 4608,
+     "sha256": "56b44fa9259c85e770ef0889a9c0d98df4ccd3e78597f7f7c3216d09c7e20a6a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7120Library_Intro.int",
+     "taille": 316,
+     "sha256": "d456898dc204e4cd851980da44a2f495853090556962bcdc1aada4067da373a0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7130Library_Obelisk.int",
+     "taille": 1502,
+     "sha256": "3759f32c0e82f77384311ca40c4551e8125246a22143dae4233301714739b470"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7140Library_bookcas.int",
+     "taille": 652,
+     "sha256": "0e8bffcad24de41a8c2be86bdb518fb251b1b38e0700be53d716bf64b488b4d5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7150Library_Door.int",
+     "taille": 1460,
+     "sha256": "df057cfc8ab009326bfe85ebd20f92299e98d11c42c33fef9c192404481b6b18"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7160Library_Wall.int",
+     "taille": 411,
+     "sha256": "9bc5cf9b12bbfcdbf11617b26003a961bb4c3abfd9f652aeed0a1b8ecd8b19c9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7170Library_Exit.int",
+     "taille": 502,
+     "sha256": "1f98fc9d8d1f49ac0b4cf074b86846033e1db19d3c1312d7c9aaa4497808dfc3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7200TaskedCharms.int",
+     "taille": 8090,
+     "sha256": "f2d20901507cb57b2b19854c31caf164627f44c2c8e0e8952e78db9684c1571c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7220MBOMMGIntro.int",
+     "taille": 5395,
+     "sha256": "cdd560c0e847adf54420177f7fbafe9c1f5a2be1f6575c97be2234ded2b37e9a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7220MBOMMGIntro_StartTeaser.int",
+     "taille": 2242,
+     "sha256": "121d0bc764204256526a904940470ecbda49e6dd61db6da1003064e392020a08"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMfail_01Exit.int",
+     "taille": 332,
+     "sha256": "745dea76dd8fa4d1d0046e4d3ca41c89ad88bb61813dfe92827ea7764bf5c3e5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMMGExit.int",
+     "taille": 1295,
+     "sha256": "8ab45ea9cfe70e4be556245d1309a4b53f99c3088a1f943f4b62f754b4981413"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMwin_01Exit.int",
+     "taille": 413,
+     "sha256": "ae5be1caaffa163f6027bcff76d907da807124057ed1df44f1320ea2a7c9be8c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMWin_02Exit.int",
+     "taille": 344,
+     "sha256": "437c3ce413d319c555f9dd3a857e14fbf7ab4072994eaf37eb91de4847515e9b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMWin_03Exit.int",
+     "taille": 396,
+     "sha256": "cdce5779c2e0e3bbe9cf14d39911348155519f09f948e7d366b78cc964620fd9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMWin_04Exit.int",
+     "taille": 396,
+     "sha256": "572d1d88f602bfb96ad810edb02f8cfe8654a03680b7bb01e7b8d3146ba68c64"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7240MBOMWin_05Exit.int",
+     "taille": 2366,
+     "sha256": "5902d0400e4c2d21f50a3344d57292db957850a53e04ff7c0e34df620785530a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7250CharmsIntro.int",
+     "taille": 7004,
+     "sha256": "45cba3be84db8ff77e9d4ee8e2ee3a7e7c33270cb3a9be2280828093913e6612"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7250CharmsIntro_Tele.int",
+     "taille": 1754,
+     "sha256": "a00a6477963e938d0f3b2cf53bdb996a974991cc3cb43173ad302dcb43131f4a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7300GlaciusIntro.int",
+     "taille": 358,
+     "sha256": "21f312f614b692a9e32be93dd6d1cec87087d80df74f9aa054529f7131bbe4b8"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7300LeaveAlt.int",
+     "taille": 1553,
+     "sha256": "0cd949d980805ec4dfaef000895fe172a8032ba5597e791a2b84c9903edeb457"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7301SP3GlacIntroAlt.int",
+     "taille": 982,
+     "sha256": "9679d42e70f5369bc97c0bfd34ae43daf3dc536ab380e1b86287d88cce4d1b3e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7400GlaciusSal.int",
+     "taille": 2259,
+     "sha256": "25f01cfbcd5133f0d09ad3123eebdb226c02e385aec7d5bc6d9101ac7a9599fc"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7400GlaciusSal_Start.int",
+     "taille": 417,
+     "sha256": "61a8d0d01881fb8695d52421ab56e7d5cbf216d6962a51c04fa355b2ba246a73"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7401GlaciusSalExit.int",
+     "taille": 146,
+     "sha256": "ce5225804015642220ffe0f56f49702006380d4905b724120d42da5a5b6c6752"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7500SP3GlaciusFount.int",
+     "taille": 458,
+     "sha256": "9fe8b620f248ed8fa77eb708906842caceae46151441fc1c085c4caabd471ca3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7501SP3GlaciusFountSucc.int",
+     "taille": 257,
+     "sha256": "a892d0956342930b5cacdf151f16fbdbbeaf541d432424bfbdc3a0fa538067ad"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7520GlaStairs.int",
+     "taille": 330,
+     "sha256": "a45c5d8eba07948407eda9e3c00cd72eb6381f7454723a67a70054d46cd6e22c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7550SP3GlaciusDirec.int",
+     "taille": 1887,
+     "sha256": "2e4b62aab160939fe6ef58a5b58ca464407538e6b6849aee9b32b4c928f86c8f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7575GlaExit.int",
+     "taille": 887,
+     "sha256": "bae77582ce5ffc9da3f12c3b0d6da5a9fe2b57e94a8ce09095a59a15253a7087"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7576GlaExit_LOSE.int",
+     "taille": 849,
+     "sha256": "314f0a88fa2dc26a4bee62f366d9bdfdc720b74fb2d21fec1e3d6f219ce4c74e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7577GlaExit_WIN.int",
+     "taille": 722,
+     "sha256": "9af19470f7aa483212fdd8b78fe51b512bd19722a5972839c646a7ef3802c3c3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7600ChChamber3.int",
+     "taille": 3293,
+     "sha256": "07a4a76f7e59a695d6c7d5fd7d174b0913d5610d6fb6f751827e9593d8928bff"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/7601ChChmbr3REPLAY.int",
+     "taille": 1631,
+     "sha256": "037d7eb4727df814877a0017a437b4d08a0eea00d136447854f779a3245be9c4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8180BuckExecuted.int",
+     "taille": 15072,
+     "sha256": "2398e7df8225315593f4931154f5883619e7a064b4e4178c6a06740b8158cb55"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8180BuckExecuted_02Temp.int",
+     "taille": 5500,
+     "sha256": "52fe1183779dbfc1b11d213c6dccf2fc90624fb64a1416408bbe0a0de49f0296"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8600ADV5INTRO.int",
+     "taille": 1718,
+     "sha256": "6c01f35cfd7ed12ecf7e67d8c67cd2019f09fc54ed6b21bbca28d156646b1770"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8605ADV5stairs.int",
+     "taille": 79,
+     "sha256": "2ee24c9ab2a2d0917939b6174f63a063f5895832a66e78968405a6143fcaf8d9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8610ADV5IntroSkele.int",
+     "taille": 925,
+     "sha256": "185bd7d9410cd7afbeaee43d21220e30bf1ee757fb53e55a35131773b38cd79c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8611ADV5IntroSkele2.int",
+     "taille": 166,
+     "sha256": "b4321e55d4b2cb86dbf82865e3113ba4ad384f6eaa685fe75c43d88e112058c6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8615ADV5LockQC.int",
+     "taille": 191,
+     "sha256": "3c1dfbdd8808cafea38cf789ec9ec2cd8a126944b10f784f967b77702c9920ef"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8616ADV5ChocoFrog.int",
+     "taille": 63,
+     "sha256": "ba462f523c037d63dabe64efcdb83b9a25761ce02a24be163e1ff7cc3aee432b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8617ADV5SalamQC01.int",
+     "taille": 1098,
+     "sha256": "bf0b3de3eba9391426eac13dfd7f85c235dd7bf67c217dab95220d53a4d137d5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8617ADV5SalamQC01_1.int",
+     "taille": 129,
+     "sha256": "0a68001941c2a4b860042576b0b535bb3eb8a75cc25e94f3e3fc0cda61b25f0a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8618ADV5SalamQC02.int",
+     "taille": 347,
+     "sha256": "0a65272c301c4f8ceaa15f82737bd25eccc7569414b9447d1aad386fd976b499"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8619ADV5SalamQC03.int",
+     "taille": 244,
+     "sha256": "7f99991effc546080d5448a13e33e7c519a74c3de9cacbb9405b1ca0d81678b6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8620ADV5HerLeadPit.int",
+     "taille": 2614,
+     "sha256": "84cb9a0d6423f0dd82695a21f34eec783214fd0b3debfc3535972d15a948b954"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8630ADV5DracStatQC.int",
+     "taille": 103,
+     "sha256": "e0f86687c0d6b49efe53bec4301ece258b4c54770b6e850cc29cbe2fabeb35a0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8640ADV5DracPlatQC.int",
+     "taille": 1004,
+     "sha256": "9b6c4a103f13074b4713b630951fd72a44cc32cdb4ec243f1cd2fd96a23afe85"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8650ADV5DracFinish.int",
+     "taille": 2222,
+     "sha256": "841aa0a4673e1ae11116c9f57710786a3e5f00278ac461b1e1100c006d8ae13c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8650ADV5DracFinish_Door.int",
+     "taille": 492,
+     "sha256": "319b26f8e64b68644f22405bacb073382e5e13303fafff54e1d655228d52c0e0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8655ADV5GlaciusDone.int",
+     "taille": 1998,
+     "sha256": "0685ee812d21dc4830df07450f0ce19a6f1641f46e86cf10700af92600e9573d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8660ADV5IntrFinPuzz.int",
+     "taille": 1208,
+     "sha256": "665639b82f6c0aa04fc32a6352d3168cdb16eddd6c662c105102a484dd5c0c51"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8670ADV5FinalPuzQC.int",
+     "taille": 64,
+     "sha256": "823b98e71d21d45045b659f73f141bfb1bba6ec6ffdb58edddf9b5a4eb80df62"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8671ADV5FinalPuzQ02.int",
+     "taille": 169,
+     "sha256": "d9721072fbdcf668a85498e5ce31356e4560b3bb0f1a010604b7c5e1ad0eb36c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8672ADV5FinalPuzQ03.int",
+     "taille": 150,
+     "sha256": "1ea31cafe481afd720046966059b847fafcc85deb2c2d7fbec9b7492dcc04f24"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8700ADV5AtShack.int",
+     "taille": 12486,
+     "sha256": "aeae66e66985c74c6efb10a83208d4fece1c59be5c61a6603d74149362c1eb29"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8710DemEncAIntro.int",
+     "taille": 15181,
+     "sha256": "ecd6039e390504e52d44a893384f567bd812cf96b35f6a35a2c94d8d4c2b1e34"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8710DemEncAIntroPARTTWO.int",
+     "taille": 1239,
+     "sha256": "6b49787def284bf3f1742bcd2f55eaf8786d3adb60fc4fab2f9412dc95f0b383"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8730DemEncAExitPARTONE.int",
+     "taille": 2861,
+     "sha256": "a0d6dd02a4b707782e3c3638e99ac71e971cf95aaa74727f9a01ecfa16a7ca7d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8730DemEncAExit_Infirmary.int",
+     "taille": 7280,
+     "sha256": "1ae52dbbd9d4dd6159314f505581197f86c1ebe8117daafba84276a29d93175b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9010Adv6IntroBuckbk.int",
+     "taille": 1855,
+     "sha256": "8325b4c2a0548a8c3fb2d986e2d6948f59d981b3c9022b077a7f25be5378aff7"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9015Adv6MainGate.int",
+     "taille": 1874,
+     "sha256": "1a13ad6300228282746342e5e65c9aec110d2b2b86f31c5b25e2616a51b869f6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9020Adv6SeeSawRicta.int",
+     "taille": 243,
+     "sha256": "1b6e96f5dd273f1baaecf43cbfb0d6a187973bce91788b1c67aa2f7f0172c127"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9025Adv6SeeSawEnd.int",
+     "taille": 1349,
+     "sha256": "89be5b3446a2892270f92d61556adf10ddaa37c21ff659770f1b5de7862647da"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9030Adv6Drac01.int",
+     "taille": 637,
+     "sha256": "afd0bf733f2b34aab58f7304757d0b8b888e48cd47a9e0a41f8b3f28e6999196"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9035Adv6Drac02.int",
+     "taille": 1049,
+     "sha256": "d086f10ea92f649f65147029c315f10c349444b6f1d9835dda49361e682829bf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9040Adv6Imps01.int",
+     "taille": 328,
+     "sha256": "7e6879b3434267fdb641250429dac705e633dc7bce81ea5032d726fa97f236ea"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9045Adv6Jump01.int",
+     "taille": 264,
+     "sha256": "e6be29d200be70fa1d9a07d810a99402ac4b3aa3adb7abd263045e50d26f426f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9050Adv6JumpEND.int",
+     "taille": 911,
+     "sha256": "7ff5bc361afb71e59509dc216c1fa4b1824bedfb162ef8672110b018ded758f6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9055Adv6Pixies.int",
+     "taille": 186,
+     "sha256": "46db0ff83624207766ef1183d07c789c329a46f7ab20b02016053d159bb4a4e9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9060Adv6Rabit.int",
+     "taille": 752,
+     "sha256": "5f3cd768f551a8b927d46596169700fbdd648e78f134a1ae6dc410c1e00eac1a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9065Adv6RabitEND.int",
+     "taille": 1021,
+     "sha256": "0c2f3a3ee47ce6e2f34003ff3e2a8773f97c64b51b2d453017ede77747bee681"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9070Adv6JumpRoof.int",
+     "taille": 1481,
+     "sha256": "e67228e20bcbc0ab3f203f833292afbfa7160b95077c0eaab438086ac1fc2731"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9080Adv6Flyaway.int",
+     "taille": 1991,
+     "sha256": "0d122902be642f4e2eb3302428c6ce6640faedbc41fc40e884cb5b1a8001378d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9090ADV6Exit.int",
+     "taille": 473,
+     "sha256": "284556470a2230d8dc72047c8985c5a3cdc30fb05ff4bccbb399ea10e1d313eb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9100DemEncBIntro.int",
+     "taille": 7035,
+     "sha256": "7ccaae8fb0f218ce77a5d552e7e70544aeca543f0d2fb0de0b919a2f13a7e799"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9120DemEncBExit.int",
+     "taille": 8000,
+     "sha256": "dbf902b3a5641ae200c1755b16c6fde548653dc5471495e3264ec07dfe784456"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9200ADV7FlyTowrExit.int",
+     "taille": 7157,
+     "sha256": "f1c6dba127d5ffc04c36a21ff7c4b2db41434d52aa3cfdaedac3b71b421beb1e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9210TaskedLastDay.int",
+     "taille": 1014,
+     "sha256": "cca14462319d904231ace96eeeed15ac67c10b073bb226b39b2c77502718debe"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9210TaskFinalExams.int",
+     "taille": 3943,
+     "sha256": "f6542dada497c5db62f080034fc2d4d799629b6571af3261c460d38b230058b0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9225ADV4PeevesIntro.int",
+     "taille": 3343,
+     "sha256": "1863ee6e111892405c61c8dacb10a50713c46f4280b742712448976e4c999935"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9226ADV4PeevesEnc.int",
+     "taille": 1105,
+     "sha256": "4236d4fafd3f161ae70fd49136213dbbda9f0b934aeed6d1d418c274a13c89e6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9227ADV4PeevesExit.int",
+     "taille": 3084,
+     "sha256": "a07744830aeb66c15d97065c7206892210f94bf068b9d36e7ebd71c768a33ccb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9230BeanRoomFinal_Enter.int",
+     "taille": 686,
+     "sha256": "4ec1d1400b7427b2f3b287f1d6bd7ab6a7018c8f12349c688dbf7d93a68c83e1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/9240RonExamIntroPt1.int",
+     "taille": 2496,
+     "sha256": "58dc8415f8f1c1b0fa5ec32c7b6d624f99874a4c42a5faa7d6e50d8b4c8dcbf9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ADV1RictaCongrat.int",
+     "taille": 179,
+     "sha256": "b1652ad143f47d3f24cb783cf945fdf55daf78776f1286e6d2feb14b74cb98e6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ADV2Patronum.int",
+     "taille": 1437,
+     "sha256": "4acd9cc4e42ff58db2014b8bc2474d2efb4e6897720b1f24f2295f433de2957c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/AloLockGoAway.int",
+     "taille": 111,
+     "sha256": "d6fbe822b7f44f0913dd4a0723d1a40a40f8e8e43c7a072db22536e9b6c204fb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/BookVictory.int",
+     "taille": 1257,
+     "sha256": "6a8ca615efc8fc842277620f3693816601a8085f7d2dfc05e2c03a04253dd269"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ChangeLevelCOMC.int",
+     "taille": 1109,
+     "sha256": "1ec3e06fe7e74370dc76ff3291c085cfae53dafb906f7ba85a0b379e5428df65"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ChangeLevel_COMC_MINIGAME.int",
+     "taille": 869,
+     "sha256": "de485ddf529f036fe1e898ffefecc2950bc7d38f4191d201221c67e0614b15b9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCendcreaturepossess.int",
+     "taille": 159,
+     "sha256": "420c68d8d6b65e1e046f04a294cb8ad850074a33e482f83ad6c7d8793e54cf89"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCLose_AllTracks.int",
+     "taille": 1718,
+     "sha256": "ce60c54fa742f2a4adf04b3ba45a65af4cf1bbe5a2598b6145cb82804286ec28"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCTutorialLose.int",
+     "taille": 1609,
+     "sha256": "937f7092502a96e6aa92f30798ea9e8af9d61b7b628e3d29ec02704bc068a968"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCWin_2ndTimeonTrack.int",
+     "taille": 2397,
+     "sha256": "1e4550064daff32e3d76ab966bdb4f0e2a054fb3949c6e58d3e0913e5fbecba7"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCWin_WizCard2.int",
+     "taille": 2424,
+     "sha256": "2b3a327398c20b573bf4b76facc618fcdf73377533149df023f0df7bf2caf503"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCWin_WizCard3.int",
+     "taille": 2424,
+     "sha256": "b282207d2e6e6de69b0824f6371b2b7d8d743713b6ccd5cc2677611376ea1865"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCWin_WizCard4.int",
+     "taille": 2424,
+     "sha256": "69fedda6e659d2b22f3ca532fe3a0e7666255c47af0069571b3a92ab128cdfcb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/COMCWin_WizCard5.int",
+     "taille": 2422,
+     "sha256": "114468be75d9e4c1c6ba9dcc1378f03c7414deb808c2c5ab4553335365dd3ae6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/DracFinal_AlreadyWon.int",
+     "taille": 566,
+     "sha256": "7adcba9d62b88cdec725b1d856562a77a8a7f585d05d5d0d14b2507b6f64d4bd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/DracLoadBuckyExec.int",
+     "taille": 114,
+     "sha256": "19e0ad53e1df64e2a2579a6b46112eb77241fa9c1a757f91958696280297aada"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/DracLoadInsideHub.int",
+     "taille": 110,
+     "sha256": "4b4e6b24340eb535b87604c64219abbc8dbc383710470e85ab1e73139f2f70f2"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/DracLoadQuidditch.int",
+     "taille": 141,
+     "sha256": "092cab39ecd8d5454c2ec0c6d74164fa65cb855df97d9d453d60852361f11248"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ExpBoggartsGone.int",
+     "taille": 951,
+     "sha256": "3d0f60ad6a62875ed46a97472af51ad0f6e96d21d1598dbe43e766e0c15fb52f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ExpectoHarryFalling.int",
+     "taille": 355,
+     "sha256": "d0b02a62bfa518d44824591564ea30ae5f76e7f1c07d99aadfabbf0a53955cea"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/FinalLapreverttohermione.int",
+     "taille": 250,
+     "sha256": "9d01d5fff101d5e0bdeb1788c8c17007c4c2b3f4018985d804a7f2caf3961ec6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/FredLeadAfterLevelLoad.int",
+     "taille": 122,
+     "sha256": "506f2d56ee2df619a876407ef051b3c042b1c546428da83b037b33675f71e68a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaBarrier.int",
+     "taille": 243,
+     "sha256": "dce9421b680e0f2a93420eec5a58df6abf2c45f8ccf1b56fe808ab389a9efd2e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaciusBeanBonusHarry.int",
+     "taille": 1171,
+     "sha256": "82560e9837dc10b55655be88b1d54619f207420d33992866cb1ebd169e599527"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaciusDirecV2.int",
+     "taille": 392,
+     "sha256": "eb0594e27ef8bd551148e9a176e86bb5deb2bad4e1401d35c088f437e078888e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaciustoBuckBeakExc.int",
+     "taille": 114,
+     "sha256": "19e0ad53e1df64e2a2579a6b46112eb77241fa9c1a757f91958696280297aada"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaciustoInsideHub.int",
+     "taille": 110,
+     "sha256": "4b4e6b24340eb535b87604c64219abbc8dbc383710470e85ab1e73139f2f70f2"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaciustoQuidditch.int",
+     "taille": 141,
+     "sha256": "092cab39ecd8d5454c2ec0c6d74164fa65cb855df97d9d453d60852361f11248"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Glacius_AlreadyWon.int",
+     "taille": 763,
+     "sha256": "dc28e785f64dd16f44ec6097126f304bab481edf622a300dcca9b3a76cfe78aa"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaPlatform1.int",
+     "taille": 233,
+     "sha256": "db9b915d76c4ea144c48a727ab6d7f9041b5f694fce0fd95996220d04171d680"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaPlatform2.int",
+     "taille": 233,
+     "sha256": "c96869b3677fff9df3ff91f69ef4f9f6c00b004666c2a76d7681faf037752aef"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GlaPlatform3.int",
+     "taille": 282,
+     "sha256": "0b2506242364c2b8e85484623bcb5672f982f4e764df50a7d30cc3ec334d88e9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GroundsQC_1Beans.int",
+     "taille": 528,
+     "sha256": "58ba980d89377369ef6795fa6349ba0b0623c971b46f5b92c6f910f263231aa0"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GroundsQC_TDoor.int",
+     "taille": 624,
+     "sha256": "7590961067caf85dbeadbdcff96f325b375d2648727605f6371288d30720c23d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/GroundsQC_Wheel.int",
+     "taille": 389,
+     "sha256": "e9e17c6939cc4b3648a9c1f09f79f5cc1582d0d34b581e41bfaa901541b43495"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HammerReverttoHermione.int",
+     "taille": 347,
+     "sha256": "8cfc015ea8deeb505b26d704ff7400c11db6e24c6a25ccac1397af1d02dfea98"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HarryFinalExamFinalShield.int",
+     "taille": 579,
+     "sha256": "0b205565bf74a5ed81a844c97011e329bedf9117056dd88ad7eaea822971957e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HermFinal1stPort.int",
+     "taille": 274,
+     "sha256": "2c17920456b31be1a0abaf3f1e2b6196cac2a5354aec327b7c897ffadf190b31"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HermFinalExamStart.int",
+     "taille": 198,
+     "sha256": "523dc89bba7d48fa1eb68ace5ae7964ddc29cd74cac5719e108e7bf69d798c3c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HermFinalExam_revertfromrabbit.int",
+     "taille": 192,
+     "sha256": "40e87c24ec2f958d8f26f1440de5c7b941b3c9cceed8913de47d901041f89bf1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HermFinalGenTimer.int",
+     "taille": 234,
+     "sha256": "0d870624bed789086795a43dd3b2b417bca6e17320702e1edceceb73d1d69b41"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/hermfinalrevertCS.int",
+     "taille": 448,
+     "sha256": "6d5cc044a4cbc6ab7ef911aa06181ad0a5b8c39f0568262df0f2caf1f29acad1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HE_FlyingbookQC.int",
+     "taille": 1397,
+     "sha256": "16460234b382947299a105666c4721d5c29fba80fd4c24df0bc13a5dc5b5a7a4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HE_Secret1.int",
+     "taille": 405,
+     "sha256": "27a7ded5a76624461a3d634d9ffbf9329294d01fd84f6b483611a9087d07a54a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HippoMiniIntroAbbr.int",
+     "taille": 1702,
+     "sha256": "03751f2b41c35fa8f477552cf2351f05fb97e01fff8a72df44b6db26b7b38c68"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LapCongrats.int",
+     "taille": 102,
+     "sha256": "ebd15ca0f7df8735f221cd3ab5de430f1e273427582edbeb504dcaf251ca7aa6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LapiforDirections.int",
+     "taille": 509,
+     "sha256": "7bcf1813817173c2d7ec7c10d872874e050db19a5c5eb5679ce4e566f43d0565"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/levelloadcutscene.int",
+     "taille": 918,
+     "sha256": "798c7ed77070fed585bca7dd34e19d073f36ff3940a1ed06b163d9e5468028f5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelLoadGrounds.int",
+     "taille": 110,
+     "sha256": "c6d3467340b59f00a33c9e43d763ae83893fa940abc5c092b12adc805df70053"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelLoadGrounds010.int",
+     "taille": 141,
+     "sha256": "ed1c78e2392de67a9bd0f48e6b7efd2e9f4d34c9e36c5285a5d6deb66e2db6d1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_DungeonHub.int",
+     "taille": 130,
+     "sha256": "ddebe220e866a43b7aebfbeaa6e820774c2973d7cdae24f5342da9205f3b028f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_GroundsHub_GState040.int",
+     "taille": 400,
+     "sha256": "6c19c3f0804af0ca408bb7e33583523238ed2ec790a0c7bcab740f1ae88a11fb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_GroundsHub_GState060.int",
+     "taille": 349,
+     "sha256": "a88195ee7e7b6f1f4e7f445fd2675383f4b5556bf94e5d5fad503056037ac3a7"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_GroundsHub_GState070.int",
+     "taille": 350,
+     "sha256": "e52a4940c65d79c686d7cf2a574a467bd45dc0e160bc2ad7a6ec7364e576c3c5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_GroundsHub_GState090.int",
+     "taille": 350,
+     "sha256": "6cfd8220b7453734dd5018816f05621c0f14a76e2595cd5e0a373e33122f6df9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_GroundsHub_GState100.int",
+     "taille": 1292,
+     "sha256": "a216dc9e5a87fd9daa6a6fca52187d06beb8f20270497435e8a54d434947dd76"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState010.int",
+     "taille": 310,
+     "sha256": "9a99b1fbe510bf2fd750e248f1150d6387f0dd2f09bd6ed2656470f3142a956b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState040.int",
+     "taille": 147,
+     "sha256": "dcf73f05e340d219777d479ebb88c96a8e217fac6089a46d5eaaa46017b3c90a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState050.int",
+     "taille": 413,
+     "sha256": "af7ff3dbb05f8d4fb911d0c4671ada2a31ae8574d2b9719813a55c57b427d86e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState060.int",
+     "taille": 194,
+     "sha256": "099af908121fa57ba9ed0ea0401141e0ed915e8204d8c010e2ef726ce2c6ef8d"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState070.int",
+     "taille": 182,
+     "sha256": "41c082d0464f4abff8de3b5ce5653e46b02704bfefeefce805b17b87e0d11338"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState090.int",
+     "taille": 180,
+     "sha256": "3f0dd340d9232fa434170fe7cfbe5cadd438f340e30eb58f918ff71a476ecb3a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LevelStart_InsideHub_GState100.int",
+     "taille": 181,
+     "sha256": "9286b369ab2e0e7c49bfdaa3e13078f10284840798f77daa094e5333dd889b9f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/LumosQuickCut.int",
+     "taille": 897,
+     "sha256": "e13c678e7aede0af9a5f190636ff0719e134db9635eac2a69cf5e66fd5bde13b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message1stFloor.int",
+     "taille": 95,
+     "sha256": "6b5165df32a1b4a6bd6faa5f83539181cce55e15afdeb44b555c246ee47fc74f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message2ndFloor.int",
+     "taille": 96,
+     "sha256": "ca04dce0ca8daf663066f2f431db8e14746939220cb4af79131ec9a4c8803f63"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message3rdFloor.int",
+     "taille": 95,
+     "sha256": "4c57b14df2be52a503bd5bbd3104af4a69ea9f14cd1a3dd2df1b758830504492"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message4thFloor.int",
+     "taille": 96,
+     "sha256": "1c03da9c32d7dc457101eb04aaa937c627cc9323cdd0dc2f80aedb63cc966460"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message5thFloor.int",
+     "taille": 95,
+     "sha256": "9bd2c22bcd6d8e09011110d35ffbe1c3966ee90e79934fd9110f76b25dad72cb"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message6thFloor.int",
+     "taille": 95,
+     "sha256": "4667f5d577ad47fbf93da057552c4a1f9982d3b7f698b5848d6383af3fb04b39"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/Message7thFloor.int",
+     "taille": 97,
+     "sha256": "4a03b8579c2482870edc9b13b0ef658efaa2c8a0bc9ca7a108a6d37a4f9f17bf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/MessageDungeon.int",
+     "taille": 91,
+     "sha256": "a6a53d797ab19f1e9ab42a54604e15e6e6dff8810c2af3a027d9e9e2395944b3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/MoreDracDirections.int",
+     "taille": 303,
+     "sha256": "8c5c25ec46fc9b6af20222180cff504bb8bdd5f214cbe7647dfa7ad5b04f1bb6"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/MovingStairs01To03.int",
+     "taille": 1600,
+     "sha256": "fc9d9a9dc8989450e00b9ae4051d4d6e7b68f2d5179c8e1ad1c8292985fe7bb7"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/movingStairs03To01.int",
+     "taille": 1612,
+     "sha256": "cb51ec545b244ff7abb754f0eac224b9a8334ffca171563490c438e572f2ef2a"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/movingStairs03To05.int",
+     "taille": 1600,
+     "sha256": "0cd49e89883acc7a9958ad2e6f6699e7ff81dafde07930063b82db4e691acaaf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/movingStairs05To03.int",
+     "taille": 1630,
+     "sha256": "5bc88998c62863cba6daae12c641e2bfb54b8e88caa3577ebe6f7d8302aac552"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/movingStairs05To07.int",
+     "taille": 1600,
+     "sha256": "45c45207ed1a4ffd5cc0efd5dd7913b913b31ff2b5278f7d625bfcc87ae50dcf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/movingStairs07To05.int",
+     "taille": 1630,
+     "sha256": "24874403efefc2a1f447bf77d3fc9cc00384f836351766ff911832a600d03463"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/NevilleLeadAfterLevelLoad.int",
+     "taille": 117,
+     "sha256": "a1688ee4c130362451ba5bb57dfcf96573beb841a191845f91a19e5185f5a8ab"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToDungeon_01.int",
+     "taille": 1279,
+     "sha256": "8ac6cb1d6bd4bbf3e42fc60343b34f2e3fa3e2981136def6467f8b71500a3aa5"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToDungeon_01_Return.int",
+     "taille": 1287,
+     "sha256": "90b2b8032e02a6a4bc94bc04dc0341970955f1cbe3f84d474214e624c97d8bbd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor01.int",
+     "taille": 1208,
+     "sha256": "d6adefd0753c46597f7d727bca596741ca15eb95010ee5f17ae99445ff2f5481"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor01_Return.int",
+     "taille": 1211,
+     "sha256": "961395bbe2ea1546965f80ae50ecd2a339138407ee9f334887591cda5246e7d8"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor02.int",
+     "taille": 1208,
+     "sha256": "fe1ffc72d893f150d5b16a356d8b18c20cc8d9647317b5c210fffd9de4aa4032"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor02_Return.int",
+     "taille": 1174,
+     "sha256": "c9944ee8ba8e2a3a2a3b6b8c0b0e218b67881d5059063d7146bb43a0312e8e01"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor03.int",
+     "taille": 1208,
+     "sha256": "118eb9d7d7fd636530fd9258f73f6601bdb0b7616c1f79a89055f6b6a8b9094e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/PortToFloor03_Return.int",
+     "taille": 1211,
+     "sha256": "24ddc1cd06d441231fbb20224e0fb74007b13ef7c6f050e0f23a34fdf1f70608"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_BeansTorchGate.int",
+     "taille": 398,
+     "sha256": "bb6b57b384d71d2ed8ec40fd3a7a2183cb2f66948666ae72bb4ee2f480960e60"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_BridgeDragon.int",
+     "taille": 338,
+     "sha256": "eaa4c2c46312245ab9ba0de3945d96ced7637f33568e2cde0c1275a793cda296"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_BridgeTorch.int",
+     "taille": 410,
+     "sha256": "26f87f0ec1862223f6181968ff60496ea0187f997ca122eed47e5854f85fd06e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_DoorDig.int",
+     "taille": 342,
+     "sha256": "7aed99744f8c6fbb278565c770e71cb9346e756f27c165d3192fb504a24164cf"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_FinalCStar.int",
+     "taille": 249,
+     "sha256": "b135f626bf95d19384e5bc6f29f3f2d09d5cc25d5a6313eaab121f4140c3b888"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_FountainRabbit.int",
+     "taille": 247,
+     "sha256": "2b2298716529027fbf287e698258f0d69015398133663703146e94bc9a5a8d8c"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_FountainStar.int",
+     "taille": 342,
+     "sha256": "d83848390943093acb45989099a3b860a2b30d3c12ae938290d58ea14d8f6476"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_GateTorch2.int",
+     "taille": 247,
+     "sha256": "afbefa52210fe6653b34d529dd96aeec2909ad768bd5ee68072017fd9007ce4e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_Hammer1.int",
+     "taille": 416,
+     "sha256": "51321247e177ad47def655dbb4c4629e50219d6333068e4e1f3d055dd536991f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_LaptoDrac.int",
+     "taille": 342,
+     "sha256": "193327a372fff2b49f2bfa3f629aca527b4cd37a6d2a1f545b44e32b7e4f3ef2"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_PortStar.int",
+     "taille": 342,
+     "sha256": "f2fbb2a5d49a8037bec4973025d8d7758a3a854de42920cc057ede1c37df44ac"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_TorchSpong.int",
+     "taille": 338,
+     "sha256": "1ca9c886feaaa18858a52bda3bca8d6d601b96869fcd76c50093fb9c352ea541"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_TorchSpong2.int",
+     "taille": 249,
+     "sha256": "ca49317988c464459db6d35cb91f89a0cd7e8a9baf650ce4fe8e9716f980d4dc"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/QCDracon_WellOpen.int",
+     "taille": 277,
+     "sha256": "d4e975330afa7b75f6e2a007ba8b9eed87f83e2cd2fb1f7bc821baa632962c87"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/RonExamExitDONE.int",
+     "taille": 81,
+     "sha256": "a282d701be0ebf09e030c6356a079158c438c72395e1422c9da62b46c151a104"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/RonExamExitReplay.int",
+     "taille": 76,
+     "sha256": "f2084fe78017de74ebc4105e144911e1b1a0fb92b2b2feb40a9c596cd0414dcd"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ScabbersBoxFall.int",
+     "taille": 443,
+     "sha256": "b677c898dc95d2d8f79108bb75d3318c9e5cc9fc31babf361827bb41675f7c1e"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ScabbersRun1.int",
+     "taille": 245,
+     "sha256": "09b4a0b2b1883b3251001cd27028644b0436669bfc91d1c66f032d62968e10d3"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/TaskedShopDumbCleanUp.int",
+     "taille": 96,
+     "sha256": "ea2da242e76f4e8af30eae42ee8a172034017bd643433d05829ff724e5e2da5d"
+    },
+    {
+     "chemin": "HP3/system/D3DDrv.int",
+     "taille": 374,
+     "sha256": "f1472e84479d5fc86ad3efe2d7f9e822494da193d0706172626e482cabeecbb6"
+    },
+    {
+     "chemin": "HP3/system/Decorations.u",
+     "taille": 607980,
+     "sha256": "1bbdd3fcfab93a3558e18714c361a5272aced091c080a02e3a32b779608d82f5"
+    },
+    {
+     "chemin": "HP3/system/Default.ini",
+     "taille": 9976,
+     "sha256": "fd121312b80cd49df368c14d291c3e00a1fc3900ecb7ccb831a9c2f6305d1505"
+    },
+    {
+     "chemin": "HP3/system/defuser.ini",
+     "taille": 4403,
+     "sha256": "abe0a9f3b799b6e91dd7bf17a1020e32ee99e64626fe4c0be5aef7cece05bcfb"
+    },
+    {
+     "chemin": "HP3/system/dinput8.ini",
+     "taille": 6774,
+     "sha256": "d6cd55238c1a47d30ffd8ee660f23f76b0ff66ec7aaacf287fd5b90bd5d76ca9"
+    },
+    {
+     "chemin": "HP3/system/Editor.int",
+     "taille": 5331,
+     "sha256": "bb7931caf36ea2c6e65a52a6e3591b71adb401a03431a6ba72bc9b4b2c92cadd"
+    },
+    {
+     "chemin": "HP3/system/Editor.u",
+     "taille": 514570,
+     "sha256": "af15f16c12eff12f405d700335ce9d24ad6d434ba5ed2c1edfffab2d415e3170"
+    },
+    {
+     "chemin": "HP3/system/Engine.int",
+     "taille": 5519,
+     "sha256": "2f7a573ae1441bb95e4d9ef2d424bf17b66518c7ad9222319115f671c751b6c7"
+    },
+    {
+     "chemin": "HP3/system/Engine.u",
+     "taille": 2518546,
+     "sha256": "3b5c2b2002dbc8522e8a932e2733228f7f60711d55a9ccb1a033621b3a12f1ef"
+    },
+    {
+     "chemin": "HP3/system/Fire.u",
+     "taille": 6784,
+     "sha256": "0aebd148d017ba2ec56f787dfe730682fd00b46a86d6d446e833cf703ff99fbf"
+    },
+    {
+     "chemin": "HP3/system/Game.int",
+     "taille": 119,
+     "sha256": "e10090812b33ef0c1ec7cd3db6133e0fdb319ecb1acf2da571e26fe20177bd80"
+    },
+    {
+     "chemin": "HP3/system/GameData.int",
+     "taille": 693,
+     "sha256": "77ff359a876e62292d505e852e49aae3a2ee1efff3bc8ddfa49c29e6621162fc"
+    },
+    {
+     "chemin": "HP3/system/GamePlay.u",
+     "taille": 109148,
+     "sha256": "36a0510efbf0d2bc040546f68f555bc89be5bc854377675b634ed45f1e143e1b"
+    },
+    {
+     "chemin": "HP3/system/GCNConvert.int",
+     "taille": 215,
+     "sha256": "50703be314b259981e0c2bfac34cbe3033a14f52197eacf6292fb3bf9d12dddb"
+    },
+    {
+     "chemin": "HP3/system/GUI.u",
+     "taille": 146510,
+     "sha256": "11bb138c85a01872444b2ba9ddfb33872c331fa62e724a3204165ad91d5c133e"
+    },
+    {
+     "chemin": "HP3/system/HGame.u",
+     "taille": 11253595,
+     "sha256": "d0981cc5fc704391e3f152f1e94295b2e0440b2660b2b5027dba7eb2cd889ef1"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Bra",
+     "taille": 252918,
+     "sha256": "cfef7562f2b6d9bfb1ae577e80a006f8da950ad4b902c5d3533f3fa3f1ec0251"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Dan",
+     "taille": 252536,
+     "sha256": "0fcc81b6fbcfd28f2d75b40c342b256e7d8bfffa2226d3ed93a93772b2f2e352"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Dut",
+     "taille": 251702,
+     "sha256": "aaade1dde2ad89e3c0801656a1922299e18b53c029e0e08ea341f21a526260ff"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Fre",
+     "taille": 265158,
+     "sha256": "0b3d4872db3184a788f107f895c8d7c29fa6c630410d2665c3c0deddb4d79edf"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Ger",
+     "taille": 259728,
+     "sha256": "fd3d6da206aac2a75a58eae4bc4e9476d0ddc24a634afc1f077204b438782ad2"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.int",
+     "taille": 249320,
+     "sha256": "b5526d1be7236f8b311ebb37341151ed69347193374989e42ea0c899f56f44f4"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Ita",
+     "taille": 258720,
+     "sha256": "b472873c96444fe75b314aa9513cbeaf925b651aff3c95a934920f1c7cfdfcb8"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Nor",
+     "taille": 248076,
+     "sha256": "8530504eaafdff153e238185466e738f492bae165288590f08001ab10d666364"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Por",
+     "taille": 259346,
+     "sha256": "808b2d481958e915bbffea2a5571dcc473402885f25a61687305b326bd8357a1"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Spa",
+     "taille": 237078,
+     "sha256": "6579f1bd4e8b6712086e3b3821ce3f7753ba503d1a874c9ff640cbbbed10fa36"
+    },
+    {
+     "chemin": "HP3/system/HpDialog.Swe",
+     "taille": 251062,
+     "sha256": "f258313904c6b4672f88479c19354702b35b42359cb54ae7d6349f31bbc83cbf"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Bra",
+     "taille": 101436,
+     "sha256": "5fe9ba91334c98972c74e9817ba6944671a7f154330675f6ed4582f96456b6c5"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Dan",
+     "taille": 99788,
+     "sha256": "5dcb62be9c5b7dde58d628f4b9c77c5bb928a06c07ba80675323b654eeeda636"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Dut",
+     "taille": 100864,
+     "sha256": "d9e7450ee8c703d15e866aea35024c055a59d8248fc4cadc6d42ba010d143fd1"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Fre",
+     "taille": 114648,
+     "sha256": "3632ee2879999bd77d8338fe0100a7f113617b0d3e9591379f7a28949aee3f44"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Ger",
+     "taille": 101770,
+     "sha256": "bbcf8d57d63d22b122da3a78a63b7f4b64566546f49e3f3ae6ab0ede875e321d"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.int",
+     "taille": 95566,
+     "sha256": "06b180324249ac17429dc2605d0c4a78f5361ed928175bf3dd016eef837c011f"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Ita",
+     "taille": 103564,
+     "sha256": "9f0d700a0f94fca8fc376aaa47dc50554560bebc3b5e590e6e8fa2e9042446bd"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Nor",
+     "taille": 96772,
+     "sha256": "d6837495ac9e03bc1118401b44eca00653149c4c2c76d9ca671eb915ab311020"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Por",
+     "taille": 103172,
+     "sha256": "36117db51160a39086cb6bccd60a62c848bdc0da708ce445289c419a09a0363a"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Spa",
+     "taille": 101702,
+     "sha256": "0510771a5dcea31b4783c546ddb80a3c228e74314c8c16ed0f26ce5a335bf807"
+    },
+    {
+     "chemin": "HP3/system/HpMenu.Swe",
+     "taille": 98026,
+     "sha256": "d03a0f776d4ba3ad4674cbd8738bd7c55e94ca0545205bbc8827acb6f2ac665c"
+    },
+    {
+     "chemin": "HP3/system/hppoa.int",
+     "taille": 119,
+     "sha256": "e10090812b33ef0c1ec7cd3db6133e0fdb319ecb1acf2da571e26fe20177bd80"
+    },
+    {
+     "chemin": "HP3/system/IpDrv.int",
+     "taille": 1792,
+     "sha256": "fb3387b5a1eba8f0af61f23b3aee40549b5169e4a933f766c87e1bdc64d601b0"
+    },
+    {
+     "chemin": "HP3/system/kwGame.u",
+     "taille": 1589327,
+     "sha256": "91215feb6a262958e61204d001cee894946db410547aeb812e31abbe7595987f"
+    },
+    {
+     "chemin": "HP3/system/Packages.md5",
+     "taille": 2612,
+     "sha256": "63027ec14adfccf41e2fdab65d4943b86a6c86c1d1d84063275419340f45e7b8"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.bra",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.cze",
+     "taille": 185,
+     "sha256": "0e5852480622b8b8631b3ac5219a89ebf3d17ebff9d39f1b4f8cce2cce53d90b"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.dan",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.dut",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.fre",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.ger",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.int",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.ita",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.jap",
+     "taille": 180,
+     "sha256": "43e9d2b9780b0888d7b0a047d341fa12efa5b246cd2f7f859a107bb866c180a7"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.kor",
+     "taille": 155,
+     "sha256": "8ceb7759c047663780549b9c0a7a8f18cb01ac7a368fc0a09b237b2ee0906fad"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.nor",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.pol",
+     "taille": 183,
+     "sha256": "53289cd2a3f1381ed565ccbd30e9d69f54199c0949618b0218f8a80727529aad"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.por",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.sim",
+     "taille": 146,
+     "sha256": "a61d7a1ff4082469144815b8106ef061d957beff783dee42ff952cc0363663db"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.spa",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.swe",
+     "taille": 151,
+     "sha256": "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.tha",
+     "taille": 185,
+     "sha256": "0e5852480622b8b8631b3ac5219a89ebf3d17ebff9d39f1b4f8cce2cce53d90b"
+    },
+    {
+     "chemin": "HP3/system/SAPFont.tra",
+     "taille": 165,
+     "sha256": "73a8c5b8b10645ead63a3b095b97ef8d0416dbeadf06b326526a1d2324ad2c77"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Bra",
+     "taille": 18116,
+     "sha256": "8108159bc115c45b41da6d4cde68774a216181250833ebfe7ea27a6abdb47958"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Dan",
+     "taille": 17838,
+     "sha256": "a468e14c650a03873d0823c25fc5114d5ad7df23ce27f806c25167ca36a989f1"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Dut",
+     "taille": 17518,
+     "sha256": "05ec6118672975ee64896ae90264d5b03188782975aca127438d56163828994a"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Fre",
+     "taille": 19286,
+     "sha256": "989d9087434457121d9aee3826d660f03d6dd75bfdbb8e5cbf2cf795b389942b"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Ger",
+     "taille": 17526,
+     "sha256": "c6417de2998f1a8a05a28af451721f7a08d419d0acf8bd03eee3d72d379ac437"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.int",
+     "taille": 16874,
+     "sha256": "9444fd6ae2c17507c4b624d4bc86e377d76fdf962fa1acc4a886c72272c4ed63"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Ita",
+     "taille": 18558,
+     "sha256": "f47d686fff7f60c5d87b6eb8c525a43ea76a8a1c00f34bcdb3d033b86af8b05c"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Nor",
+     "taille": 17070,
+     "sha256": "3e3fb9462042c66ad8238acdef3adfcbdfc2f9bfda14a9256217ecba35e430db"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Por",
+     "taille": 18800,
+     "sha256": "ff820f14dd945eff2b27fb82288528e96e4abdf73e2dc219fb3523e47de6514d"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Spa",
+     "taille": 18192,
+     "sha256": "e28f365f1faadec80ad78fb0e5c388e4e8d4de789d4f3e222e3f9b49613609a2"
+    },
+    {
+     "chemin": "HP3/system/SaveTips.Swe",
+     "taille": 16988,
+     "sha256": "0f1a53a2275b6237bacac4a928c07a8ffb3439f42146fd0c30b87d73fb81749c"
+    },
+    {
+     "chemin": "HP3/system/ScriptKeys.Int",
+     "taille": 81686,
+     "sha256": "a4382afcf5e4a4f838f6156faa384b6f06934012a8e0273863ee229c4e9aacec"
+    },
+    {
+     "chemin": "HP3/system/ScriptTimes.int",
+     "taille": 72165,
+     "sha256": "63ba87b05370e0d974d64d3a78c22e67d484e9cb3a79a86974c47db791734d68"
+    },
+    {
+     "chemin": "HP3/system/Spells.ini",
+     "taille": 1566,
+     "sha256": "9fef1052c586447083d159909964527f4bc518a375b74bbf56a2fb9d90591203"
+    },
+    {
+     "chemin": "HP3/system/Startup.int",
+     "taille": 1847,
+     "sha256": "009b1d17bf11926e0823beb2a9be6c3f9cf448cba67b19c43ef72fa447b8e080"
+    },
+    {
+     "chemin": "HP3/system/UDebugMenu.u",
+     "taille": 246112,
+     "sha256": "f66d4b07234fe597a014808bbccf3b4a6efec9edeb0d7a3e01750591b3054205"
+    },
+    {
+     "chemin": "HP3/system/UWeb.int",
+     "taille": 131,
+     "sha256": "7bac44475f6e958be83d66872e415038ee329a4d2299cc882ca6ee568d366b1d"
+    },
+    {
+     "chemin": "HP3/system/UWindow.u",
+     "taille": 377056,
+     "sha256": "02b27f429b2f4271d098bb3adf3c06d32933b468ea7c2a6fa0325f2f58ab531f"
+    },
+    {
+     "chemin": "HP3/system/Vendor.Int",
+     "taille": 7902,
+     "sha256": "5edd2940b219d1e717bd6b36efde36136329a51cb6d1bb48078a4005cf249fdf"
+    },
+    {
+     "chemin": "HP3/system/Version.txt",
+     "taille": 15,
+     "sha256": "99029dfaa6d7c4a07edb05058d3a025978993bb01c7b682f480d3d6fe700cb86"
+    },
+    {
+     "chemin": "HP3/system/VideoCard.ini",
+     "taille": 2501,
+     "sha256": "4471dccd5646b49debcb65141ac2bc10ea901e7839b7c49db8927ad95ec6ad05"
+    },
+    {
+     "chemin": "HP3/system/Window.int",
+     "taille": 2280,
+     "sha256": "26518ffe6327edbcf1078db28dde32173b4b1325880af900a1a621413747a827"
+    },
+    {
+     "chemin": "HP3/system/WinDrv.int",
+     "taille": 681,
+     "sha256": "2817d1521d5bb9fa833f7e1a8d8c91263dd61373d3011b6ba8778c4696161aa3"
+    },
+    {
+     "chemin": "HP3/textures/CubeMaps.utx",
+     "taille": 9766503,
+     "sha256": "01ca3fedecffffab97e3b6ba433e9557b0a77517a9ea54abf2d4ac04a3fea746"
+    },
+    {
+     "chemin": "HP3/textures/EmitterTextures.utx",
+     "taille": 2709767,
+     "sha256": "6d359aa3caa8fc59d4e78420dbcec8a4f3107d445dc858e90baced7adc1dbf6d"
+    },
+    {
+     "chemin": "HP3/textures/EmitterTextures2.utx",
+     "taille": 721770,
+     "sha256": "d12e47f28df9a1e68f3798c97a90f9dea298b96193b2a067833875ba5599cdfc"
+    },
+    {
+     "chemin": "HP3/textures/EM_CubeMaps_T.utx",
+     "taille": 45845,
+     "sha256": "24b08dbf486aeea4ac0b68d0a6b049a8e30f7ee079ceb4606232d51e2f10e872"
+    },
+    {
+     "chemin": "HP3/textures/EpicParticles.utx",
+     "taille": 5927575,
+     "sha256": "9e73846ef101803b3d107f3f87c1b86143ac001c278823b37ee3f3af2d82a998"
+    },
+    {
+     "chemin": "HP3/textures/GUIContent.utx",
+     "taille": 1163433,
+     "sha256": "36065188f8f7ccf81a6ebfb28d04d056900cf885c6cae2acdcc933ca17bc94ac"
+    },
+    {
+     "chemin": "HP3/textures/GUIFONTS.utx",
+     "taille": 70348,
+     "sha256": "5b85c2d978cebfb3581654dc4aae92efc600d5ea5f78a60d36e8116893405221"
+    },
+    {
+     "chemin": "HP3/textures/HP3_ArchiExterior.utx",
+     "taille": 5737902,
+     "sha256": "410735db4c3ffefa2399ee548833ea60d4a6344d34e39ac9095f5fc2e32b9a91"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Ceilings.utx",
+     "taille": 453021,
+     "sha256": "fd2969e6e609f9c00f33ded776b08bd36589636aa159531989a922d7de94047e"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Deleted2.utx",
+     "taille": 805116,
+     "sha256": "1cdc84366a6acb985193064a454fa479e46902185fdc5a645c237c9a4bf838ee"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Floors.utx",
+     "taille": 3680821,
+     "sha256": "b0285fb78ced2508a88340f61f7833d1048ffff26f36fb5b5642eeffbe437f53"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Furniture.utx",
+     "taille": 2517781,
+     "sha256": "f01256c9a185d19d7a17d0b22dfc724e40a087d5ffb47e2c5a98894353629b04"
+    },
+    {
+     "chemin": "HP3/textures/HP3_FX.utx",
+     "taille": 5337970,
+     "sha256": "5e8535a2a09146b3bf89ed0301be368f85057d42e8f72d55a5593ba6b87834e7"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Gameplay.utx",
+     "taille": 6917335,
+     "sha256": "dfc32b5f1e071ba1ebdd0384b924fcc49e355cfbaf8ce1447dd6f71a19c16788"
+    },
+    {
+     "chemin": "HP3/textures/HP3_HogwartsExpress.utx",
+     "taille": 2353714,
+     "sha256": "67f4339eb3cef2082742e9531a0fcb64cd91680ebf76b99c080191e522f323e0"
+    },
+    {
+     "chemin": "HP3/textures/HP3_InterArch.utx",
+     "taille": 15473910,
+     "sha256": "f44d46419f9f607aca0623ba0e4cfe25052918d8d90017eef9f8439c1c5cf7b4"
+    },
+    {
+     "chemin": "HP3/textures/HP3_InteriorAccents.utx",
+     "taille": 10689648,
+     "sha256": "21b619ad64fe898a27706151de36929b9a046f29df657971e3c61f9afe70d004"
+    },
+    {
+     "chemin": "HP3/textures/HP3_LoadLevel.utx",
+     "taille": 66151,
+     "sha256": "ca0a1d3d1ec3f602624df93f65c06690aaf1b9907b818afd564c4ac1e979eef5"
+    },
+    {
+     "chemin": "HP3/textures/HP3_MaterialSwitch_HW.utx",
+     "taille": 6745,
+     "sha256": "39bfc7904fffff73ef39b4f00b6a29232ef5e31b2f1bf47daf38eef90a8ca096"
+    },
+    {
+     "chemin": "HP3/textures/HP3_MaterialSwitch_SW.utx",
+     "taille": 5414,
+     "sha256": "6a11183c0721efa62470f45372ae3630cce214189464564c4803aa34fac13154"
+    },
+    {
+     "chemin": "HP3/textures/HP3_MaterialSwitch_Tx.utx",
+     "taille": 12983,
+     "sha256": "1cfe1707f49ca8e1d640c72f10b042ed1fd78687658a8c00d128eaecd17a048d"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Menu.utx",
+     "taille": 26257254,
+     "sha256": "9ff4826fc0d1bc1f02347ec16729d47bb69d9869695326a54e21d8cd663cd2cd"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Movers.utx",
+     "taille": 610124,
+     "sha256": "d03b96543a8b805635e3ab29b8db80479cf22607142a4ee9714e35e855127db3"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Natural.utx",
+     "taille": 9125313,
+     "sha256": "92adaca7b40caca84abd97d18359a7218d60af039e8648a3b9fbc5245b944ea4"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Placeholder.utx",
+     "taille": 12391835,
+     "sha256": "fdeea8e9a3faed5e6e5289c99599a32b03f8cff9d73263f14179a8eaade74f32"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Skybox.utx",
+     "taille": 18374676,
+     "sha256": "4334193d892923025179824d3de5cd24470d323ac209e6e27041c949298b28cc"
+    },
+    {
+     "chemin": "HP3/textures/HP3_SystemIcons.utx",
+     "taille": 162588,
+     "sha256": "ba39c6602348458f9dc38227b5856c9d940dceab8b1b27aa28c28f4b4b88b497"
+    },
+    {
+     "chemin": "HP3/textures/HP3_Walls.utx",
+     "taille": 5305228,
+     "sha256": "1a1f148c2ec8bcea1e6b8da39d5405fc7850728c99fca4087b0149d0813533fc"
+    },
+    {
+     "chemin": "HP3/textures/HPCharTextures.utx",
+     "taille": 18027883,
+     "sha256": "3ac72f11e9861ac7bf615d57e151e9eb2d575474479dd2e0275d4c465f7f70f7"
+    },
+    {
+     "chemin": "HP3/textures/HPSkybox.utx",
+     "taille": 39766132,
+     "sha256": "7c58b2093f5b8f257076e82965372e366e1304454ea85e1aee78d2fa161d66fa"
+    },
+    {
+     "chemin": "HP3/textures/HP_FX.utx",
+     "taille": 1879565,
+     "sha256": "b39fb883600a43ed642beaee93d9f77d2172290c5515882abb8276e1b52aa651"
+    },
+    {
+     "chemin": "HP3/textures/Ice2.utx",
+     "taille": 1508166,
+     "sha256": "b4d33e68b6a38a3140d577098bc58e2ab9e1c2737ef93daf73c956ad2cdaf50c"
+    },
+    {
+     "chemin": "HP3/textures/JointTextures.utx",
+     "taille": 1543,
+     "sha256": "5b44ede48a3c2cba3738eae6207467dbb22ba908398838914dd2cd74cc6b94cd"
+    },
+    {
+     "chemin": "HP3/textures/KWMenu.utx",
+     "taille": 131159,
+     "sha256": "07e891a8860a7b4590eee51e69729ddc775e908096f89cd2ccbf3e958056c1a2"
+    },
+    {
+     "chemin": "HP3/textures/LegoTextures.utx",
+     "taille": 1488066,
+     "sha256": "ad812957301ec50f4fc1c87145a96690506e146db74dd37236f3c25c0d6b25d3"
+    },
+    {
+     "chemin": "HP3/textures/Palettes.utx",
+     "taille": 426810,
+     "sha256": "7f53bf946bfa37a42ec434f1ee7a161dc120e72772927f3ab4081c086348fb4d"
+    },
+    {
+     "chemin": "HP3/textures/QuidditchTerrain.utx",
+     "taille": 26940,
+     "sha256": "c47a8eb8ffa6857a6578f79721331aa0fe0fcace3101c1a2f44c479e92b52700"
+    },
+    {
+     "chemin": "HP3/textures/SpellShapes.utx",
+     "taille": 106425,
+     "sha256": "32ea1eab8b660a63ce4f71c84d84feb135370927f3d67447b33ae0814e7324cf"
+    },
+    {
+     "chemin": "HP3/textures/UDNLevelLoadingTex.utx",
+     "taille": 394605,
+     "sha256": "aa586f1d6f1d672c1a100491428e607ef297420f325928401dab5cb0fc86cab0"
+    },
+    {
+     "chemin": "HP3/textures/UT2003Fonts.utx",
+     "taille": 6000306,
+     "sha256": "900519fd7bc63281c289d42dfbce404d7f64de7b65f3b39e823d4119a808374f"
+    },
+    {
+     "chemin": "HP3/textures/UWindowFonts.utx",
+     "taille": 1755531,
+     "sha256": "fe408ac527cea92febf8ee816d9b81b11dc5f255260956be3c831eae3b29a9d1"
+    },
+    {
+     "chemin": "HP3/textures/WarfareFonts.utx",
+     "taille": 6000306,
+     "sha256": "27a3af277c1d8d500ce93316dbaafe421df23679b582b671cbf1db880c00b246"
+    },
+    {
+     "chemin": "HP3/system/ALAudio.dll",
+     "taille": 122880,
+     "sha256": "0d2202c37d3dc227845e4baf4cbb86d1bf6ee344ed96fe1155d1808f8327f037"
+    },
+    {
+     "chemin": "HP3/system/binkmake.dll",
+     "taille": 108544,
+     "sha256": "78982066cb6207c80dfb5475f1014582f9c2c37e2bf3ff55282d627c567b4f39"
+    },
+    {
+     "chemin": "HP3/system/binkw32.dll",
+     "taille": 377856,
+     "sha256": "e78ef7e8ed68067c0ecd813f6114f5a9e45541411f104496b4cdcfab234d0a0b"
+    },
+    {
+     "chemin": "HP3/system/Core.dll",
+     "taille": 720896,
+     "sha256": "b22cc27f6454eff97909ec0aa1b54a0c7aecdef2c5202e762a245ef431f92bbc"
+    },
+    {
+     "chemin": "HP3/system/D3D8.dll",
+     "taille": 414208,
+     "sha256": "d03e2562178db1fcf3493fc0a0b23a465e35c55d73adb3ec095be866cd662704"
+    },
+    {
+     "chemin": "HP3/system/D3D9.dll",
+     "taille": 482304,
+     "sha256": "6a0ca214784be04b7c8b547105aa9d79acf4dc26c0b6f8702b437ddca54058b2"
+    },
+    {
+     "chemin": "HP3/system/D3DDrv.dll",
+     "taille": 651264,
+     "sha256": "fd0ef7c6950493ac8e2a8362e0968ae14fcf6463a4fa844e4365ae49d24e6c4e"
+    },
+    {
+     "chemin": "HP3/system/D3DImm.dll",
+     "taille": 208384,
+     "sha256": "93c534f2d17419ea78f15551f7e0aac78b3c503733a840914fa063708a5afe8e"
+    },
+    {
+     "chemin": "HP3/system/DDraw.dll",
+     "taille": 255488,
+     "sha256": "612a24408a090a3c6f3886557fa18034ee742e94ad0a40ebdf854d2816176c2e"
+    },
+    {
+     "chemin": "HP3/system/DefOpenAL32.dll",
+     "taille": 159744,
+     "sha256": "ea082c313447e31f291425e7ec3e24a14bee72b3396d59b5d7ede259893a2d49"
+    },
+    {
+     "chemin": "HP3/system/dinput8.dll",
+     "taille": 263680,
+     "sha256": "366e6c4e4708339e40a20fc4ec079e3fe4bc476f5aebc4566ac6c72ac0fd6dbe"
+    },
+    {
+     "chemin": "HP3/system/Editor.dll",
+     "taille": 1163264,
+     "sha256": "2ef70841c6d4d880b8a3bcb7da3fa5d15d8149a0df9e1e0fe5f79649c0a07566"
+    },
+    {
+     "chemin": "HP3/system/Engine.dll",
+     "taille": 4980736,
+     "sha256": "e4b17d38f0860951385a0e8023477a0daa827c46648fe1d26c464ab383a1c826"
+    },
+    {
+     "chemin": "HP3/system/Fire.dll",
+     "taille": 135168,
+     "sha256": "905d6e511e5c0e5da1184e0f10ea27b0ce8310fb19e5adeeea70c42478680550"
+    },
+    {
+     "chemin": "HP3/system/GUI.dll",
+     "taille": 339968,
+     "sha256": "f23540ac83e1172e920fa47be25e40509a2b7c8cad13b52202dda6a668af44b5"
+    },
+    {
+     "chemin": "HP3/system/hppoa.exe",
+     "taille": 262144,
+     "sha256": "0a62c7ed2858597888978a5a3750fbda0cb38f3df7e530a116e9cf8babc08b78"
+    },
+    {
+     "chemin": "HP3/system/IFC23.DLL",
+     "taille": 237568,
+     "sha256": "25927b0415e856237859c9cb54bc3ac6c19637382741f2234d3cbeae1a06ac70"
+    },
+    {
+     "chemin": "HP3/system/IpDrv.dll",
+     "taille": 270336,
+     "sha256": "17b58cc06ec4475588043bfea4141cd3800d1c170ac35509611110e05d1fb3cf"
+    },
+    {
+     "chemin": "HP3/system/KWGame.dll",
+     "taille": 147456,
+     "sha256": "7d562d30876d9ad157d43d29c3e0d9baa5b07a59c04bda524cf0b0fabf58f8d6"
+    },
+    {
+     "chemin": "HP3/system/msvcr70.dll",
+     "taille": 344064,
+     "sha256": "f68e4cdbc879423ea47d763a6768567f5f8063924f13a74239750c13fa8d168a"
+    },
+    {
+     "chemin": "HP3/system/ogg.dll",
+     "taille": 11264,
+     "sha256": "f9595ac4df7dae7408e4b69abf40a9c8bf4c941f30da4ca5361f4360e845f81b"
+    },
+    {
+     "chemin": "HP3/system/radutil.dll",
+     "taille": 223232,
+     "sha256": "639b590081ec93ddf069531ac4ef3f660fb802ba97cb169e93571c78d2652dff"
+    },
+    {
+     "chemin": "HP3/system/UWeb.dll",
+     "taille": 56832,
+     "sha256": "b276df899ce9abe5ea4c79e6a1cb3fa47576e26966ed0c04e0f3976cd0c09e59"
+    },
+    {
+     "chemin": "HP3/system/Vehicles.dll",
+     "taille": 86016,
+     "sha256": "3afe8554cc9358038104b208a5b096963e2428c8fad3bbf265f80bad3d5a2357"
+    },
+    {
+     "chemin": "HP3/system/vorbis.dll",
+     "taille": 126976,
+     "sha256": "591f14cc128999ad3dc1d2daeddfd333d7589563d638e44cfa2696050c99a8b4"
+    },
+    {
+     "chemin": "HP3/system/vorbisfile.dll",
+     "taille": 16896,
+     "sha256": "092a74de60b5148293ccd80b5f65fc5be2e8ead45909f91a5f4b60f3af71d633"
+    },
+    {
+     "chemin": "HP3/system/Window.dll",
+     "taille": 512000,
+     "sha256": "bf391dd1ea30efbea6c25bcb2bb81b17d1d9605dfbc29d18b8f5958b16a8a0b5"
+    },
+    {
+     "chemin": "HP3/system/WinDrv.dll",
+     "taille": 405504,
+     "sha256": "12307a3f166d134f5599efede5e4a69f8ad0945e247daedf54cc9a1d0ab65216"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "hp3_complement.7z",
+       "taille": 744608669,
+       "sha256": "d92ecc872ed590ed59d2020b824c15ea60b3be99e38a86b1bebe3d9ad842e063"
+      }
+     ],
+     "fichiers": [
+      "03680ed10ebb01e802eafd7188bf01d82bfcb7d7ac6cc38ef092ed411ed4e73f",
+      "0510771a5dcea31b4783c546ddb80a3c228e74314c8c16ed0f26ce5a335bf807",
+      "05ec6118672975ee64896ae90264d5b03188782975aca127438d56163828994a",
+      "080ddc84a31e77fd2ab5319652e177c336816a69b665f74552738ac3325e81a4",
+      "0a62c7ed2858597888978a5a3750fbda0cb38f3df7e530a116e9cf8babc08b78",
+      "0b3d4872db3184a788f107f895c8d7c29fa6c630410d2665c3c0deddb4d79edf",
+      "0e90239dfbc7d44b6083b4edffbb35fec03fea9f1cb28fb6fb6c496ac9e04410",
+      "0f1a53a2275b6237bacac4a928c07a8ffb3439f42146fd0c30b87d73fb81749c",
+      "0f4dc9de003849f02e1c6706c9a36ca244fb12f3d160342f8d8e265c18dd97a6",
+      "0fcc81b6fbcfd28f2d75b40c342b256e7d8bfffa2226d3ed93a93772b2f2e352",
+      "187396241d2daa350c435e816abbe0a1d86bf05e8a7e6861443ed922d79b2a6d",
+      "258f9e36deca8b5b978685c31b6269bb413237263258b8d4cd24b9cdd15dd92d",
+      "2fe629617880b5c2fb41ebcaa4a7651676fe5c32fcc6950473358743e4486b10",
+      "36117db51160a39086cb6bccd60a62c848bdc0da708ce445289c419a09a0363a",
+      "3632ee2879999bd77d8338fe0100a7f113617b0d3e9591379f7a28949aee3f44",
+      "366e6c4e4708339e40a20fc4ec079e3fe4bc476f5aebc4566ac6c72ac0fd6dbe",
+      "3a3ce546abe46cb269842a9357c553cd6d21ee23394fa717a75447f907418462",
+      "3e3fb9462042c66ad8238acdef3adfcbdfc2f9bfda14a9256217ecba35e430db",
+      "44d4e9271613abb9305ef6025c475fb8a4b1452619a6ea0030117229dee6f78d",
+      "5495c08864c3beac96b9361f3f06950c26657f1f9d798da117dc017f56ee8f82",
+      "5dcb62be9c5b7dde58d628f4b9c77c5bb928a06c07ba80675323b654eeeda636",
+      "5f4be5dcf2ec49a2c7c9590ad6e4bf4959c43d68404d32888e3640bdc345f25c",
+      "5fe9ba91334c98972c74e9817ba6944671a7f154330675f6ed4582f96456b6c5",
+      "612a24408a090a3c6f3886557fa18034ee742e94ad0a40ebdf854d2816176c2e",
+      "643714bb6b8f0f97df3e8a42f293c7046bd1dadc0f21bf44ca1a72bde82cc525",
+      "6579f1bd4e8b6712086e3b3821ce3f7753ba503d1a874c9ff640cbbbed10fa36",
+      "6a0ca214784be04b7c8b547105aa9d79acf4dc26c0b6f8702b437ddca54058b2",
+      "6e88c7697fca77516f2eb0b1fdf48f25387dbc8912059ab84ba59a5174ac42c1",
+      "75e11d20746dea8bd71bb19c8cbe85573c67dd523cc70e79635c4796cdb9380e",
+      "808b2d481958e915bbffea2a5571dcc473402885f25a61687305b326bd8357a1",
+      "8108159bc115c45b41da6d4cde68774a216181250833ebfe7ea27a6abdb47958",
+      "8530504eaafdff153e238185466e738f492bae165288590f08001ab10d666364",
+      "885ae0bafee77532368ca60736a6ecb815a9d38e5ad7f9d83cd9fae41056584b",
+      "896d8f4e9e1ed966d54f378b612e7522cceb21e0c38edb5502650bd49de3d59e",
+      "91215feb6a262958e61204d001cee894946db410547aeb812e31abbe7595987f",
+      "93c534f2d17419ea78f15551f7e0aac78b3c503733a840914fa063708a5afe8e",
+      "989d9087434457121d9aee3826d660f03d6dd75bfdbb8e5cbf2cf795b389942b",
+      "99029dfaa6d7c4a07edb05058d3a025978993bb01c7b682f480d3d6fe700cb86",
+      "9f0d700a0f94fca8fc376aaa47dc50554560bebc3b5e590e6e8fa2e9042446bd",
+      "a468e14c650a03873d0823c25fc5114d5ad7df23ce27f806c25167ca36a989f1",
+      "aaade1dde2ad89e3c0801656a1922299e18b53c029e0e08ea341f21a526260ff",
+      "abe0a9f3b799b6e91dd7bf17a1020e32ee99e64626fe4c0be5aef7cece05bcfb",
+      "ae3d0e6846155a8c4a870c7d6321a45437cbefa5eae2922262abfade252081fc",
+      "b472873c96444fe75b314aa9513cbeaf925b651aff3c95a934920f1c7cfdfcb8",
+      "b695a7e3738caf4a79fd99079a33a19b246fd7c56ea575d6de481a2a5db30da8",
+      "b95f835642067d95bad93777f079ad12b882f7a64c162cdfc8913f273dc4b873",
+      "bbcf8d57d63d22b122da3a78a63b7f4b64566546f49e3f3ae6ab0ede875e321d",
+      "bd7c084cc0a451b519e4561025fe9ddb8d23bdba612bacd472ea1655c4efdd77",
+      "be72287cfb00bbb867923c98f68af61df3ddd0f0cb7ad4f6abc5618a5accbb8d",
+      "bf5090c45d493edce320c21bfc401720a8413df2de6670b9674bee25653a5b50",
+      "c2239372db241838fb87b6edf159895cd0806974f84ec0a270aafd8223b7093a",
+      "c6417de2998f1a8a05a28af451721f7a08d419d0acf8bd03eee3d72d379ac437",
+      "c79a2028032e8ca127944730cc1bdcd8207a9e902e237f5db22a2d7ac91f1cf6",
+      "c7ddb3687c56c1b05fbbd5cf3609c6237bfb69aa58dd0f3871af7ebd3d203dfb",
+      "cfef7562f2b6d9bfb1ae577e80a006f8da950ad4b902c5d3533f3fa3f1ec0251",
+      "d03a0f776d4ba3ad4674cbd8738bd7c55e94ca0545205bbc8827acb6f2ac665c",
+      "d03e2562178db1fcf3493fc0a0b23a465e35c55d73adb3ec095be866cd662704",
+      "d6837495ac9e03bc1118401b44eca00653149c4c2c76d9ca671eb915ab311020",
+      "d6cd55238c1a47d30ffd8ee660f23f76b0ff66ec7aaacf287fd5b90bd5d76ca9",
+      "d9e7450ee8c703d15e866aea35024c055a59d8248fc4cadc6d42ba010d143fd1",
+      "e1f866b4448c3c88c0b89424e30a8cefb02e9aa1f390e9db4782dfc8a523f9ed",
+      "e28f365f1faadec80ad78fb0e5c388e4e8d4de789d4f3e222e3f9b49613609a2",
+      "e4b17d38f0860951385a0e8023477a0daa827c46648fe1d26c464ab383a1c826",
+      "f258313904c6b4672f88479c19354702b35b42359cb54ae7d6349f31bbc83cbf",
+      "f47d686fff7f60c5d87b6eb8c525a43ea76a8a1c00f34bcdb3d033b86af8b05c",
+      "fd121312b80cd49df368c14d291c3e00a1fc3900ecb7ccb831a9c2f6305d1505",
+      "fd3d6da206aac2a75a58eae4bc4e9476d0ddc24a634afc1f077204b438782ad2",
+      "ff820f14dd945eff2b27fb82288528e96e4abdf73e2dc219fb3523e47de6514d"
+     ]
+    }
+   ]
+  }
+ }
+}
