@@ -15,6 +15,7 @@ règle 7). Annulable (`cancel`) ; un fil qui ne répond pas se gare (`GameOperat
 Les paquets téléchargés restent dans le cache sur un échec (le téléchargeur reprendra) ; leurs extractions, jamais.
 """
 
+import hashlib
 import logging
 import math
 import shutil
@@ -28,7 +29,8 @@ from PyQt6.QtCore import QObject, QThread, pyqtBoundSignal, pyqtSignal
 from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
 from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, poser
-from src.core.import_paquets import DepuisPaquets, Paquet
+from src.core.import_abd import reconstruire
+from src.core.import_paquets import ABD, DepuisPaquets, Paquet
 from src.core.import_preparation import Analyse, Preparation, analyser
 
 log = logging.getLogger(__name__)
@@ -160,9 +162,12 @@ class ImportCopie(QThread):
                     return
                 dossier = self.travail / f"{paquet.nom}.extrait"
                 shutil.rmtree(dossier, ignore_errors=True)
-                self._extraire(archive, dossier, lambda pc: self.progress.emit(EXTRACTION, pc, 100),
-                               self._annule.is_set)
                 dossiers.append(dossier)
+                if paquet.sorte == ABD:
+                    self._refaire(paquet, archive, dossier)
+                else:
+                    self._extraire(archive, dossier, lambda pc: self.progress.emit(EXTRACTION, pc, 100),
+                                   self._annule.is_set)
                 if self._annule.is_set():
                     return
             depuis = DepuisPaquets(dossiers, analyse.plan.a_telecharger)
@@ -176,10 +181,51 @@ class ImportCopie(QThread):
         shutil.rmtree(self.travail, ignore_errors=True)
         self.import_finished.emit(str(self.destination))
 
+    def _refaire(self, paquet: Paquet, abd: Path, dossier: Path) -> None:
+        """Refait le fichier d'un paquet de différences dans `dossier`, où `DepuisPaquets` le trouvera par son contenu.
+
+        Ses sources sont des fichiers de la copie du joueur, lus en flux (une image, un zip dans une image) alors que
+        le paquet y saute d'une position à l'autre : chacune est d'abord recopiée dans le cache, SHA-256 vérifié au fil
+        de la copie, puis effacée une fois le fichier refait."""
+        if self._inventaire is None:
+            raise ImportRefuse(f"{paquet.nom} : la copie n'est plus ouverte")
+        par_sha = {p.sha256: p for p in self._inventaire.pieces}
+        copies = self.travail / f"{paquet.nom}.sources"
+        shutil.rmtree(copies, ignore_errors=True)
+        copies.mkdir(parents=True)
+        try:
+            chemins: list[Path] = []
+            for rang, sha in enumerate(paquet.sources):
+                piece = par_sha.get(sha)
+                if piece is None:
+                    raise ImportRefuse(f"{paquet.nom} : un fichier de votre copie a disparu")
+                chemin = copies / str(rang)
+                h = hashlib.sha256()
+                with chemin.open("wb") as sortie:
+                    for morceau in piece.lire():
+                        if self._annule.is_set():
+                            raise ImportAnnule
+                        h.update(morceau)
+                        sortie.write(morceau)
+                if h.hexdigest() != sha:
+                    raise ImportRefuse(f"{piece.origine} : le fichier a changé depuis la vérification")
+                chemins.append(chemin)
+            vu = [-1]
+
+            def pourcent(fait: int, total: int) -> None:
+                pc = fait * 100 // max(total, 1)
+                if pc != vu[0]:
+                    vu[0] = pc
+                    self.progress.emit(EXTRACTION, pc, 100)
+
+            reconstruire(abd, dossier / paquet.nom, chemins, pourcent, self._annule.is_set)
+        finally:
+            shutil.rmtree(copies, ignore_errors=True)
+
     def _telecharger(self, paquet: Paquet) -> Path | None:
         """Le chemin de l'archive (premier volume), None si annulé ; ImportRefuse sur un échec."""
         self.travail.mkdir(parents=True, exist_ok=True)
-        dl = self._fabrique(paquet, self.travail / f"{paquet.nom}.7z")
+        dl = self._fabrique(paquet, self.travail / f"{paquet.nom}.{paquet.sorte}")
         recu: list[str] = []
         echec: list[str] = []
         dl.progress.connect(lambda fait, total: self.progress.emit(TELECHARGEMENT, fait, total))

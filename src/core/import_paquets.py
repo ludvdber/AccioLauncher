@@ -21,6 +21,7 @@ from typing import Any
 from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse
 
 _HEX = frozenset("0123456789abcdef")
+SEPT_Z, ABD = "7z", "abd"
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,16 @@ class Paquet:
     taille: int                 # octets à télécharger
     contenu: frozenset[str]     # SHA-256 des fichiers qu'il porte
     sha256_volumes: tuple[str, ...] = ()   # un par volume : le Downloader les vérifie
+    # « 7z » : une archive extraite. « abd » : un paquet de différences (`import_abd`) qui refait UN fichier (`contenu`)
+    # à partir de fichiers de la copie du joueur, `sources` (leurs SHA-256, dans l'ordre de l'en-tête).
+    sorte: str = SEPT_Z
+    sources: tuple[str, ...] = ()
+
+
+def utilisables(paquets: Iterable[Paquet], du_joueur: frozenset[str]) -> list[Paquet]:
+    """Les paquets dont la copie du joueur porte toutes les sources : un paquet de différences fait pour un autre
+    disque ne servirait à rien."""
+    return [p for p in paquets if set(p.sources) <= du_joueur]
 
 
 def _sha_valide(valeur: object) -> bool:
@@ -53,14 +64,22 @@ def charger_paquets(table: dict[str, Any], version: str, adresse: str) -> list[P
             raise ImportRefuse(f"paquet {p.get('nom')!r} : volumes mal nommés")
         fichiers = p.get("fichiers", [])
         volumes = [part.get("sha256") for part in parts]
-        if not all(_sha_valide(s) for s in fichiers) or not all(_sha_valide(s) for s in volumes):
+        sources = p.get("sources", [])
+        sorte = p.get("sorte", SEPT_Z)
+        if not all(_sha_valide(s) for s in [*fichiers, *volumes, *sources]):
             raise ImportRefuse(f"paquet {p.get('nom')!r} : SHA-256 invalide")
+        if sorte not in (SEPT_Z, ABD) or (sorte == ABD) != bool(sources):
+            raise ImportRefuse(f"paquet {p.get('nom')!r} : sorte {sorte!r} inconnue ou sans ses sources")
+        if sorte == ABD and (len(parts) != 1 or len(fichiers) != 1):
+            raise ImportRefuse(f"paquet {p.get('nom')!r} : un paquet de différences refait un seul fichier")
         paquets.append(Paquet(
             nom=str(p.get("nom", "")),
             urls=tuple(f"{adresse}/{n}" for n in noms),
             taille=sum(int(part.get("taille", 0)) for part in parts),
             contenu=frozenset(fichiers),
             sha256_volumes=tuple(str(s) for s in volumes),
+            sorte=sorte,
+            sources=tuple(sources),
         ))
     return paquets
 

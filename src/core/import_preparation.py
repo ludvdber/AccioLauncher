@@ -38,7 +38,7 @@ from src.core.import_copie import (
     planifier,
     reconnaitre,
 )
-from src.core.import_paquets import Paquet, charger_paquets, choisir
+from src.core.import_paquets import Paquet, charger_paquets, choisir, utilisables
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -142,7 +142,8 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     illisibles = tuple(inventaire.illisibles)
     if not jeu:
         return Analyse(edition, plan, (), AUTRE_JEU, illisibles)
-    portes = frozenset().union(*(p.contenu for p in preparation.paquets))
+    paquets = utilisables(preparation.paquets, frozenset(p.sha256 for p in inventaire.pieces))
+    portes = frozenset().union(*(p.contenu for p in paquets))
     if any(f.sha256 not in portes for f in plan.a_telecharger):
         return Analyse(edition, plan, (), INCOMPLET, illisibles)
-    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, preparation.paquets)), "", illisibles)
+    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, paquets)), "", illisibles)

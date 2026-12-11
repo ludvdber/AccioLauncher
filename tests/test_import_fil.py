@@ -79,6 +79,7 @@ class FauxTelechargeur(QObject):
     recus: list[str] = []
     echec = ""
     bloquer = False
+    octets: dict[str, bytes] = {}     # le contenu servi pour un paquet (un .abd) ; sinon son nom
 
     def __init__(self, paquet, destination: Path) -> None:
         super().__init__()
@@ -94,7 +95,7 @@ class FauxTelechargeur(QObject):
             time.sleep(0.01)
         if self._annule:
             return
-        self.destination.write_bytes(self.paquet.nom.encode())
+        self.destination.write_bytes(type(self).octets.get(self.paquet.nom, self.paquet.nom.encode()))
         self.progress.emit(self.paquet.taille, self.paquet.taille)
         self.download_finished.emit(str(self.destination))
 
@@ -112,6 +113,7 @@ def _extraire(archive: Path, dossier: Path, progression, _annule) -> None:
 @pytest.fixture(autouse=True)
 def _faux_reseau():
     FauxTelechargeur.recus, FauxTelechargeur.echec, FauxTelechargeur.bloquer = [], "", False
+    FauxTelechargeur.octets = {}
 
 
 def _fil(tmp_path: Path, source: Path, table: dict | None = None) -> ImportCopie:
