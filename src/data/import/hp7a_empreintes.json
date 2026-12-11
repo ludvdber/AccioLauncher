@@ -787,7 +787,23 @@
       {
        "nom": "hp7a_complement.7z",
        "taille": 1438183,
-       "sha256": "6b199e955a3f85979ebebd0b9a9e7d032e2f65f8b31782d56e9c7e773ed0f5f9"
+       "sha256": "2c5630a24ef0e400b4e6d9b0200fb71f464f969018d0282feb6ed640ee50d69a"
+      }
+     ],
+     "fichiers": [
+      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
+      "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17",
+      "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    },
+    {
+     "nom": "accio",
+     "parts": [
+      {
+       "nom": "hp7a_accio.7z",
+       "taille": 1438183,
+       "sha256": "5324af25269e29af5545d28f6845e9ebc5e27192560fc7b5c095b2657dc94ae2"
       }
      ],
      "fichiers": [

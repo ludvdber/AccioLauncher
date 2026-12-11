@@ -67,8 +67,33 @@ def _avec_langue() -> dict:
     return table
 
 
+TAILLE_ACCIO = 100
+
+
+def _avec_accio(commun: bool = True) -> dict:
+    """La même table, avec le petit paquet de ce qui change dans un dossier installé par Accio (IMPORT_1.6 § 11.2)."""
+    table = _table()
+    table["archives"][TAG]["paquets"].append(
+        {"nom": "accio", "parts": [{"nom": "hpx_accio.7z", "taille": TAILLE_ACCIO, "sha256": "e" * 64}],
+         "fichiers": [sha(CORRECTIF), sha(NOTRE_EXE)]})
+    # Comme dans les vraies tables : la signature d'une édition est un fichier du disque, pas du jeu installé.
+    table["editions"]["hpx_fr"]["signature"] = [{"chemin": "Setup.exe", "sha256": sha(DISQUE["Setup.exe"])}]
+    if not commun:
+        table["commun"], table["editions"] = [], {}
+    return table
+
+
+def _dossier(tmp_path: Path, fichiers: dict[str, bytes]) -> Path:
+    racine = tmp_path / "ancien_disque" / "HPX"
+    for chemin, contenu in fichiers.items():
+        (racine / chemin).parent.mkdir(parents=True, exist_ok=True)
+        (racine / chemin).write_bytes(contenu)
+    return racine
+
+
 # Ce que porte chaque paquet publié, pour la fausse extraction.
-CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF, "bin/Game.exe": NOTRE_EXE}, "langue-de": {"voix.de": VOIX}}
+CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF, "bin/Game.exe": NOTRE_EXE}, "langue-de": {"voix.de": VOIX},
+           "accio": {"dinput8.dll": CORRECTIF, "Game.exe": NOTRE_EXE}}
 
 
 class FauxTelechargeur(QObject):
@@ -218,6 +243,32 @@ class TestFil:
         fil.wait(5000)
         assert sorted(FauxTelechargeur.recus) == ["complement", "langue-de"]
         assert (tmp_path / "jeux/HPX/Sounds/voix.de").read_bytes() == VOIX
+
+    def test_un_dossier_accio_ne_telecharge_que_le_paquet_accio(self, qtbot, tmp_path):
+        """Un dossier installé par Accio, gardé ailleurs : son correctif a vieilli, le reste est à l'octet."""
+        ancien = _dossier(tmp_path, {**JEU, "System/dinput8.dll": b"vieux correctif", "System/Game.log": b"journal"})
+        fil = _fil(tmp_path, ancien, _avec_accio())
+        analyse = _analyser(qtbot, fil)
+        assert (analyse.refus, analyse.edition, analyse.depuis_accio) == ("", None, True)
+        assert analyse.octets_a_telecharger == TAILLE_ACCIO
+        with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+            fil.importer()
+        fil.wait(5000)
+        assert FauxTelechargeur.recus == ["accio"]
+        assert (tmp_path / "jeux/HPX/System/dinput8.dll").read_bytes() == CORRECTIF
+        assert not (tmp_path / "jeux/HPX/System/Game.log").exists()
+
+    def test_un_disque_reconnu_n_est_pas_un_dossier_accio(self, qtbot, tmp_path):
+        analyse = _analyser(qtbot, _fil(tmp_path, _image(tmp_path), _avec_accio()))
+        assert (analyse.edition, analyse.depuis_accio) == ("hpx_fr", False)
+
+    def test_sans_disque_releve_il_faut_au_moins_un_fichier_du_jeu(self, qtbot, tmp_path):
+        """HP6 : aucune édition, `commun` vide ; un dossier étranger n'est pas reconnu pour autant."""
+        etranger = _dossier(tmp_path, {"autre.txt": b"rien a voir"})
+        assert _analyser(qtbot, _fil(tmp_path, etranger, _avec_accio(commun=False))).refus == ip.AUTRE_JEU
+        ancien = _dossier(tmp_path, JEU)
+        analyse = _analyser(qtbot, _fil(tmp_path, ancien, _avec_accio(commun=False)))
+        assert (analyse.refus, analyse.paquets) == ("", ())
 
     def test_un_echec_ne_pose_rien_et_se_reessaie_sans_relire_la_copie(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))

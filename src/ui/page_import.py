@@ -363,15 +363,16 @@ class ImportPage(QDialog):
         titre = visuel.grand_titre(tr("Votre copie est reconnue"), 24, visuel.OR_CLAIR)
         titre.setWordWrap(False)
         tete.addWidget(titre)
-        if analyse.edition is not None:
-            tete.addWidget(visuel.libelle(self.session.preparation.titre_edition(analyse.edition), 14,
-                                          visuel.GRIS_CLAIR), 1, Qt.AlignmentFlag.AlignBaseline)
+        sous_titre = (self.session.preparation.titre_edition(analyse.edition) if analyse.edition is not None
+                      else tr("Un dossier installé par Accio") if analyse.depuis_accio else "")
+        if sous_titre:
+            tete.addWidget(visuel.libelle(sous_titre, 14, visuel.GRIS_CLAIR), 1, Qt.AlignmentFlag.AlignBaseline)
         else:
             tete.addStretch(1)
         lay.addLayout(tete)
         if self.session.erreur:
             lay.addWidget(visuel.alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
-        if analyse.edition is None:
+        if analyse.edition is None and not analyse.depuis_accio:
             lay.addWidget(_encart("infoImport", "infos", _BLEU, "", tr(
                 "Une édition que nous ne connaissons pas encore : tout ce qui est identique vient de votre copie.")))
         tuiles = QGridLayout()

@@ -1,0 +1,252 @@
+{
+ "schema": 1,
+ "jeu": "hp6",
+ "commun": [],
+ "editions": {},
+ "archives": {
+  "hp6-v1.9": {
+   "fichiers": [
+    {
+     "chemin": "HP6/d3d9.ini",
+     "taille": 21305,
+     "sha256": "0cf3f7e596838cc34d23b8b9dbd3e6ac6ea1f5dbb86efb7e4bc59a8248805d54"
+    },
+    {
+     "chemin": "HP6/data.big",
+     "taille": 1059877888,
+     "sha256": "cfc11486650e9db1f3c9ffdc2a1c2ede64b5794eaa8c310fff26167586264d68"
+    },
+    {
+     "chemin": "HP6/data2.big",
+     "taille": 1067604000,
+     "sha256": "9de9f758dae6f1eff4de4a746d8e0046a3e5e2a36a3fe9ba6498ba27831f9857"
+    },
+    {
+     "chemin": "HP6/data3.big",
+     "taille": 1072432476,
+     "sha256": "2bc1f04d2d6f72c2cfa82b7abde1e91f48734160771dcbfc43db3563306575e6"
+    },
+    {
+     "chemin": "HP6/data4.big",
+     "taille": 463947184,
+     "sha256": "3c2eb6cc7f8eed8c12ad218aebe3f5eef7254ac6ef68f66ff11e1c486519b024"
+    },
+    {
+     "chemin": "HP6/lua_modeles/degats_recus.lua",
+     "taille": 2609,
+     "sha256": "44ff1f36053e565b2cc8430666473521d506cf314381279d0b3f8a51ba53ac54"
+    },
+    {
+     "chemin": "HP6/lua_modeles/ennemis_plus_resistants.lua",
+     "taille": 4878,
+     "sha256": "72bb3311cad87964096a86f9c4aed1176ab3352a499b617a686da3c59b64f8dd"
+    },
+    {
+     "chemin": "HP6/lua_modeles/ennemis_plus_vifs.lua",
+     "taille": 4344,
+     "sha256": "2c4bd31a67488bb4420361f3cd885c44ac1bbc936740f2d7635797ef1676084e"
+    },
+    {
+     "chemin": "HP6/lua_modeles/harry_plus_resistant.lua",
+     "taille": 1798,
+     "sha256": "657145b92abfe70cccd008011dd7274e07bd43be0d389630f97f064ac2d24a61"
+    },
+    {
+     "chemin": "HP6/lua_modeles/regeneration.lua",
+     "taille": 3012,
+     "sha256": "ad94f0a919ca7b5b00232c8d656b2c8f35fbffff41e23229c9498a19269c321c"
+    },
+    {
+     "chemin": "HP6/maps/010906A3-0000-0000-0000-504944564944.cmap",
+     "taille": 258,
+     "sha256": "9f8c1a51ad8988113fc17a098bf6a8dc8dc72d474438627cdd2e358b36fbc0bf"
+    },
+    {
+     "chemin": "HP6/maps/028E045E-0000-0000-0000-504944564944.cmap",
+     "taille": 272,
+     "sha256": "c5e00b2d2b85ba3c68ff2fa3d1d7b34ff7db2207cdaaf1cfd4050b825141af4c"
+    },
+    {
+     "chemin": "HP6/maps/040b06a3-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "d293d93a3a83967a90e5736e065aede2278e44351a9efc560a599d7abbb38beb"
+    },
+    {
+     "chemin": "HP6/maps/040C06A3-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "d293d93a3a83967a90e5736e065aede2278e44351a9efc560a599d7abbb38beb"
+    },
+    {
+     "chemin": "HP6/maps/0803050d-0000-0000-0000-504944564944.cmap",
+     "taille": 254,
+     "sha256": "1e22c36d7c333c819428883482ca9c308e6e0ca8e89b8ae5a8f92f3eae1dc16c"
+    },
+    {
+     "chemin": "HP6/maps/4d01124b-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "4ca053cf567971c71d1d8cb739b96dd6d3b006905eeb8be59d50cb87359afb75"
+    },
+    {
+     "chemin": "HP6/maps/AIRFLO.cmap",
+     "taille": 284,
+     "sha256": "4ca053cf567971c71d1d8cb739b96dd6d3b006905eeb8be59d50cb87359afb75"
+    },
+    {
+     "chemin": "HP6/maps/b303044f-0000-0000-0000-504944564944.cmap",
+     "taille": 290,
+     "sha256": "5359808530dfe83f0a135df5779ad59695ccf3fa91bc637bd837fb8c5e75eff6"
+    },
+    {
+     "chemin": "HP6/maps/b307044f-0000-0000-0000-504944564944.cmap",
+     "taille": 290,
+     "sha256": "5359808530dfe83f0a135df5779ad59695ccf3fa91bc637bd837fb8c5e75eff6"
+    },
+    {
+     "chemin": "HP6/maps/c216046d-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/C218046D-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/C219046D-0000-0000-0000-504944564944.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/ff0c06a3-0000-0000-0000-504944564944.cmap",
+     "taille": 272,
+     "sha256": "3db43a147b387a74e4024ca163e38593d7567e0474eab1e525abbfcfbbeb73bd"
+    },
+    {
+     "chemin": "HP6/maps/ff0d06a3-0000-0000-0000-504944564944.cmap",
+     "taille": 250,
+     "sha256": "18b00d795f3bff77a2b3dd96e53c60955e16fb9807ed2dd896d94f323f7236ca"
+    },
+    {
+     "chemin": "HP6/maps/FireStormDualAnalog2.cmap",
+     "taille": 290,
+     "sha256": "5359808530dfe83f0a135df5779ad59695ccf3fa91bc637bd837fb8c5e75eff6"
+    },
+    {
+     "chemin": "HP6/maps/LogitechCordlessRumblePad2.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/LogitechCordlessRumblePad2USB.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/LogitechDualActionUSB.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/LogitechRumblePad2USB.cmap",
+     "taille": 284,
+     "sha256": "0926a3710db1026235543a904575e98e1ada58291ab99f71444fea32c1f97666"
+    },
+    {
+     "chemin": "HP6/maps/Nostromon45DualAnalogGamepad.cmap",
+     "taille": 254,
+     "sha256": "1e22c36d7c333c819428883482ca9c308e6e0ca8e89b8ae5a8f92f3eae1dc16c"
+    },
+    {
+     "chemin": "HP6/maps/P880.cmap",
+     "taille": 269,
+     "sha256": "87f735a4bad103f08c3d4e446d227360d0c0cb31f615e5c1fb19e206f7723338"
+    },
+    {
+     "chemin": "HP6/maps/SaitekP2500RumblePad.cmap",
+     "taille": 258,
+     "sha256": "9f8c1a51ad8988113fc17a098bf6a8dc8dc72d474438627cdd2e358b36fbc0bf"
+    },
+    {
+     "chemin": "HP6/maps/SaitekP2600RumbleForcePad.cmap",
+     "taille": 272,
+     "sha256": "3db43a147b387a74e4024ca163e38593d7567e0474eab1e525abbfcfbbeb73bd"
+    },
+    {
+     "chemin": "HP6/maps/SaitekP2900WirelessPad.cmap",
+     "taille": 284,
+     "sha256": "d293d93a3a83967a90e5736e065aede2278e44351a9efc560a599d7abbb38beb"
+    },
+    {
+     "chemin": "HP6/maps/SaitekP880Pad.cmap",
+     "taille": 258,
+     "sha256": "9f8c1a51ad8988113fc17a098bf6a8dc8dc72d474438627cdd2e358b36fbc0bf"
+    },
+    {
+     "chemin": "HP6/maps/SaitekP990DualAnalogPad.cmap",
+     "taille": 284,
+     "sha256": "d293d93a3a83967a90e5736e065aede2278e44351a9efc560a599d7abbb38beb"
+    },
+    {
+     "chemin": "HP6/maps/Thrustmaster360ModenaUPadForce.cmap",
+     "taille": 290,
+     "sha256": "5359808530dfe83f0a135df5779ad59695ccf3fa91bc637bd837fb8c5e75eff6"
+    },
+    {
+     "chemin": "HP6/maps/XBOX360ForWindowsController.cmap",
+     "taille": 272,
+     "sha256": "c5e00b2d2b85ba3c68ff2fa3d1d7b34ff7db2207cdaaf1cfd4050b825141af4c"
+    },
+    {
+     "chemin": "HP6/movies.big",
+     "taille": 719185188,
+     "sha256": "9cf6e50d6554626d30e23dcb695096aee452d6e582ccf95a769e33c63153d1ea"
+    },
+    {
+     "chemin": "HP6/music.big",
+     "taille": 240982144,
+     "sha256": "98b89f8e7c5f290579a4bfd50d107c91235c173e453b6db9851b87c8becc9784"
+    },
+    {
+     "chemin": "HP6/accio_hp6_hote.dll",
+     "taille": 1305600,
+     "sha256": "3a3b65d46a86982191bbef5f909a84931d21145e46a59babd084952e31d72a60"
+    },
+    {
+     "chemin": "HP6/d3d9.dll",
+     "taille": 788480,
+     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+    },
+    {
+     "chemin": "HP6/hp6.exe",
+     "taille": 5054644,
+     "sha256": "41cbb7ad4b08f6edeb5c2a06aea037d1c0634e9b71df093cc9a26b2287916e10",
+     "somme_pe": 4808770
+    },
+    {
+     "chemin": "HP6/xinput1_3.dll",
+     "taille": 160768,
+     "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "accio",
+     "parts": [
+      {
+       "nom": "hp6_accio.7z",
+       "taille": 2055178,
+       "sha256": "99cd4d1481ed1c2afd36b84af6f45f297f10c014ec302978b1024e90fb85509c"
+      }
+     ],
+     "fichiers": [
+      "0cf3f7e596838cc34d23b8b9dbd3e6ac6ea1f5dbb86efb7e4bc59a8248805d54",
+      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
+      "3a3b65d46a86982191bbef5f909a84931d21145e46a59babd084952e31d72a60",
+      "41cbb7ad4b08f6edeb5c2a06aea037d1c0634e9b71df093cc9a26b2287916e10",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    }
+   ]
+  }
+ }
+}

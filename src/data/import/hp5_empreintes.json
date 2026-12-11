@@ -351,12 +351,29 @@
       {
        "nom": "hp5_complement.7z",
        "taille": 1959198,
-       "sha256": "5f1ee1881dccd5ffd7e0f605f3ee719a745076850123ef2754205d2f7205a532"
+       "sha256": "edbf7177316754203d3dd3eaf47018938b7c407a9f9c45d1d78a0b0b9f059416"
       }
      ],
      "fichiers": [
       "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
       "6b49050e3ef4f61dd17ac4afc20ae93c31095885ef5ba2068d8da560cfb4049e",
+      "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    },
+    {
+     "nom": "accio",
+     "parts": [
+      {
+       "nom": "hp5_accio.7z",
+       "taille": 1960253,
+       "sha256": "8e2ea81789279dc34f50b77f8b2b7856e93e9a42cc67faa625990afdf87ca9b5"
+      }
+     ],
+     "fichiers": [
+      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
+      "6b49050e3ef4f61dd17ac4afc20ae93c31095885ef5ba2068d8da560cfb4049e",
+      "92d929dd4d6d21f39495c8d75a645258fd260adec3f9064b39bcd9ca29e3f0c0",
       "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185",
       "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
      ]

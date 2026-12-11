@@ -38,7 +38,7 @@ from src.core.import_copie import (
     planifier,
     reconnaitre,
 )
-from src.core.import_paquets import Paquet, charger_paquets, choisir, utilisables
+from src.core.import_paquets import ACCIO, Paquet, charger_paquets, choisir, utilisables
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -121,6 +121,9 @@ class Analyse:
     paquets: tuple[Paquet, ...]       # à télécharger ; vide sur un refus ou quand la copie a tout
     refus: str                        # "" : l'import peut se faire ; sinon une des raisons ci-dessus
     illisibles: tuple[str, ...]       # cabinets ou zips de la copie que le lecteur n'a pas su ouvrir
+    # Un dossier installé par Accio (gardé ailleurs, autre PC) : ne lui manque que ce que porte le paquet `accio`
+    # (correctif, programme, réglages réécrits, polices regravées), IMPORT_1.6 § 11.2.
+    depuis_accio: bool = False
 
     @property
     def octets_du_joueur(self) -> int:
@@ -140,10 +143,14 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     jeu, edition = reconnaitre(preparation.table, inventaire)
     plan = planifier(list(preparation.cible), inventaire)
     illisibles = tuple(inventaire.illisibles)
-    if not jeu:
+    # Sans disque relevé (HP6), `commun` est vide : la copie doit au moins porter un fichier du jeu.
+    if not jeu or not (preparation.table.get("commun") or plan.du_joueur):
         return Analyse(edition, plan, (), AUTRE_JEU, illisibles)
+    accio = next((p.contenu for p in preparation.paquets if p.nom == ACCIO), None)
+    depuis_accio = (edition is None and accio is not None and bool(plan.du_joueur)
+                    and all(f.sha256 in accio for f in plan.a_telecharger))
     paquets = utilisables(preparation.paquets, frozenset(p.sha256 for p in inventaire.pieces))
     portes = frozenset().union(*(p.contenu for p in paquets))
     if any(f.sha256 not in portes for f in plan.a_telecharger):
-        return Analyse(edition, plan, (), INCOMPLET, illisibles)
-    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, paquets)), "", illisibles)
+        return Analyse(edition, plan, (), INCOMPLET, illisibles, depuis_accio)
+    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, paquets)), "", illisibles, depuis_accio)
