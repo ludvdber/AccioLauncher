@@ -19,7 +19,7 @@ import logging
 import math
 import shutil
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Protocol
 
@@ -27,13 +27,16 @@ from PyQt6.QtCore import QObject, QThread, pyqtBoundSignal, pyqtSignal
 
 from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
-from src.core.import_copie import ImportRefuse, Inventaire, poser
+from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, poser
 from src.core.import_paquets import DepuisPaquets, Paquet
-from src.core.import_preparation import Analyse, Preparation, analyser
+from src.core.import_preparation import Analyse, Preparation, analyser, avec_langues
 
 log = logging.getLogger(__name__)
 
-INVENTAIRE, TELECHARGEMENT, EXTRACTION, POSE = "inventaire", "telechargement", "extraction", "pose"
+INVENTAIRE, TELECHARGEMENT, EXTRACTION = "inventaire", "telechargement", "extraction"
+POSE, VERIFICATION = "pose", "verification"
+# Un signal tous les 4 Mio lus ou copiés, pas tous les Mio : un DVD en compte sept mille.
+_PAS = 4 * MORCEAU
 
 
 class _Telechargeur(Protocol):
@@ -69,6 +72,7 @@ def _extraire(archive: Path, dossier: Path, progression: Callable[[int], None], 
 
 class ImportCopie(QThread):
     progress = pyqtSignal(str, "qlonglong", "qlonglong")    # étape, fait, total (octets ; % pour l'extraction)
+    lecture = pyqtSignal(str)                                # le fichier de la copie en train d'être lu
     error = pyqtSignal(str)
     analyse_finished = pyqtSignal(object)                    # import_preparation.Analyse
     import_finished = pyqtSignal(str)                        # le dossier du jeu posé
@@ -85,6 +89,8 @@ class ImportCopie(QThread):
         self._analyse: Analyse | None = None
         self._importer = False
         self._en_cours: _Telechargeur | None = None
+        self._lecture = ""
+        self._vu = ("", 0)
 
     @property
     def destination(self) -> Path:
@@ -95,10 +101,12 @@ class ImportCopie(QThread):
         if (dl := self._en_cours) is not None:
             dl.cancel()
 
-    def importer(self) -> None:
-        """La seconde passe, après confirmation de l'analyse."""
+    def importer(self, langues: Iterable[str] = ()) -> None:
+        """La seconde passe, après confirmation de l'analyse, avec ces langues en plus de celles de la copie. Rejouable
+        après un échec : la copie reste ouverte, la vérification n'est pas à refaire."""
         if self._analyse is None or self._analyse.refus or self.isRunning():
             return
+        self._analyse = avec_langues(self.preparation, self._analyse, langues)
         self._importer = True
         self.start()
 
@@ -114,19 +122,30 @@ class ImportCopie(QThread):
                 self._importer_tout()
             else:
                 self._analyser()
+        except ImportAnnule:
+            self.fermer()
         except (ImportRefuse, OSError, ValueError) as exc:
             log.warning("Import de %s : %s", self.preparation.jeu, exc)
-            self.fermer()
+            if not self._importer:
+                self.fermer()
             if not self._annule.is_set():
                 self.error.emit(str(exc))
 
     def _analyser(self) -> None:
-        self._inventaire = Inventaire(self.source, lambda fait, total: self.progress.emit(INVENTAIRE, fait, total))
-        if self._annule.is_set():
-            self.fermer()
-            return
+        self._inventaire = Inventaire(self.source, self._lu, self._annule.is_set)
         self._analyse = analyser(self.preparation, self._inventaire)
         self.analyse_finished.emit(self._analyse)
+
+    def _lu(self, origine: str, fait: int, total: int) -> None:
+        if origine != self._lecture:
+            self._lecture = origine
+            self.lecture.emit(origine)
+        self._avance(INVENTAIRE, fait, total)
+
+    def _avance(self, etape: str, fait: int, total: int) -> None:
+        if etape != self._vu[0] or fait - self._vu[1] >= _PAS or fait >= total:
+            self._vu = (etape, fait)
+            self.progress.emit(etape, fait, total)
 
     def _importer_tout(self) -> None:
         analyse = self._analyse
@@ -148,7 +167,8 @@ class ImportCopie(QThread):
                 if self._annule.is_set():
                     return
             depuis = DepuisPaquets(dossiers, analyse.plan.a_telecharger)
-            poser(analyse.plan, self.destination, depuis, lambda fait, total: self.progress.emit(POSE, fait, total))
+            poser(analyse.plan, self.destination, depuis, lambda fait, total: self._avance(POSE, fait, total),
+                  self._annule.is_set, lambda fait, total: self._avance(VERIFICATION, fait, total))
         finally:
             for dossier in dossiers:
                 shutil.rmtree(dossier, ignore_errors=True)

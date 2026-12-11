@@ -88,6 +88,9 @@ class GameOperations(QObject):
         # fiche, rebâtie en route (retour sur ce jeu), repartait à 0 % pendant
         # que la barre du bas disait 57 %, et perdait « partie 2 sur 3 ».
         self.derniere_progression: dict[str, tuple] = {}
+        # Le jeu qu'un import « Apportez votre copie » est en train de poser (`import_copie_ui`) : une opération
+        # comme une autre, une seule à la fois.
+        self.importe: GameData | None = None
 
     def _set_phase(self, phase: str) -> None:
         if phase != self._phase:
@@ -96,12 +99,12 @@ class GameOperations(QObject):
 
     @property
     def is_busy(self) -> bool:
-        """True si un téléchargement ou une installation est en cours."""
-        return self._downloader is not None or self._installer is not None
+        """True si un téléchargement, une installation ou un import est en cours."""
+        return self._downloader is not None or self._installer is not None or self.importe is not None
 
     @property
     def active_game(self) -> GameData | None:
-        return self._active_game
+        return self.importe or self._active_game
 
     @property
     def phase(self) -> str:

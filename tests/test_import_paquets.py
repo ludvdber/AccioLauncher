@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from src.core.import_copie import FichierCible, ImportRefuse, Plan, poser
-from src.core.import_paquets import DepuisPaquets, Paquet, archive_entiere, charger_paquets, choisir
+from src.core.import_paquets import DepuisPaquets, Paquet, charger_paquets, choisir
 
 
 def _f(chemin: str, contenu: bytes) -> FichierCible:
@@ -25,17 +25,13 @@ class TestChoisir:
         assert choisir([], [_p("complement", 10, A)]) == []
 
     def test_le_complement_suffit(self) -> None:
-        complement, archive = _p("complement", 100, A, B), archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert choisir([A, B], [complement, archive]) == [complement]
-
-    def test_l_archive_quand_le_complement_ne_suffit_pas(self) -> None:
-        complement, archive = _p("complement", 100, A), archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert choisir([A, B], [complement, archive]) == [archive]
+        complement, langue = _p("complement", 100, A, B), _p("langue-fr", 50, C)
+        assert choisir([A, B], [complement, langue]) == [complement]
+        assert (complement.langue, langue.langue) == ("", "fr")
 
     def test_complement_et_langue_ensemble(self) -> None:
         complement, langue = _p("complement", 100, A), _p("langue-fr", 50, B)
-        archive = archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert set(choisir([A, B], [complement, langue, archive])) == {complement, langue}
+        assert set(choisir([A, B], [complement, langue])) == {complement, langue}
 
     def test_un_seul_paquet_moins_lourd_que_le_glouton(self) -> None:
         petit_a, petit_b, les_deux = _p("a", 60, A), _p("b", 60, B), _p("ab", 100, A, B)

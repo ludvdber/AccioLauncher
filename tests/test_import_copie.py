@@ -159,7 +159,6 @@ class TestPlan:
             plan = planifier(cible, inv)
         assert {f.chemin for f, _ in plan.du_joueur} == {"HPX/Maps/Entry.unr", "HPX/Music/Theme.umx"}
         assert [f.chemin for f in plan.a_telecharger] == ["HPX/System/Game.exe"]
-        assert 0.9 < plan.part_reconnue < 1.0
 
     def test_le_nom_ne_compte_pas_seul_le_contenu(self, tmp_path):
         """Un fichier rangé ailleurs ou nommé autrement (cabinet, autre pressage) sert quand même s'il est identique."""
@@ -288,7 +287,7 @@ def test_disque_reel_hp2():
         plan = planifier(charger_cible(table, "hp2-v1.6"), inv)
         assert reconnaitre(table, inv) == (True, "hp2_us_2003")
         assert inv.illisibles == []
-    assert len(plan.du_joueur) >= 590 and plan.part_reconnue > 0.9
+    assert len(plan.du_joueur) >= 590
 
 
 def _exe_d_origine(somme: int = 0) -> bytes:

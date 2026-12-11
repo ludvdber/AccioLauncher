@@ -4,18 +4,22 @@ Le moteur est dans `import_copie` (inventaire, plan, pose vérifiée à l'octet)
 ce module les relie à un jeu du catalogue :
 
 - `table_du_jeu` : la table d'empreintes du jeu (schéma 1 de l'atelier, `notes/IMPORT_1.6.md` § 6), lue dans
-  `data/import/<jeu>_empreintes.json`. **Sans table, pas d'import** : la fiche ne propose rien. OÙ les tables vivront
-  chez le joueur (embarquées, ou publiées comme le catalogue) reste à trancher ; seul ce module le sait.
+  `data/import/<jeu>_empreintes.json`. **Sans table, pas d'import** : la fiche ne propose rien.
 - `preparer` : la version cible est celle que la fiche installerait (`current_download`), son identifiant d'archive
-  est le nom de sa release (`hp2-v1.7`) ; les chemins de la cible perdent le dossier du jeu (`HP2/…`), posé tel quel
-  sous `install_path`. Les paquets sont ceux de la table, plus l'archive entière en repli.
-- `analyser` : reconnaître (le jeu par `commun`, l'édition par `signature`), planifier, choisir les paquets.
+  est le nom de sa release (`hp7-v1.3`) ; les chemins de la cible perdent le dossier du jeu (`HP7/…`), posé tel quel
+  sous `install_path`.
+- `analyser` : reconnaître (le jeu par `commun`, l'édition par `signature`), trouver le programme, planifier ;
+  `avec_langues` refait le choix des paquets quand le joueur coche une langue.
 
-**Le seuil de refus** (`SEUIL_REFUS`) n'est PAS tranché par Ludo (atelier, `notes/QUESTIONS_LUDO.md` I8) : 0 par
-défaut, c'est-à-dire refuser seulement quand RIEN n'est reconnu, ou quand ce n'est pas ce jeu. Le refus propose le
-téléchargement normal.
+**Le programme du jeu vient du joueur** (Ludo, 2026-12-03) : l'exe de sa copie, posé tel quel, que la table le
+connaisse ou non. Aucun paquet ne le porte, `preparer` le refuse. Un exe protégé connu (SafeDisc, SecuROM) ne démarre
+pas sur Windows 10 et 11 : l'import le dit au lieu de poser un jeu mort.
+
+**Pas de pourcentage** (I8, 2026-11-26) : l'import est refusé quand il manque un fichier qu'aucun paquet ne porte (les
+cartes, les musiques : l'essentiel du jeu ne se télécharge pas).
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -23,16 +27,22 @@ from typing import Any
 from src.core import json_garde
 from src.core.config import IMPORT_DIR
 from src.core.game_data import GameData, dossier_de
-from src.core.import_copie import FichierCible, ImportRefuse, Inventaire, Plan, charger_cible, planifier, reconnaitre
-from src.core.import_paquets import Paquet, archive_entiere, charger_paquets, choisir
-
-# TODO(Ludo, QUESTIONS_LUDO I8, seuil de refus de l'import) : la part de la cible, en octets, en dessous de laquelle
-# l'import est refusé. 0 : refusé seulement quand rien n'est reconnu.
-SEUIL_REFUS = 0.0
+from src.core.import_copie import (
+    FichierCible,
+    ImportRefuse,
+    Inventaire,
+    Piece,
+    Plan,
+    charger_cible,
+    planifier,
+    reconnaitre,
+)
+from src.core.import_paquets import Paquet, charger_paquets, choisir
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
-RIEN_DE_RECONNU = "rien"
+PROGRAMME_PROTEGE = "programme_protege"      # l'exe du disque, qui ne démarre plus sur Windows 10 et 11
+INCOMPLET = "incomplet"                      # l'exe, ou des fichiers qu'aucun paquet ne porte, manquent
 
 
 def chemin_table(game_id: str) -> Path:
@@ -63,15 +73,6 @@ def _version_cible(game: GameData) -> tuple[str, str] | None:
     return adresse.rsplit("/", 1)[1], adresse
 
 
-def _empreintes_du_catalogue(game: GameData, volumes: int) -> tuple[str, ...]:
-    """Les SHA-256 que le catalogue donne pour l'archive entière, un par volume ; aucune s'il n'en a pas assez."""
-    dl = game.current_download
-    if dl is None:
-        return ()
-    empreintes = tuple(dl.sha256_parts) if volumes > 1 else ((dl.sha256,) if dl.sha256 else ())
-    return empreintes if len(empreintes) == volumes else ()
-
-
 def disponible(game: GameData) -> bool:
     """La fiche propose l'import : une table, qui décrit l'archive que la fiche installerait."""
     table = table_du_jeu(game.id)
@@ -83,10 +84,13 @@ def disponible(game: GameData) -> bool:
 @dataclass(frozen=True)
 class Preparation:
     jeu: str
-    version: str                     # identifiant de l'archive cible (`hp2-v1.7`)
-    dossier_jeu: str                 # le dossier du jeu sous `install_path` (`HP2`)
-    cible: tuple[FichierCible, ...]  # chemins RELATIFS au dossier du jeu
-    paquets: tuple[Paquet, ...]      # ceux de la table, puis l'archive entière
+    version: str                     # identifiant de l'archive cible (`hp7-v1.3`)
+    dossier_jeu: str                 # le dossier du jeu sous `install_path` (`HP7`)
+    programme: str                   # le chemin de l'exe, relatif au dossier du jeu
+    cible: tuple[FichierCible, ...]  # chemins RELATIFS au dossier du jeu, sans le programme
+    paquets: tuple[Paquet, ...]
+    officiels: frozenset[str]        # les SHA-256 des exe de disques qui démarrent, pris d'abord
+    proteges: frozenset[str]         # ceux des disques protégés
     table: dict[str, Any]
 
     def titre_edition(self, edition: str | None) -> str:
@@ -97,38 +101,57 @@ class Preparation:
 
 
 def preparer(game: GameData, table: dict[str, Any]) -> Preparation:
-    """ImportRefuse si la table ne décrit pas l'archive cible, ou si un fichier de la cible sort du dossier du jeu."""
+    """ImportRefuse si la table ne décrit pas l'archive cible, si un fichier sort du dossier du jeu, si le programme
+    n'y est pas une fois et une seule, ou si un paquet porte un programme."""
     trouve = _version_cible(game)
     if trouve is None:
         raise ImportRefuse(f"{game.id} : pas d'archive publiée à importer")
     version, adresse = trouve
     dossier = dossier_de(game.executable)
-    brute = charger_cible(table, version)
     prefixe = dossier.lower() + "/"
+    nom_exe = PurePosixPath(game.executable.replace("\\", "/")).name.lower()
     cible: list[FichierCible] = []
-    for f in brute:
+    programmes: list[FichierCible] = []
+    for f in charger_cible(table, version):
         chemin = PurePosixPath(f.chemin).as_posix()
         if not chemin.lower().startswith(prefixe):
             raise ImportRefuse(f"{f.chemin} : hors du dossier {dossier} du jeu")
-        cible.append(replace(f, chemin=chemin[len(prefixe):]))
-    parts = table["archives"][version].get("parts", [])
-    entiere = archive_entiere(cible, [f"{adresse}/{p['nom']}" for p in parts], sum(int(p["taille"]) for p in parts),
-                              _empreintes_du_catalogue(game, len(parts)))
-    return Preparation(game.id, version, dossier, tuple(cible),
-                       (*charger_paquets(table, version, adresse), entiere), table)
+        relatif = replace(f, chemin=chemin[len(prefixe):])
+        (programmes if PurePosixPath(chemin).name.lower() == nom_exe else cible).append(relatif)
+    if len(programmes) != 1:
+        raise ImportRefuse(f"{game.id} : {len(programmes)} fichier(s) {nom_exe} dans la table")
+    connus = table.get("programmes", {})
+    officiels = frozenset(str(s) for s in connus.get("officiels", []))
+    proteges = frozenset(str(s) for s in connus.get("proteges", []))
+    paquets = tuple(charger_paquets(table, version, adresse))
+    for p in paquets:
+        if p.contenu & (officiels | proteges | {programmes[0].sha256}):
+            raise ImportRefuse(f"paquet {p.nom!r} : il porte le programme du jeu, qui vient du joueur")
+    return Preparation(game.id, version, dossier, programmes[0].chemin, tuple(cible), paquets, officiels, proteges,
+                       table)
+
+
+@dataclass(frozen=True)
+class Langue:
+    """Une langue que les paquets proposent : déjà entière chez le joueur, ou à télécharger si elle est cochée."""
+
+    code: str
+    taille: int
+    du_joueur: bool
 
 
 @dataclass(frozen=True)
 class Analyse:
-    jeu_reconnu: bool
     edition: str | None
-    plan: Plan
-    paquets: tuple[Paquet, ...]       # à télécharger ; vide sur un refus ou quand le disque a tout
-    refus: str                        # "" : l'import peut se faire ; sinon `AUTRE_JEU`, `RIEN_DE_RECONNU`
-    illisibles: tuple[str, ...]       # cabinets ou zips du disque que le lecteur n'a pas su ouvrir
+    plan: Plan                        # tout ce que l'import posera, programme compris
+    paquets: tuple[Paquet, ...]       # à télécharger ; vide sur un refus ou quand la copie a tout
+    refus: str                        # "" : l'import peut se faire ; sinon une des raisons ci-dessus
+    illisibles: tuple[str, ...]       # cabinets ou zips de la copie que le lecteur n'a pas su ouvrir
+    langues: tuple[Langue, ...] = ()
+    complet: Plan | None = None       # le plan toutes langues comprises, d'où `avec_langues` repart
 
     @property
-    def octets_du_disque(self) -> int:
+    def octets_du_joueur(self) -> int:
         return sum(f.taille for f, _ in self.plan.du_joueur)
 
     @property
@@ -136,10 +159,52 @@ class Analyse:
         """Le poids RÉEL du téléchargement : celui des paquets, pas celui des fichiers qui manquent."""
         return sum(p.taille for p in self.paquets)
 
+    @property
+    def octets_du_jeu(self) -> int:
+        return self.octets_du_joueur + self.plan.octets_a_telecharger
+
+
+def _programme(preparation: Preparation, inventaire: Inventaire) -> tuple[Piece | None, str]:
+    """(l'exe du joueur, "") ou (None, la raison du refus)."""
+    par_sha = {p.sha256: p for p in inventaire.pieces}
+    for sha in preparation.officiels:
+        if sha in par_sha:
+            return par_sha[sha], ""
+    if preparation.proteges & par_sha.keys():
+        return None, PROGRAMME_PROTEGE
+    nom = PurePosixPath(preparation.programme).name.lower()
+    for p in inventaire.pieces:
+        if p.origine.replace("\\", "/").rsplit("/", 1)[-1].rsplit("→", 1)[-1].strip().lower() == nom:
+            return p, ""
+    return None, INCOMPLET
+
 
 def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     jeu, edition = reconnaitre(preparation.table, inventaire)
     plan = planifier(list(preparation.cible), inventaire)
-    refus = AUTRE_JEU if not jeu else RIEN_DE_RECONNU if plan.part_reconnue <= SEUIL_REFUS else ""
-    paquets = () if refus else tuple(choisir(plan.a_telecharger, preparation.paquets))
-    return Analyse(jeu, edition, plan, paquets, refus, tuple(inventaire.illisibles))
+    illisibles = tuple(inventaire.illisibles)
+    if not jeu:
+        return Analyse(edition, plan, (), AUTRE_JEU, illisibles)
+    piece, refus = _programme(preparation, inventaire)
+    if piece is None:
+        return Analyse(edition, plan, (), refus, illisibles)
+    portes = frozenset().union(*(p.contenu for p in preparation.paquets))
+    if any(f.sha256 not in portes for f in plan.a_telecharger):
+        return Analyse(edition, plan, (), INCOMPLET, illisibles)
+    exe = FichierCible(preparation.programme, piece.taille, piece.sha256)
+    complet = Plan(((exe, piece), *plan.du_joueur), plan.a_telecharger)
+    manquants = {f.sha256 for f in plan.a_telecharger}
+    langues = tuple(Langue(p.langue, p.taille, not p.contenu & manquants) for p in preparation.paquets if p.langue)
+    return avec_langues(preparation, Analyse(edition, complet, (), "", illisibles, langues, complet), ())
+
+
+def avec_langues(preparation: Preparation, analyse: Analyse, codes: Iterable[str]) -> Analyse:
+    """La même analyse, avec ces langues à télécharger en plus de celles de la copie. Une langue ni chez le joueur ni
+    cochée n'entre pas dans le jeu : ses fichiers sortent du plan."""
+    if analyse.refus or analyse.complet is None:
+        return analyse
+    voulus = frozenset(codes)
+    retenus = [p for p in preparation.paquets if not p.langue or p.langue in voulus]
+    portes = frozenset().union(*(p.contenu for p in retenus))
+    plan = Plan(analyse.complet.du_joueur, tuple(f for f in analyse.complet.a_telecharger if f.sha256 in portes))
+    return replace(analyse, plan=plan, paquets=tuple(choisir(plan.a_telecharger, retenus)))

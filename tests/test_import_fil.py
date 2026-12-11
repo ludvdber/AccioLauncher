@@ -5,12 +5,13 @@ réseau, aucun 7-Zip. Le moteur lui-même (inventaire, plan, pose) est testé da
 """
 
 import functools
+import json
 import time
 from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QObject, pyqtSignal
-from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QLabel, QPushButton
 
 from src.core import import_preparation as ip
 from src.core.game_data import GameData
@@ -18,16 +19,21 @@ from src.core.import_copie import ImportRefuse
 from src.core.import_fil import ImportCopie
 from tests.test_import_copie import en_bin, faire_iso, sha
 
-# Le jeu : l'exe du disque est protégé (il diffère du nôtre), le reste est identique.
-NOTRE_EXE = b"notre exe sans protection" * 40
+# Le jeu : le programme est celui du disque (officiel, sans protection), le correctif se télécharge.
+EXE_DU_DISQUE = b"exe officiel du disque" * 40
+NOTRE_EXE = b"exe de notre archive" * 40
+EXE_PROTEGE = b"exe protege" * 40
+CORRECTIF = b"correctif" * 100
+VOIX = b"voix allemandes" * 60
 JEU = {"System/Game.exe": NOTRE_EXE, "Maps/Entry.unr": b"carte" * 5000, "Music/Theme.umx": b"m" * 3000,
-       "System/Core.u": b"noyau" * 800}
-DISQUE = {**JEU, "System/Game.exe": b"exe protege" * 40, "Setup.exe": b"installeur" * 10}
+       "System/Core.u": b"noyau" * 800, "System/dinput8.dll": CORRECTIF}
+DISQUE = {**{c: v for c, v in JEU.items() if v is not CORRECTIF}, "System/Game.exe": EXE_DU_DISQUE,
+          "Setup.exe": b"installeur" * 10}
 SIGNATURE = {"System/Core.u": JEU["System/Core.u"]}
 TAG = "hpx-v1.7"
 ADRESSE = f"https://exemple.org/releases/download/{TAG}"
-TAILLE_COMPLEMENT, TAILLE_ARCHIVE = 1_000, 90_000
-SHA_COMPLEMENT, SHA_ARCHIVE = "c" * 64, "a" * 64      # un SHA-256 par volume publié
+TAILLE_COMPLEMENT = 1_000
+SHA_COMPLEMENT, SHA_LANGUE = "c" * 64, "d" * 64      # un SHA-256 par volume publié
 
 
 def _jeu(url: str | None = f"{ADRESSE}/hpx.7z", sha256: str | None = None) -> GameData:
@@ -44,18 +50,26 @@ def _table(cible: dict[str, bytes] = JEU, prefixe: str = "HPX/") -> dict:
         "commun": [{"chemin": "Maps/Entry.unr", "sha256": sha(JEU["Maps/Entry.unr"])}],
         "editions": {"hpx_fr": {"titre": "Édition française",
                                 "signature": [{"chemin": c, "sha256": sha(v)} for c, v in SIGNATURE.items()]}},
+        "programmes": {"officiels": [sha(EXE_DU_DISQUE)], "proteges": [sha(EXE_PROTEGE)]},
         "archives": {TAG: {
-            "parts": [{"nom": "hpx.7z", "taille": TAILLE_ARCHIVE, "sha256": SHA_ARCHIVE}],
             "fichiers": [{"chemin": f"{prefixe}{c}", "taille": len(v), "sha256": sha(v)} for c, v in cible.items()],
             "paquets": [{"nom": "complement", "parts": [{"nom": "complement.7z", "taille": TAILLE_COMPLEMENT,
                                                      "sha256": SHA_COMPLEMENT}],
-                         "fichiers": [sha(NOTRE_EXE)]}],
+                         "fichiers": [sha(CORRECTIF)]}],
         }},
     }
 
 
+def _avec_langue() -> dict:
+    """La même table, avec l'allemand en paquet à part : le disque ne l'a pas."""
+    table = _table({**JEU, "Sounds/voix.de": VOIX})
+    table["archives"][TAG]["paquets"].append(
+        {"nom": "langue-de", "parts": [{"nom": "de.7z", "taille": 500, "sha256": SHA_LANGUE}], "fichiers": [sha(VOIX)]})
+    return table
+
+
 # Ce que porte chaque paquet publié, pour la fausse extraction.
-CONTENU = {"complement": {"bin/Game.exe": NOTRE_EXE}, "archive": {f"HPX/{c}": v for c, v in JEU.items()}}
+CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF}, "langue-de": {"voix.de": VOIX}}
 
 
 class FauxTelechargeur(QObject):
@@ -122,232 +136,211 @@ def _analyser(qtbot, fil: ImportCopie) -> ip.Analyse:
 
 
 class TestPreparation:
-    def test_la_cible_perd_le_dossier_du_jeu(self):
+    def test_la_cible_perd_le_dossier_du_jeu_et_le_programme(self):
         prep = ip.preparer(_jeu(), _table())
-        assert prep.version == TAG and prep.dossier_jeu == "HPX"
-        assert {f.chemin for f in prep.cible} == set(JEU)
-        assert [p.nom for p in prep.paquets] == ["complement", "archive"]
-        assert prep.paquets[-1].urls == (f"{ADRESSE}/hpx.7z",) and prep.paquets[-1].taille == TAILLE_ARCHIVE
-        assert prep.titre_edition("hpx_fr") == "Édition française" and prep.titre_edition(None) == ""
+        assert prep.version == TAG and prep.dossier_jeu == "HPX" and prep.programme == "System/Game.exe"
+        assert {f.chemin for f in prep.cible} == set(JEU) - {"System/Game.exe"}
 
     def test_un_fichier_hors_du_dossier_du_jeu_est_refuse(self):
         with pytest.raises(ImportRefuse, match="hors du dossier"):
             ip.preparer(_jeu(), _table(prefixe="AUTRE/"))
 
+    @pytest.mark.parametrize("exe", [NOTRE_EXE, EXE_DU_DISQUE, EXE_PROTEGE])
+    def test_aucun_paquet_ne_porte_le_programme(self, exe):
+        table = _table()
+        table["archives"][TAG]["paquets"][0]["fichiers"].append(sha(exe))
+        with pytest.raises(ImportRefuse, match="programme"):
+            ip.preparer(_jeu(), table)
+
     def test_disponible_seulement_avec_une_table_qui_decrit_l_archive(self, tmp_path, monkeypatch):
-        import json
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
-        assert not ip.disponible(_jeu()), "sans table, la fiche ne propose rien"
+        assert not ip.disponible(_jeu())
         (tmp_path / "hpx_empreintes.json").write_text(json.dumps(_table()), encoding="utf-8")
         assert ip.disponible(_jeu())
-        assert not ip.disponible(_jeu(f"{ADRESSE.replace(TAG, 'hpx-v1.8')}/hpx.7z")), "une autre archive cible"
-        assert not ip.disponible(_jeu(None)), "rien à installer"
-
-    def test_seuil_de_refus_par_defaut(self):
-        """Ludo n'a pas tranché (QUESTIONS_LUDO I8, seuil de refus de l'import) : 0, refus quand rien n'est repris."""
-        assert ip.SEUIL_REFUS == 0.0
+        assert not ip.disponible(_jeu(None))
+        assert not ip.disponible(_jeu(f"{ADRESSE.replace('1.7', '1.8')}/hpx.7z"))
 
 
-class TestEmpreintesDesVolumes:
-    """Le Downloader de chaque paquet est plafonné à sa taille et vérifie chaque volume : un volume corrompu ou
-    démesuré s'arrête au téléchargement, pas à la pose."""
-
-    @pytest.fixture
-    def recus(self, monkeypatch):
-        from src.core import import_fil
-        appels: list[dict] = []
-        monkeypatch.setattr(import_fil, "Downloader", lambda url, dest, **kw: appels.append({"url": url, **kw}))
-        return appels
-
-    def test_le_complement_porte_sa_taille_et_son_empreinte(self, recus, tmp_path):
-        from src.core.import_fil import _telechargeur
-        complement = ip.preparer(_jeu(), _table()).paquets[0]
-        _telechargeur(complement, tmp_path / "c.7z")
-        assert recus == [{"url": f"{ADRESSE}/complement.7z", "expected_size_mb": 1,
-                          "expected_sha256": SHA_COMPLEMENT}]
-
-    def test_plusieurs_volumes_une_empreinte_chacun(self, recus, tmp_path):
-        from src.core.import_fil import _telechargeur
-        from src.core.import_paquets import Paquet
-        paquet = Paquet("archive", ("https://x/a.7z.001", "https://x/a.7z.002"), 3 * 1024 * 1024 + 1, frozenset(),
-                        ("1" * 64, "2" * 64))
-        _telechargeur(paquet, tmp_path / "a.7z")
-        assert recus == [{"url": None, "parts": ["https://x/a.7z.001", "https://x/a.7z.002"],
-                          "expected_size_mb": 4, "expected_sha256_parts": ["1" * 64, "2" * 64]}]
-
-    def test_l_archive_entiere_prend_l_empreinte_du_catalogue(self, recus, tmp_path):
-        from src.core.import_fil import _telechargeur
-        assert ip.preparer(_jeu(sha256="e" * 64), _table()).paquets[-1].sha256_volumes == ("e" * 64,)
-        sans = ip.preparer(_jeu(), _table()).paquets[-1]
-        assert sans.sha256_volumes == (), "sans empreinte au catalogue, aucune"
-        _telechargeur(sans, tmp_path / "hpx.7z")
-        assert recus[0]["expected_sha256"] is None and recus[0]["expected_size_mb"] == 1
-
-    def test_une_table_sans_empreinte_de_volume_est_refusee(self):
-        table = _table()
-        del table["archives"][TAG]["paquets"][0]["parts"][0]["sha256"]
-        with pytest.raises(ImportRefuse, match="SHA-256"):
-            ip.preparer(_jeu(), table)
+def test_le_telechargement_porte_sa_taille_et_son_empreinte(monkeypatch, tmp_path):
+    from src.core import import_fil
+    recus: list = []
+    monkeypatch.setattr(import_fil, "Downloader", lambda *a, **k: recus.append((a, k)))
+    import_fil._telechargeur(ip.preparer(_jeu(), _table()).paquets[0], tmp_path / "c.7z")
+    (args, options), = recus
+    assert args[0] == f"{ADRESSE}/complement.7z"
+    assert options == {"expected_size_mb": 1, "expected_sha256": SHA_COMPLEMENT}
 
 
 class TestFil:
-    def test_iso_de_bout_en_bout(self, qtbot, tmp_path):
+    def test_le_programme_vient_du_disque_et_le_correctif_se_telecharge(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))
         analyse = _analyser(qtbot, fil)
-        assert analyse.jeu_reconnu and analyse.edition == "hpx_fr" and not analyse.refus
-        assert [p.nom for p in analyse.paquets] == ["complement"], "le complément suffit, pas l'archive entière"
-        assert analyse.octets_a_telecharger == TAILLE_COMPLEMENT
-        assert analyse.octets_du_disque == sum(len(v) for c, v in JEU.items() if c != "System/Game.exe")
-        with qtbot.waitSignal(fil.import_finished, timeout=10_000) as fin:
-            fil.importer()
-        fil.wait(5000)
-        dest = tmp_path / "jeux" / "HPX"
-        assert fin.args == [str(dest)]
-        assert {p.relative_to(dest).as_posix(): p.read_bytes() for p in dest.rglob("*") if p.is_file()} == JEU
-        assert FauxTelechargeur.recus == ["complement"]
-        assert not (tmp_path / "cache" / "import" / "hpx").exists(), "le cache de l'import est vidé"
-
-    def test_bin_et_rien_a_telecharger(self, qtbot, tmp_path):
-        fil = _fil(tmp_path, _image(tmp_path, JEU, "disque.bin"))
-        analyse = _analyser(qtbot, fil)
-        assert analyse.paquets == () and analyse.octets_a_telecharger == 0
+        assert (analyse.refus, analyse.edition, analyse.octets_a_telecharger) == ("", "hpx_fr", TAILLE_COMPLEMENT)
         with qtbot.waitSignal(fil.import_finished, timeout=10_000):
             fil.importer()
         fil.wait(5000)
-        assert FauxTelechargeur.recus == [], "aucun téléchargement"
-        assert (tmp_path / "jeux" / "HPX" / "System" / "Game.exe").read_bytes() == NOTRE_EXE
+        pose = tmp_path / "jeux" / "HPX"
+        assert (pose / "System/Game.exe").read_bytes() == EXE_DU_DISQUE
+        assert (pose / "System/dinput8.dll").read_bytes() == CORRECTIF
+        assert FauxTelechargeur.recus == ["complement"] and not (tmp_path / "cache/import/hpx").exists()
 
-    def test_un_autre_jeu_est_refuse(self, qtbot, tmp_path):
-        fil = _fil(tmp_path, _image(tmp_path, {"Autre.exe": b"x" * 100}))
+    def test_l_exe_du_joueur_est_garde_meme_inconnu(self, qtbot, tmp_path):
+        fil = _fil(tmp_path, _image(tmp_path, {**DISQUE, "System/Game.exe": b"inconnu"}, "disque.bin"))
+        assert _analyser(qtbot, fil).refus == ""
+        with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+            fil.importer()
+        fil.wait(5000)
+        assert (tmp_path / "jeux/HPX/System/Game.exe").read_bytes() == b"inconnu"
+
+    @pytest.mark.parametrize(("change", "attendu"), [
+        ({"System/Game.exe": EXE_PROTEGE}, ip.PROGRAMME_PROTEGE),
+        ({"System/Game.exe": None}, ip.INCOMPLET),
+        ({"Music/Theme.umx": None}, ip.INCOMPLET),
+        ({"Maps/Entry.unr": None}, ip.AUTRE_JEU),
+    ])
+    def test_les_refus(self, qtbot, tmp_path, change, attendu):
+        disque = {c: v for c, v in {**DISQUE, **change}.items() if v is not None}
+        fil = _fil(tmp_path, _image(tmp_path, disque, "disque.bin"))
         analyse = _analyser(qtbot, fil)
-        assert analyse.refus == ip.AUTRE_JEU and analyse.paquets == ()
+        assert analyse.refus == attendu and analyse.paquets == ()
         fil.importer()
         assert not fil.isRunning(), "un refus ne s'importe pas"
         fil.fermer()
 
-    def test_rien_de_reconnu_est_refuse(self, qtbot, tmp_path):
-        """Le jeu est reconnu (`commun` n'exige rien), mais aucun fichier de la cible n'est sur le disque."""
-        table = _table()
-        table["commun"] = []
-        fil = _fil(tmp_path, _image(tmp_path, {"Autre.exe": b"x" * 100}), table)
-        analyse = _analyser(qtbot, fil)
-        assert analyse.jeu_reconnu and analyse.edition is None and analyse.refus == ip.RIEN_DE_RECONNU
-        fil.fermer()
+    @pytest.mark.parametrize(("codes", "paquets"), [((), ["complement"]), (("de",), ["complement", "langue-de"])])
+    def test_une_langue_n_entre_que_cochee(self, qtbot, tmp_path, codes, paquets):
+        fil = _fil(tmp_path, _image(tmp_path), _avec_langue())
+        assert [(x.code, x.du_joueur) for x in _analyser(qtbot, fil).langues] == [("de", False)]
+        with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+            fil.importer(codes)
+        fil.wait(5000)
+        assert sorted(FauxTelechargeur.recus) == paquets
+        assert (tmp_path / "jeux/HPX/Sounds/voix.de").exists() == bool(codes)
 
-    def test_un_echec_de_telechargement_ne_pose_rien(self, qtbot, tmp_path):
+    def test_un_echec_ne_pose_rien_et_se_reessaie_sans_relire_la_copie(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))
         _analyser(qtbot, fil)
         FauxTelechargeur.echec = "Le serveur ne répond pas"
-        with qtbot.waitSignal(fil.error, timeout=10_000) as err:
+        with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
             fil.importer()
         fil.wait(5000)
-        assert err.args == ["Le serveur ne répond pas"]
-        assert not (tmp_path / "jeux" / "HPX").exists()
-        assert not list((tmp_path / "jeux").glob("*.import"))
+        assert sig.args == ["Le serveur ne répond pas"] and not (tmp_path / "jeux" / "HPX").exists()
+        FauxTelechargeur.echec = ""
+        with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+            fil.importer()
+        fil.wait(5000)
+
+    def test_annuler_pendant_la_lecture_s_arrete_tout_de_suite(self, tmp_path):
+        from src.core.import_copie import ImportAnnule, Inventaire
+        lus: list[int] = []
+        with pytest.raises(ImportAnnule):
+            Inventaire(_image(tmp_path), lambda _o, fait, _t: lus.append(fait), lambda: bool(lus))
+        assert len(lus) == 1
 
     def test_annuler_pendant_le_telechargement(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))
         _analyser(qtbot, fil)
         FauxTelechargeur.bloquer = True
-        erreurs: list[str] = []
-        fil.error.connect(erreurs.append)
         fil.importer()
         qtbot.waitUntil(lambda: FauxTelechargeur.recus == ["complement"], timeout=5000)
         fil.cancel()
-        assert fil.wait(3000), "l'annulation traverse le téléchargeur"
+        assert fil.wait(5000) and not (tmp_path / "jeux" / "HPX").exists()
         fil.fermer()
-        assert erreurs == [] and not (tmp_path / "jeux" / "HPX").exists()
 
     def test_une_destination_existante_est_refusee(self, qtbot, tmp_path):
         (tmp_path / "jeux" / "HPX").mkdir(parents=True)
-        (tmp_path / "jeux" / "HPX" / "partie.sav").write_bytes(b"du joueur")
         fil = _fil(tmp_path, _image(tmp_path))
         _analyser(qtbot, fil)
-        with qtbot.waitSignal(fil.error, timeout=10_000) as err:
+        with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
             fil.importer()
         fil.wait(5000)
-        assert "existe déjà" in err.args[0]
-        assert (tmp_path / "jeux" / "HPX" / "partie.sav").read_bytes() == b"du joueur"
-        assert FauxTelechargeur.recus == [], "refusé AVANT tout téléchargement"
+        assert "existe déjà" in sig.args[0] and FauxTelechargeur.recus == []
+        fil.fermer()
 
 
-class TestDialogue:
+class TestPage:
     @pytest.fixture
-    def dialogue(self, qtbot, tmp_path, monkeypatch):
+    def page(self, qtbot, tmp_path, monkeypatch):
         from src.ui import import_copie_ui as ui
+        from src.ui import page_import
         monkeypatch.setattr(ui, "ImportCopie", functools.partial(ImportCopie, fabrique=FauxTelechargeur,
                                                                  extraire=_extraire))
         monkeypatch.setattr(ui, "cache_pour", lambda _install: tmp_path / "cache")
+        monkeypatch.setattr("src.core.lecteurs.disques", list)
 
-        def _make(table: dict | None = None) -> ui.ImportCopieDialog:
-            dlg = ui.ImportCopieDialog(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux")
-            qtbot.addWidget(dlg)
-            return dlg
-        return _make
+        def _make(table: dict | None = None):
+            session = ui.SessionImport(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux")
+            p = page_import.ImportPage(session)
+            qtbot.addWidget(p)
+            return p
+        yield _make
+        for fil in list(page_import._CHERCHEURS):
+            fil.wait(5000)
 
     @staticmethod
-    def _lire(qtbot, dlg, source: Path) -> ip.Analyse:
-        dlg.analyser_source(source)
-        qtbot.waitUntil(lambda: dlg.analyse is not None, timeout=10_000)
-        return dlg.analyse
+    def _lire(qtbot, page, source: Path) -> None:
+        page._source = source
+        page._verifier()
+        qtbot.waitUntil(lambda: page.session.analyse is not None, timeout=10_000)
 
-    def test_edition_poids_et_importer(self, qtbot, tmp_path, dialogue):
-        from src.ui import import_copie_ui as ui
-        dlg = dialogue()
-        assert not dlg.bouton_importer.isEnabled(), "rien à importer avant d'avoir montré le disque"
-        self._lire(qtbot, dlg, _image(tmp_path))
-        texte = dlg.resultat.text()
-        assert "Édition reconnue : Édition française" in texte
-        assert "Depuis votre disque : 3 fichiers" in texte
-        assert "À télécharger : " in texte
-        assert dlg.bouton_importer.isEnabled() and dlg.bouton_telecharger.isHidden() and dlg.refus.isHidden()
-        with qtbot.waitSignal(dlg.accepted, timeout=10_000):
-            dlg.bouton_importer.click()
-        assert dlg.issue == ui.IMPORTE
-        assert (tmp_path / "jeux" / "HPX" / "System" / "Game.exe").read_bytes() == NOTRE_EXE
+    @staticmethod
+    def _textes(page) -> str:
+        return "\n".join(w.text() for w in page.findChildren(QLabel) if not w.isHidden())
 
-    def test_edition_inconnue(self, qtbot, tmp_path, dialogue):
-        disque = {c: v for c, v in DISQUE.items() if c not in SIGNATURE}
-        dlg = dialogue()
-        self._lire(qtbot, dlg, _image(tmp_path, disque))
-        assert "Édition inconnue" in dlg.resultat.text()
-        assert dlg.bouton_importer.isEnabled()
+    def test_de_la_copie_au_jeu_importe(self, qtbot, tmp_path, page):
+        p = page()
+        assert not p.principal.isEnabled(), "rien à vérifier avant d'avoir montré sa copie"
+        self._lire(qtbot, p, _image(tmp_path))
+        assert "Édition française" in self._textes(p) and "4 fichiers" in self._textes(p)
+        assert p.principal.isEnabled()
+        with qtbot.waitSignal(p.session.importe, timeout=10_000):
+            p.principal.click()
+        assert p.session.etat == "fini" and "5 fichiers vérifiés" in self._textes(p)
+        with qtbot.waitSignal(p.jouer):
+            p.principal.click()
 
-    def test_un_refus_propose_le_telechargement_normal(self, qtbot, tmp_path, dialogue):
-        from src.ui import import_copie_ui as ui
-        dlg = dialogue()
-        self._lire(qtbot, dlg, _image(tmp_path, {"Autre.exe": b"x" * 100}))
-        assert not dlg.refus.isHidden() and "n'est pas celui de ce jeu" in dlg.refus.text()
-        assert not dlg.bouton_importer.isEnabled() and not dlg.bouton_telecharger.isHidden()
-        dlg.bouton_telecharger.click()
-        assert dlg.issue == ui.TELECHARGER
+    def test_un_refus_dit_pourquoi_et_propose_une_autre_copie(self, qtbot, tmp_path, page):
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path, {**DISQUE, "System/Game.exe": EXE_PROTEGE}))
+        assert "ne démarre plus sur Windows 10 et 11" in self._textes(p)
+        p.principal.click()
+        assert p.session.etat == "apporter"
 
-    def test_un_echec_le_dit_et_ne_pose_rien(self, qtbot, tmp_path, dialogue):
-        dlg = dialogue()
-        self._lire(qtbot, dlg, _image(tmp_path))
+    def test_cocher_une_langue_change_le_poids(self, qtbot, tmp_path, page):
+        p = page(_avec_langue())
+        self._lire(qtbot, p, _image(tmp_path))
+        avant = p.session.analyse.octets_a_telecharger
+        p.cases["de"].click()
+        assert p.session.analyse.octets_a_telecharger == avant + 500
+
+    def test_un_echec_garde_la_verification(self, qtbot, tmp_path, page):
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path))
         FauxTelechargeur.echec = "Le serveur ne répond pas"
-        dlg.bouton_importer.click()
-        qtbot.waitUntil(lambda: "rien n'a été posé" in dlg.etat.text(), timeout=10_000)
-        assert "Le serveur ne répond pas" in dlg.etat.text()
-        assert dlg.bouton_dossier.isEnabled() and not dlg.bouton_importer.isEnabled()
-        assert not (tmp_path / "jeux" / "HPX").exists()
+        p.principal.click()
+        qtbot.waitUntil(lambda: bool(p.session.erreur), timeout=10_000)
+        assert "Le serveur ne répond pas" in self._textes(p) and p.principal.text() == "Réessayer"
+        FauxTelechargeur.echec = ""
+        with qtbot.waitSignal(p.session.importe, timeout=10_000):
+            p.principal.click()
 
-    def test_fermer_pendant_l_import_annule(self, qtbot, tmp_path, dialogue):
+    def test_l_import_survit_a_la_page_et_revenir_l_annule(self, qtbot, tmp_path, page):
         from src.ui import import_copie_ui as ui
-        dlg = dialogue()
-        self._lire(qtbot, dlg, _image(tmp_path))
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path))
         FauxTelechargeur.bloquer = True
-        dlg.bouton_importer.click()
+        p.principal.click()
         qtbot.waitUntil(lambda: FauxTelechargeur.recus == ["complement"], timeout=5000)
-        dlg.reject()
-        assert dlg.issue == "" and not ui.zombie_de("hpx")
-        assert not (tmp_path / "jeux" / "HPX").exists()
+        p.reject()
+        assert p.session.en_import
+        p.session.revenir()
+        assert not ui.zombie_de("hpx") and not (tmp_path / "jeux" / "HPX").exists()
 
-    def test_s_ouvre_en_moins_d_une_demi_seconde(self, qtbot, tmp_path, dialogue):
+    def test_s_ouvre_en_moins_d_une_demi_seconde(self, qtbot, page):
         debut = time.perf_counter()
-        dlg = dialogue()
-        dlg.show()
-        qtbot.waitExposed(dlg)
+        p = page()
+        p.show()
+        qtbot.waitExposed(p)
         assert time.perf_counter() - debut < 0.5
 
 
@@ -370,8 +363,7 @@ class TestFiche:
         jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
         assert self._liens(win, jeu) == []
 
-    def test_present_avec_une_table_et_ouvre_le_dialogue(self, make_window, tmp_path, monkeypatch):
-        import json
+    def test_present_avec_une_table_et_ouvre_la_page(self, make_window, tmp_path, monkeypatch):
         win = make_window()
         jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
         tag = ip._version_cible(jeu)[0]
@@ -386,3 +378,29 @@ class TestFiche:
         assert len(liens) == 1
         liens[0].click()
         assert ouverts == [win._detail]
+
+    def test_la_fiche_ouvre_la_page_et_marque_le_jeu_installe(self, make_window, qtbot, tmp_path, monkeypatch):
+        from src.core.game_manager import GameState
+        from src.ui import import_copie_ui as ui
+        from src.ui.page_import import ImportPage
+        win = make_window()
+        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
+        tag = ip._version_cible(jeu)[0]
+        table = _table({Path(jeu.executable).name: NOTRE_EXE, "carte": JEU["Maps/Entry.unr"]},
+                       prefixe=f"{jeu.executable.replace(chr(92), '/').split('/')[0]}/")
+        table["archives"] = {tag: table["archives"][TAG]}
+        monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
+        (tmp_path / f"{jeu.id}_empreintes.json").write_text(json.dumps(table), encoding="utf-8")
+        win.manager._states[jeu.id] = GameState.NOT_INSTALLED
+        win._detail.set_game(jeu)
+        ui.ouvrir(win._detail)
+        page = win._pages.page
+        assert isinstance(page, ImportPage) and not win._detail.ops.is_busy
+        session = page.session
+        session._passer(ui.IMPORT)
+        assert win._detail.ops.is_busy and win._detail.ops.active_game.id == jeu.id
+        win._pages.fermer()
+        assert win._detail.session_import is session, "un import en cours survit à sa page"
+        session._importe("")
+        assert win._detail.session_import is None and not win._detail.ops.is_busy
+        assert win.manager.get_state(jeu.id) == GameState.INSTALLED

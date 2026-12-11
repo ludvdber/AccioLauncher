@@ -101,6 +101,7 @@ class GameDetailView(QWidget):
         # Géométrie en attente de rattrapage de hauteur (cf. _fit_info_height).
         self._pending_fit: tuple[int, int, int] | None = None
         self._ops = GameOperations(manager, self)
+        self.session_import: import_copie_ui.SessionImport | None = None
         # Ce qui manque à Windows pour lancer un jeu : le préfixe Wine et ses
         # composants sous Linux, les composants de Microsoft sous Windows
         # (ACT-054). Même contrat : la fiche et la barre du bas n'en savent rien.
@@ -628,6 +629,8 @@ class GameDetailView(QWidget):
 
     def cancel_operations(self) -> None:
         self._ops.cancel_all()
+        if self.session_import is not None:
+            self.session_import.fermer_le_launcher()
         self._wine.shutdown()
 
     # ──────────────────── Composants manquants (Wine, Microsoft) ────────────────────

@@ -1,17 +1,15 @@
 """Import « Apportez votre copie » (1.6) : ce que le joueur possède déjà de notre jeu, et ce qui reste à télécharger.
 
 La règle (Ludo, 2026-11-18 ; atelier `notes/IMPORT_1.6.md` § 6) : **le jeu importé est, fichier par fichier et à
-l'octet, notre archive.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible ; sinon il est
-ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu, et le correctif ne
-rencontre que les fichiers sur lesquels il a été mis au point. La source du joueur n'est jamais modifiée.
+l'octet, celui que nous avons essayé.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible ;
+sinon il est ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu. La seule
+exception est le programme du jeu, qui vient toujours du joueur (`import_preparation`). Sa source n'est jamais modifiée.
 
 Trois temps :
 1. `Inventaire(source)` ouvre ce qu'on lui donne (dossier : CD monté, jeu installé, copie ; `.iso` ; `.bin` + `.cue`)
    et relève le SHA-256 de chaque fichier, y compris ceux des cabinets InstallShield (HP1, HP2) et des zips (HP3 à
    HP5) qu'il contient.
-2. `planifier(cible, inventaire)` dit, pour chaque fichier de la cible, s'il vient du joueur ou se télécharge, et
-   quelle part du jeu est reconnue (le seuil en dessous duquel l'import est refusé est à fixer par Ludo : question
-   ouverte de l'atelier).
+2. `planifier(cible, inventaire)` dit, pour chaque fichier de la cible, s'il vient du joueur ou se télécharge.
 3. `poser(plan, destination, telecharger)` bâtit le jeu dans un dossier provisoire à côté de la destination, revérifie
    chaque fichier contre la cible, refuse s'il en manque un ou s'il en reste un en trop, puis seulement le met en place.
 """
@@ -43,6 +41,19 @@ Progression = Callable[[int, int], None]
 
 class ImportRefuse(Exception):
     """L'import ne peut pas aller au bout ; le message dit pourquoi au joueur (déjà traduit par l'appelant)."""
+
+
+class ImportAnnule(ImportRefuse):
+    """Le joueur a annulé : rien à lui dire."""
+
+
+# Ce qu'on lit (chemin dans la source), les octets lus, le total.
+Releve = Callable[[str, int, int], None]
+Annule = Callable[[], bool]
+
+
+def _jamais() -> bool:
+    return False
 
 
 @dataclass(frozen=True)
@@ -90,10 +101,12 @@ def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCib
     return cible
 
 
-def _sha(morceaux: Iterator[bytes]) -> tuple[str, int]:
+def _sha(morceaux: Iterator[bytes], annule: Annule = _jamais) -> tuple[str, int]:
     h = hashlib.sha256()
     taille = 0
     for m in morceaux:
+        if annule():
+            raise ImportAnnule
         h.update(m)
         taille += len(m)
     return h.hexdigest(), taille
@@ -118,8 +131,9 @@ class Inventaire:
     """Les fichiers d'une source, avec leur empreinte. Garde la source ouverte jusqu'à `fermer` (ou la fin du `with`) :
     `poser` relit le contenu des pièces retenues."""
 
-    def __init__(self, source: Path, progression: Progression | None = None) -> None:
+    def __init__(self, source: Path, progression: Releve | None = None, annule: Annule = _jamais) -> None:
         self.source = source
+        self._annule = annule
         self.pieces: list[Piece] = []
         self.illisibles: list[str] = []   # cabinets ou zips que le lecteur n'a pas su ouvrir : signalés, pas bloquants
         self._pile = ExitStack()
@@ -150,11 +164,17 @@ class Inventaire:
     # --- relevé -------------------------------------------------------------------------------------------------
 
     def _ajouter(self, origine: str, lire: Callable[[], Iterator[bytes]], total: int) -> None:
-        sha, taille = _sha(lire())
+        sha, taille = _sha(self._suivi(origine, lire(), total), self._annule)
         self.pieces.append(Piece(origine, taille, sha, lire))
-        self._fait += taille
-        if self._progression is not None:
-            self._progression(self._fait, total)
+
+    def _suivi(self, origine: str, morceaux: Iterator[bytes], total: int) -> Iterator[bytes]:
+        """La progression avance au fil des octets : un seul fichier d'un DVD en pèse plusieurs milliards. Le contenu
+        d'un cabinet ou d'un zip se lit en plus de l'archive elle-même, d'où le plafond."""
+        for m in morceaux:
+            yield m
+            self._fait += len(m)
+            if self._progression is not None:
+                self._progression(origine, min(self._fait, total), total)
 
     def _premier_du_cabinet(self, dossier: str) -> bool:
         """`data1.hdr` et `data1.cab` désignent le même jeu de cabinets : il ne se relève qu'une fois."""
@@ -262,12 +282,6 @@ class Plan:
     def octets_a_telecharger(self) -> int:
         return sum(f.taille for f in self.a_telecharger)
 
-    @property
-    def part_reconnue(self) -> float:
-        """La part de la cible (en octets) que le joueur possède à l'octet, de 0 à 1."""
-        total = sum(f.taille for f, _ in self.du_joueur) + self.octets_a_telecharger
-        return 1.0 if total == 0 else sum(f.taille for f, _ in self.du_joueur) / total
-
 
 def planifier(cible: list[FichierCible], inventaire: Inventaire) -> Plan:
     par_sha: dict[str, Piece] = {}
@@ -307,7 +321,8 @@ def _destination_de(racine: Path, f: FichierCible) -> Path:
 
 
 def poser(plan: Plan, destination: Path, telecharger: Telecharger,
-          progression: Progression | None = None) -> None:
+          progression: Progression | None = None, annule: Annule = _jamais,
+          verification: Progression | None = None) -> None:
     """Bâtit le jeu dans `<destination>.import`, le revérifie en entier, puis le met en place sous `destination`.
 
     `destination` ne doit pas exister : un import ne remplace jamais un jeu déjà là. En cas d'échec, le dossier
@@ -325,25 +340,29 @@ def poser(plan: Plan, destination: Path, telecharger: Telecharger,
             cible.parent.mkdir(parents=True, exist_ok=True)
             with cible.open("wb") as sortie:
                 for bloc in piece.lire():
+                    if annule():
+                        raise ImportAnnule
                     sortie.write(bloc)
-            fait += f.taille
-            if progression is not None:
-                progression(fait, total)
+                    fait += len(bloc)
+                    if progression is not None:
+                        progression(fait, total)
         for f in plan.a_telecharger:
+            if annule():
+                raise ImportAnnule
             cible = _destination_de(provisoire, f)
             cible.parent.mkdir(parents=True, exist_ok=True)
             telecharger(f, cible)
             fait += f.taille
             if progression is not None:
                 progression(fait, total)
-        _verifier(provisoire, [f for f, _ in plan.du_joueur] + list(plan.a_telecharger))
+        _verifier(provisoire, [f for f, _ in plan.du_joueur] + list(plan.a_telecharger), annule, verification)
         provisoire.rename(destination)
     except BaseException:
         shutil.rmtree(provisoire, ignore_errors=True)
         raise
 
 
-def _verifier(racine: Path, attendus: list[FichierCible]) -> None:
+def _verifier(racine: Path, attendus: list[FichierCible], annule: Annule, progression: Progression | None) -> None:
     """Chaque fichier de la cible, à l'octet, et rien d'autre."""
     par_chemin = {PurePosixPath(f.chemin).as_posix().lower(): f for f in attendus}
     presents = {p.relative_to(racine).as_posix().lower(): p for p in racine.rglob("*") if p.is_file()}
@@ -352,7 +371,12 @@ def _verifier(racine: Path, attendus: list[FichierCible]) -> None:
     if en_trop or manquants:
         raise ImportRefuse(f"{len(manquants)} fichier(s) manquant(s), {len(en_trop)} en trop "
                            f"({', '.join((manquants + en_trop)[:3])})")
+    total = sum(f.taille for f in attendus)
+    fait = 0
     for cle, f in par_chemin.items():
-        sha, taille = _sha(_morceaux(partial(_ouvrir_fichier, presents[cle])))
+        sha, taille = _sha(_morceaux(partial(_ouvrir_fichier, presents[cle])), annule)
         if sha != f.sha256 or taille != f.taille:
             raise ImportRefuse(f"{f.chemin} : contenu différent de la cible")
+        fait += taille
+        if progression is not None:
+            progression(fait, total)
