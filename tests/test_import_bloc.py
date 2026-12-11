@@ -111,6 +111,19 @@ class TestAdresses:
             charger_paquets(_table(part), "hpx-v1.5", "")
 
 
+class TestCatalogueEmbarque:
+    def test_chaque_table_embarquee_est_a_l_octet_celle_du_catalogue(self):
+        """Hors ligne, l'import ne vit que de la table embarquée : son SHA-256 doit être celui du bloc (`-text`
+        dans `.gitattributes` : aucune conversion de fin de ligne)."""
+        from src.core.game_data import GAMES_JSON_PATH, load_catalog
+        jeux = [g for g in load_catalog(GAMES_JSON_PATH).games if g.import_ is not None]
+        assert jeux
+        for g in jeux:
+            embarquee = ip.chemin_embarque(g.id)
+            assert hashlib.sha256(embarquee.read_bytes()).hexdigest() == g.import_.table_sha256, g.id
+            assert ip.disponible(g), g.id
+
+
 class TestTablesEnLigne:
     @staticmethod
     def _reseau(monkeypatch, corps: bytes) -> list[str]:

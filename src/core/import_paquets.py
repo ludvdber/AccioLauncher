@@ -5,7 +5,7 @@ puis les sert à `import_copie.poser` une fois les paquets extraits.
 
 Un paquet est une archive publiée dont on connaît le SHA-256 de chaque fichier : le **complément** (le correctif,
 l'exécutable autorisé du jeu et les fichiers qu'aucun disque relevé ne porte, toutes langues comprises), le paquet
-**accio** (ce qui change dans un dossier installé par Accio) et les paquets de différences `.abd`. Jamais le jeu
+**noyau** (ce qui change dans un dossier installé par Accio) et les paquets de différences `.abd`. Jamais le jeu
 entier : sans la copie du joueur, nos paquets réunis ne font pas un jeu (cartes, musiques, voix viennent de sa copie).
 Les archives étant compactes d'un bloc, on télécharge le moins d'octets possible qui couvre ce qui manque.
 
@@ -23,9 +23,9 @@ from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse
 
 _HEX = frozenset("0123456789abcdef")
 SEPT_Z, ABD = "7z", "abd"
-# Le paquet de ce qui change dans un dossier installé par Accio (correctif, programme, réglages, polices regravées) :
+# Le paquet « noyau » : ce qui change dans un dossier installé par Accio (correctif, programme, réglages, polices regravées) :
 # un tel dossier réimporté ne télécharge que lui. Le complément porte, lui, ce qu'aucun disque ne porte.
-ACCIO = "accio"
+NOYAU = "noyau"
 # Les seuls hôtes d'où un paquet se télécharge (releases GitHub) : la table vient d'en ligne.
 HOTES_PAQUETS = frozenset({"github.com"})
 

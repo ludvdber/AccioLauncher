@@ -535,10 +535,11 @@
    ],
    "paquets": [
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp7b_accio.7z",
+       "nom": "hematite-noyau-1.4.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/hematite-1.4/hematite-noyau-1.4.7z",
        "taille": 12065760,
        "sha256": "dd1dae0d7f492c2b17efc2727674dcaebbf2b26931fd158f2b29a267568c14a2"
       }

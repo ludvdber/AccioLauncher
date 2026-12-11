@@ -45,3 +45,6 @@ assets/7z/linux/License.txt  -text
 *.7z   binary
 *.ttf  binary
 *.mp4  binary
+# Les tables d'import (1.6) restent OCTET POUR OCTET celles du catalogue : le bloc `import` épingle leur
+# SHA-256, et une table embarquée convertie en CRLF par un clone Windows ne serait plus reconnue.
+src/data/import/*.json  -text

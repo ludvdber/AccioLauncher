@@ -785,7 +785,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp7a_complement.7z",
+       "nom": "grenat-complement-1.5.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/grenat-1.5/grenat-complement-1.5.7z",
        "taille": 1438249,
        "sha256": "8d560f7e13abab2572f5a416baf2d211cfeb625b891838d600fd474044c10435"
       }
@@ -798,10 +799,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp7a_accio.7z",
+       "nom": "grenat-noyau-1.5.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/grenat-1.5/grenat-noyau-1.5.7z",
        "taille": 1438249,
        "sha256": "fee5f1b9fe70ea18ff0f07dbc026661d555711859e9f05271705e308dad756d0"
       }

@@ -1950,7 +1950,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp1_complement.7z",
+       "nom": "ambre-complement-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ambre-1.10/ambre-complement-1.10.7z",
        "taille": 92312925,
        "sha256": "114af959ab83da9cb15f52dc7f16dca009860c6f1a6acd63e00b9d58b85b5e43"
       }
@@ -2048,10 +2049,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp1_accio.7z",
+       "nom": "ambre-noyau-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ambre-1.10/ambre-noyau-1.10.7z",
        "taille": 2818691,
        "sha256": "151f38077638d8efb3e20058ecd246166b7ad3c7a0d3eba5460b91d8d1fa91fe"
       }

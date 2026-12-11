@@ -4206,7 +4206,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp3_complement.7z",
+       "nom": "cobalt-complement-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.10/cobalt-complement-1.10.7z",
        "taille": 744608668,
        "sha256": "c7352e8ac4ca8de407717c024a17e80987845d3498f5ec1f9bae7e326689445c"
       }
@@ -4283,10 +4284,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp3_accio.7z",
+       "nom": "cobalt-noyau-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.10/cobalt-noyau-1.10.7z",
        "taille": 4088935,
        "sha256": "e6fe95e5f134142a77521998367df9110f7389e7347e6536fea47e6ff303d8fb"
       }

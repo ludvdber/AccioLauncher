@@ -110,7 +110,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp4_eu_scandinavie_data.abd",
+       "nom": "dolomie-eu-scandinavie-data-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.11/dolomie-eu-scandinavie-data-1.11.abd",
        "taille": 94198355,
        "sha256": "9593e39c504e282e5d67fbe8472558cd39883ce2c8bcddb83c1b15b4e516dd83"
       }
@@ -130,7 +131,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp4_eu_scandinavie_movies.abd",
+       "nom": "dolomie-eu-scandinavie-movies-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.11/dolomie-eu-scandinavie-movies-1.11.abd",
        "taille": 85356167,
        "sha256": "dcf13d6db01a3406d7927788c27721d14782e5c9c473a0a5fae9a304f280cb8b"
       }
@@ -150,7 +152,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp4_eu_scandinavie_speech.abd",
+       "nom": "dolomie-eu-scandinavie-speech-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.11/dolomie-eu-scandinavie-speech-1.11.abd",
        "taille": 241686470,
        "sha256": "c2c70628dcdebc0cfa4abaaf038be154ee05ff899b2d5b273d30373b67cc2568"
       }
@@ -169,7 +172,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp4_complement.7z",
+       "nom": "dolomie-complement-1.11.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.11/dolomie-complement-1.11.7z",
        "taille": 1576411,
        "sha256": "4f6896bdd56c1c7f33a3f32ea09a1969495ed3066196ac7b9dfe2fcd6494fbdd"
       }
@@ -181,10 +185,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp4_accio.7z",
+       "nom": "dolomie-noyau-1.11.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.11/dolomie-noyau-1.11.7z",
        "taille": 1710600,
        "sha256": "41f7598857a577d05ee79e3c83ddecd353e0c38be162320e88191c3eb42ac793"
       }

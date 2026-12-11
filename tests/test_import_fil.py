@@ -74,7 +74,7 @@ def _avec_accio(commun: bool = True) -> dict:
     """La même table, avec le petit paquet de ce qui change dans un dossier installé par Accio (IMPORT_1.6 § 11.2)."""
     table = _table()
     table["archives"][TAG]["paquets"].append(
-        {"nom": "accio", "parts": [{"nom": "hpx_accio.7z", "taille": TAILLE_ACCIO, "sha256": "e" * 64}],
+        {"nom": "noyau", "parts": [{"nom": "hpx_noyau.7z", "taille": TAILLE_ACCIO, "sha256": "e" * 64}],
          "fichiers": [sha(CORRECTIF), sha(NOTRE_EXE)]})
     # Comme dans les vraies tables : la signature d'une édition est un fichier du disque, pas du jeu installé.
     table["editions"]["hpx_fr"]["signature"] = [{"chemin": "Setup.exe", "sha256": sha(DISQUE["Setup.exe"])}]
@@ -93,7 +93,7 @@ def _dossier(tmp_path: Path, fichiers: dict[str, bytes]) -> Path:
 
 # Ce que porte chaque paquet publié, pour la fausse extraction.
 CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF, "bin/Game.exe": NOTRE_EXE}, "langue-de": {"voix.de": VOIX},
-           "accio": {"dinput8.dll": CORRECTIF, "Game.exe": NOTRE_EXE}}
+           "noyau": {"dinput8.dll": CORRECTIF, "Game.exe": NOTRE_EXE}}
 
 
 class FauxTelechargeur(QObject):
@@ -244,7 +244,7 @@ class TestFil:
         assert sorted(FauxTelechargeur.recus) == ["complement", "langue-de"]
         assert (tmp_path / "jeux/HPX/Sounds/voix.de").read_bytes() == VOIX
 
-    def test_un_dossier_accio_ne_telecharge_que_le_paquet_accio(self, qtbot, tmp_path):
+    def test_un_dossier_accio_ne_telecharge_que_le_paquet_noyau(self, qtbot, tmp_path):
         """Un dossier installé par Accio, gardé ailleurs : son correctif a vieilli, le reste est à l'octet."""
         ancien = _dossier(tmp_path, {**JEU, "System/dinput8.dll": b"vieux correctif", "System/Game.log": b"journal"})
         fil = _fil(tmp_path, ancien, _avec_accio())
@@ -254,7 +254,7 @@ class TestFil:
         with qtbot.waitSignal(fil.import_finished, timeout=10_000):
             fil.importer()
         fil.wait(5000)
-        assert FauxTelechargeur.recus == ["accio"]
+        assert FauxTelechargeur.recus == ["noyau"]
         assert (tmp_path / "jeux/HPX/System/dinput8.dll").read_bytes() == CORRECTIF
         assert not (tmp_path / "jeux/HPX/System/Game.log").exists()
 
@@ -403,6 +403,21 @@ class TestFiche:
     """Le lien « J'ai déjà le jeu » sur la fiche d'un jeu non installé : seulement avec une table pour son archive."""
 
     @staticmethod
+    def _poser_table(monkeypatch, tmp_path, jeu, table: dict) -> None:
+        """La table du jeu là où le launcher la lit : en cache sous l'empreinte de son bloc `import` (le catalogue
+        embarqué en a un pour chaque jeu), jamais dans le vrai dossier du launcher."""
+        monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "embarquees")
+        monkeypatch.setattr(ip, "DOSSIER_TABLES", tmp_path / "tables")
+        chemin = ip.chemin_en_cache(jeu.import_.table_sha256) if jeu.import_ else ip.chemin_embarque(jeu.id)
+        if jeu.import_:   # une table de bloc `import` porte l'adresse complète de chaque volume
+            for archive in table["archives"].values():
+                for p in archive.get("paquets", []):
+                    for part in p["parts"]:
+                        part["url"] = f"https://github.com/o/r/releases/download/t/{part['nom']}"
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(json.dumps(table), encoding="utf-8")
+
+    @staticmethod
     def _liens(win, jeu) -> list:
         from src.core.game_manager import GameState
         win.manager._states[jeu.id] = GameState.NOT_INSTALLED
@@ -414,6 +429,7 @@ class TestFiche:
 
     def test_absent_sans_table(self, make_window, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "vide")
+        monkeypatch.setattr(ip, "DOSSIER_TABLES", tmp_path / "vide")
         win = make_window()
         jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
         assert self._liens(win, jeu) == []
@@ -424,8 +440,7 @@ class TestFiche:
         tag = ip._version_cible(jeu)[0]
         table = _table()
         table["archives"] = {tag: table["archives"][TAG]}
-        monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
-        (tmp_path / f"{jeu.id}_empreintes.json").write_text(json.dumps(table), encoding="utf-8")
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
         ouverts: list = []
         from src.ui import import_copie_ui as ui
         monkeypatch.setattr(ui, "ouvrir", ouverts.append)
@@ -444,8 +459,7 @@ class TestFiche:
         table = _table({Path(jeu.executable).name: NOTRE_EXE, "carte": JEU["Maps/Entry.unr"]},
                        prefixe=f"{jeu.executable.replace(chr(92), '/').split('/')[0]}/")
         table["archives"] = {tag: table["archives"][TAG]}
-        monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
-        (tmp_path / f"{jeu.id}_empreintes.json").write_text(json.dumps(table), encoding="utf-8")
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
         win.manager._states[jeu.id] = GameState.NOT_INSTALLED
         win._detail.set_game(jeu)
         ui.ouvrir(win._detail)

@@ -120,6 +120,13 @@
       "cover_image": "hp1_cover.jpg",
       "latest_version": "1.10",
       "recommended_version": "1.10",
+      "import": {
+        "version": "1.10",
+        "cible": "hp1-v1.10",
+        "code": "ambre",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp1-1.10.json",
+        "table_sha256": "3ffb5f4237b2b8d10674f11863d542637d0bf1d5e4c730632d7170f337030948"
+      },
       "versions": [
         {
           "version": "1.10",
@@ -759,6 +766,13 @@
       "cover_image": "hp2_cover.jpg",
       "latest_version": "1.10",
       "recommended_version": "1.10",
+      "import": {
+        "version": "1.10",
+        "cible": "hp2-v1.10",
+        "code": "basalte",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.10.json",
+        "table_sha256": "0917a6802be87f1b9a7793ec5d552af95fca1eb222941bc51098f3d66600ed48"
+      },
       "versions": [
         {
           "version": "1.10",
@@ -1481,6 +1495,13 @@
       "cover_image": "hp3_cover.jpg",
       "latest_version": "1.10",
       "recommended_version": "1.10",
+      "import": {
+        "version": "1.10",
+        "cible": "hp3-v1.10",
+        "code": "cobalt",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.10.json",
+        "table_sha256": "e9e42935a295310002f70553e81ba1a7651f4356978ff686a777c7e7d1602fe2"
+      },
       "versions": [
         {
           "version": "1.10",
@@ -2468,6 +2489,13 @@
       "cover_image": "hp4_cover.jpg",
       "latest_version": "1.11",
       "recommended_version": "1.11",
+      "import": {
+        "version": "1.11",
+        "cible": "hp4-v1.11",
+        "code": "dolomie",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.11.json",
+        "table_sha256": "14c7b5e3874a237f4236ad5a8453080f1e77eb69660bc6b70cad911b359a663e"
+      },
       "versions": [
         {
           "version": "1.11",
@@ -2959,6 +2987,13 @@
       "cover_image": "hp5_cover.jpg",
       "latest_version": "1.12",
       "recommended_version": "1.12",
+      "import": {
+        "version": "1.12",
+        "cible": "hp5-v1.12",
+        "code": "epidote",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.12.json",
+        "table_sha256": "063c04a93f29a371ee72b0c42d36f9870c4cf36c8bde0b5228fa8f9e78d61aed"
+      },
       "versions": [
         {
           "version": "1.12",
@@ -3580,6 +3615,13 @@
       "cover_image": "hp6_cover.jpg",
       "latest_version": "1.9",
       "recommended_version": "1.9",
+      "import": {
+        "version": "1.9",
+        "cible": "hp6-v1.9",
+        "code": "feldspath",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.9.json",
+        "table_sha256": "7020cf5a1c6bf33a4430b20898587b190daf9193e960b9bd3b365826d43303d1"
+      },
       "versions": [
         {
           "version": "1.9",
@@ -3996,6 +4038,13 @@
       "cover_image": "hp7a_cover.jpg",
       "latest_version": "1.4",
       "recommended_version": "1.4",
+      "import": {
+        "version": "1.5",
+        "cible": "hp7-v1.5",
+        "code": "grenat",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7a-1.5.json",
+        "table_sha256": "036d145b954330a44c900e46aa2e2062a23230a75e313365fbbc791538c69027"
+      },
       "versions": [
         {
           "version": "1.4",
@@ -4324,6 +4373,13 @@
       "cover_image": "hp7b_cover.jpg",
       "latest_version": "1.4",
       "recommended_version": "1.4",
+      "import": {
+        "version": "1.4",
+        "cible": "hp8-v1.4",
+        "code": "hematite",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7b-1.4.json",
+        "table_sha256": "999982b062371d18bc8d7600100c6059293f146944312fe514be80b8b7d5b3e7"
+      },
       "versions": [
         {
           "version": "1.4",

@@ -230,10 +230,11 @@
    ],
    "paquets": [
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp6_accio.7z",
+       "nom": "feldspath-noyau-1.9.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/feldspath-1.9/feldspath-noyau-1.9.7z",
        "taille": 2055178,
        "sha256": "99cd4d1481ed1c2afd36b84af6f45f297f10c014ec302978b1024e90fb85509c"
       }

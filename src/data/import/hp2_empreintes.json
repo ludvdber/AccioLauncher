@@ -3250,7 +3250,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp2_complement.7z",
+       "nom": "basalte-complement-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/basalte-1.10/basalte-complement-1.10.7z",
        "taille": 15711949,
        "sha256": "7860ef5b64dc1c7a7ab2776f2bb4f834fe647cfef08a1afeacf5e3f2a04b87cb"
       }
@@ -3298,10 +3299,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp2_accio.7z",
+       "nom": "basalte-noyau-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/basalte-1.10/basalte-noyau-1.10.7z",
        "taille": 7489904,
        "sha256": "5a2af18187887531e043dbe284d64dadda524dc00b8c92b9cd63380c41c893a7"
       }

@@ -130,7 +130,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_uk_data.abd",
+       "nom": "epidote-uk-data-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-uk-data-1.12.abd",
        "taille": 478309453,
        "sha256": "d1fa561419639b4fea2f390f9ed807127d11fb7bc469d945e12e161305c149ed"
       }
@@ -152,7 +153,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_uk_data2.abd",
+       "nom": "epidote-uk-data2-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-uk-data2-1.12.abd",
        "taille": 96375741,
        "sha256": "0c28b3ffb10a829c414f48b3fd244249b36b9b33e23e34cec63c96c7bfa8aee3"
       }
@@ -174,7 +176,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_uk_data3.abd",
+       "nom": "epidote-uk-data3-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-uk-data3-1.12.abd",
        "taille": 438749498,
        "sha256": "1d5347077afef192a02103dfe81579ae09e817f9d628cdc813eb4f37026b35e9"
       }
@@ -196,7 +199,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_uk_data4.abd",
+       "nom": "epidote-uk-data4-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-uk-data4-1.12.abd",
        "taille": 5946261,
        "sha256": "774adf1815f192f4a56fdbd10ab5bdec9369df9b1e1c9c5e191ce6d3779a6dc5"
       }
@@ -218,7 +222,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_uk_movies.abd",
+       "nom": "epidote-uk-movies-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-uk-movies-1.12.abd",
        "taille": 56335741,
        "sha256": "ddabd63a09523122479f56842d37c3e76c35fb99ba2578921d8088e1056b53af"
       }
@@ -240,7 +245,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_br_data.abd",
+       "nom": "epidote-br-data-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-br-data-1.12.abd",
        "taille": 477236721,
        "sha256": "961aea896051fd888e65388b9e6171a69dae967a65fc39b2c76acecaa2a99d1f"
       }
@@ -262,7 +268,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_br_data2.abd",
+       "nom": "epidote-br-data2-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-br-data2-1.12.abd",
        "taille": 93927502,
        "sha256": "54eb183bf81260c96ac0dc83f4b8c2b70f58a5c112251c5c95151cda601face5"
       }
@@ -284,7 +291,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_br_data3.abd",
+       "nom": "epidote-br-data3-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-br-data3-1.12.abd",
        "taille": 434951016,
        "sha256": "d24ba26fa0d7404465e22060f1a4538a2f4eaac4a58d8b543c277425ffc45dbc"
       }
@@ -306,7 +314,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_br_data4.abd",
+       "nom": "epidote-br-data4-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-br-data4-1.12.abd",
        "taille": 3546028,
        "sha256": "2274e7bee96bcbb42415c469c9b9a6a9197fc492855af4af565e53697d0f9a3c"
       }
@@ -328,7 +337,8 @@
      "sorte": "abd",
      "parts": [
       {
-       "nom": "hp5_br_movies.abd",
+       "nom": "epidote-br-movies-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-br-movies-1.12.abd",
        "taille": 56339057,
        "sha256": "33ed33dd1148750f113159d31ba11fd1b67270d75e0ad646df1090e00fb3f3a7"
       }
@@ -349,7 +359,8 @@
      "nom": "complement",
      "parts": [
       {
-       "nom": "hp5_complement.7z",
+       "nom": "epidote-complement-1.12.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-complement-1.12.7z",
        "taille": 1959198,
        "sha256": "edbf7177316754203d3dd3eaf47018938b7c407a9f9c45d1d78a0b0b9f059416"
       }
@@ -362,10 +373,11 @@
      ]
     },
     {
-     "nom": "accio",
+     "nom": "noyau",
      "parts": [
       {
-       "nom": "hp5_accio.7z",
+       "nom": "epidote-noyau-1.12.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.12/epidote-noyau-1.12.7z",
        "taille": 1960253,
        "sha256": "8e2ea81789279dc34f50b77f8b2b7856e93e9a42cc67faa625990afdf87ca9b5"
       }
