@@ -19,10 +19,10 @@ from src.core.import_copie import ImportRefuse
 from src.core.import_fil import ImportCopie
 from tests.test_import_copie import en_bin, faire_iso, sha
 
-# Le jeu : le programme est celui du disque (officiel, sans protection), le correctif se télécharge.
-EXE_DU_DISQUE = b"exe officiel du disque" * 40
+# Le jeu : l'exe du disque n'est pas le nôtre (protégé ou d'un autre build) ; le complément porte l'exécutable autorisé
+# et le correctif (atelier IMPORT_1.6 § 0).
+EXE_DU_DISQUE = b"exe protege du disque" * 40
 NOTRE_EXE = b"exe de notre archive" * 40
-EXE_PROTEGE = b"exe protege" * 40
 CORRECTIF = b"correctif" * 100
 VOIX = b"voix allemandes" * 60
 JEU = {"System/Game.exe": NOTRE_EXE, "Maps/Entry.unr": b"carte" * 5000, "Music/Theme.umx": b"m" * 3000,
@@ -50,18 +50,17 @@ def _table(cible: dict[str, bytes] = JEU, prefixe: str = "HPX/") -> dict:
         "commun": [{"chemin": "Maps/Entry.unr", "sha256": sha(JEU["Maps/Entry.unr"])}],
         "editions": {"hpx_fr": {"titre": "Édition française",
                                 "signature": [{"chemin": c, "sha256": sha(v)} for c, v in SIGNATURE.items()]}},
-        "programmes": {"officiels": [sha(EXE_DU_DISQUE)], "proteges": [sha(EXE_PROTEGE)]},
         "archives": {TAG: {
             "fichiers": [{"chemin": f"{prefixe}{c}", "taille": len(v), "sha256": sha(v)} for c, v in cible.items()],
             "paquets": [{"nom": "complement", "parts": [{"nom": "complement.7z", "taille": TAILLE_COMPLEMENT,
                                                      "sha256": SHA_COMPLEMENT}],
-                         "fichiers": [sha(CORRECTIF)]}],
+                         "fichiers": [sha(CORRECTIF), sha(NOTRE_EXE)]}],
         }},
     }
 
 
 def _avec_langue() -> dict:
-    """La même table, avec l'allemand en paquet à part : le disque ne l'a pas."""
+    """La même table, avec l'allemand dans un paquet à part : le disque ne l'a pas."""
     table = _table({**JEU, "Sounds/voix.de": VOIX})
     table["archives"][TAG]["paquets"].append(
         {"nom": "langue-de", "parts": [{"nom": "de.7z", "taille": 500, "sha256": SHA_LANGUE}], "fichiers": [sha(VOIX)]})
@@ -69,7 +68,7 @@ def _avec_langue() -> dict:
 
 
 # Ce que porte chaque paquet publié, pour la fausse extraction.
-CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF}, "langue-de": {"voix.de": VOIX}}
+CONTENU = {"complement": {"bin/dinput8.dll": CORRECTIF, "bin/Game.exe": NOTRE_EXE}, "langue-de": {"voix.de": VOIX}}
 
 
 class FauxTelechargeur(QObject):
@@ -136,21 +135,14 @@ def _analyser(qtbot, fil: ImportCopie) -> ip.Analyse:
 
 
 class TestPreparation:
-    def test_la_cible_perd_le_dossier_du_jeu_et_le_programme(self):
+    def test_la_cible_perd_le_dossier_du_jeu_et_garde_le_programme(self):
         prep = ip.preparer(_jeu(), _table())
-        assert prep.version == TAG and prep.dossier_jeu == "HPX" and prep.programme == "System/Game.exe"
-        assert {f.chemin for f in prep.cible} == set(JEU) - {"System/Game.exe"}
+        assert prep.version == TAG and prep.dossier_jeu == "HPX"
+        assert {f.chemin for f in prep.cible} == set(JEU)
 
     def test_un_fichier_hors_du_dossier_du_jeu_est_refuse(self):
         with pytest.raises(ImportRefuse, match="hors du dossier"):
             ip.preparer(_jeu(), _table(prefixe="AUTRE/"))
-
-    @pytest.mark.parametrize("exe", [NOTRE_EXE, EXE_DU_DISQUE, EXE_PROTEGE])
-    def test_aucun_paquet_ne_porte_le_programme(self, exe):
-        table = _table()
-        table["archives"][TAG]["paquets"][0]["fichiers"].append(sha(exe))
-        with pytest.raises(ImportRefuse, match="programme"):
-            ip.preparer(_jeu(), table)
 
     def test_disponible_seulement_avec_une_table_qui_decrit_l_archive(self, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
@@ -172,7 +164,7 @@ def test_le_telechargement_porte_sa_taille_et_son_empreinte(monkeypatch, tmp_pat
 
 
 class TestFil:
-    def test_le_programme_vient_du_disque_et_le_correctif_se_telecharge(self, qtbot, tmp_path):
+    def test_l_exe_du_disque_est_remplace_par_l_executable_autorise(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))
         analyse = _analyser(qtbot, fil)
         assert (analyse.refus, analyse.edition, analyse.octets_a_telecharger) == ("", "hpx_fr", TAILLE_COMPLEMENT)
@@ -180,21 +172,29 @@ class TestFil:
             fil.importer()
         fil.wait(5000)
         pose = tmp_path / "jeux" / "HPX"
-        assert (pose / "System/Game.exe").read_bytes() == EXE_DU_DISQUE
+        assert (pose / "System/Game.exe").read_bytes() == NOTRE_EXE
         assert (pose / "System/dinput8.dll").read_bytes() == CORRECTIF
         assert FauxTelechargeur.recus == ["complement"] and not (tmp_path / "cache/import/hpx").exists()
 
-    def test_l_exe_du_joueur_est_garde_meme_inconnu(self, qtbot, tmp_path):
-        fil = _fil(tmp_path, _image(tmp_path, {**DISQUE, "System/Game.exe": b"inconnu"}, "disque.bin"))
+    def test_l_exe_du_joueur_est_repris_quand_c_est_le_notre(self, qtbot, tmp_path):
+        fil = _fil(tmp_path, _image(tmp_path, {**DISQUE, "System/Game.exe": NOTRE_EXE}, "disque.bin"))
+        analyse = _analyser(qtbot, fil)
+        assert analyse.refus == "" and "System/Game.exe" in {f.chemin for f, _ in analyse.plan.du_joueur}
+        with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+            fil.importer()
+        fil.wait(5000)
+        assert (tmp_path / "jeux/HPX/System/Game.exe").read_bytes() == NOTRE_EXE
+
+    def test_sans_exe_le_complement_le_fournit(self, qtbot, tmp_path):
+        disque = {c: v for c, v in DISQUE.items() if c != "System/Game.exe"}
+        fil = _fil(tmp_path, _image(tmp_path, disque, "disque.bin"))
         assert _analyser(qtbot, fil).refus == ""
         with qtbot.waitSignal(fil.import_finished, timeout=10_000):
             fil.importer()
         fil.wait(5000)
-        assert (tmp_path / "jeux/HPX/System/Game.exe").read_bytes() == b"inconnu"
+        assert (tmp_path / "jeux/HPX/System/Game.exe").read_bytes() == NOTRE_EXE
 
     @pytest.mark.parametrize(("change", "attendu"), [
-        ({"System/Game.exe": EXE_PROTEGE}, ip.PROGRAMME_PROTEGE),
-        ({"System/Game.exe": None}, ip.INCOMPLET),
         ({"Music/Theme.umx": None}, ip.INCOMPLET),
         ({"Maps/Entry.unr": None}, ip.AUTRE_JEU),
     ])
@@ -207,15 +207,15 @@ class TestFil:
         assert not fil.isRunning(), "un refus ne s'importe pas"
         fil.fermer()
 
-    @pytest.mark.parametrize(("codes", "paquets"), [((), ["complement"]), (("de",), ["complement", "langue-de"])])
-    def test_une_langue_n_entre_que_cochee(self, qtbot, tmp_path, codes, paquets):
+    def test_toutes_les_langues_entrent(self, qtbot, tmp_path):
+        """Ludo, 2026-12-10 : toutes les langues pour tous les jeux ; une langue que la copie n'a pas se télécharge."""
         fil = _fil(tmp_path, _image(tmp_path), _avec_langue())
-        assert [(x.code, x.du_joueur) for x in _analyser(qtbot, fil).langues] == [("de", False)]
+        assert _analyser(qtbot, fil).refus == ""
         with qtbot.waitSignal(fil.import_finished, timeout=10_000):
-            fil.importer(codes)
+            fil.importer()
         fil.wait(5000)
-        assert sorted(FauxTelechargeur.recus) == paquets
-        assert (tmp_path / "jeux/HPX/Sounds/voix.de").exists() == bool(codes)
+        assert sorted(FauxTelechargeur.recus) == ["complement", "langue-de"]
+        assert (tmp_path / "jeux/HPX/Sounds/voix.de").read_bytes() == VOIX
 
     def test_un_echec_ne_pose_rien_et_se_reessaie_sans_relire_la_copie(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))
@@ -291,7 +291,7 @@ class TestPage:
         p = page()
         assert not p.principal.isEnabled(), "rien à vérifier avant d'avoir montré sa copie"
         self._lire(qtbot, p, _image(tmp_path))
-        assert "Édition française" in self._textes(p) and "4 fichiers" in self._textes(p)
+        assert "Édition française" in self._textes(p) and "3 fichiers" in self._textes(p)
         assert p.principal.isEnabled()
         with qtbot.waitSignal(p.session.importe, timeout=10_000):
             p.principal.click()
@@ -301,17 +301,10 @@ class TestPage:
 
     def test_un_refus_dit_pourquoi_et_propose_une_autre_copie(self, qtbot, tmp_path, page):
         p = page()
-        self._lire(qtbot, p, _image(tmp_path, {**DISQUE, "System/Game.exe": EXE_PROTEGE}))
-        assert "ne démarre plus sur Windows 10 et 11" in self._textes(p)
+        self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))
+        assert "n'est pas celle de ce jeu" in self._textes(p)
         p.principal.click()
         assert p.session.etat == "apporter"
-
-    def test_cocher_une_langue_change_le_poids(self, qtbot, tmp_path, page):
-        p = page(_avec_langue())
-        self._lire(qtbot, p, _image(tmp_path))
-        avant = p.session.analyse.octets_a_telecharger
-        p.cases["de"].click()
-        assert p.session.analyse.octets_a_telecharger == avant + 500
 
     def test_un_echec_garde_la_verification(self, qtbot, tmp_path, page):
         p = page()

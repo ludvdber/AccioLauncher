@@ -27,7 +27,6 @@ class TestChoisir:
     def test_le_complement_suffit(self) -> None:
         complement, langue = _p("complement", 100, A, B), _p("langue-fr", 50, C)
         assert choisir([A, B], [complement, langue]) == [complement]
-        assert (complement.langue, langue.langue) == ("", "fr")
 
     def test_complement_et_langue_ensemble(self) -> None:
         complement, langue = _p("complement", 100, A), _p("langue-fr", 50, B)

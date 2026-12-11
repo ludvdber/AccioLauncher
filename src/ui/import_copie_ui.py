@@ -10,7 +10,6 @@ La fin de l'import fait ce que fait la fin d'une installation (`GameOperations._
 """
 
 import logging
-from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -82,17 +81,13 @@ class SessionImport(QObject):
         self._passer(LECTURE)
         fil.start()
 
-    def choisir_langues(self, codes: Iterable[str]) -> None:
-        if self.analyse is not None:
-            self.analyse = ip.avec_langues(self.preparation, self.analyse, codes)
-
-    def importer(self, codes: Iterable[str] = ()) -> None:
+    def importer(self) -> None:
         """La seconde passe, après le bilan ; rejouable après un échec, la copie n'est pas relue."""
         if self._fil is None or self.etat != BILAN or self.analyse is None or self.analyse.refus:
             return
         self._fil.wait(1000)      # la première passe a émis sa fin juste avant de rendre la main
         self._passer(IMPORT)
-        self._fil.importer(codes)
+        self._fil.importer()
 
     def revenir(self) -> None:
         """Annuler ce qui tourne et revenir au choix de la copie."""

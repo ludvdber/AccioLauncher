@@ -42,12 +42,9 @@ from src.ui.composants import (
     bouton_retour,
     colonne_centree,
     feuille_de_style,
-    filtre,
-    surtitre,
     transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
-from src.ui.flow_layout import FlowLayout
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
 from src.ui.theme import themed
@@ -71,21 +68,12 @@ QProgressBar::chunk { background: #d6a72c; border-radius: 5px; }
 _CHERCHEURS: list[ChercheDisque] = []
 
 
-def nom_langue(code: str) -> str:
-    return {"fr": tr("Français"), "en": tr("Anglais"), "de": tr("Allemand"), "it": tr("Italien"), "es": tr("Espagnol"),
-            "pt": tr("Portugais"), "br": tr("Portugais du Brésil"), "nl": tr("Néerlandais"), "sv": tr("Suédois"),
-            "da": tr("Danois"), "no": tr("Norvégien")}.get(code, code)
-
-
 def refus(code: str, nom_du_jeu: str) -> tuple[str, str]:
     """Le titre et la phrase d'un refus."""
     return {
         ip.AUTRE_JEU: (tr("Cette copie n'est pas celle de ce jeu"),
                        tr("Aucun des fichiers que toutes les éditions de {} partagent n'y est. C'est peut-être un autre "
                           "jeu de la série : il s'importe depuis sa propre fiche.").format(nom_du_jeu)),
-        ip.PROGRAMME_PROTEGE: (tr("Ce disque ne démarre plus sur Windows 10 et 11"),
-                               tr("C'est bien ce jeu, mais la protection de son disque est refusée par Windows. Accio ne "
-                                  "sait pas encore l'importer.")),
         ip.INCOMPLET: (tr("Il manque l'essentiel du jeu"),
                        tr("Un dossier copié en partie, ou une image abîmée, donne ce résultat.")),
     }[code]
@@ -133,7 +121,6 @@ class ImportPage(QDialog):
         self._disques: list[Disque] = []
         self._source: Path | None = None
         self._type = DOSSIER
-        self._langues: set[str] = set()
         self._chercheur: ChercheDisque | None = None
         self.setWindowTitle(tr("Apporter votre copie"))
         self.setMinimumSize(*TAILLE_MINIMALE_PAGE)
@@ -301,19 +288,6 @@ class ImportPage(QDialog):
         tuile, self.poids = visuel.tuile(tr("À télécharger"), "", valeur_px=18, valeur_temps=True, encre=visuel.OR_CLAIR)
         tuiles.addWidget(tuile, 0, 1)
         lay.addLayout(tuiles)
-        if analyse.langues:
-            lay.addWidget(surtitre(tr("Langues du jeu")))
-            pastilles = FlowLayout(spacing=8)
-            self.cases: dict[str, QPushButton] = {}
-            for langue in analyse.langues:
-                case = filtre(f"{nom_langue(langue.code)} · " + (
-                    tr("sur votre copie") if langue.du_joueur else format_bytes(langue.taille)), grand=True)
-                case.setChecked(langue.du_joueur or langue.code in self._langues)
-                case.setEnabled(not langue.du_joueur)
-                case.toggled.connect(lambda oui, code=langue.code: self._cocher(code, oui))
-                self.cases[langue.code] = case
-                pastilles.addWidget(case)
-            lay.addLayout(pastilles)
         if analyse.illisibles:
             lay.addWidget(visuel.libelle(trn(
                 len(analyse.illisibles), "{} archive de votre copie n'a pas pu être lue.",
@@ -411,16 +385,10 @@ class ImportPage(QDialog):
 
     def _verifier(self) -> None:
         if self._source is not None:
-            self._langues.clear()
             self.session.verifier(self._source)
 
-    def _cocher(self, code: str, oui: bool) -> None:
-        (self._langues.add if oui else self._langues.discard)(code)
-        self.session.choisir_langues(self._langues)
-        self._chiffrer()
-
     def _importer(self) -> None:
-        self.session.importer(self._langues)
+        self.session.importer()
 
     def _jouer(self) -> None:
         self.accept()

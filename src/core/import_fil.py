@@ -19,7 +19,7 @@ import logging
 import math
 import shutil
 import threading
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -29,7 +29,7 @@ from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
 from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, poser
 from src.core.import_paquets import DepuisPaquets, Paquet
-from src.core.import_preparation import Analyse, Preparation, analyser, avec_langues
+from src.core.import_preparation import Analyse, Preparation, analyser
 
 log = logging.getLogger(__name__)
 
@@ -101,12 +101,11 @@ class ImportCopie(QThread):
         if (dl := self._en_cours) is not None:
             dl.cancel()
 
-    def importer(self, langues: Iterable[str] = ()) -> None:
-        """La seconde passe, après confirmation de l'analyse, avec ces langues en plus de celles de la copie. Rejouable
-        après un échec : la copie reste ouverte, la vérification n'est pas à refaire."""
+    def importer(self) -> None:
+        """La seconde passe, après confirmation de l'analyse. Rejouable après un échec : la copie reste ouverte, la
+        vérification n'est pas à refaire."""
         if self._analyse is None or self._analyse.refus or self.isRunning():
             return
-        self._analyse = avec_langues(self.preparation, self._analyse, langues)
         self._importer = True
         self.start()
 

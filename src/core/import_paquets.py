@@ -3,11 +3,10 @@
 `import_copie.planifier` dit quels fichiers de la cible manquent ; ce module choisit QUOI télécharger pour les avoir,
 puis les sert à `import_copie.poser` une fois les paquets extraits.
 
-Un paquet est une archive publiée dont on connaît le SHA-256 de chaque fichier : le **correctif** et les fichiers
-qu'aucun disque relevé ne porte, ou une **langue** (`langue-fr`). Jamais le programme du jeu, jamais le jeu entier : sans
-la copie du joueur, tous nos paquets réunis ne font pas un jeu qui démarre (`import_preparation.preparer` refuse une
-table qui dirait le contraire). Les archives étant compactes d'un bloc, on télécharge le moins d'octets possible qui
-couvre ce qui manque.
+Un paquet est une archive publiée dont on connaît le SHA-256 de chaque fichier : le **complément** (le correctif,
+l'exécutable autorisé du jeu et les fichiers qu'aucun disque relevé ne porte, toutes langues comprises). Jamais le jeu
+entier : sans la copie du joueur, nos paquets réunis ne font pas un jeu (cartes, musiques, voix viennent de sa copie).
+Les archives étant compactes d'un bloc, on télécharge le moins d'octets possible qui couvre ce qui manque.
 
 Le contenu d'un fichier compte, jamais son nom (même règle que `import_copie`) : un fichier tiré d'un paquet est
 recopié sous le chemin de la cible, et son SHA-256 est vérifié pendant la copie.
@@ -22,21 +21,15 @@ from typing import Any
 from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse
 
 _HEX = frozenset("0123456789abcdef")
-PREFIXE_LANGUE = "langue-"
 
 
 @dataclass(frozen=True)
 class Paquet:
-    nom: str                    # « complement », « langue-fr », « archive »…
+    nom: str                    # « complement », « archive »…
     urls: tuple[str, ...]       # une par volume, dans l'ordre
     taille: int                 # octets à télécharger
     contenu: frozenset[str]     # SHA-256 des fichiers qu'il porte
     sha256_volumes: tuple[str, ...] = ()   # un par volume : le Downloader les vérifie
-
-    @property
-    def langue(self) -> str:
-        """Le code de la langue d'un paquet `langue-fr`, "" pour les autres."""
-        return self.nom.removeprefix(PREFIXE_LANGUE) if self.nom.startswith(PREFIXE_LANGUE) else ""
 
 
 def _sha_valide(valeur: object) -> bool:
