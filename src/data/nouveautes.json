@@ -33,6 +33,14 @@
             "en": "HP7 part 1: the game runs at 60 frames per second, with cutscenes and subtitles at the right speed. To keep your computer cooler, 30 is still available in the game settings.",
             "es": "HP7 parte 1: el juego funciona a 60 imágenes por segundo, con cinemáticas y subtítulos a la velocidad correcta. Para que el ordenador se caliente menos, 30 sigue disponible en los ajustes del juego."
           }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP7 parties 1 et 2 : dix réglages de lumière et de couleurs dans l'onglet Image : exposition, noirs, tons moyens, température, teinte, ombres bleutées et lumières dorées, halo et rayons.",
+            "en": "HP7 parts 1 and 2: ten light and colour settings in the Graphics tab: exposure, blacks, midtones, temperature, tint, blue shadows and golden highlights, bloom and light rays.",
+            "es": "HP7 partes 1 y 2: diez ajustes de luz y color en la pestaña Gráficos: exposición, negros, tonos medios, temperatura, tinte, sombras azuladas y luces doradas, halo y rayos."
+          }
         }
       ]
     },
