@@ -76,7 +76,7 @@
   }
  },
  "archives": {
-  "hp7-v1.4": {
+  "hp7-v1.5": {
    "fichiers": [
     {
      "chemin": "HP7/01_TO_SKULL.vp6",
@@ -765,8 +765,8 @@
     },
     {
      "chemin": "HP7/d3d9.dll",
-     "taille": 788480,
-     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     "taille": 788992,
+     "sha256": "d42afcb6762863e7b0bb6bafd485b85878c54ed6af4e49cc12dcbb0f4a25b0e5"
     },
     {
      "chemin": "HP7/hp7.exe",
@@ -777,7 +777,7 @@
     {
      "chemin": "HP7/xinput1_3.dll",
      "taille": 160768,
-     "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
+     "sha256": "90a623641348c025c97e15902cfa10b395af306bd466ae4327615da5f65a2167"
     }
    ],
    "paquets": [
@@ -786,15 +786,15 @@
      "parts": [
       {
        "nom": "hp7a_complement.7z",
-       "taille": 1438183,
-       "sha256": "2c5630a24ef0e400b4e6d9b0200fb71f464f969018d0282feb6ed640ee50d69a"
+       "taille": 1438249,
+       "sha256": "8d560f7e13abab2572f5a416baf2d211cfeb625b891838d600fd474044c10435"
       }
      ],
      "fichiers": [
-      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
       "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17",
+      "90a623641348c025c97e15902cfa10b395af306bd466ae4327615da5f65a2167",
       "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
-      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+      "d42afcb6762863e7b0bb6bafd485b85878c54ed6af4e49cc12dcbb0f4a25b0e5"
      ]
     },
     {
@@ -802,15 +802,15 @@
      "parts": [
       {
        "nom": "hp7a_accio.7z",
-       "taille": 1438183,
-       "sha256": "5324af25269e29af5545d28f6845e9ebc5e27192560fc7b5c095b2657dc94ae2"
+       "taille": 1438249,
+       "sha256": "fee5f1b9fe70ea18ff0f07dbc026661d555711859e9f05271705e308dad756d0"
       }
      ],
      "fichiers": [
-      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
       "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17",
+      "90a623641348c025c97e15902cfa10b395af306bd466ae4327615da5f65a2167",
       "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
-      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+      "d42afcb6762863e7b0bb6bafd485b85878c54ed6af4e49cc12dcbb0f4a25b0e5"
      ]
     }
    ]
