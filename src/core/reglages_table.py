@@ -325,6 +325,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Se déplacer avec {0}, Charme au clic gauche, Maléfice au clic droit, Accio sur "
             "{1}, Extremos sur {2}. Les touches d'origine continuent de marcher, sauf {3}, "
             "qui fait reculer.", onglet="commandes"),
+    # HP7a et HP7b, [Accio.Game] HoldToCast du correctif (ticket #81, `source/hold.h`) : lu par d3d9.dll pour la
+    # souris et par xinput1_3.dll pour la gâchette droite. Livré à 0 ; déclaré au catalogue après un essai en jeu.
+    Reglage("sort_maintenu", "Accio.Game", "HoldToCast",
+            "Sorts à la suite en tenant le bouton",
+            "Garder le clic gauche ou la gâchette droite enfoncés lance des sorts à la suite, sans "
+            "cliquer à chaque fois. Un clic bref lance toujours un seul sort.",
+            defaut=False, onglet="commandes", correctif_min=(2, 6, 5)),
     # [Accio.Controller] est lu par le xinput1_3.dll du correctif (HP5-HP7b) ;
     # HP4 n'a pas cette DLL, son correctif lit sa propre clé dans [Accio.Game].
     Reglage("manette_playstation", "Accio.Controller", "PlayStation",
