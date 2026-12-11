@@ -1,0 +1,186 @@
+{
+ "schema": 1,
+ "jeu": "hp4",
+ "commun": [
+  {
+   "chemin": "GofInput.dll",
+   "sha256": "63a6f54ec3c34a9210c66ed251a287d6c9c5a157d9866f34900b25d34f92bd67"
+  },
+  {
+   "chemin": "MSVCR71.DLL",
+   "sha256": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe"
+  },
+  {
+   "chemin": "music.big",
+   "sha256": "2148f115e81feaba0f0fa7dd2edaef3fe1b8705a440f34d1c91e654d13a9a670"
+  }
+ ],
+ "editions": {
+  "hp4_eu_scandinavie": {
+   "titre": "Harry Potter and the Goblet of Fire, DVD européen (Scandinavie, 2005)",
+   "langues": [
+    "en",
+    "nl",
+    "sv",
+    "no",
+    "da",
+    "fi",
+    "cs"
+   ],
+   "signature": [
+    {
+     "chemin": "common_filelist.txt",
+     "sha256": "b6aa3b224fd39085f2fc39c84943f925e127d3cd3018ada0fc4690b27a217993"
+    },
+    {
+     "chemin": "autorun.inf",
+     "sha256": "68508af0aefee68a4b1f1c236c634ed50bd377dd15ba940bdcee0e976b22c6d6"
+    },
+    {
+     "chemin": "gof_icon.ico",
+     "sha256": "30f5df0749676a1d4879b40f9aefefb8675affc04b6c4d7169830c0d4a055fa5"
+    },
+    {
+     "chemin": "GofInput.dll",
+     "sha256": "63a6f54ec3c34a9210c66ed251a287d6c9c5a157d9866f34900b25d34f92bd67"
+    },
+    {
+     "chemin": "GofControls.exe",
+     "sha256": "4f55aff04ac5cd6a5e3d1d4a95055c3afac0a80a132a88415d022135cc26f4ad"
+    },
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "301197a140ab36131ca357b28b8811a56f050ec2fd1238c2fcc22ba5204817c7"
+    }
+   ]
+  }
+ },
+ "archives": {
+  "hp4-v1.11": {
+   "fichiers": [
+    {
+     "chemin": "HP4/d3d9.ini",
+     "taille": 17925,
+     "sha256": "a600054b1c766b0ba89311c76db152ec55396189ed253a77d48e11db48d39199"
+    },
+    {
+     "chemin": "HP4/data.big",
+     "taille": 694939286,
+     "sha256": "2ea0dddfc6d82a9d526f187dd2e08a6ebe7267e270ced78681ff2d19e49b4e5e"
+    },
+    {
+     "chemin": "HP4/movies.big",
+     "taille": 534512344,
+     "sha256": "04b602881a2a1d4fa6afd720e5bf62f14b3da931401444b223fe96a122e7407c"
+    },
+    {
+     "chemin": "HP4/music.big",
+     "taille": 426439296,
+     "sha256": "2148f115e81feaba0f0fa7dd2edaef3fe1b8705a440f34d1c91e654d13a9a670"
+    },
+    {
+     "chemin": "HP4/speech.big",
+     "taille": 1063317840,
+     "sha256": "41355f910a1ee064eb4ce00d6f25e9d82797a114191788298912105005e1515a"
+    },
+    {
+     "chemin": "HP4/d3d9.dll",
+     "taille": 788480,
+     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+    },
+    {
+     "chemin": "HP4/GofInput.dll",
+     "taille": 77824,
+     "sha256": "63a6f54ec3c34a9210c66ed251a287d6c9c5a157d9866f34900b25d34f92bd67"
+    },
+    {
+     "chemin": "HP4/gof_f.exe",
+     "taille": 3829760,
+     "sha256": "a2d2f1f7b8ddce4e9e02d063353234417d036b714b36e5375ceb8b67bb0b25a7"
+    },
+    {
+     "chemin": "HP4/MSVCR71.DLL",
+     "taille": 348160,
+     "sha256": "8094af5ee310714caebccaeee7769ffb08048503ba478b879edfef5f1a24fefe"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "hp4_eu_scandinavie_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp4_eu_scandinavie_data.abd",
+       "taille": 94198355,
+       "sha256": "9593e39c504e282e5d67fbe8472558cd39883ce2c8bcddb83c1b15b4e516dd83"
+      }
+     ],
+     "fichiers": [
+      "2ea0dddfc6d82a9d526f187dd2e08a6ebe7267e270ced78681ff2d19e49b4e5e"
+     ],
+     "sources": [
+      "be9e8b86f8541f86137ec63867174507a4bc72ea0feb0d8e67e1eb16415256d8",
+      "1929645f2128708ceb50b6d6f48338648d82f3cea029ad93239d71efdfe96b0c",
+      "2148f115e81feaba0f0fa7dd2edaef3fe1b8705a440f34d1c91e654d13a9a670",
+      "045d8ade2d93114375fb314b8636551fb38b5a77f64c86b6d055b28db3cc48bb"
+     ]
+    },
+    {
+     "nom": "hp4_eu_scandinavie_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp4_eu_scandinavie_movies.abd",
+       "taille": 85356167,
+       "sha256": "dcf13d6db01a3406d7927788c27721d14782e5c9c473a0a5fae9a304f280cb8b"
+      }
+     ],
+     "fichiers": [
+      "04b602881a2a1d4fa6afd720e5bf62f14b3da931401444b223fe96a122e7407c"
+     ],
+     "sources": [
+      "be9e8b86f8541f86137ec63867174507a4bc72ea0feb0d8e67e1eb16415256d8",
+      "1929645f2128708ceb50b6d6f48338648d82f3cea029ad93239d71efdfe96b0c",
+      "2148f115e81feaba0f0fa7dd2edaef3fe1b8705a440f34d1c91e654d13a9a670",
+      "045d8ade2d93114375fb314b8636551fb38b5a77f64c86b6d055b28db3cc48bb"
+     ]
+    },
+    {
+     "nom": "hp4_eu_scandinavie_speech",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp4_eu_scandinavie_speech.abd",
+       "taille": 241686470,
+       "sha256": "c2c70628dcdebc0cfa4abaaf038be154ee05ff899b2d5b273d30373b67cc2568"
+      }
+     ],
+     "fichiers": [
+      "41355f910a1ee064eb4ce00d6f25e9d82797a114191788298912105005e1515a"
+     ],
+     "sources": [
+      "be9e8b86f8541f86137ec63867174507a4bc72ea0feb0d8e67e1eb16415256d8",
+      "1929645f2128708ceb50b6d6f48338648d82f3cea029ad93239d71efdfe96b0c",
+      "2148f115e81feaba0f0fa7dd2edaef3fe1b8705a440f34d1c91e654d13a9a670",
+      "045d8ade2d93114375fb314b8636551fb38b5a77f64c86b6d055b28db3cc48bb"
+     ]
+    },
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "hp4_complement.7z",
+       "taille": 1576411,
+       "sha256": "79f59193c009706c0b4772eb140f17b8528695fdc0199cdceccce9347171d948"
+      }
+     ],
+     "fichiers": [
+      "a2d2f1f7b8ddce4e9e02d063353234417d036b714b36e5375ceb8b67bb0b25a7",
+      "a600054b1c766b0ba89311c76db152ec55396189ed253a77d48e11db48d39199",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    }
+   ]
+  }
+ }
+}

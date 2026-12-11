@@ -1,0 +1,367 @@
+{
+ "schema": 1,
+ "jeu": "hp5",
+ "commun": [
+  {
+   "chemin": "hpexhdlr.dll",
+   "sha256": "92d929dd4d6d21f39495c8d75a645258fd260adec3f9064b39bcd9ca29e3f0c0"
+  },
+  {
+   "chemin": "music.big",
+   "sha256": "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+  }
+ ],
+ "editions": {
+  "hp5_uk": {
+   "titre": "Harry Potter and the Order of the Phoenix, DVD du Royaume-Uni (2007)",
+   "langues": [
+    "en",
+    "nl",
+    "da"
+   ],
+   "signature": [
+    {
+     "chemin": "Support/ereg-dict.bin",
+     "sha256": "20e6b3d1e43dd607cb3429ac2f99e3019e933864ba1858fa46136b69652a4255"
+    },
+    {
+     "chemin": "Support/en-uk/readme.txt",
+     "sha256": "5369c32a0ff1170492fa7bd78f925392a7feabbe042712f9a0a181ab94ccfd0c"
+    },
+    {
+     "chemin": "Support/da/læsmig.txt",
+     "sha256": "fa8922b98cb018ae001430f4fddad56218218ccb79e9244c7d6d03f621756272"
+    },
+    {
+     "chemin": "Support/nl/Leesmij.txt",
+     "sha256": "ad1e46d946db58de8911644b6461d88a73bd39c06914f8c13b8e406f9e341a5b"
+    }
+   ]
+  },
+  "hp5_br": {
+   "titre": "Harry Potter e a Ordem da Fénix, DVD brésilien (2007)",
+   "langues": [
+    "es",
+    "pt"
+   ],
+   "signature": [
+    {
+     "chemin": "Support/ereg-dict.bin",
+     "sha256": "029467284c65a9d4443f2f1a6e9436a3be1c5c896dd5f66ec75017e5feb7ff88"
+    },
+    {
+     "chemin": "Support/pt-br/Leiame.txt",
+     "sha256": "3acb187f8ce0c92870affec465c876fb61ee327ec1813aa993d3c68cd7560486"
+    },
+    {
+     "chemin": "Support/es/Léeme.txt",
+     "sha256": "04ca04d84e0e5298f5975849395399a7575fad87f34e248af61d385a9d3b1479"
+    },
+    {
+     "chemin": "Support/pt-pt/Leiame.txt",
+     "sha256": "ac92bdc7a64e5544a14fc64f325ae745af6317adc4fd3c8cef426c0d26af0769"
+    }
+   ]
+  }
+ },
+ "archives": {
+  "hp5-v1.12": {
+   "fichiers": [
+    {
+     "chemin": "HP5/d3d9.ini",
+     "taille": 20167,
+     "sha256": "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185"
+    },
+    {
+     "chemin": "HP5/data.big",
+     "taille": 1620944748,
+     "sha256": "ca914b4a5c9c236599332bb66cbd479cba7abb27a95a00371e95aaa30b53ffff"
+    },
+    {
+     "chemin": "HP5/data2.big",
+     "taille": 1205560256,
+     "sha256": "8caea05edc83d66677b9b737879fbf6a84f5333fce8e00e96fb50cf328e5e191"
+    },
+    {
+     "chemin": "HP5/data3.big",
+     "taille": 1592289920,
+     "sha256": "b14f69e4846ec1ef15fcf7cca2cf47030ec21d3920aa6e5b231313204feedf62"
+    },
+    {
+     "chemin": "HP5/data4.big",
+     "taille": 561291392,
+     "sha256": "565a7c7cfea0f26c3066ce8ff9a3072c53b6f2b04cf96178d203b740daa8d68a"
+    },
+    {
+     "chemin": "HP5/movies.big",
+     "taille": 1068615040,
+     "sha256": "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
+    },
+    {
+     "chemin": "HP5/music.big",
+     "taille": 140753536,
+     "sha256": "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+    },
+    {
+     "chemin": "HP5/d3d9.dll",
+     "taille": 788480,
+     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+    },
+    {
+     "chemin": "HP5/hp.exe",
+     "taille": 5427200,
+     "sha256": "6b49050e3ef4f61dd17ac4afc20ae93c31095885ef5ba2068d8da560cfb4049e",
+     "somme_pe": 5416439
+    },
+    {
+     "chemin": "HP5/hpexhdlr.dll",
+     "taille": 4608,
+     "sha256": "92d929dd4d6d21f39495c8d75a645258fd260adec3f9064b39bcd9ca29e3f0c0"
+    },
+    {
+     "chemin": "HP5/xinput1_3.dll",
+     "taille": 160768,
+     "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "hp5_uk_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_uk_data.abd",
+       "taille": 478309453,
+       "sha256": "d1fa561419639b4fea2f390f9ed807127d11fb7bc469d945e12e161305c149ed"
+      }
+     ],
+     "fichiers": [
+      "ca914b4a5c9c236599332bb66cbd479cba7abb27a95a00371e95aaa30b53ffff"
+     ],
+     "sources": [
+      "da9370634496406bd349899d51aa5af7fa888bc5d637c587185a1bba8482737d",
+      "322dfc171b2e24cf3222ba274238ed48f4996004201fa27fc4a8fb4b2f4e4fa1",
+      "dcc3d448b392419a9ecc4d2522376d59011554c1ce68a9f202ffb85deb658b44",
+      "8c0e34b7421d02619a814c54c1aec00b158c1ddfcc6bf39b71561657ef967c1c",
+      "6403ed41f4c544d087670ec55b3d777fbd1713638176ae6fff09d61d3a44f314",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_uk_data2",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_uk_data2.abd",
+       "taille": 96375741,
+       "sha256": "0c28b3ffb10a829c414f48b3fd244249b36b9b33e23e34cec63c96c7bfa8aee3"
+      }
+     ],
+     "fichiers": [
+      "8caea05edc83d66677b9b737879fbf6a84f5333fce8e00e96fb50cf328e5e191"
+     ],
+     "sources": [
+      "da9370634496406bd349899d51aa5af7fa888bc5d637c587185a1bba8482737d",
+      "322dfc171b2e24cf3222ba274238ed48f4996004201fa27fc4a8fb4b2f4e4fa1",
+      "dcc3d448b392419a9ecc4d2522376d59011554c1ce68a9f202ffb85deb658b44",
+      "8c0e34b7421d02619a814c54c1aec00b158c1ddfcc6bf39b71561657ef967c1c",
+      "6403ed41f4c544d087670ec55b3d777fbd1713638176ae6fff09d61d3a44f314",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_uk_data3",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_uk_data3.abd",
+       "taille": 438749498,
+       "sha256": "1d5347077afef192a02103dfe81579ae09e817f9d628cdc813eb4f37026b35e9"
+      }
+     ],
+     "fichiers": [
+      "b14f69e4846ec1ef15fcf7cca2cf47030ec21d3920aa6e5b231313204feedf62"
+     ],
+     "sources": [
+      "da9370634496406bd349899d51aa5af7fa888bc5d637c587185a1bba8482737d",
+      "322dfc171b2e24cf3222ba274238ed48f4996004201fa27fc4a8fb4b2f4e4fa1",
+      "dcc3d448b392419a9ecc4d2522376d59011554c1ce68a9f202ffb85deb658b44",
+      "8c0e34b7421d02619a814c54c1aec00b158c1ddfcc6bf39b71561657ef967c1c",
+      "6403ed41f4c544d087670ec55b3d777fbd1713638176ae6fff09d61d3a44f314",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_uk_data4",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_uk_data4.abd",
+       "taille": 5946261,
+       "sha256": "774adf1815f192f4a56fdbd10ab5bdec9369df9b1e1c9c5e191ce6d3779a6dc5"
+      }
+     ],
+     "fichiers": [
+      "565a7c7cfea0f26c3066ce8ff9a3072c53b6f2b04cf96178d203b740daa8d68a"
+     ],
+     "sources": [
+      "da9370634496406bd349899d51aa5af7fa888bc5d637c587185a1bba8482737d",
+      "322dfc171b2e24cf3222ba274238ed48f4996004201fa27fc4a8fb4b2f4e4fa1",
+      "dcc3d448b392419a9ecc4d2522376d59011554c1ce68a9f202ffb85deb658b44",
+      "8c0e34b7421d02619a814c54c1aec00b158c1ddfcc6bf39b71561657ef967c1c",
+      "6403ed41f4c544d087670ec55b3d777fbd1713638176ae6fff09d61d3a44f314",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_uk_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_uk_movies.abd",
+       "taille": 56335741,
+       "sha256": "ddabd63a09523122479f56842d37c3e76c35fb99ba2578921d8088e1056b53af"
+      }
+     ],
+     "fichiers": [
+      "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
+     ],
+     "sources": [
+      "da9370634496406bd349899d51aa5af7fa888bc5d637c587185a1bba8482737d",
+      "322dfc171b2e24cf3222ba274238ed48f4996004201fa27fc4a8fb4b2f4e4fa1",
+      "dcc3d448b392419a9ecc4d2522376d59011554c1ce68a9f202ffb85deb658b44",
+      "8c0e34b7421d02619a814c54c1aec00b158c1ddfcc6bf39b71561657ef967c1c",
+      "6403ed41f4c544d087670ec55b3d777fbd1713638176ae6fff09d61d3a44f314",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_br_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_br_data.abd",
+       "taille": 477236721,
+       "sha256": "961aea896051fd888e65388b9e6171a69dae967a65fc39b2c76acecaa2a99d1f"
+      }
+     ],
+     "fichiers": [
+      "ca914b4a5c9c236599332bb66cbd479cba7abb27a95a00371e95aaa30b53ffff"
+     ],
+     "sources": [
+      "95528557c78647ff5f85a22f11343aad24eb981f5b9480ac0f6cce4f8b542170",
+      "1a065ef9c19ec0298c83131f051f1dd42d0c9390a3b3f3746317d1ee6f6136e7",
+      "9fe04df44a306762c9b8c727bd95e2b2a36e2a26c1028ce296dee2970ab7eb17",
+      "85f0572ce519a20e0ee7e5465ef539cdef91ad534b036334f3a150955786063b",
+      "cf94f526aa8e587975126fa6bd1b77e9a6d81d2ca03129ff845d0d67329c286d",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_br_data2",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_br_data2.abd",
+       "taille": 93927502,
+       "sha256": "54eb183bf81260c96ac0dc83f4b8c2b70f58a5c112251c5c95151cda601face5"
+      }
+     ],
+     "fichiers": [
+      "8caea05edc83d66677b9b737879fbf6a84f5333fce8e00e96fb50cf328e5e191"
+     ],
+     "sources": [
+      "95528557c78647ff5f85a22f11343aad24eb981f5b9480ac0f6cce4f8b542170",
+      "1a065ef9c19ec0298c83131f051f1dd42d0c9390a3b3f3746317d1ee6f6136e7",
+      "9fe04df44a306762c9b8c727bd95e2b2a36e2a26c1028ce296dee2970ab7eb17",
+      "85f0572ce519a20e0ee7e5465ef539cdef91ad534b036334f3a150955786063b",
+      "cf94f526aa8e587975126fa6bd1b77e9a6d81d2ca03129ff845d0d67329c286d",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_br_data3",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_br_data3.abd",
+       "taille": 434951016,
+       "sha256": "d24ba26fa0d7404465e22060f1a4538a2f4eaac4a58d8b543c277425ffc45dbc"
+      }
+     ],
+     "fichiers": [
+      "b14f69e4846ec1ef15fcf7cca2cf47030ec21d3920aa6e5b231313204feedf62"
+     ],
+     "sources": [
+      "95528557c78647ff5f85a22f11343aad24eb981f5b9480ac0f6cce4f8b542170",
+      "1a065ef9c19ec0298c83131f051f1dd42d0c9390a3b3f3746317d1ee6f6136e7",
+      "9fe04df44a306762c9b8c727bd95e2b2a36e2a26c1028ce296dee2970ab7eb17",
+      "85f0572ce519a20e0ee7e5465ef539cdef91ad534b036334f3a150955786063b",
+      "cf94f526aa8e587975126fa6bd1b77e9a6d81d2ca03129ff845d0d67329c286d",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_br_data4",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_br_data4.abd",
+       "taille": 3546028,
+       "sha256": "2274e7bee96bcbb42415c469c9b9a6a9197fc492855af4af565e53697d0f9a3c"
+      }
+     ],
+     "fichiers": [
+      "565a7c7cfea0f26c3066ce8ff9a3072c53b6f2b04cf96178d203b740daa8d68a"
+     ],
+     "sources": [
+      "95528557c78647ff5f85a22f11343aad24eb981f5b9480ac0f6cce4f8b542170",
+      "1a065ef9c19ec0298c83131f051f1dd42d0c9390a3b3f3746317d1ee6f6136e7",
+      "9fe04df44a306762c9b8c727bd95e2b2a36e2a26c1028ce296dee2970ab7eb17",
+      "85f0572ce519a20e0ee7e5465ef539cdef91ad534b036334f3a150955786063b",
+      "cf94f526aa8e587975126fa6bd1b77e9a6d81d2ca03129ff845d0d67329c286d",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "hp5_br_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "hp5_br_movies.abd",
+       "taille": 56339057,
+       "sha256": "33ed33dd1148750f113159d31ba11fd1b67270d75e0ad646df1090e00fb3f3a7"
+      }
+     ],
+     "fichiers": [
+      "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
+     ],
+     "sources": [
+      "95528557c78647ff5f85a22f11343aad24eb981f5b9480ac0f6cce4f8b542170",
+      "1a065ef9c19ec0298c83131f051f1dd42d0c9390a3b3f3746317d1ee6f6136e7",
+      "9fe04df44a306762c9b8c727bd95e2b2a36e2a26c1028ce296dee2970ab7eb17",
+      "85f0572ce519a20e0ee7e5465ef539cdef91ad534b036334f3a150955786063b",
+      "cf94f526aa8e587975126fa6bd1b77e9a6d81d2ca03129ff845d0d67329c286d",
+      "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
+     ]
+    },
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "hp5_complement.7z",
+       "taille": 1959198,
+       "sha256": "5f1ee1881dccd5ffd7e0f605f3ee719a745076850123ef2754205d2f7205a532"
+      }
+     ],
+     "fichiers": [
+      "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac",
+      "6b49050e3ef4f61dd17ac4afc20ae93c31095885ef5ba2068d8da560cfb4049e",
+      "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185",
+      "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
+     ]
+    }
+   ]
+  }
+ }
+}
