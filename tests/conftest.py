@@ -76,6 +76,10 @@ from src.ui.imports_paresseux import activer as _activer_imports_paresseux  # no
 _activer_imports_paresseux()
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "tables_embarquees: lit les tables d'import livrées avec le launcher")
+
+
 @pytest.fixture(autouse=True)
 def _effets_hors_de_la_machine(monkeypatch):
     """Les effets animés ne suivent pas le PC qui lance la suite (`src/core/effets.py`).
@@ -120,6 +124,20 @@ def _catalogue_hors_du_vrai_cache(tmp_path, monkeypatch):
     monkeypatch.setattr("src.core.config.LOCAL_CATALOG_PATH", cache)
     monkeypatch.setattr("src.core.updater._LOCAL_CATALOG_PATH", cache)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _tables_d_import_a_part(request, tmp_path, monkeypatch):
+    """Aucune table d'import par défaut, et jamais le cache RÉEL des tables (`LAUNCHER_DATA_PATH/tables`).
+
+    Sans table, la fiche d'un jeu absent montre « Installer », l'état que la plupart des tests vérifient ;
+    ceux de l'import (1.6) posent la leur (`test_import_fil.TestFiche`). Le marqueur `tables_embarquees`
+    rend les tables livrées avec le launcher à qui les contrôle.
+    """
+    from src.core import import_preparation
+    monkeypatch.setattr(import_preparation, "DOSSIER_TABLES", tmp_path / "tables_en_cache")
+    if request.node.get_closest_marker("tables_embarquees") is None:
+        monkeypatch.setattr(import_preparation, "IMPORT_DIR", tmp_path / "tables_embarquees")
 
 
 @pytest.fixture(autouse=True)

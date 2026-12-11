@@ -359,6 +359,23 @@ class TestPage:
         p.principal.click()
         assert p.session.etat == "apporter"
 
+    def test_sans_archive_un_refus_renvoie_au_discord(self, qtbot, tmp_path, page, monkeypatch):
+        from src.ui import page_import
+        ouverts: list = []
+        monkeypatch.setattr(page_import, "open_url", ouverts.append)
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))
+        next(b for b in p.findChildren(QPushButton) if b.text() == "Demander sur le Discord").click()
+        assert ouverts == [page_import.DISCORD_URL]
+
+    def test_chaque_ecran_porte_le_discord(self, qtbot, tmp_path, page):
+        def discord(p) -> list:
+            return [b for b in p.findChildren(QPushButton) if b.property("role") == "discordImport" and b.isVisibleTo(p)]
+        p = page()
+        assert len(discord(p)) == 1 and discord(p)[0].objectName() == "lien", "le lien garde le style des liens"
+        self._lire(qtbot, p, _image(tmp_path))
+        assert len(discord(p)) == 1, "un seul lien, sous l'écran du moment"
+
     def test_un_refus_propose_le_telechargement_du_jeu_quand_il_est_telechargeable(self, qtbot, tmp_path, page):
         p = page(poids="978 Mo")
         self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))
@@ -399,6 +416,11 @@ class TestPage:
         assert time.perf_counter() - debut < 0.5
 
 
+def _nom(w) -> str:
+    """Un bouton de la fiche : son rôle (les liens gardent le nom d'objet que vise la feuille), sinon son nom."""
+    return w.property("role") or w.objectName()
+
+
 class TestFiche:
     """Le lien « J'ai déjà le jeu » sur la fiche d'un jeu non installé : seulement avec une table pour son archive."""
 
@@ -423,9 +445,16 @@ class TestFiche:
         win.manager._states[jeu.id] = GameState.NOT_INSTALLED
         win._detail.set_game(jeu)
         win._detail._action_panel.refresh()
-        layout = win._detail._action_panel._action_layout      # les widgets d'avant attendent leur deleteLater
-        widgets = [layout.itemAt(i).widget() for i in range(layout.count())]
-        return [w for w in widgets if isinstance(w, QPushButton) and w.objectName() == "lienImportCopie"]
+        return [w for w in TestFiche._widgets(win) if _nom(w) in ("importCopie", "btnImport")]
+
+    @staticmethod
+    def _widgets(win) -> list:
+        """Les boutons des deux rangées du panneau (les widgets d'avant attendent leur deleteLater)."""
+        panneau = win._detail._action_panel
+        widgets = []
+        for layout in (panneau._action_layout, panneau._update_row_layout):
+            widgets += [layout.itemAt(i).widget() for i in range(layout.count())]
+        return [w for w in widgets if isinstance(w, QPushButton)]
 
     def test_absent_sans_table(self, make_window, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "vide")
@@ -445,9 +474,38 @@ class TestFiche:
         from src.ui import import_copie_ui as ui
         monkeypatch.setattr(ui, "ouvrir", ouverts.append)
         liens = self._liens(win, jeu)
-        assert len(liens) == 1
+        assert [_nom(w) for w in liens] == ["btnImport"], "un jeu à bloc `import` s'importe d'abord"
         liens[0].click()
         assert ouverts == [win._detail]
+
+    def test_importer_porte_le_discord_et_l_archive_en_lien(self, make_window, tmp_path, monkeypatch):
+        win = make_window()
+        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        table = _table()
+        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
+        ouverts: list = []
+        from src.ui import action_panel
+        monkeypatch.setattr(action_panel, "open_url", ouverts.append)
+        self._liens(win, jeu)
+        noms = {_nom(w): w for w in self._widgets(win)}
+        assert "btnDownload" not in noms and {"discordImport", "jeuComplet"} <= set(noms)
+        noms["discordImport"].click()
+        assert ouverts == [action_panel.DISCORD_URL]
+
+    def test_sans_archive_en_ligne_seul_l_import_reste(self, make_window, tmp_path, monkeypatch):
+        """Les archives retirées du catalogue : plus de « Bientôt disponible », l'import et le Discord."""
+        win = make_window()
+        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        table = _table()
+        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
+        import dataclasses
+        jeu = dataclasses.replace(jeu, versions=tuple(dataclasses.replace(v, download_url=None, download_parts=None)
+                                                      for v in jeu.versions))
+        self._liens(win, jeu)
+        noms = {_nom(w) for w in self._widgets(win)}
+        assert noms == {"btnImport", "discordImport"}
 
     def test_la_fiche_ouvre_la_page_et_marque_le_jeu_installe(self, make_window, qtbot, tmp_path, monkeypatch):
         from src.core.game_manager import GameState

@@ -111,6 +111,7 @@ class TestAdresses:
             charger_paquets(_table(part), "hpx-v1.5", "")
 
 
+@pytest.mark.tables_embarquees
 class TestCatalogueEmbarque:
     def test_chaque_table_embarquee_est_a_l_octet_celle_du_catalogue(self):
         """Hors ligne, l'import ne vit que de la table embarquée : son SHA-256 doit être celui du bloc (`-text`

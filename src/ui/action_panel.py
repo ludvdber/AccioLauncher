@@ -12,6 +12,7 @@ from src.core import reprise, une_vie
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
+from src.core.liens import DISCORD_URL
 from src.ui import focus_visible
 from src.ui.composants import feuille_de_style, lien, transparent
 from src.ui.alert_banner import AlertBanner
@@ -23,14 +24,14 @@ from src.core.formatting import (
     format_size,
 )
 from src.ui.theme import current as palette_courante, themed
-from src.ui.utils import clear_layout
+from src.ui.utils import clear_layout, open_url
 
 # Largeur du bloc « bientôt disponible » : le bouton ET la note en dessous.
 # Une seule constante parce que la hauteur de la note se calcule à cette
 # largeur-là — deux valeurs qui divergent, et la note se fait rogner.
 _COMING_SOON_W = 300
 # L'action principale d'un jeu, d'un état à l'autre : le focus de l'une passe à l'autre.
-_PRINCIPAUX = ("btnPlay", "btnDownload")
+_PRINCIPAUX = ("btnPlay", "btnDownload", "btnImport")
 
 # Bornes du bouton d'action principal. Il suit son libellé (les traductions
 # s'allongent) mais reste imposant quand il est court, et ne dépasse jamais la
@@ -282,6 +283,13 @@ class ActionPanel(QWidget):
     # ── Construction des états ──
 
     def _build_not_installed(self) -> None:
+        from src.core import import_preparation
+        # 1.6 : un jeu que le catalogue décrit pour l'import s'importe d'abord. Le joueur apporte
+        # sa copie, Accio ne télécharge que ce qui manque ; l'archive complète, tant qu'elle
+        # existe, n'est plus qu'un lien discret (`_build_importer`).
+        if self._game.import_ is not None and import_preparation.disponible(self._game):
+            self._build_importer()
+            return
         dl = self._game.current_download
         if dl is None or not dl.is_available:
             self._build_coming_soon()
@@ -348,12 +356,53 @@ class ActionPanel(QWidget):
         self._action_layout.addWidget(btn)
         self._ajouter_import_copie()
 
+    def _build_importer(self) -> None:
+        """« Importer mon jeu » en action principale, l'aide du Discord juste dessous.
+
+        Le bouton garde la place, la couleur et la taille d'« Installer » (maquette validée,
+        `Main.dc.html`) : seuls le verbe et le pictogramme du disque changent. La seconde
+        ligne porte le Discord, toujours visible (Ludo, 2026-12-11 : conseiller l'aide du
+        Discord partout), et l'archive complète tant que le catalogue la publie encore.
+        """
+        libelle = tr("Importer mon jeu")
+        btn = GlowButton(libelle, text_color=palette_courante().bg, icone="disque")
+        btn.setObjectName("btnImport")
+        btn.setAccessibleName(tr("Importer {}").format(self._game.name))
+        btn.setFont(_police_action())
+        btn.setFixedSize(self._largeur_bouton(libelle, _police_action()), 46)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers qui manquent "
+                          "se téléchargent."))
+        btn.clicked.connect(self.import_copie_clicked)
+        if not self._online:
+            btn.setEnabled(False)
+            btn.setToolTip(tr("Hors ligne : une connexion est nécessaire pour importer."))
+        self._action_layout.addWidget(btn)
+
+        aide = lien(tr("Besoin d'aide ? Le Discord répond"))
+        aide.setStyleSheet(feuille_de_style())     # le panneau n'a pas la feuille des pages
+        aide.setProperty("role", "discordImport")   # le nom d'objet reste « lien » : la feuille le vise
+        aide.setToolTip(tr("Ouvrir le Discord"))
+        aide.clicked.connect(lambda: open_url(DISCORD_URL))
+        self._update_row_layout.addWidget(aide)
+        dl = self._game.current_download
+        if dl is not None and dl.is_available:
+            poids = self._manager.archive_size_mb(dl) or dl.size_mb
+            complet = lien(tr("Télécharger le jeu complet · {}").format(format_size(poids)), discret=True)
+            complet.setProperty("role", "jeuComplet")
+            complet.setStyleSheet(feuille_de_style())
+            complet.setEnabled(self._online)
+            complet.clicked.connect(self.download_clicked)
+            self._update_row_layout.addWidget(complet)
+        self._update_row.show()
+
     def _ajouter_import_copie(self) -> None:
         from src.core import import_preparation
         if not import_preparation.disponible(self._game):
             return
         lien_import = lien(tr("J'ai déjà le jeu"), discret=True)
-        lien_import.setObjectName("lienImportCopie")
+        lien_import.setProperty("role", "importCopie")
+        lien_import.setStyleSheet(feuille_de_style())
         lien_import.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers identiques aux "
                                   "nôtres sont repris, le reste se télécharge."))
         lien_import.setEnabled(self._online)

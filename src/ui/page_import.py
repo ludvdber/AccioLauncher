@@ -5,7 +5,8 @@ qui vient de la copie, ce qu'Accio télécharge, les langues). 3. Importer : cop
 
 La page ne fait que montrer une `import_copie_ui.SessionImport` : fermée pendant un import, elle ne l'arrête pas, et une
 autre page ouverte sur la même session reprend où il en est. Un refus dit pourquoi et propose le téléchargement du
-jeu (`telecharger`, avec son poids quand il est téléchargeable) ou une autre copie.
+jeu (`telecharger`, avec son poids quand il est téléchargeable) ou, sans archive, le Discord ; une autre copie dans
+les deux cas. Sous chaque écran, le lien du Discord.
 """
 
 import shutil
@@ -35,6 +36,7 @@ from src.core.formatting import format_bytes
 from src.core.i18n import tr, trn
 from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
 from src.core.lecteurs import ChercheDisque, Disque
+from src.core.liens import DISCORD_URL
 from src.ui import course_visuel as visuel
 from src.ui.bandeau_jeu import bandeau_du_jeu
 from src.ui.composants import (
@@ -50,7 +52,7 @@ from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
 from src.ui.theme import themed
-from src.ui.utils import zone_defilable
+from src.ui.utils import open_url, zone_defilable
 
 LARGEUR_PANNEAU = 1040
 LARGEUR_BILAN, LARGEUR_COTE = 1280, 380
@@ -200,9 +202,28 @@ class ImportPage(QDialog):
             h.addWidget(panneau, 100)
         h.addStretch(1)
         self._lay.addWidget(rangee)
+        self._lay.addSpacing(14)
+        self._lay.addWidget(self._aide(), alignment=Qt.AlignmentFlag.AlignHCenter)
         self._lay.addStretch()
         if self.principal is not None:
             self.principal.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    @staticmethod
+    def _aide() -> QWidget:
+        """Sous chaque écran, le Discord (Ludo, 2026-12-11 : l'aide du Discord conseillée partout) : une copie qui
+        ne passe pas, une édition inconnue ou une question s'y règlent avec l'équipe."""
+        ligne = QWidget()
+        transparent(ligne, "aideImport")
+        h = QHBoxLayout(ligne)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(10)
+        h.addWidget(_icone("discord", 18, visuel.OR))
+        h.addWidget(visuel.libelle(tr("Une question, une copie qui ne passe pas ?"), 14, visuel.GRIS_CLAIR))
+        lien_discord = visuel.lien_or(tr("Le Discord vous répond"))
+        lien_discord.setProperty("role", "discordImport")   # le nom « lien » reste : la feuille le vise
+        lien_discord.clicked.connect(lambda: open_url(DISCORD_URL))
+        h.addWidget(lien_discord)
+        return ligne
 
     def _dessiner_etapes(self, ou: int) -> None:
         _vider(self._etapes)
@@ -350,8 +371,9 @@ class ImportPage(QDialog):
         if self._poids_du_jeu:
             self._pied(lay, (tr("Télécharger le jeu · {}").format(self._poids_du_jeu), self._telecharger), autre,
                        tr("Rien n'a été copié ni téléchargé."))
-        else:
-            self._pied(lay, autre, (tr("Revenir au jeu"), self.reject), tr("Rien n'a été copié ni téléchargé."))
+        else:   # plus d'archive à proposer : l'équipe aide à trouver la copie qui passe
+            self._pied(lay, autre, (tr("Demander sur le Discord"), lambda: open_url(DISCORD_URL)),
+                       tr("Rien n'a été copié ni téléchargé."))
 
     def _ecran_bilan(self, lay: QVBoxLayout) -> None:
         """La maquette : à gauche la copie reconnue et ce qui vient d'où, à droite le poids, le dossier et le geste."""
