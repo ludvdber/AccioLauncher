@@ -58,6 +58,8 @@ from src.core.catalogue_blocs import (  # noqa: F401  (réexportés)
     _parse_trailers,
     Contributor,
     _parse_contributors,
+    ImportJeu,
+    _parse_import,
 )
 
 log = logging.getLogger(__name__)
@@ -372,6 +374,8 @@ class GameData:
     # Bloc `race` (1.5) : catégories, temps qui classe, départ et arrivée, version du correctif qui sait
     # chronométrer (`course_regles`). None : ce jeu n'a pas de course (HP7 parties 1 et 2).
     course: course_regles.Regles | None = None
+    # Bloc `import` (1.6) : la version par paquets du jeu. None : le jeu ne s'importe que par sa table embarquée.
+    import_: ImportJeu | None = None
 
     @property
     def langues(self) -> LanguageRegistry | LanguageFiles | None:
@@ -515,6 +519,7 @@ class GameData:
             fichiers_essentiels=_fichiers_essentiels_valides(data.get("essential_files")),
             videos_lancement=_videos_de_lancement_valides(data.get("launch_videos")),
             course=course_regles.lire(data.get("race")),
+            import_=_parse_import(data.get("import")),
             post_install=PostInstall(
                 config_files=_blocs_listes(pi.get("config_files"), "config_files",
                                            ConfigFile.from_dict),

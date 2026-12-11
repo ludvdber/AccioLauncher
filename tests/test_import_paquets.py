@@ -72,8 +72,9 @@ class TestChargerPaquets:
             charger_paquets(table, "hp2-v1.7", "https://h")
 
     def test_adresse_http_refusee(self) -> None:
+        paquet = {"nom": "c", "fichiers": [A.sha256], "parts": [{"nom": "c.7z", "taille": 1, "sha256": A.sha256}]}
         with pytest.raises(ImportRefuse, match="HTTPS"):
-            charger_paquets(self._table([]), "hp2-v1.7", "http://h")
+            charger_paquets(self._table([paquet]), "hp2-v1.7", "http://h")
 
     def test_version_absente(self) -> None:
         with pytest.raises(ImportRefuse, match="pas d'archive"):

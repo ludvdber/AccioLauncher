@@ -26,8 +26,10 @@ from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+import hashlib
+
 from src.core import json_garde
-from src.core.config import IMPORT_DIR
+from src.core.config import IMPORT_DIR, LAUNCHER_DATA_PATH
 from src.core.game_data import GameData, dossier_de
 from src.core.import_copie import (
     FichierCible,
@@ -43,16 +45,44 @@ from src.core.import_paquets import ACCIO, Paquet, charger_paquets, choisir, uti
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
 INCOMPLET = "incomplet"                      # des fichiers qu'aucun paquet ne porte manquent
+# Les tables des blocs `import` téléchargées, une par SHA-256 : données du launcher, pas du cache des jeux.
+DOSSIER_TABLES = LAUNCHER_DATA_PATH / "tables"
 
 
-def chemin_table(game_id: str) -> Path:
+def chemin_embarque(game_id: str) -> Path:
     return IMPORT_DIR / f"{game_id}_empreintes.json"
 
 
-def table_du_jeu(game_id: str) -> dict[str, Any] | None:
+def chemin_en_cache(sha256: str) -> Path:
+    """La table d'un bloc `import`, gardée sous son SHA-256 (`tables_en_ligne` l'y écrit après contrôle)."""
+    return DOSSIER_TABLES / f"{sha256}.json"
+
+
+def _sha_de(chemin: Path) -> str:
+    return hashlib.sha256(chemin.read_bytes()).hexdigest()
+
+
+def chemin_table(game: GameData) -> Path | None:
+    """Où lire la table du jeu. Avec un bloc `import` : celle du cache, ou l'embarquée si elle est À L'OCTET celle
+    que le catalogue épingle ; sinon (pas encore téléchargée) None. Sans bloc : l'embarquée."""
+    if game.import_ is None:
+        return chemin_embarque(game.id)
+    cache = chemin_en_cache(game.import_.table_sha256)
+    if cache.is_file():
+        return cache
+    embarquee = chemin_embarque(game.id)
+    try:
+        if embarquee.is_file() and _sha_de(embarquee) == game.import_.table_sha256:
+            return embarquee
+    except OSError:
+        pass
+    return None
+
+
+def table_du_jeu(game: GameData) -> dict[str, Any] | None:
     """La table d'empreintes du jeu, lue une fois tant qu'elle ne change pas (`json_garde`) ; None sans table."""
-    chemin = chemin_table(game_id)
-    if not chemin.is_file():
+    chemin = chemin_table(game)
+    if chemin is None or not chemin.is_file():
         return None
     try:
         donnees = json_garde.lire(chemin)
@@ -62,7 +92,10 @@ def table_du_jeu(game_id: str) -> dict[str, Any] | None:
 
 
 def _version_cible(game: GameData) -> tuple[str, str] | None:
-    """(identifiant de l'archive = nom de la release, adresse de la release) de ce que la fiche installerait."""
+    """(identifiant de l'archive cible, adresse de la release de ses paquets). Bloc `import` : sa cible, et ses
+    paquets portent leurs adresses (adresse vide). Sinon, ce que la fiche installerait : le nom de la release."""
+    if game.import_ is not None:
+        return game.import_.cible, ""
     dl = game.current_download
     if dl is None:
         return None
@@ -75,7 +108,7 @@ def _version_cible(game: GameData) -> tuple[str, str] | None:
 
 def disponible(game: GameData) -> bool:
     """La fiche propose l'import : une table, qui décrit l'archive que la fiche installerait."""
-    table = table_du_jeu(game.id)
+    table = table_du_jeu(game)
     cible = _version_cible(game)
     archives = table.get("archives") if table is not None else None
     return cible is not None and isinstance(archives, dict) and cible[0] in archives

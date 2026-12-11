@@ -26,6 +26,8 @@ SEPT_Z, ABD = "7z", "abd"
 # Le paquet de ce qui change dans un dossier installé par Accio (correctif, programme, réglages, polices regravées) :
 # un tel dossier réimporté ne télécharge que lui. Le complément porte, lui, ce qu'aucun disque ne porte.
 ACCIO = "accio"
+# Les seuls hôtes d'où un paquet se télécharge (releases GitHub) : la table vient d'en ligne.
+HOTES_PAQUETS = frozenset({"github.com"})
 
 
 @dataclass(frozen=True)
@@ -51,11 +53,23 @@ def _sha_valide(valeur: object) -> bool:
     return isinstance(valeur, str) and len(valeur) == 64 and set(valeur) <= _HEX
 
 
+def _adresse_du_volume(part: dict[str, Any], adresse: str) -> str:
+    """L'adresse complète d'un volume (`url`, tables des blocs `import`, dépôt de fichiers) ou `adresse/nom`."""
+    url = part.get("url")
+    if url is None:
+        if not adresse.startswith("https://"):
+            raise ImportRefuse(f"{part.get('nom')!r} : ni adresse complète ni release HTTPS")
+        return f"{adresse}/{part.get('nom', '')}"
+    if not isinstance(url, str) or url.removeprefix("https://").split("/", 1)[0] not in HOTES_PAQUETS \
+            or not url.startswith("https://") or url.rsplit("/", 1)[-1] != part.get("nom"):
+        raise ImportRefuse(f"{part.get('nom')!r} : adresse refusée")
+    return url
+
+
 def charger_paquets(table: dict[str, Any], version: str, adresse: str) -> list[Paquet]:
-    """Les paquets que la table décrit pour `archives.<version>.paquets`, servis depuis `adresse` (le dossier de la
-    release, sans « / » final). Une table sans paquets en rend zéro."""
-    if not adresse.startswith("https://"):
-        raise ImportRefuse(f"{adresse} : adresse non HTTPS")
+    """Les paquets que la table décrit pour `archives.<version>.paquets`. Chaque volume a son adresse complète
+    (`url`, sur `HOTES_PAQUETS`) ou se sert depuis `adresse` (le dossier de la release, sans « / » final). Une table
+    sans paquets en rend zéro."""
     try:
         decrits = table["archives"][version].get("paquets", [])
     except (KeyError, AttributeError) as erreur:
@@ -78,7 +92,7 @@ def charger_paquets(table: dict[str, Any], version: str, adresse: str) -> list[P
             raise ImportRefuse(f"paquet {p.get('nom')!r} : un paquet de différences refait un seul fichier")
         paquets.append(Paquet(
             nom=str(p.get("nom", "")),
-            urls=tuple(f"{adresse}/{n}" for n in noms),
+            urls=tuple(_adresse_du_volume(part, adresse) for part in parts),
             taille=sum(int(part.get("taille", 0)) for part in parts),
             contenu=frozenset(fichiers),
             sha256_volumes=tuple(str(s) for s in volumes),

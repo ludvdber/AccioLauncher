@@ -1,5 +1,6 @@
 """Vérification des mises à jour du catalogue et du launcher en arrière-plan."""
 
+import hashlib
 import json
 import logging
 import platform
@@ -13,7 +14,7 @@ from PyQt6.QtCore import QObject, QThread, pyqtSignal
 from src.core import classement, liens, reseau
 from src.core.config import APP_VERSION, LOCAL_CATALOG_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
-from src.core.game_data import _parse_catalog
+from src.core.game_data import Catalog, _parse_catalog
 from src.core.version_utils import compare_versions, update_disponible
 
 log = logging.getLogger(__name__)
@@ -354,6 +355,8 @@ class UpdateChecker(QThread):
         # refusée, timeout) comptent comme « injoignable ».
         self._contact = False
         self._transport_errors = 0
+        # Le catalogue distant s'il n'est pas plus ancien que le local : ses tables d'import d'abord.
+        self._catalogue_lu: Catalog | None = None
 
     def run(self) -> None:
         """Quatre étapes réseau séquentielles, interruptibles entre chacune.
@@ -369,6 +372,10 @@ class UpdateChecker(QThread):
         self._check_catalog()
         if self.isInterruptionRequested():
             log.info("Vérification des mises à jour interrompue (après catalogue)")
+            return
+        self._check_tables()
+        if self.isInterruptionRequested():
+            log.info("Vérification des mises à jour interrompue (après tables d'import)")
             return
         self._check_launcher()
         if self.isInterruptionRequested():
@@ -443,6 +450,37 @@ class UpdateChecker(QThread):
             self._note_transport_error(exc)
             log.warning("Impossible de récupérer les compteurs de téléchargement : %s", exc)
 
+    def _check_tables(self) -> None:
+        """Les tables d'import (1.6) que le catalogue épingle et que le launcher n'a pas encore : téléchargées,
+        gardées sous leur SHA-256 si elles sont bien celles du catalogue. La préparation d'un import ne lit que
+        ce cache ou la table embarquée (`import_preparation.chemin_table`) : jamais le réseau."""
+        import httpx  # import différé (thread) — voir en-tête de module
+
+        from src.core.game_data import load_catalog
+        from src.core.import_preparation import chemin_table, chemin_en_cache
+
+        catalogue = self._catalogue_lu or load_catalog()
+        manquantes = [g.import_ for g in catalogue.games if g.import_ is not None and chemin_table(g) is None]
+        if not manquantes:
+            return
+        try:
+            with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
+                for imp in manquantes:
+                    with client.stream("GET", imp.table) as resp:
+                        self._contact = True
+                        resp.raise_for_status()
+                        brut = _lire_borne(resp, _CATALOG_MAX_BYTES, "table d'import")
+                    if hashlib.sha256(brut).hexdigest() != imp.table_sha256:
+                        log.warning("Table d'import %s : empreinte différente du catalogue, ignorée", imp.table)
+                        continue
+                    destination = chemin_en_cache(imp.table_sha256)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    ecrire_octets_atomique(destination, brut)
+                    log.info("Table d'import gardée : %s", imp.table)
+        except (httpx.HTTPError, OSError, ValueError) as exc:
+            self._note_transport_error(exc)
+            log.warning("Tables d'import non récupérées : %s", exc)
+
     def _check_catalog(self) -> None:
         """Télécharge et valide le catalogue distant."""
         import httpx  # import différé (thread) — voir en-tête de module
@@ -467,6 +505,8 @@ class UpdateChecker(QThread):
             if not catalog.games:
                 log.warning("Catalogue distant vide, ignoré")
                 return
+            if compare_versions(catalog.catalog_version, self._current_version) >= 0:
+                self._catalogue_lu = catalog
 
             ecart = compare_versions(catalog.catalog_version, self._current_version)
             if ecart > 0 or (self._force and ecart == 0):

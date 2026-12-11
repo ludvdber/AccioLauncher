@@ -159,7 +159,7 @@ def ouvrir(view: GameDetailView) -> None:
     if session is None or not session.en_import or session.game.id != game.id:
         if handlers._occupe(view):
             return
-        table = ip.table_du_jeu(game.id)
+        table = ip.table_du_jeu(game)
         if table is None:
             return
         try:

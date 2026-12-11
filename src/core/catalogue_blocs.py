@@ -885,3 +885,39 @@ def _parse_contributors(raw: Any) -> tuple[Contributor, ...]:
             url=_url_aide_valide(entree.get("url", "")),
         ))
     return tuple(sortie)
+
+
+# Les tables d'import (1.6) ne viennent que de ces hôtes : le catalogue est distant, la table dit quoi poser.
+HOTES_TABLES = frozenset({"raw.githubusercontent.com"})
+
+
+@dataclass(frozen=True, slots=True)
+class ImportJeu:
+    """Bloc `import` d'un jeu (1.6, atelier `notes/doc/import/DISTRIBUTION_PAQUETS.md` § 2).
+
+    Lu par la 1.6 seule : les versions par paquets n'entrent jamais dans `versions`, que la 1.5.x lit et dont elle
+    proposerait la mise à jour sans archive. La table, un fichier par version jamais réécrit, est épinglée par son
+    SHA-256 ; ses paquets portent leurs adresses complètes."""
+    version: str          # numéro Accio du jeu importé
+    cible: str            # identifiant de l'archive de référence dans la table
+    code: str             # nom de code du jeu dans le dépôt de fichiers (compteur)
+    table: str            # adresse HTTPS de la table
+    table_sha256: str
+
+
+def _parse_import(raw: Any) -> ImportJeu | None:
+    """None si le bloc manque ou si un champ est faux : sans table sûre, pas d'import."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        log.warning("'import' de type %s, ignoré", type(raw).__name__)
+        return None
+    jetons = [raw.get(c) for c in ("version", "cible", "code")]
+    table, sha = raw.get("table"), _sha256_valide(raw.get("table_sha256"))
+    hote = table.removeprefix("https://").split("/", 1)[0] if isinstance(table, str) else ""
+    if (not all(isinstance(j, str) and _JETON_SUR.match(j) for j in jetons) or sha is None
+            or not isinstance(table, str) or not table.startswith("https://") or hote not in HOTES_TABLES):
+        log.warning("Bloc 'import' invalide, ignoré")
+        return None
+    version, cible, code = (str(j) for j in jetons)
+    return ImportJeu(version=version, cible=cible, code=code, table=table, table_sha256=sha)
