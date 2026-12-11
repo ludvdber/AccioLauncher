@@ -201,6 +201,60 @@
       "a600054b1c766b0ba89311c76db152ec55396189ed253a77d48e11db48d39199",
       "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
      ]
+    },
+    {
+     "nom": "hp4_langues_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "dolomie-langues-data-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/dolomie-langues-data-1.11.abd",
+       "taille": 10027512,
+       "sha256": "0a618158739b93018bba7fc0e39310c908f7a4279917c514a254446c3a00810b"
+      }
+     ],
+     "fichiers": [
+      "2ea0dddfc6d82a9d526f187dd2e08a6ebe7267e270ced78681ff2d19e49b4e5e"
+     ],
+     "sources": [
+      "eeec5176daccd37b526e24a24ff7088f930a46741720069528b8a14937bfafb3"
+     ]
+    },
+    {
+     "nom": "hp4_langues_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "dolomie-langues-movies-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/dolomie-langues-movies-1.11.abd",
+       "taille": 171495276,
+       "sha256": "d19b6f997c04231620c2d0c34350ebd3ec0d5c35f5c18c274b2b4da1cf2f3060"
+      }
+     ],
+     "fichiers": [
+      "04b602881a2a1d4fa6afd720e5bf62f14b3da931401444b223fe96a122e7407c"
+     ],
+     "sources": [
+      "5c98d4546174d2bd1a2d302c4256d20464ab63f898fe329fc0cbd10900fa7b22"
+     ]
+    },
+    {
+     "nom": "hp4_langues_speech",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "dolomie-langues-speech-1.11.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/dolomie-langues-speech-1.11.abd",
+       "taille": 470182402,
+       "sha256": "40aa3867b7bd082ad3d3761f268970942469959c52ef0d5449fb76cdfaf5313c"
+      }
+     ],
+     "fichiers": [
+      "41355f910a1ee064eb4ce00d6f25e9d82797a114191788298912105005e1515a"
+     ],
+     "sources": [
+      "835a7016c1514185ce0d1b217090ecc84c8e6df15d07d0b4798b0eae03a4d26d"
+     ]
     }
    ]
   }

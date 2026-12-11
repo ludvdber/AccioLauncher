@@ -814,6 +814,43 @@
       "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
       "d42afcb6762863e7b0bb6bafd485b85878c54ed6af4e49cc12dcbb0f4a25b0e5"
      ]
+    },
+    {
+     "nom": "langues",
+     "parts": [
+      {
+       "nom": "grenat-langues-1.5.7z.001",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/grenat-langues-1.5.7z.001",
+       "taille": 2096103424,
+       "sha256": "f9284fd965b1b56ac1963122e5a0981bad41d36a01ca2429a7bd6adc68b41c71"
+      },
+      {
+       "nom": "grenat-langues-1.5.7z.002",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/grenat-langues-1.5.7z.002",
+       "taille": 428504713,
+       "sha256": "c40268c3cafb3bb9c42ccacb670fe8cf49d3496123827583dfa0f17785325e24"
+      }
+     ],
+     "fichiers": [
+      "04fbcef79fa9dcf9792e10fcc51e07a4d865daee41526561882961a3a0c8a931",
+      "0b4f69ca62d564322a600c1d1551501e83a42aa86c93db128fc265e0a09d4236",
+      "0d3f151888d601cf3e10cae4a700a4a688a005f1883f025132b53c17afe007b7",
+      "2107641eb2f6365926e605b1c1632c68c604ed926379c5821683c144194e6db9",
+      "2d41bc9957852068a62bc2f429e1f4e3941f344e2bf368fd46568d79da786d31",
+      "400d435948da0c65a01809e6a778208d1c0595ecf1c3e22f9e015e36e8a6dee4",
+      "591f5489f91f62a0833704a051a4a270a24d60d741c1e6ff346c754d27332785",
+      "702b05ae137e9bd8fb13368908c12db55244b915052990ff642b649ab0442102",
+      "79bae18690a1cd78cc6e5123bc5b1de4a624e2a125027e566180ab94b18840f2",
+      "b53abdc2114b59eefa348c3be316afb7f5e465e4e9bffe4bb72eaca7d0c9bc1f",
+      "b778ccc50813f487c84a6ba0234c11f59526d86d6fd9fddff505b261fb79b5bf",
+      "bc3968e49cd79adc0e8e7dfe78bd62b4de38e0825cf1fca7f1cda7bc7fe83fe7",
+      "c159531f38c6390175d2f0e4fb917b9d4d4997281343d390ed8b273a9bd0d59e",
+      "c22180fc0980ab432d6417e815bae817c8cb7d8e2ec85356e1bc59955f21abaa",
+      "c4cebe2c1c91753c7dcee348a75f11d8f13c86c71a929f82362fb249623ba688",
+      "c55047be8fd242c0d707e9a0d682633023e25ae633a8da5144626a8d8912d9a5",
+      "cbf80dad2b4d53972d579f714f1fb7073f31f684867dd351dba61d5072768de0",
+      "f3579402cf42aee185d5021c4fe7b7943b267806d3b171cf163d69e97fa58732"
+     ]
     }
    ]
   }

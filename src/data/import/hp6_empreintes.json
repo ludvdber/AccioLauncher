@@ -246,6 +246,96 @@
       "41cbb7ad4b08f6edeb5c2a06aea037d1c0634e9b71df093cc9a26b2287916e10",
       "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
      ]
+    },
+    {
+     "nom": "hp6_langues_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "feldspath-langues-data-1.9.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/feldspath-langues-data-1.9.abd",
+       "taille": 306467747,
+       "sha256": "fc56cc682171e5a6db9378c73f5feafb32a8522e4ca180ee3e759c969a1d3c16"
+      }
+     ],
+     "fichiers": [
+      "cfc11486650e9db1f3c9ffdc2a1c2ede64b5794eaa8c310fff26167586264d68"
+     ],
+     "sources": [
+      "3f824b5b1592a3374ac202be46e11e5417514e8ae94edc9a5b0cb8736793341a"
+     ]
+    },
+    {
+     "nom": "hp6_langues_data2",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "feldspath-langues-data2-1.9.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/feldspath-langues-data2-1.9.abd",
+       "taille": 452607212,
+       "sha256": "6024837baadbbf484eec9b131173e2ba13d57a9ba72120143aa519ab97c1b50f"
+      }
+     ],
+     "fichiers": [
+      "9de9f758dae6f1eff4de4a746d8e0046a3e5e2a36a3fe9ba6498ba27831f9857"
+     ],
+     "sources": [
+      "a35b68ab633dc8db18bcd7d14c195f1aa82563053a9e74554cdfccef49622928"
+     ]
+    },
+    {
+     "nom": "hp6_langues_data3",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "feldspath-langues-data3-1.9.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/feldspath-langues-data3-1.9.abd",
+       "taille": 25800175,
+       "sha256": "4ccb938d2ea7c3775a446064343fc0346d2a84ce1a044751ce9e27278de688eb"
+      }
+     ],
+     "fichiers": [
+      "2bc1f04d2d6f72c2cfa82b7abde1e91f48734160771dcbfc43db3563306575e6"
+     ],
+     "sources": [
+      "3f60f20ff699bf49be027008d5100d884776afef4fdf047b806cfb94a08b4723"
+     ]
+    },
+    {
+     "nom": "hp6_langues_data4",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "feldspath-langues-data4-1.9.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/feldspath-langues-data4-1.9.abd",
+       "taille": 221561717,
+       "sha256": "e6aa9a46b65496a6654c022bb4aedacbd749468cfe92063d341472347decc832"
+      }
+     ],
+     "fichiers": [
+      "3c2eb6cc7f8eed8c12ad218aebe3f5eef7254ac6ef68f66ff11e1c486519b024"
+     ],
+     "sources": [
+      "369c5285c924933227792128081308ae1cd3ef3660c16833c3dd7b5939d05da6"
+     ]
+    },
+    {
+     "nom": "hp6_langues_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "feldspath-langues-movies-1.9.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/feldspath-langues-movies-1.9.abd",
+       "taille": 257091540,
+       "sha256": "7210a4f5b8e70a518faf8040e9966b2e1280469f8c8779a9bffeb0c861603046"
+      }
+     ],
+     "fichiers": [
+      "9cf6e50d6554626d30e23dcb695096aee452d6e582ccf95a769e33c63153d1ea"
+     ],
+     "sources": [
+      "813b9e921912507ce019c51e0fdc6a770e761851435b7cbd7a1d76c3e65ebd4c"
+     ]
     }
    ]
   }

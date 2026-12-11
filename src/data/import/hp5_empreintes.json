@@ -389,6 +389,78 @@
       "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185",
       "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
      ]
+    },
+    {
+     "nom": "hp5_langues_data",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "epidote-langues-data-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/epidote-langues-data-1.12.abd",
+       "taille": 624620282,
+       "sha256": "43e2d728d954365260ac446523dc7d35a4b7be3acdefe82fe4837942d32abcb9"
+      }
+     ],
+     "fichiers": [
+      "ca914b4a5c9c236599332bb66cbd479cba7abb27a95a00371e95aaa30b53ffff"
+     ],
+     "sources": [
+      "1bcf223845ab11389614f8f059d7dc9017cb7e8e6f0a9af48bb3f6ba195596d0"
+     ]
+    },
+    {
+     "nom": "hp5_langues_data2",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "epidote-langues-data2-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/epidote-langues-data2-1.12.abd",
+       "taille": 100543486,
+       "sha256": "7538769540e88b2d90b84f21d2243a5f93a91a7a5361e07d945bbace6266ff46"
+      }
+     ],
+     "fichiers": [
+      "8caea05edc83d66677b9b737879fbf6a84f5333fce8e00e96fb50cf328e5e191"
+     ],
+     "sources": [
+      "a8fbd265f14ed049b6d7a428d0b2c41d0fc3e07d23dff19da44b3f44e7a7113c"
+     ]
+    },
+    {
+     "nom": "hp5_langues_data3",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "epidote-langues-data3-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/epidote-langues-data3-1.12.abd",
+       "taille": 571155444,
+       "sha256": "96f083efdfd0a90b50fd17c82fe6474ce383f8f761f93598fbafcdaf712d6d5d"
+      }
+     ],
+     "fichiers": [
+      "b14f69e4846ec1ef15fcf7cca2cf47030ec21d3920aa6e5b231313204feedf62"
+     ],
+     "sources": [
+      "6e640c44c2ab12e8952c8c13b16d3cf5878768ebb30df44c3c50d7d209816f13"
+     ]
+    },
+    {
+     "nom": "hp5_langues_movies",
+     "sorte": "abd",
+     "parts": [
+      {
+       "nom": "epidote-langues-movies-1.12.abd",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/langues-1/epidote-langues-movies-1.12.abd",
+       "taille": 75111197,
+       "sha256": "042c9bd39920a2b87b5b79161da6cc5abd23d284ddb05ae610fc570cb5693678"
+      }
+     ],
+     "fichiers": [
+      "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
+     ],
+     "sources": [
+      "7da6828cd7062e5c0e36f07e6a002c1bb1f08cf37fb2e04c5ed2f2f9cd8ebe9f"
+     ]
     }
    ]
   }

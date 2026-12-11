@@ -125,7 +125,7 @@
         "cible": "hp1-v1.10",
         "code": "ambre",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp1-1.10.json",
-        "table_sha256": "3ffb5f4237b2b8d10674f11863d542637d0bf1d5e4c730632d7170f337030948"
+        "table_sha256": "d592d196a503cc6b6ab317115eb22a6056501481af7b566ad644c0bd0051c92d"
       },
       "versions": [
         {
@@ -771,7 +771,7 @@
         "cible": "hp2-v1.10",
         "code": "basalte",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.10.json",
-        "table_sha256": "0917a6802be87f1b9a7793ec5d552af95fca1eb222941bc51098f3d66600ed48"
+        "table_sha256": "5731fa034106564a3a18973fa13018b7ecb4d28e937e8c69e26b9c39f0a85f2f"
       },
       "versions": [
         {
@@ -1500,7 +1500,7 @@
         "cible": "hp3-v1.10",
         "code": "cobalt",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.10.json",
-        "table_sha256": "e9e42935a295310002f70553e81ba1a7651f4356978ff686a777c7e7d1602fe2"
+        "table_sha256": "a163a3b171c17db6e4aee52df9b29570d40961141a656d7bb5a604a27ea6a33e"
       },
       "versions": [
         {
@@ -2494,7 +2494,7 @@
         "cible": "hp4-v1.11",
         "code": "dolomie",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.11.json",
-        "table_sha256": "14c7b5e3874a237f4236ad5a8453080f1e77eb69660bc6b70cad911b359a663e"
+        "table_sha256": "ea11e9730495632117255642092c2f1bfeeeeeea293fa06860f9e72727a2c9d0"
       },
       "versions": [
         {
@@ -2992,7 +2992,7 @@
         "cible": "hp5-v1.12",
         "code": "epidote",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.12.json",
-        "table_sha256": "063c04a93f29a371ee72b0c42d36f9870c4cf36c8bde0b5228fa8f9e78d61aed"
+        "table_sha256": "5f3c3b11f26e027d5411d9e56f011b73e85d2c699703709aaf73f4314dc9b255"
       },
       "versions": [
         {
@@ -3620,7 +3620,7 @@
         "cible": "hp6-v1.9",
         "code": "feldspath",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.9.json",
-        "table_sha256": "7020cf5a1c6bf33a4430b20898587b190daf9193e960b9bd3b365826d43303d1"
+        "table_sha256": "d30adc04c8d112008bf555652bb72a5b130ebc12cc1f12c17f3a7f682e3c933a"
       },
       "versions": [
         {
@@ -4043,7 +4043,7 @@
         "cible": "hp7-v1.5",
         "code": "grenat",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7a-1.5.json",
-        "table_sha256": "036d145b954330a44c900e46aa2e2062a23230a75e313365fbbc791538c69027"
+        "table_sha256": "0a427d607344bd3f2ab5579fba4142b79520ce2df2af6b29fc166b2451e22b96"
       },
       "versions": [
         {
@@ -4378,7 +4378,7 @@
         "cible": "hp8-v1.4",
         "code": "hematite",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7b-1.4.json",
-        "table_sha256": "999982b062371d18bc8d7600100c6059293f146944312fe514be80b8b7d5b3e7"
+        "table_sha256": "80c2a985d337c596caff1c958803176ffe06ebfe9814963aeebc0fc7f4b18dd3"
       },
       "versions": [
         {
