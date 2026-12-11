@@ -20,6 +20,7 @@ from src.core import import_preparation as ip
 from src.core import reglages_conserves
 from src.core.config import cache_pour
 from src.core.game_data import GameData
+from src.core.formatting import format_size
 from src.core.game_manager import GameState
 from src.core.i18n import tr
 from src.core.import_copie import ImportRefuse
@@ -172,9 +173,12 @@ def ouvrir(view: GameDetailView) -> None:
         session.change.connect(lambda s=session: _reserver(view, s))
         session.importe.connect(lambda s=session: finir(view, s))
         view.session_import = session
-    page = filtres_globaux.batie(lambda: ImportPage(session, view))
+    dl = game.current_download
+    poids = format_size(view.manager.archive_size_mb(dl) or dl.size_mb) if dl is not None and dl.is_available else ""
+    page = filtres_globaux.batie(lambda: ImportPage(session, view, poids))
     page.finished.connect(lambda _r, s=session: _page_fermee(view, s))
     page.jouer.connect(lambda: handlers.on_play(view))
+    page.telecharger.connect(lambda: handlers.on_download(view))
     if view.receivers(view.page_demandee):
         view.page_demandee.emit(page)
     else:

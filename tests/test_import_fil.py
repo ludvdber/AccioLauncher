@@ -268,9 +268,9 @@ class TestPage:
         monkeypatch.setattr(ui, "cache_pour", lambda _install: tmp_path / "cache")
         monkeypatch.setattr("src.core.lecteurs.disques", list)
 
-        def _make(table: dict | None = None):
+        def _make(table: dict | None = None, poids: str = ""):
             session = ui.SessionImport(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux")
-            p = page_import.ImportPage(session)
+            p = page_import.ImportPage(session, None, poids)
             qtbot.addWidget(p)
             return p
         yield _make
@@ -305,6 +305,15 @@ class TestPage:
         assert "n'est pas celle de ce jeu" in self._textes(p)
         p.principal.click()
         assert p.session.etat == "apporter"
+
+    def test_un_refus_propose_le_telechargement_du_jeu_quand_il_est_telechargeable(self, qtbot, tmp_path, page):
+        p = page(poids="978 Mo")
+        self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))
+        assert p.principal.text() == "Télécharger le jeu · 978 Mo"
+        autre = next(b for b in p.findChildren(QPushButton) if b.text() == "Choisir une autre copie")
+        with qtbot.waitSignal(p.telecharger):
+            p.principal.click()
+        assert autre is not None
 
     def test_un_echec_garde_la_verification(self, qtbot, tmp_path, page):
         p = page()
