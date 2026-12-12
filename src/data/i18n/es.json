@@ -1940,8 +1940,6 @@
     "Un fichier .iso, ou un .bin avec son .cue.": "Un archivo .iso, o un .bin con su .cue.",
     "Un import précédent se termine encore : réessayez dans un instant.": "Una importación anterior aún está terminando: inténtalo de nuevo en un momento.",
     "Une image du disque": "Una imagen del disco",
-    "Une édition que nous ne connaissons pas encore : tout ce qui est identique vient de votre copie.": "Una edición que aún no conocemos: todo lo que es idéntico viene de tu copia.",
-    "Un dossier installé par Accio": "Una carpeta instalada por Accio",
     "Le correctif d'Accio dans sa dernière version.": "La última versión del parche de Accio.",
     "Votre copie est importée": "Tu copia está importada",
     "Votre copie est reconnue": "Tu copia ha sido reconocida",
@@ -1999,6 +1997,15 @@
     "Continuez à parcourir": "Sigue navegando",
     "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "La importación continúa si sales de esta página; la ficha del juego te devuelve aquí.",
     "Annulé, rien ne reste": "Cancelada, no queda nada",
-    "Un import annulé ne laisse rien dans le dossier du jeu.": "Una importación cancelada no deja nada en la carpeta del juego."
+    "Un import annulé ne laisse rien dans le dossier du jeu.": "Una importación cancelada no deja nada en la carpeta del juego.",
+    "Une copie d'Accio": "Una copia de Accio",
+    "Les autres langues du jeu, et le correctif d'Accio s'il a changé.": "Los demás idiomas del juego, y el parche de Accio si ha cambiado.",
+    "Cette copie est celle de {}": "Esta copia es de {}",
+    "{} n'est pas encore installé : Accio peut l'importer avec cette copie, qui sera relue pour ce jeu.": "{} aún no está instalado: Accio puede importarlo con esta copia, que se volverá a leer para ese juego.",
+    "{} est déjà installé : sa fiche vous y attend.": "{} ya está instalado: su ficha te espera.",
+    "Votre édition n'est pas encore dans notre liste. Rien ne change pour vous : chaque fichier identique au nôtre vient de votre copie, le reste se télécharge.": "Tu edición aún no está en nuestra lista. Nada cambia para ti: cada archivo idéntico al nuestro viene de tu copia, el resto se descarga.",
+    "Votre copie a une langue que nous n'avons pas ? Partagez-la sur le Discord : nous l'ajouterons pour tout le monde.": "¿Tu copia tiene un idioma que no tenemos? Compártela en el Discord: lo añadiremos para todos.",
+    "Partager ma version sur le Discord": "Compartir mi versión en el Discord",
+    "Voir sa fiche": "Ver su ficha"
   }
 }

@@ -262,6 +262,44 @@ class TestFil:
         analyse = _analyser(qtbot, _fil(tmp_path, _image(tmp_path), _avec_accio()))
         assert (analyse.edition, analyse.depuis_accio) == ("hpx_fr", False)
 
+    def test_une_copie_d_accio_sans_ses_langues_est_reconnue(self, qtbot, tmp_path):
+        """La copie anglaise d'Accio (Ludo, 2026-12-12) : il ne lui manque que les autres langues, ce n'est pas une
+        édition inconnue."""
+        table, langue = _avec_accio(), _avec_langue()
+        table["archives"][TAG]["fichiers"] = langue["archives"][TAG]["fichiers"]
+        table["archives"][TAG]["paquets"].append(langue["archives"][TAG]["paquets"][-1])
+        fil = _fil(tmp_path, _dossier(tmp_path, JEU), table)
+        analyse = _analyser(qtbot, fil)
+        assert (analyse.refus, analyse.edition, analyse.depuis_accio, analyse.sans_ses_langues) == ("", None, True, True)
+        assert [p.nom for p in analyse.paquets] == ["langue-de"]
+        fil.fermer()
+
+    def test_un_disque_inconnu_n_est_pas_une_copie_d_accio(self, qtbot, tmp_path):
+        """Un disque d'une édition non relevée a besoin du complément (ce qu'aucun disque ne porte)."""
+        rustine = b"ce qu'aucun disque ne porte" * 20
+        table = _avec_accio()
+        table["editions"] = {}
+        table["archives"][TAG]["fichiers"].append(
+            {"chemin": "HPX/System/Rustine.u", "taille": len(rustine), "sha256": sha(rustine)})
+        table["archives"][TAG]["paquets"][0]["fichiers"].append(sha(rustine))
+        analyse = _analyser(qtbot, _fil(tmp_path, _image(tmp_path), table))
+        assert (analyse.refus, analyse.edition, analyse.depuis_accio, analyse.sans_ses_langues) == ("", None, False, False)
+        accio = _analyser(qtbot, _fil(tmp_path, _dossier(tmp_path, {**JEU, "System/Rustine.u": rustine}), table))
+        assert accio.depuis_accio and not accio.sans_ses_langues
+
+    def test_la_copie_d_un_autre_jeu_est_reconnue_sans_etre_relue(self, qtbot, tmp_path):
+        """Une copie de HPX apportée à un autre jeu : refusée, puis reconnue par la table de HPX."""
+        etrangere = _table()
+        etrangere["commun"] = [{"chemin": "Maps/Ailleurs.unr", "sha256": sha(b"une autre carte")}]
+        fil = _fil(tmp_path, _image(tmp_path), etrangere)
+        assert _analyser(qtbot, fil).refus == ip.AUTRE_JEU
+        sans_commun = {"archives": {TAG: _table()["archives"][TAG]}}
+        vide = {"archives": {"x": {"fichiers": [{"chemin": "a", "taille": 0, "sha256": sha(b"")}]}}}
+        assert fil.jeu_porte({"hpy": etrangere, "hpx": _table()}) == "hpx"
+        assert fil.jeu_porte({"hpz": vide, "hp6": sans_commun}) == "hp6", "sans `commun` : la moitié de l'archive"
+        assert fil.jeu_porte({"hpy": etrangere, "hpz": vide}) is None, "un fichier vide ne reconnaît rien"
+        fil.fermer()
+
     def test_sans_disque_releve_il_faut_au_moins_un_fichier_du_jeu(self, qtbot, tmp_path):
         """HP6 : aucune édition, `commun` vide ; un dossier étranger n'est pas reconnu pour autant."""
         etranger = _dossier(tmp_path, {"autre.txt": b"rien a voir"})
@@ -372,8 +410,8 @@ class TestPage:
         monkeypatch.setattr(ui, "cache_pour", lambda _install: tmp_path / "cache")
         monkeypatch.setattr("src.core.lecteurs.disques", list)
 
-        def _make(table: dict | None = None, poids: str = ""):
-            session = ui.SessionImport(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux")
+        def _make(table: dict | None = None, poids: str = "", manager=None):
+            session = ui.SessionImport(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux", manager)
             p = page_import.ImportPage(session, None, poids)
             qtbot.addWidget(p)
             return p
@@ -426,6 +464,40 @@ class TestPage:
         assert len(discord(p)) == 1 and discord(p)[0].objectName() == "lien", "le lien garde le style des liens"
         self._lire(qtbot, p, _image(tmp_path))
         assert len(discord(p)) == 1, "un seul lien, sous l'écran du moment"
+
+    @pytest.mark.parametrize("installe", [False, True])
+    def test_la_copie_d_un_autre_jeu_propose_son_import(self, qtbot, tmp_path, page, monkeypatch, installe):
+        """HP4 apporté à HP3 (Ludo, 2026-12-12) : la page le reconnaît et propose de l'importer, ou d'aller à sa
+        fiche s'il est déjà installé."""
+        from types import SimpleNamespace
+        autre = SimpleNamespace(id="hpy", name="Harry Potter Y")
+        tables = {"hpy": _table()}
+        monkeypatch.setattr(ip, "table_du_jeu", lambda g: tables.get(g.id))
+        monkeypatch.setattr(ip, "disponible", lambda g: True)
+        manager = SimpleNamespace(get_games=lambda: [SimpleNamespace(game=_jeu()), SimpleNamespace(game=autre)],
+                                  is_installed=lambda i: installe)
+        etrangere = _table()
+        etrangere["commun"] = [{"chemin": "Maps/Ailleurs.unr", "sha256": sha(b"une autre carte")}]
+        p = page(etrangere, manager=manager)
+        source = _image(tmp_path)
+        self._lire(qtbot, p, source)
+        assert "Cette copie est celle de Harry Potter Y" in self._textes(p)
+        assert p.principal.text() == ("Voir sa fiche" if installe else "Importer ce jeu")
+        with qtbot.waitSignal(p.vers_autre_jeu) as sig:
+            p.principal.click()
+        assert sig.args == [autre, None if installe else source, not installe]
+
+    def test_une_edition_inconnue_invite_a_partager_sa_langue(self, qtbot, tmp_path, page, monkeypatch):
+        from src.ui import page_import
+        ouverts: list = []
+        monkeypatch.setattr(page_import, "open_url", ouverts.append)
+        table = _table()
+        table["editions"] = {}
+        p = page(table)
+        self._lire(qtbot, p, _image(tmp_path))
+        assert "pas encore dans notre liste" in self._textes(p) and "une langue que nous n'avons pas" in self._textes(p)
+        next(b for b in p.findChildren(QPushButton) if b.text() == "Partager ma version sur le Discord").click()
+        assert ouverts == [page_import.DISCORD_URL]
 
     def test_un_refus_propose_le_telechargement_du_jeu_quand_il_est_telechargeable(self, qtbot, tmp_path, page):
         p = page(poids="978 Mo")

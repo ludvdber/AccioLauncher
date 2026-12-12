@@ -37,6 +37,7 @@ from PyQt6.QtWidgets import (
 
 from src.core import import_preparation as ip
 from src.core.formatting import format_bytes
+from src.core.game_data import GameData
 from src.core.i18n import tr, trn
 from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
 from src.core.lecteurs import ChercheDisque, Disque
@@ -195,6 +196,7 @@ def _barre() -> QProgressBar:
 class ImportPage(QDialog):
     jouer = pyqtSignal()
     telecharger = pyqtSignal()
+    vers_autre_jeu = pyqtSignal(object, object, bool)    # le jeu que porte la copie, la copie, l'y importer
 
     def __init__(self, session: SessionImport, parent: QWidget | None = None, poids_du_jeu: str = "") -> None:
         super().__init__(parent)
@@ -515,6 +517,8 @@ class ImportPage(QDialog):
                              (tr("Annuler"), self.session.revenir), tr("Rien n'est encore copié ni téléchargé."))
 
     def _ecran_refus(self, lay: QVBoxLayout, analyse: ip.Analyse) -> QWidget:
+        if (autre_jeu := self.session.autre) is not None:
+            return self._ecran_autre_jeu(lay, autre_jeu)
         titre, texte = refus(analyse.refus, self.game.name)
         lay.addWidget(_rond("attention", 56, "#e8968a", "rgba(224, 122, 106, 0.14)"))
         lay.addWidget(visuel.grand_titre(titre, 24, visuel.CREME))
@@ -529,6 +533,27 @@ class ImportPage(QDialog):
         # plus d'archive à proposer : l'équipe aide à trouver la copie qui passe
         return self._colonne(cartes, autre, (tr("Demander sur le Discord"), lambda: open_url(DISCORD_URL)), note)
 
+    def _ecran_autre_jeu(self, lay: QVBoxLayout, autre_jeu: GameData) -> QWidget:
+        """Une copie d'un autre jeu de la série (HP4 apporté à HP3) : la reconnaître et proposer son import."""
+        importer = self.session.autre_a_importer
+        lay.addWidget(_rond("infos", 56, visuel.OR_CLAIR, "rgba(214, 167, 44, 0.14)"))
+        lay.addWidget(visuel.grand_titre(tr("Cette copie est celle de {}").format(autre_jeu.name), 24, visuel.CREME))
+        lay.addWidget(visuel.libelle(
+            tr("{} n'est pas encore installé : Accio peut l'importer avec cette copie, qui sera relue pour ce "
+               "jeu.").format(autre_jeu.name) if importer
+            else tr("{} est déjà installé : sa fiche vous y attend.").format(autre_jeu.name),
+            15, visuel.GRIS_CLAIR, retour=True))
+        self._faits = [self._ligne_copie()]
+        source = self.session.source
+        principal = ((tr("Importer ce jeu"), lambda: self._vers(autre_jeu, source, True))
+                     if importer else (tr("Voir sa fiche"), lambda: self._vers(autre_jeu, None, False)))
+        return self._colonne([], principal, (tr("Choisir une autre copie"), self.session.revenir),
+                             tr("Rien n'a été copié ni téléchargé."))
+
+    def _vers(self, autre_jeu: GameData, source: Path | None, importer: bool) -> None:
+        self.accept()
+        self.vers_autre_jeu.emit(autre_jeu, source, importer)
+
     def _ecran_bilan(self, lay: QVBoxLayout) -> QWidget:
         """La maquette : à gauche la copie reconnue et ce qui vient d'où, à droite le poids, le dossier et le geste."""
         analyse = self.session.analyse
@@ -540,7 +565,7 @@ class ImportPage(QDialog):
         titre.setWordWrap(False)
         tete.addWidget(titre)
         sous_titre = (self.session.preparation.titre_edition(analyse.edition) if analyse.edition is not None
-                      else tr("Un dossier installé par Accio") if analyse.depuis_accio else "")
+                      else tr("Une copie d'Accio") if analyse.depuis_accio else "")
         if sous_titre:
             tete.addWidget(visuel.libelle(sous_titre, 14, visuel.GRIS_CLAIR), 1, Qt.AlignmentFlag.AlignBaseline)
         else:
@@ -549,8 +574,7 @@ class ImportPage(QDialog):
         if self.session.erreur:
             lay.addWidget(visuel.alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
         if analyse.edition is None and not analyse.depuis_accio:
-            lay.addWidget(_phrase("infos", _BLEU, tr(
-                "Une édition que nous ne connaissons pas encore : tout ce qui est identique vient de votre copie.")))
+            lay.addWidget(self._edition_inconnue())
         tuiles = QGridLayout()
         tuiles.setSpacing(12)
         n, m = len(analyse.plan.du_joueur), len(analyse.plan.a_telecharger)
@@ -558,6 +582,8 @@ class ImportPage(QDialog):
             n, "{} fichier", "{} fichiers").format(n) + " · " + format_bytes(analyse.octets_du_joueur), tr(
             "Cartes, musiques, textures et voix : identiques aux nôtres, rien à télécharger.")), 0, 0)
         apport = (tr("Votre copie porte déjà tout, correctif compris.") if not m
+                  else tr("Les autres langues du jeu, et le correctif d'Accio s'il a changé.")
+                  if analyse.sans_ses_langues
                   else tr("Le correctif d'Accio dans sa dernière version.") if analyse.depuis_accio
                   else tr("Le correctif d'Accio, le programme qui démarre sous Windows 10 et 11, et ce qu'aucun "
                           "disque ne porte, comme les autres langues."))
@@ -586,6 +612,28 @@ class ImportPage(QDialog):
             (tr("Choisir une autre copie"), self.session.revenir))
         self._chiffrer()
         return cote
+
+    @staticmethod
+    def _edition_inconnue() -> QWidget:
+        """Une édition pas encore relevée : rien ne change pour le joueur, et sa langue peut manquer aux autres."""
+        ligne = QWidget()
+        transparent(ligne)
+        g = QGridLayout(ligne)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setHorizontalSpacing(10)
+        g.setVerticalSpacing(4)
+        g.addWidget(_icone("infos", 18, _BLEU), 0, 0, Qt.AlignmentFlag.AlignTop)
+        g.addWidget(visuel.libelle(tr(
+            "Votre édition n'est pas encore dans notre liste. Rien ne change pour vous : chaque fichier identique au "
+            "nôtre vient de votre copie, le reste se télécharge."), 14, visuel.GRIS_CLAIR, retour=True), 0, 1)
+        g.addWidget(visuel.libelle(tr(
+            "Votre copie a une langue que nous n'avons pas ? Partagez-la sur le Discord : nous l'ajouterons pour "
+            "tout le monde."), 14, visuel.GRIS_CLAIR, retour=True), 1, 1)
+        partager = visuel.lien_or(tr("Partager ma version sur le Discord"))
+        partager.clicked.connect(lambda: open_url(DISCORD_URL))
+        g.addWidget(partager, 2, 1, Qt.AlignmentFlag.AlignLeft)
+        g.setColumnStretch(1, 1)
+        return ligne
 
     def _ecran_import(self, lay: QVBoxLayout) -> QWidget:
         """La maquette : le titre et le compte, la barre, puis une ligne par étape (repère, nom, détail, état)."""

@@ -75,6 +75,8 @@ class GameDetailView(QWidget):
     son_demande = pyqtSignal()
     # Le lien « Musique » de la fiche : la Médiathèque sur ce jeu.
     mediatheque_demandee = pyqtSignal(str)
+    # Un autre jeu à montrer (l'import a reconnu sa copie) : la fenêtre le sélectionne dans le carrousel.
+    jeu_demande = pyqtSignal(str)
 
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)

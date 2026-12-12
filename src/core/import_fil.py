@@ -21,9 +21,9 @@ import math
 import re
 import shutil
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from PyQt6.QtCore import QObject, QThread, pyqtBoundSignal, pyqtSignal
 
@@ -32,7 +32,7 @@ from src.core.extractors import extract_7z
 from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, poser
 from src.core.import_abd import reconstruire
 from src.core.import_paquets import ABD, DepuisPaquets, Paquet
-from src.core.import_preparation import Analyse, Preparation, analyser
+from src.core.import_preparation import Analyse, Preparation, analyser, jeu_porte
 
 log = logging.getLogger(__name__)
 
@@ -131,6 +131,12 @@ class ImportCopie(QThread):
             return
         self._importer = True
         self.start()
+
+    def jeu_porte(self, tables: Mapping[str, dict[str, Any]]) -> str | None:
+        """Après un refus « autre jeu », fil arrêté : le jeu de la série que porte la copie lue (sans la relire)."""
+        if self._inventaire is None or self.isRunning():
+            return None
+        return jeu_porte(tables, self._inventaire)
 
     def fermer(self) -> None:
         """Relâche la source du joueur (à la fermeture du dialogue, ou après l'import) ; une archive extraite pour la

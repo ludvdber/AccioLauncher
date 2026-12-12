@@ -21,7 +21,7 @@ from src.core import reglages_conserves
 from src.core.config import cache_pour
 from src.core.game_data import GameData
 from src.core.formatting import format_size
-from src.core.game_manager import GameState
+from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
 from src.core.import_copie import ImportRefuse
 from src.core.import_fil import ImportCopie
@@ -53,13 +53,16 @@ class SessionImport(QObject):
     importe = pyqtSignal()
 
     def __init__(self, game: GameData, preparation: ip.Preparation, install_path: Path,
-                 parent: QObject | None = None) -> None:
+                 manager: GameManager | None = None, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.game, self.preparation, self.install_path = game, preparation, Path(install_path)
+        self._manager = manager               # le catalogue, pour reconnaître la copie d'un autre jeu
         self.etat = APPORTER
         self.erreur = ""
         self.analyse: ip.Analyse | None = None
         self.source: Path | None = None       # la copie montrée, pour le récapitulatif de la page
+        self.autre: GameData | None = None    # sur un refus « autre jeu » : le jeu que la copie porte
+        self.autre_a_importer = False         # … pas encore installé, et son import est proposé
         self._fil: ImportCopie | None = None
 
     @property
@@ -96,6 +99,7 @@ class SessionImport(QObject):
         """Annuler ce qui tourne et revenir au choix de la copie."""
         self._lacher()
         self.analyse = None
+        self.autre, self.autre_a_importer = None, False
         self._passer(APPORTER)
 
     def fermer_le_launcher(self) -> None:
@@ -111,6 +115,13 @@ class SessionImport(QObject):
 
     def _analyse_prete(self, analyse: ip.Analyse) -> None:
         self.analyse = analyse
+        if analyse.refus == ip.AUTRE_JEU and self._fil is not None and self._manager is not None:
+            self._fil.wait(1000)      # la passe a émis sa fin juste avant de rendre la main
+            autres = {e.game.id: e.game for e in self._manager.get_games() if e.game.id != self.game.id}
+            tables = {i: t for i, g in autres.items() if (t := ip.table_du_jeu(g)) is not None}
+            self.autre = autres.get(self._fil.jeu_porte(tables) or "")
+            self.autre_a_importer = (self.autre is not None and not self._manager.is_installed(self.autre.id)
+                                     and ip.disponible(self.autre))
         self._passer(BILAN)
 
     def _echec(self, texte: str) -> None:
@@ -171,7 +182,7 @@ def ouvrir(view: GameDetailView) -> None:
             message(view, QMessageBox.Icon.Warning, tr("J'ai déjà {}").format(game.name),
                     tr("L'import de ce jeu n'est pas possible avec cette version du launcher."))
             return
-        session = SessionImport(game, preparation, view.manager.config.install_path, view)
+        session = SessionImport(game, preparation, view.manager.config.install_path, view.manager, view)
         session.change.connect(lambda s=session: _reserver(view, s))
         session.importe.connect(lambda s=session: finir(view, s))
         view.session_import = session
@@ -181,10 +192,23 @@ def ouvrir(view: GameDetailView) -> None:
     page.finished.connect(lambda _r, s=session: _page_fermee(view, s))
     page.jouer.connect(lambda: handlers.on_play(view))
     page.telecharger.connect(lambda: handlers.on_download(view))
+    page.vers_autre_jeu.connect(lambda autre, source, importer: _vers_autre_jeu(view, autre, source, importer))
     if view.receivers(view.page_demandee):
         view.page_demandee.emit(page)
     else:
         page.exec()
+
+
+def _vers_autre_jeu(view: GameDetailView, autre: GameData, source: Path | None, importer: bool) -> None:
+    """La copie apportée est celle d'un autre jeu : sa fiche, et si son import est proposé, cet import avec la même
+    copie, relue pour lui."""
+    view.jeu_demande.emit(autre.id)          # le carrousel le sélectionne : la fiche passe à ce jeu, aussitôt
+    if not importer or source is None or view.game is None or view.game.id != autre.id:
+        return
+    ouvrir(view)
+    session = view.session_import
+    if session is not None and session.game.id == autre.id and session.etat == APPORTER:
+        session.verifier(source)
 
 
 def _reserver(view: GameDetailView, session: SessionImport) -> None:

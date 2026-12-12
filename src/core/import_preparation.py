@@ -9,6 +9,7 @@ ce module les relie à un jeu du catalogue :
   est le nom de sa release (`hp7-v1.3`) ; les chemins de la cible perdent le dossier du jeu (`HP7/…`), posé tel quel
   sous `install_path`.
 - `analyser` : reconnaître (le jeu par `commun`, l'édition par `signature`), planifier, choisir les paquets.
+- `jeu_porte` : sur un refus « autre jeu », le jeu de la série que la copie porte (la page propose de l'y importer).
 
 **Le programme du jeu est un fichier comme les autres** (Ludo, 2026-12-04, atelier `notes/IMPORT_1.6.md` § 0) : celui
 de la copie est repris s'il est, à l'octet, celui de notre archive (drapeau 4 Go retiré pour un dossier Accio,
@@ -22,6 +23,7 @@ portent sont pris comme les autres ; aucun choix de langue à l'import.
 cartes, les musiques : l'essentiel du jeu ne se télécharge pas).
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -40,7 +42,7 @@ from src.core.import_copie import (
     planifier,
     reconnaitre,
 )
-from src.core.import_paquets import NOYAU, Paquet, charger_paquets, choisir, utilisables
+from src.core.import_paquets import COMPLEMENT, NOYAU, Paquet, charger_paquets, choisir, utilisables
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -154,9 +156,11 @@ class Analyse:
     paquets: tuple[Paquet, ...]       # à télécharger ; vide sur un refus ou quand la copie a tout
     refus: str                        # "" : l'import peut se faire ; sinon une des raisons ci-dessus
     illisibles: tuple[str, ...]       # cabinets ou zips de la copie que le lecteur n'a pas su ouvrir
-    # Un dossier installé par Accio (gardé ailleurs, autre PC) : ne lui manque que ce que porte le paquet `noyau`
-    # (correctif, programme, réglages réécrits, polices regravées), IMPORT_1.6 § 11.2.
+    # Une copie d'Accio (dossier installé gardé ailleurs, archive publiée, même sans ses autres langues) : aucune
+    # édition de disque, et rien ne lui manque que le complément devrait porter (IMPORT_1.6 § 11.2 et § 15).
     depuis_accio: bool = False
+    # Pour une copie d'Accio : il lui manque des langues, pas seulement le correctif à jour.
+    sans_ses_langues: bool = False
 
     @property
     def octets_du_joueur(self) -> int:
@@ -179,11 +183,36 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     # Sans disque relevé (HP6), `commun` est vide : la copie doit au moins porter un fichier du jeu.
     if not jeu or not (preparation.table.get("commun") or plan.du_joueur):
         return Analyse(edition, plan, (), AUTRE_JEU, illisibles)
-    accio = next((p.contenu for p in preparation.paquets if p.nom == NOYAU), None)
-    depuis_accio = (edition is None and accio is not None and bool(plan.du_joueur)
-                    and all(f.sha256 in accio for f in plan.a_telecharger))
     paquets = utilisables(preparation.paquets, frozenset(p.sha256 for p in inventaire.pieces))
+    # Une copie d'Accio n'a besoin que du noyau (correctif à jour) et des paquets de langues ; un disque, même d'une
+    # édition inconnue, a toujours besoin du complément (ce qu'aucun disque ne porte). Mesuré sur HP3 : la copie
+    # anglaise d'Accio ne manque que de 45 fichiers de langues, un disque de 7 fichiers que seul le complément porte.
+    noyau = next((p.contenu for p in preparation.paquets if p.nom == NOYAU), None)
+    hors_complement = frozenset().union(*(p.contenu for p in paquets if p.nom != COMPLEMENT))
+    depuis_accio = (edition is None and noyau is not None and bool(plan.du_joueur)
+                    and all(f.sha256 in hors_complement for f in plan.a_telecharger))
+    sans_ses_langues = (depuis_accio and noyau is not None
+                        and any(f.sha256 not in noyau for f in plan.a_telecharger))
     portes = frozenset().union(*(p.contenu for p in paquets))
     if any(f.sha256 not in portes for f in plan.a_telecharger):
-        return Analyse(edition, plan, (), INCOMPLET, illisibles, depuis_accio)
-    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, paquets)), "", illisibles, depuis_accio)
+        return Analyse(edition, plan, (), INCOMPLET, illisibles, depuis_accio, sans_ses_langues)
+    return Analyse(edition, plan, tuple(choisir(plan.a_telecharger, paquets)), "", illisibles, depuis_accio,
+                   sans_ses_langues)
+
+
+def jeu_porte(tables: Mapping[str, dict[str, Any]], inventaire: Inventaire) -> str | None:
+    """Le jeu de la série que porte une copie refusée pour un autre (une copie de HP4 apportée à HP3), d'après les
+    tables des AUTRES jeux ; None si aucun. Par `commun` quand la table en a ; sinon (aucun disque relevé : HP6,
+    HP7 partie 2) par la moitié au moins des fichiers non vides d'une de ses archives."""
+    possedes = frozenset(p.sha256 for p in inventaire.pieces)
+    for jeu, table in tables.items():
+        commun = table.get("commun") or []
+        if commun:
+            if all(f.get("sha256") in possedes for f in commun):
+                return jeu
+            continue
+        for archive in (table.get("archives") or {}).values():
+            pleins = [f.get("sha256") for f in archive.get("fichiers", []) if f.get("taille")]
+            if pleins and 2 * sum(s in possedes for s in pleins) >= len(pleins):
+                return jeu
+    return None

@@ -1939,8 +1939,6 @@
     "Un fichier .iso, ou un .bin avec son .cue.": "An .iso file, or a .bin with its .cue.",
     "Un import précédent se termine encore : réessayez dans un instant.": "A previous import is still finishing: try again in a moment.",
     "Une image du disque": "An image of the disc",
-    "Une édition que nous ne connaissons pas encore : tout ce qui est identique vient de votre copie.": "An edition we do not know yet: everything identical comes from your copy.",
-    "Un dossier installé par Accio": "A folder installed by Accio",
     "Le correctif d'Accio dans sa dernière version.": "The latest version of the Accio fix.",
     "Votre copie est importée": "Your copy is imported",
     "Votre copie est reconnue": "Your copy is recognised",
@@ -1998,6 +1996,15 @@
     "Continuez à parcourir": "Keep browsing",
     "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "The import carries on if you leave this page; the game's page brings you back.",
     "Annulé, rien ne reste": "Cancelled, nothing is left",
-    "Un import annulé ne laisse rien dans le dossier du jeu.": "A cancelled import leaves nothing in the game folder."
+    "Un import annulé ne laisse rien dans le dossier du jeu.": "A cancelled import leaves nothing in the game folder.",
+    "Une copie d'Accio": "An Accio copy",
+    "Les autres langues du jeu, et le correctif d'Accio s'il a changé.": "The game's other languages, and Accio's fix if it has changed.",
+    "Cette copie est celle de {}": "This copy is {}",
+    "{} n'est pas encore installé : Accio peut l'importer avec cette copie, qui sera relue pour ce jeu.": "{} is not installed yet: Accio can import it with this copy, which will be read again for that game.",
+    "{} est déjà installé : sa fiche vous y attend.": "{} is already installed: its page is waiting for you.",
+    "Votre édition n'est pas encore dans notre liste. Rien ne change pour vous : chaque fichier identique au nôtre vient de votre copie, le reste se télécharge.": "Your edition isn't on our list yet. Nothing changes for you: every file identical to ours comes from your copy, the rest is downloaded.",
+    "Votre copie a une langue que nous n'avons pas ? Partagez-la sur le Discord : nous l'ajouterons pour tout le monde.": "Does your copy have a language we don't? Share it on the Discord: we'll add it for everyone.",
+    "Partager ma version sur le Discord": "Share my version on the Discord",
+    "Voir sa fiche": "Go to its page"
   }
 }
