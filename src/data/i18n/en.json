@@ -1979,6 +1979,14 @@
     "Le jeu n'est déclaré installé que si tout est identique au nôtre.": "The game is only marked installed if everything is identical to ours.",
     "{} fichier vérifié, identique au nôtre. Le jeu n'a plus besoin de votre copie.": "{} file checked, identical to ours. The game no longer needs your copy.",
     "{} fichiers vérifiés, identiques aux nôtres. Le jeu n'a plus besoin de votre copie.": "{} files checked, identical to ours. The game no longer needs your copy.",
-    "Télécharger le jeu · {}": "Download the game · {}"
+    "Télécharger le jeu · {}": "Download the game · {}",
+    "Une archive du jeu": "An archive of the game",
+    "L'archive de {}": "The archive of {}",
+    "Archive choisie": "Chosen archive",
+    "Aucune archive choisie.": "No archive chosen.",
+    "Choisir une archive…": "Choose an archive…",
+    "Un fichier .7z ou .zip, même en plusieurs parties.": "A .7z or .zip file, even in several parts.",
+    "En plusieurs parties (.7z.001, .7z.002…), choisissez la première. Accio l'extrait, la lit, puis efface ce qu'il a extrait.": "In several parts (.7z.001, .7z.002…), pick the first one. Accio extracts it, reads it, then deletes what it extracted.",
+    "Archives du jeu ({})": "Game archives ({})"
   }
 }

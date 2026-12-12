@@ -18,6 +18,7 @@ Les paquets téléchargés restent dans le cache sur un échec (le téléchargeu
 import hashlib
 import logging
 import math
+import re
 import shutil
 import threading
 from collections.abc import Callable
@@ -72,6 +73,26 @@ def _extraire(archive: Path, dossier: Path, progression: Callable[[int], None], 
     extract_7z(archive, dossier, progression, annule)
 
 
+# Une archive du jeu (une des nôtres gardée, ou la copie d'un joueur) : `.7z`, `.zip`, ou en volumes `.7z.001`, `.002`…
+# Elle s'extrait d'abord dans le dossier de travail, puis se relit comme un dossier (Ludo, 2026-12-11).
+ARCHIVES = (".7z", ".zip")
+_VOLUME = re.compile(r"^(?P<base>.+\.7z)\.(?P<rang>\d{3})$", re.IGNORECASE)
+EXTRAIT = "copie.extrait"
+
+
+def archive_de(source: Path) -> Path | None:
+    """L'archive à extraire pour `source` (le premier volume si le joueur en a choisi un autre), None si `source`
+    n'est pas une archive."""
+    volume = _VOLUME.match(source.name)
+    if volume is not None:
+        premier = source.with_name(f"{volume['base']}.001")
+        if not premier.is_file():
+            raise ImportRefuse(f"{premier.name} : le premier volume de l'archive est introuvable à côté de "
+                               f"{source.name}")
+        return premier
+    return source if source.is_file() and source.suffix.lower() in ARCHIVES else None
+
+
 class ImportCopie(QThread):
     progress = pyqtSignal(str, "qlonglong", "qlonglong")    # étape, fait, total (octets ; % pour l'extraction)
     lecture = pyqtSignal(str)                                # le fichier de la copie en train d'être lu
@@ -112,10 +133,12 @@ class ImportCopie(QThread):
         self.start()
 
     def fermer(self) -> None:
-        """Relâche la source du joueur (à la fermeture du dialogue, ou après l'import)."""
+        """Relâche la source du joueur (à la fermeture du dialogue, ou après l'import) ; une archive extraite pour la
+        lire s'efface."""
         if self._inventaire is not None:
             self._inventaire.fermer()
             self._inventaire = None
+        shutil.rmtree(self.travail / EXTRAIT, ignore_errors=True)
 
     def run(self) -> None:
         try:
@@ -125,7 +148,7 @@ class ImportCopie(QThread):
                 self._analyser()
         except ImportAnnule:
             self.fermer()
-        except (ImportRefuse, OSError, ValueError) as exc:
+        except (ImportRefuse, OSError, ValueError, RuntimeError) as exc:     # RuntimeError : 7-Zip a échoué
             log.warning("Import de %s : %s", self.preparation.jeu, exc)
             if not self._importer:
                 self.fermer()
@@ -133,7 +156,16 @@ class ImportCopie(QThread):
                 self.error.emit(str(exc))
 
     def _analyser(self) -> None:
-        self._inventaire = Inventaire(self.source, self._lu, self._annule.is_set)
+        source = self.source
+        archive = archive_de(source)
+        if archive is not None:
+            source = self.travail / EXTRAIT
+            shutil.rmtree(source, ignore_errors=True)
+            self.lecture.emit(archive.name)
+            self._extraire(archive, source, lambda pc: self.progress.emit(EXTRACTION, pc, 100), self._annule.is_set)
+            if self._annule.is_set():
+                raise ImportAnnule
+        self._inventaire = Inventaire(source, self._lu, self._annule.is_set)
         self._analyse = analyser(self.preparation, self._inventaire)
         self.analyse_finished.emit(self._analyse)
 

@@ -1980,6 +1980,14 @@
     "Le jeu n'est déclaré installé que si tout est identique au nôtre.": "El juego solo se da por instalado si todo es idéntico al nuestro.",
     "{} fichier vérifié, identique au nôtre. Le jeu n'a plus besoin de votre copie.": "{} archivo verificado, idéntico al nuestro. El juego ya no necesita tu copia.",
     "{} fichiers vérifiés, identiques aux nôtres. Le jeu n'a plus besoin de votre copie.": "{} archivos verificados, idénticos a los nuestros. El juego ya no necesita tu copia.",
-    "Télécharger le jeu · {}": "Descargar el juego · {}"
+    "Télécharger le jeu · {}": "Descargar el juego · {}",
+    "Une archive du jeu": "Un archivo del juego",
+    "L'archive de {}": "El archivo de {}",
+    "Archive choisie": "Archivo elegido",
+    "Aucune archive choisie.": "Ningún archivo elegido.",
+    "Choisir une archive…": "Elegir un archivo…",
+    "Un fichier .7z ou .zip, même en plusieurs parties.": "Un archivo .7z o .zip, incluso en varias partes.",
+    "En plusieurs parties (.7z.001, .7z.002…), choisissez la première. Accio l'extrait, la lit, puis efface ce qu'il a extrait.": "En varias partes (.7z.001, .7z.002…), elige la primera. Accio lo extrae, lo lee y luego borra lo que extrajo.",
+    "Archives du jeu ({})": "Archivos del juego ({})"
   }
 }

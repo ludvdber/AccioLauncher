@@ -95,6 +95,7 @@ _FICHIERS = {
     # Atelier des artistes et galerie de captures (2026-10-14).
     "pinceau": "phosphor/paint-brush-bold.svg",
     "images": "phosphor/images-bold.svg",
+    "archive": "phosphor/file-archive-bold.svg",
     "appareil": "phosphor/camera-bold.svg",
     "copier": "phosphor/copy-bold.svg",
     # Folio, depuis la fiche du jeu (2026-10-14).

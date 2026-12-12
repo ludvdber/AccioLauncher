@@ -57,7 +57,8 @@ from src.ui.utils import open_url, zone_defilable
 LARGEUR_PANNEAU = 1040
 LARGEUR_BILAN, LARGEUR_COTE = 1280, 380
 FILTRE_IMAGES = "*.iso *.bin *.cue"
-DISQUE, IMAGE, DOSSIER = "disque", "image", "dossier"
+FILTRE_ARCHIVES = "*.7z *.7z.001 *.zip"
+DISQUE, IMAGE, ARCHIVE, DOSSIER = "disque", "image", "archive", "dossier"
 _BLEU = "#9ab8e8"
 _STYLE = themed("""
 QDialog { background: #060611; }
@@ -268,6 +269,8 @@ class ImportPage(QDialog):
                  tr("Disque trouvé : {}").format(self._disques[0].nom or self._disques[0].racine) if self._disques
                  else tr("Aucun disque trouvé.")),
                 (IMAGE, "images", tr("Une image du disque"), tr("Un fichier .iso, ou un .bin avec son .cue.")),
+                (ARCHIVE, "archive", tr("Une archive du jeu"),
+                 tr("Un fichier .7z ou .zip, même en plusieurs parties.")),
                 (DOSSIER, "dossier", tr("Le jeu déjà installé"),
                  tr("Un dossier : une ancienne installation, ou une copie d'un autre PC.")))):
             b = QPushButton()
@@ -279,7 +282,7 @@ class ImportPage(QDialog):
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setAccessibleName(nom)
             b.setAccessibleDescription(texte)
-            b.setMinimumHeight(150)
+            b.setMinimumHeight(172)     # quatre tuiles : trois lignes de texte sous le titre
             col_lay = QVBoxLayout(b)
             col_lay.setContentsMargins(16, 16, 16, 16)
             col_lay.setSpacing(8)
@@ -307,7 +310,7 @@ class ImportPage(QDialog):
             self.principal.setEnabled(self._source is not None)
 
     def _copie_choisie(self) -> QFrame:
-        """Sous les trois tuiles : la copie retenue pour la source choisie, le geste qui en prend une autre, et ce
+        """Sous les tuiles : la copie retenue pour la source choisie, le geste qui en prend une autre, et ce
         qu'il faut en savoir."""
         disque = self._disques[0] if self._disques else None
         titre, vide, bouton, aide = {
@@ -315,6 +318,9 @@ class ImportPage(QDialog):
                      tr("Laissez le disque dans le lecteur jusqu'à la fin de la vérification.")),
             IMAGE: (tr("Image choisie"), tr("Aucune image choisie."), tr("Choisir une image…"),
                     tr("L'image n'a pas besoin d'être montée : Accio la lit directement.")),
+            ARCHIVE: (tr("Archive choisie"), tr("Aucune archive choisie."), tr("Choisir une archive…"),
+                      tr("En plusieurs parties (.7z.001, .7z.002…), choisissez la première. Accio "
+                         "l'extrait, la lit, puis efface ce qu'il a extrait.")),
             DOSSIER: (tr("Dossier choisi"), tr("Aucun dossier choisi."), tr("Choisir un dossier…"),
                       tr("Un exe retouché ou un fichier d'une autre version est simplement remplacé par le nôtre.")),
         }[self._type]
@@ -571,6 +577,9 @@ class ImportPage(QDialog):
         if self._type == IMAGE:
             chemin, _ = QFileDialog.getOpenFileName(self, tr("L'image du disque de {}").format(self.game.name), depart,
                                                     tr("Images de disque ({})").format(FILTRE_IMAGES))
+        elif self._type == ARCHIVE:
+            chemin, _ = QFileDialog.getOpenFileName(self, tr("L'archive de {}").format(self.game.name), depart,
+                                                    tr("Archives du jeu ({})").format(FILTRE_ARCHIVES))
         else:
             chemin = QFileDialog.getExistingDirectory(self, tr("Le dossier de {}").format(self.game.name), depart)
         if chemin:

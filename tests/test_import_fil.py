@@ -300,6 +300,57 @@ class TestFil:
         assert fil.wait(5000) and not (tmp_path / "jeux" / "HPX").exists()
         fil.fermer()
 
+    def test_une_archive_du_joueur_s_extrait_puis_se_lit_comme_un_dossier(self, qtbot, tmp_path):
+        """Ludo, 2026-12-11 : une archive du jeu s'importe, même en plusieurs parties ; l'extraction s'efface."""
+        archive = tmp_path / "hpx.7z.002"
+        (tmp_path / "hpx.7z.001").write_text("copie", encoding="utf-8")
+        archive.write_bytes(b"suite")
+        CONTENU["copie"] = {f"HPX/{c}": v for c, v in DISQUE.items()}
+        try:
+            fil = _fil(tmp_path, archive)
+            lus: list[str] = []
+            fil.lecture.connect(lus.append)
+            analyse = _analyser(qtbot, fil)
+            assert (analyse.refus, analyse.edition) == ("", "hpx_fr") and lus[0] == "hpx.7z.001"
+            with qtbot.waitSignal(fil.import_finished, timeout=10_000):
+                fil.importer()
+            fil.wait(5000)
+        finally:
+            del CONTENU["copie"]
+        assert (tmp_path / "jeux/HPX/Maps/Entry.unr").read_bytes() == JEU["Maps/Entry.unr"]
+        assert not (tmp_path / "cache/import/hpx").exists()
+
+    def test_une_archive_sans_son_premier_volume_est_refusee(self, qtbot, tmp_path):
+        (tmp_path / "hpx.7z.002").write_bytes(b"suite")
+        fil = _fil(tmp_path, tmp_path / "hpx.7z.002")
+        with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
+            fil.start()
+        fil.wait(5000)
+        assert "hpx.7z.001" in sig.args[0]
+
+    def test_archive_de(self, tmp_path):
+        from src.core.import_fil import archive_de
+        for nom in ("a.7z", "b.ZIP", "c.7z.001"):
+            (tmp_path / nom).write_bytes(b"x")
+        assert archive_de(tmp_path / "a.7z") == tmp_path / "a.7z"
+        assert archive_de(tmp_path / "b.ZIP") == tmp_path / "b.ZIP"
+        assert archive_de(tmp_path / "c.7z.003") == tmp_path / "c.7z.001"
+        assert archive_de(tmp_path / "disque.iso") is None and archive_de(tmp_path) is None
+
+    def test_un_echec_de_7zip_se_dit(self, qtbot, tmp_path):
+        """7-Zip lève une RuntimeError (archive abîmée) : elle s'affiche au lieu de tuer le fil en silence."""
+        (tmp_path / "abime.7z").write_bytes(b"pas une archive")
+        prep = ip.preparer(_jeu(), _table())
+
+        def casse(*_a) -> None:
+            raise RuntimeError("7z.exe a échoué (code 2)")
+        fil = ImportCopie(prep, tmp_path / "abime.7z", tmp_path / "jeux", tmp_path / "cache", fabrique=FauxTelechargeur,
+                          extraire=casse)
+        with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
+            fil.start()
+        fil.wait(5000)
+        assert "7z.exe" in sig.args[0] and not (tmp_path / "cache" / "copie.extrait").exists()
+
     def test_une_destination_existante_est_refusee(self, qtbot, tmp_path):
         (tmp_path / "jeux" / "HPX").mkdir(parents=True)
         fil = _fil(tmp_path, _image(tmp_path))
