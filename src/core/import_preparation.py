@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 import hashlib
+import re
 
 from src.core import json_garde
 from src.core.config import IMPORT_DIR, LAUNCHER_DATA_PATH
@@ -43,6 +44,7 @@ from src.core.import_copie import (
     reconnaitre,
 )
 from src.core.import_paquets import COMPLEMENT, NOYAU, Paquet, charger_paquets, choisir, utilisables
+from src.core.reglages_table import LANGUES_MENU
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -130,6 +132,20 @@ class Preparation:
             return ""
         fiche = self.table.get("editions", {}).get(edition, {})
         return str(fiche.get("titre") or edition) if isinstance(fiche, dict) else edition
+
+    def edition_affichee(self, edition: str) -> tuple[str, str]:
+        """(nom officiel, « 2004 · English · Dansk · Norsk ») : rien à traduire, quelle que soit la langue du launcher.
+
+        Le titre de la table (« Harry Potter and the Prisoner of Azkaban, CD européen anglais, danois, norvégien
+        (2004) ») mêle le nom de la boîte et un qualificatif en français : seul le nom est repris, l'année et les
+        langues (chacune dans sa langue) disent le reste."""
+        titre = self.titre_edition(edition)
+        fiche = self.table.get("editions", {}).get(edition, {})
+        codes = fiche.get("langues", []) if isinstance(fiche, dict) else []
+        annee = re.search(r"\((?:[^)]*\D)?(\d{4})\)\s*$", titre)
+        noms = dict(LANGUES_MENU)
+        detail = ([annee.group(1)] if annee else []) + [noms.get(c, c) for c in codes if isinstance(c, str)]
+        return titre.split(", ", 1)[0], " · ".join(detail)
 
 
 def preparer(game: GameData, table: dict[str, Any]) -> Preparation:

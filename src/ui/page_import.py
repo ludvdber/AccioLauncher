@@ -65,7 +65,7 @@ FILTRE_ARCHIVES = "*.7z *.7z.001 *.zip"
 DISQUE, IMAGE, ARCHIVE, DOSSIER = "disque", "image", "archive", "dossier"
 _BLEU = "#9ab8e8"
 _TRAIT, _TRAIT_FAIT = "#34345a", "#d6a72c"
-_STYLE = themed("""
+_STYLE = """
 QDialog { background: #060611; }
 QFrame#panneauImport, QFrame#carteImport { background: rgba(13, 13, 26, 0.92); border: 1px solid #1f1f3a;
                                            border-radius: 12px; }
@@ -91,7 +91,7 @@ QLabel#cheminImport { background: #0a0a16; border: 1px solid #24243e; border-rad
                       color: #f4ecd0; }
 QProgressBar { background: #1a1a30; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; }
 QProgressBar::chunk { background: #d6a72c; border-radius: 4px; }
-""")
+"""
 # Les chercheurs de disque encore en marche quand leur page se ferme (un lecteur qui se met en rotation) : jamais
 # détruits avant leur fin.
 _CHERCHEURS: list[ChercheDisque] = []
@@ -211,7 +211,7 @@ class ImportPage(QDialog):
         self._chercheur: ChercheDisque | None = None
         self.setWindowTitle(tr("Apporter votre copie"))
         self.setMinimumSize(*TAILLE_MINIMALE_PAGE)
-        self.setStyleSheet(feuille_de_style() + visuel.STYLE + _STYLE)
+        self.setStyleSheet(feuille_de_style() + themed(visuel.STYLE + _STYLE))
         racine = QVBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(0)
@@ -559,17 +559,17 @@ class ImportPage(QDialog):
         analyse = self.session.analyse
         if analyse is None:
             return self._colonne([], None)
-        tete = QHBoxLayout()
-        tete.setSpacing(14)
-        titre = visuel.grand_titre(tr("Votre copie est reconnue"), 24, visuel.OR_CLAIR)
-        titre.setWordWrap(False)
-        tete.addWidget(titre)
-        sous_titre = (self.session.preparation.titre_edition(analyse.edition) if analyse.edition is not None
-                      else tr("Une copie d'Accio") if analyse.depuis_accio else "")
-        if sous_titre:
-            tete.addWidget(visuel.libelle(sous_titre, 14, visuel.GRIS_CLAIR), 1, Qt.AlignmentFlag.AlignBaseline)
-        else:
-            tete.addStretch(1)
+        # Le titre a sa ligne (coupé à 1280 quand l'édition la partageait, audit du 2026-12-12) ; l'édition dessous.
+        tete = QVBoxLayout()
+        tete.setSpacing(2)
+        tete.addWidget(visuel.grand_titre(tr("Votre copie est reconnue"), 24, visuel.OR_CLAIR))
+        if analyse.edition is not None:
+            nom, detail = self.session.preparation.edition_affichee(analyse.edition)
+            tete.addWidget(visuel.libelle(nom, 15, visuel.CREME, retour=True))
+            if detail:
+                tete.addWidget(visuel.libelle(detail, 13, visuel.GRIS_CLAIR, retour=True))
+        elif analyse.depuis_accio:
+            tete.addWidget(visuel.libelle(tr("Une copie d'Accio"), 15, visuel.CREME))
         lay.addLayout(tete)
         if self.session.erreur:
             lay.addWidget(visuel.alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))

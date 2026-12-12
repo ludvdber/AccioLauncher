@@ -24,6 +24,8 @@ _PHASES = ("download", "verify", "install", "finalize")
 _INDETERMINATE_PHASES = ("verify", "finalize")
 
 
+_JAQUETTE_L, _JAQUETTE_H = 28, 40
+
 class DownloadBar(QWidget):
     """Barre de progression visible globalement pendant un téléchargement/installation."""
 
@@ -47,7 +49,9 @@ class DownloadBar(QWidget):
         layout.setSpacing(14)
 
         self._cover = QLabel()
-        self._cover.setFixedSize(40, 56)
+        # La jaquette tient dans les 40 px que laissent les marges de la barre (40 × 56 en débordait, audit du
+        # 2026-12-12), au rapport 5:7 des jaquettes.
+        self._cover.setFixedSize(_JAQUETTE_L, _JAQUETTE_H)
         transparent(self._cover)
         self._cover.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._cover)
@@ -166,12 +170,14 @@ class DownloadBar(QWidget):
         cover_path = ASSETS_DIR / "covers" / game.cover_image
         cover = QPixmap(str(cover_path))
         if not cover.isNull():
-            # KeepAspectRatioByExpanding peut produire un pixmap > 40x56 — on crop au centre
-            scaled = cover.scaled(40, 56, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+            # Aux pixels de l'écran (net à 125 %) ; KeepAspectRatioByExpanding peut déborder : on garde le centre.
+            dpr = self.devicePixelRatioF()
+            larg, haut = round(_JAQUETTE_L * dpr), round(_JAQUETTE_H * dpr)
+            scaled = cover.scaled(larg, haut, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
                                   Qt.TransformationMode.SmoothTransformation)
-            x_off = (scaled.width() - 40) // 2
-            y_off = (scaled.height() - 56) // 2
-            self._cover.setPixmap(scaled.copy(x_off, y_off, 40, 56))
+            image = scaled.copy((scaled.width() - larg) // 2, (scaled.height() - haut) // 2, larg, haut)
+            image.setDevicePixelRatio(dpr)
+            self._cover.setPixmap(image)
         else:
             self._cover.clear()
         self._set_state(state)

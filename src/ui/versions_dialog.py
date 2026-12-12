@@ -228,9 +228,9 @@ class VersionsDialog(QDialog):
         bas.addWidget(self._rail())
         self._details = QStackedWidget()
         transparent(self._details, "details")
+        # Le détail d'une version se construit au premier regard : toutes à l'ouverture, la page passait 0,5 s
+        # (539 ms pour HP3, audit du 2026-12-12).
         self._index: dict[str, int] = {}
-        for ver in self._versions:
-            self._index[ver.version] = self._details.addWidget(zone_defilable(self._detail(ver)))
         bas.addWidget(self._details, stretch=1)
         racine.addWidget(corps, stretch=1)
 
@@ -308,4 +308,7 @@ class VersionsDialog(QDialog):
             ligne.setChecked(True)
 
     def _montrer(self, version: str) -> None:
+        if version not in self._index:
+            ver = next(v for v in self._versions if v.version == version)
+            self._index[version] = self._details.addWidget(zone_defilable(self._detail(ver)))
         self._details.setCurrentIndex(self._index[version])

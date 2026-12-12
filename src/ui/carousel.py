@@ -284,6 +284,10 @@ class Carousel(QWidget):
         # Les widgets sont déjà à leur place finale : le double y va en 400 ms.
         self._pousser_jumeau(animer=True)
 
+    def select_id(self, game_id: str) -> None:
+        """Aller au jeu `game_id` (la page d'import mène à celui que porte la copie) ; rien s'il est absent."""
+        self.select(next((i for i, item in enumerate(self._items) if item.game.id == game_id), -1))
+
     def select(self, index: int) -> None:
         if index < 0 or index >= len(self._items):
             return

@@ -122,7 +122,6 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(self._notif_bar)
 
         games = [entry.game for entry in self.manager.get_games()]
-
         self._detail = GameDetailView(self.manager, self)
         self._detail.setMouseTracking(True)
         self._detail.status_message.connect(self._show_status)
@@ -177,7 +176,7 @@ class MainWindow(QMainWindow):
         self._visite = PiloteVisite(self, self.config, self._pages, self._carousel, self._detail,
                                     self._title_bar, lambda: bool(self._session.nom_en_cours))
         self._detail.page_demandee.connect(self._pages.ouvrir)
-        self._detail.jeu_demande.connect(self._aller_au_jeu)
+        self._detail.jeu_demande.connect(self._carousel.select_id)
         self._title_bar.discord_demande.connect(lambda: open_url(DISCORD_URL))
         self._title_bar.contribuer_demande.connect(self._detail.ouvrir_atelier)
         self._btn_settings = self._title_bar.onglet(PARAMETRES)
@@ -592,10 +591,6 @@ class MainWindow(QMainWindow):
         games = [entry.game for entry in self.manager.get_games()]
         if 0 <= index < len(games):
             self._detail.set_game(games[index])
-
-    def _aller_au_jeu(self, game_id: str) -> None:
-        games = [entry.game for entry in self.manager.get_games()]
-        self._carousel.select(next((i for i, g in enumerate(games) if g.id == game_id), -1))
 
     def _on_state_changed(self) -> None:
         self._carousel.refresh_indicators()

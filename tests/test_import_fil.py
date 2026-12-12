@@ -167,6 +167,20 @@ class TestPreparation:
         assert prep.version == TAG and prep.dossier_jeu == "HPX"
         assert {f.chemin for f in prep.cible} == set(JEU)
 
+    def test_l_edition_se_lit_sans_rien_a_traduire(self):
+        """Le titre de la table mêle le nom de la boîte et un qualificatif français, resté tel quel dans les
+        bilans anglais et espagnol (audit du 2026-12-12) : le nom officiel, puis l'année et les langues."""
+        table = _table()
+        table["editions"]["hpx_en"] = {
+            "titre": "Harry Potter and the Prisoner of Azkaban, CD européen anglais, danois, norvégien (2004)",
+            "langues": ["en", "da", "no"], "signature": []}
+        table["editions"]["hpx_dvd"] = {"titre": "HPX, DVD européen (Scandinavie, 2005)", "langues": ["fi"]}
+        prep = ip.preparer(_jeu(), table)
+        assert prep.edition_affichee("hpx_en") == ("Harry Potter and the Prisoner of Azkaban",
+                                                  "2004 · English · Dansk · Norsk")
+        assert prep.edition_affichee("hpx_dvd") == ("HPX", "2005 · Suomi")
+        assert prep.edition_affichee("hpx_fr") == ("Édition française", "")
+
     def test_un_fichier_hors_du_dossier_du_jeu_est_refuse(self):
         with pytest.raises(ImportRefuse, match="hors du dossier"):
             ip.preparer(_jeu(), _table(prefixe="AUTRE/"))
@@ -486,6 +500,19 @@ class TestPage:
         with qtbot.waitSignal(p.vers_autre_jeu) as sig:
             p.principal.click()
         assert sig.args == [autre, None if installe else source, not installe]
+
+    def test_le_bouton_principal_suit_la_maison_choisie_apres_le_demarrage(self, page):
+        """En Serdaigle, « Importer le jeu » restait doré (audit du 2026-12-12) : la feuille était calculée au
+        premier import du module, avant le choix du thème."""
+        from src.ui import theme
+        theme.set_theme("serdaigle")
+        try:
+            feuille = page().styleSheet()
+        finally:
+            theme.set_theme("poudlard")
+        bouton = feuille[feuille.index("QPushButton#partirCourse {"):]
+        bouton = bouton[:bouton.index("}")]
+        assert "#4a7fd4" in bouton and "#d6a72c" not in bouton
 
     def test_une_edition_inconnue_invite_a_partager_sa_langue(self, qtbot, tmp_path, page, monkeypatch):
         from src.ui import page_import
