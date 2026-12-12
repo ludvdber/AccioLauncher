@@ -11,28 +11,8 @@
    "sha256": "6d1b16750bb7ab087e65ec240a0e81851409bed8be7a9719e9c2ebd43682fce8"
   },
   {
-   "chemin": "pc/DH1_French.pck",
-   "sha256": "b53abdc2114b59eefa348c3be316afb7f5e465e4e9bffe4bb72eaca7d0c9bc1f"
-  },
-  {
-   "chemin": "pc/DH1_Polish.pck",
-   "sha256": "f3579402cf42aee185d5021c4fe7b7943b267806d3b171cf163d69e97fa58732"
-  },
-  {
-   "chemin": "pc/DH1_Russian.pck",
-   "sha256": "400d435948da0c65a01809e6a778208d1c0595ecf1c3e22f9e015e36e8a6dee4"
-  },
-  {
-   "chemin": "pc/DH1_Spanish.pck",
-   "sha256": "c22180fc0980ab432d6417e815bae817c8cb7d8e2ec85356e1bc59955f21abaa"
-  },
-  {
-   "chemin": "pc/DH1_German.pck",
-   "sha256": "702b05ae137e9bd8fb13368908c12db55244b915052990ff642b649ab0442102"
-  },
-  {
-   "chemin": "pc/DH1_Italian.pck",
-   "sha256": "591f5489f91f62a0833704a051a4a270a24d60d741c1e6ff346c754d27332785"
+   "chemin": "pc/DH1_Streamed.pck",
+   "sha256": "25dad82857d6a58ffe4103dbdffa13e9e9c646b825228eb2f8423c6896b585fd"
   }
  ],
  "editions": {

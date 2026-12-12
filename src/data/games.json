@@ -4043,7 +4043,7 @@
         "cible": "hp7-v1.5",
         "code": "grenat",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7a-1.5.json",
-        "table_sha256": "0a427d607344bd3f2ab5579fba4142b79520ce2df2af6b29fc166b2451e22b96"
+        "table_sha256": "438442d2d0a41d38cfe94b7bb6e5dc0134a0a57396b760a4ef8321533233753b"
       },
       "versions": [
         {

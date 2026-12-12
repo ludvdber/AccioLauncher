@@ -196,3 +196,15 @@ class TestTablesEnLigne:
         ip.chemin_en_cache(SHA).write_text("{}", encoding="utf-8")
         self._verifier(monkeypatch, tmp_path, _jeu())
         assert demandes == []
+
+
+@pytest.mark.parametrize("chemin", sorted(ip.IMPORT_DIR.glob("*_empreintes.json")), ids=lambda p: p.stem)
+def test_une_copie_sans_les_autres_langues_reste_reconnue(chemin):
+    """Ce qui reconnaît le jeu (`commun`) ne peut pas être un fichier qu'un paquet de langues apporte : une copie
+    anglaise seule serait refusée comme « autre jeu » (HP7 partie 1, essai de bout en bout du 2026-12-12)."""
+    table = json.loads(chemin.read_text(encoding="utf-8"))
+    commun = {f["sha256"] for f in table.get("commun", [])}
+    for version in table["archives"]:
+        for paquet in charger_paquets(table, version, "https://exemple.org"):
+            if "langues" in paquet.nom:
+                assert not commun & paquet.contenu, f"{chemin.name} {version} {paquet.nom}"
