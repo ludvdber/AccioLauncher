@@ -94,6 +94,20 @@ class TestDepuisPaquets:
         destination.parent.mkdir()
         poser(Plan([], [A, B]), destination, servir)
         assert (destination / "HP2" / "System" / "Game.exe").read_bytes() == b"exe" * 100
+        assert (destination / "HP2" / "System" / "Game.exe").samefile(extrait / "ailleurs" / "nom_quelconque"), \
+            "un paquet extrait dans le cache est lié, pas recopié"
+
+    def test_sans_lien_possible_recopie_et_verifie(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Un disque FAT ou exFAT refuse le lien dur : la copie de secours vérifie le SHA-256 au fil de l'eau."""
+        monkeypatch.setattr("src.core.import_paquets.lier", lambda *_: False)
+        source = tmp_path / "a"
+        source.write_bytes(b"exe" * 100)
+        servir = DepuisPaquets([tmp_path], [A])
+        servir(A, tmp_path / "copie")
+        assert not (tmp_path / "copie").samefile(source)
+        source.write_bytes(b"EXE" * 100)
+        with pytest.raises(ImportRefuse, match="a changé"):
+            servir(A, tmp_path / "copie2")
 
     def test_fichier_absent_refuse(self, tmp_path: Path) -> None:
         servir = DepuisPaquets([tmp_path], [A])
@@ -105,5 +119,7 @@ class TestDepuisPaquets:
         source.write_bytes(b"exe" * 100)
         servir = DepuisPaquets([tmp_path], [A])
         source.write_bytes(b"EXE" * 100)
-        with pytest.raises(ImportRefuse, match="a changé"):
-            servir(A, tmp_path / "copie")
+        (tmp_path / "jeux").mkdir()
+        with pytest.raises(ImportRefuse, match="contenu différent"):
+            poser(Plan([], [A]), tmp_path / "jeux" / "HP2", servir)
+        assert not (tmp_path / "jeux" / "HP2").exists()

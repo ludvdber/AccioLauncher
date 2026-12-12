@@ -171,7 +171,7 @@ class ImportCopie(QThread):
             self._extraire(archive, source, lambda pc: self.progress.emit(EXTRACTION, pc, 100), self._annule.is_set)
             if self._annule.is_set():
                 raise ImportAnnule
-        self._inventaire = Inventaire(source, self._lu, self._annule.is_set)
+        self._inventaire = Inventaire(source, self._lu, self._annule.is_set, a_nous=archive is not None)
         self._analyse = analyser(self.preparation, self._inventaire)
         self.analyse_finished.emit(self._analyse)
 
@@ -222,9 +222,10 @@ class ImportCopie(QThread):
     def _refaire(self, paquet: Paquet, abd: Path, dossier: Path) -> None:
         """Refait le fichier d'un paquet de différences dans `dossier`, où `DepuisPaquets` le trouvera par son contenu.
 
-        Ses sources sont des fichiers de la copie du joueur, lus en flux (une image, un zip dans une image) alors que
-        le paquet y saute d'une position à l'autre : chacune est d'abord recopiée dans le cache, SHA-256 vérifié au fil
-        de la copie, puis effacée une fois le fichier refait."""
+        Ses sources sont des fichiers de la copie du joueur. Un fichier d'un dossier (ou de l'archive extraite) se lit
+        sur place : `reconstruire` revérifie sa taille et son SHA-256. Un fichier lu en flux (une image, un zip dans
+        une image), où le paquet ne peut pas sauter d'une position à l'autre, est d'abord recopié dans le cache,
+        SHA-256 vérifié au fil de la copie, puis effacé une fois le fichier refait."""
         if self._inventaire is None:
             raise ImportRefuse(f"{paquet.nom} : la copie n'est plus ouverte")
         par_sha = {p.sha256: p for p in self._inventaire.pieces}
@@ -237,6 +238,9 @@ class ImportCopie(QThread):
                 piece = par_sha.get(sha)
                 if piece is None:
                     raise ImportRefuse(f"{paquet.nom} : un fichier de votre copie a disparu")
+                if piece.chemin is not None:
+                    chemins.append(piece.chemin)
+                    continue
                 chemin = copies / str(rang)
                 h = hashlib.sha256()
                 with chemin.open("wb") as sortie:

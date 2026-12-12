@@ -16,6 +16,7 @@ from src.core.import_copie import (
     ImportRefuse,
     Inventaire,
     charger_cible,
+    lier,
     planifier,
     poser,
     reconnaitre,
@@ -287,6 +288,32 @@ class TestPoser:
             (chemin.parent / "crack.dll").write_bytes(b"?")
         with inv, pytest.raises(ImportRefuse, match="en trop"):
             poser(plan, tmp_path / "jeu", telecharger)
+
+    @staticmethod
+    def _telecharger(f: FichierCible, chemin: Path) -> None:
+        chemin.write_bytes(JEU[f.chemin.removeprefix("HPX/")])
+
+    def test_une_extraction_du_launcher_est_liee_pas_recopiee(self, tmp_path):
+        source = tmp_path / "copie.extrait" / "Maps" / "Entry.unr"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(JEU["Maps/Entry.unr"])
+        with Inventaire(tmp_path / "copie.extrait", a_nous=True) as inv:
+            poser(planifier(charger_cible(table_du_jeu(JEU), "v1"), inv), tmp_path / "jeu", self._telecharger)
+        assert (tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr").samefile(source)
+
+    def test_le_dossier_du_joueur_est_recopie_jamais_lie(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+        with inv:
+            poser(plan, tmp_path / "jeu", self._telecharger)
+        assert not (tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr").samefile(tmp_path / "cd" / "Maps" / "Entry.unr")
+
+    def test_un_fichier_du_cache_n_est_lie_qu_une_fois(self, tmp_path):
+        source = tmp_path / "a"
+        source.write_bytes(b"x")
+        deja: set[Path] = set()
+        assert lier(source, tmp_path / "b", deja)
+        assert not lier(source, tmp_path / "c", deja), "deux fichiers du jeu liés changeraient ensemble"
+        assert not (tmp_path / "c").exists()
 
     def test_ne_remplace_jamais_un_jeu_present(self, tmp_path):
         inv, plan = self._plan(tmp_path)

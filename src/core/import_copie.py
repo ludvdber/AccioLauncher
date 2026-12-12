@@ -83,6 +83,24 @@ class Piece:
     taille: int
     sha256: str
     lire: Callable[[], Iterator[bytes]] = field(compare=False, repr=False)
+    # Le fichier entier sur le disque (source dossier) : il se lit tel quel, sans recopie.
+    chemin: Path | None = field(default=None, compare=False, repr=False)
+    # `chemin` est dans une extraction du launcher, effacée après l'import : il peut être lié au jeu posé.
+    a_nous: bool = field(default=False, compare=False, repr=False)
+
+
+def lier(source: Path, cible: Path, deja: set[Path]) -> bool:
+    """Lien dur de `source` (un fichier du cache du launcher) vers `cible` : aucun octet écrit. Faux si le disque ne
+    le permet pas (FAT, exFAT, autre volume) ou si `source` est déjà lié une fois : deux fichiers du jeu liés entre
+    eux changeraient ensemble."""
+    if source in deja:
+        return False
+    try:
+        cible.hardlink_to(source)
+    except OSError:
+        return False
+    deja.add(source)
+    return True
 
 
 def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCible]:
@@ -168,8 +186,12 @@ class Inventaire:
     """Les fichiers d'une source, avec leur empreinte. Garde la source ouverte jusqu'à `fermer` (ou la fin du `with`) :
     `poser` relit le contenu des pièces retenues."""
 
-    def __init__(self, source: Path, progression: Releve | None = None, annule: Annule = _jamais) -> None:
+    def __init__(self, source: Path, progression: Releve | None = None, annule: Annule = _jamais,
+                 a_nous: bool = False) -> None:
+        """`a_nous` : `source` est une extraction du launcher (l'archive du joueur), effacée après l'import ; jamais
+        un dossier du joueur, que le jeu posé ne doit pas partager."""
         self.source = source
+        self._a_nous = a_nous
         self._annule = annule
         self.pieces: list[Piece] = []
         self.illisibles: list[str] = []   # cabinets ou zips que le lecteur n'a pas su ouvrir : signalés, pas bloquants
@@ -233,7 +255,7 @@ class Inventaire:
         for chemin, (sha, taille) in zip(fichiers, releve, strict=True):
             nom = chemin.relative_to(racine).as_posix()
             ouvrir = partial(_ouvrir_fichier, chemin)
-            self.pieces.append(Piece(nom, taille, sha, partial(_morceaux, ouvrir)))
+            self.pieces.append(Piece(nom, taille, sha, partial(_morceaux, ouvrir), chemin, self._a_nous))
             self._fait += taille
             if chemin.suffix.lower() == ".exe":
                 self._avant_le_drapeau(nom, chemin)
@@ -369,6 +391,9 @@ def poser(plan: Plan, destination: Path, telecharger: Telecharger,
           verification: Progression | None = None) -> None:
     """Bâtit le jeu dans `<destination>.import`, le revérifie en entier, puis le met en place sous `destination`.
 
+    Une pièce tirée d'une extraction du launcher y est liée (`lier`) plutôt que recopiée : sur le disque d'un joueur,
+    les écritures font l'essentiel de la durée de l'import (IMPORT_1.6 § 13).
+
     `destination` ne doit pas exister : un import ne remplace jamais un jeu déjà là. En cas d'échec, le dossier
     provisoire est effacé et rien d'autre n'a bougé."""
     if destination.exists():
@@ -378,10 +403,16 @@ def poser(plan: Plan, destination: Path, telecharger: Telecharger,
         shutil.rmtree(provisoire)
     total = sum(f.taille for f, _ in plan.du_joueur) + plan.octets_a_telecharger
     fait = 0
+    lies: set[Path] = set()
     try:
         for f, piece in plan.du_joueur:
             cible = _destination_de(provisoire, f)
             cible.parent.mkdir(parents=True, exist_ok=True)
+            if piece.a_nous and piece.chemin is not None and lier(piece.chemin, cible, lies):
+                fait += f.taille
+                if progression is not None:
+                    progression(fait, total)
+                continue
             with cible.open("wb") as sortie:
                 for bloc in piece.lire():
                     if annule():

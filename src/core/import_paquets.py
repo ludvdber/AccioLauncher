@@ -9,8 +9,9 @@ l'exécutable autorisé du jeu et les fichiers qu'aucun disque relevé ne porte,
 entier : sans la copie du joueur, nos paquets réunis ne font pas un jeu (cartes, musiques, voix viennent de sa copie).
 Les archives étant compactes d'un bloc, on télécharge le moins d'octets possible qui couvre ce qui manque.
 
-Le contenu d'un fichier compte, jamais son nom (même règle que `import_copie`) : un fichier tiré d'un paquet est
-recopié sous le chemin de la cible, et son SHA-256 est vérifié pendant la copie.
+Le contenu d'un fichier compte, jamais son nom (même règle que `import_copie`) : un fichier tiré d'un paquet est lié
+sous le chemin de la cible (`import_copie.lier` : les paquets extraits sont dans le cache, effacés après l'import), ou
+recopié avec son SHA-256 vérifié pendant la copie quand le disque ne permet pas le lien. `poser` revérifie tout.
 """
 
 import hashlib
@@ -19,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse
+from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse, lier
 
 _HEX = frozenset("0123456789abcdef")
 SEPT_Z, ABD = "7z", "abd"
@@ -153,6 +154,7 @@ class DepuisPaquets:
             for chemin in sorted(p for p in dossier.rglob("*") if p.is_file() and not p.is_symlink()):
                 if chemin.stat().st_size in tailles:
                     self._par_sha.setdefault(_sha_fichier(chemin), chemin)
+        self._lies: set[Path] = set()
 
     def __contains__(self, f: object) -> bool:
         return isinstance(f, FichierCible) and f.sha256 in self._par_sha
@@ -161,6 +163,8 @@ class DepuisPaquets:
         source = self._par_sha.get(f.sha256)
         if source is None:
             raise ImportRefuse(f"{f.chemin} : dans aucun paquet extrait")
+        if lier(source, cible, self._lies):
+            return
         h = hashlib.sha256()
         with source.open("rb") as entree, cible.open("wb") as sortie:
             while bloc := entree.read(MORCEAU):
