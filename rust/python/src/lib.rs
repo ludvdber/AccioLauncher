@@ -4,8 +4,12 @@
 //! Toute erreur de lecture devient un `ValueError`, que les appelants attrapent déjà.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::thread;
 
 use lecteurs_ea::dxt;
+use lecteurs_ea::empreintes;
 use lecteurs_ea::fpm::Modele;
 use lecteurs_ea::maillages_ue;
 use lecteurs_ea::{palette, paquet_ue};
@@ -399,6 +403,67 @@ impl Peau {
     }
 }
 
+/// Les empreintes SHA-256 d'une liste de fichiers, calculées en arrière-plan par plusieurs fils
+/// (`lecteurs::empreintes`) : le constructeur part aussitôt, `avance` se lit pendant le travail,
+/// `resultats` attend la fin sans tenir le GIL.
+#[pyclass(frozen, module = "accio_lecteurs")]
+struct Empreintes {
+    suivi: Arc<empreintes::Suivi>,
+    total: u64,
+    fil: Mutex<Option<thread::JoinHandle<empreintes::Resultats>>>,
+}
+
+#[pymethods]
+impl Empreintes {
+    #[new]
+    #[pyo3(signature = (chemins, fils = 0))]
+    fn new(chemins: Vec<PathBuf>, fils: usize) -> Self {
+        let total = chemins.iter().map(|c| std::fs::metadata(c).map_or(0, |m| m.len())).sum();
+        let suivi = Arc::new(empreintes::Suivi::default());
+        let partage = Arc::clone(&suivi);
+        let fil = thread::spawn(move || empreintes::empreintes(&chemins, fils, &partage));
+        Self { suivi, total, fil: Mutex::new(Some(fil)) }
+    }
+
+    /// La somme des tailles des fichiers au départ.
+    #[getter]
+    fn total(&self) -> u64 {
+        self.total
+    }
+
+    /// (octets lus, dernier fichier commencé).
+    fn avance(&self) -> (u64, String) {
+        (self.suivi.fait(), self.suivi.courant())
+    }
+
+    /// Arrête les fils au prochain bloc ; les fichiers pas finis rendent l'erreur « annulé ».
+    fn annuler(&self) {
+        self.suivi.annuler();
+    }
+
+    fn fini(&self) -> bool {
+        self.fil.lock().map_or(true, |f| f.as_ref().is_none_or(|f| f.is_finished()))
+    }
+
+    /// (sha256 en hexadécimal, taille, "") ou ("", 0, message d'erreur) pour chaque fichier, dans l'ordre
+    /// donné. Attend la fin des fils sans tenir le GIL ; se demande une fois.
+    fn resultats(&self, py: Python<'_>) -> PyResult<Vec<(String, u64, String)>> {
+        let fil = self
+            .fil
+            .lock()
+            .map_err(|_| PyValueError::new_err("empreintes : verrou empoisonné"))?
+            .take()
+            .ok_or_else(|| PyValueError::new_err("empreintes : résultats déjà rendus"))?;
+        let r = py.detach(|| fil.join()).map_err(|_| PyValueError::new_err("empreintes : un fil a paniqué"))?;
+        Ok(r.into_iter()
+            .map(|e| match e {
+                Ok(e) => (e.hex(), e.taille, String::new()),
+                Err(message) => (String::new(), 0, message),
+            })
+            .collect())
+    }
+}
+
 #[pymodule]
 fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(lire_fpm, m)?)?;
@@ -414,5 +479,6 @@ fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(tables_ue, m)?)?;
     m.add_function(wrap_pyfunction!(bgra_de_palette, m)?)?;
     m.add_class::<Peau>()?;
+    m.add_class::<Empreintes>()?;
     Ok(())
 }

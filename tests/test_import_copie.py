@@ -199,6 +199,30 @@ class TestPlan:
         with Inventaire(source) as inv:
             assert reconnaitre(table, inv) == (True, None)
 
+    def test_un_dossier_se_releve_en_rust_avec_sa_progression(self, tmp_path):
+        """Les empreintes d'un dossier viennent d'`accio_lecteurs.Empreintes` : mêmes SHA-256 que hashlib, et la
+        progression nomme les fichiers par leur chemin dans la source."""
+        source = tmp_path / "cd"
+        gros = bytes(range(256)) * 20_000      # plusieurs blocs de lecture
+        for c, v in {**JEU, "Gros/donnees.bin": gros}.items():
+            (source / c).parent.mkdir(parents=True, exist_ok=True)
+            (source / c).write_bytes(v)
+        vus: list[tuple[str, int, int]] = []
+        with Inventaire(source, lambda o, f, t: vus.append((o, f, t))) as inv:
+            par_origine = {p.origine: p for p in inv.pieces}
+            assert par_origine["Gros/donnees.bin"].sha256 == hashlib.sha256(gros).hexdigest()
+            assert par_origine["Gros/donnees.bin"].taille == len(gros)
+            assert b"".join(par_origine["Maps/Entry.unr"].lire()) == JEU["Maps/Entry.unr"]
+        assert all(not o.startswith(str(source)) and 0 <= f <= t for o, f, t in vus)
+
+    def test_un_dossier_annule_s_arrete(self, tmp_path):
+        from src.core.import_copie import ImportAnnule
+        source = tmp_path / "cd"
+        source.mkdir()
+        (source / "a.bin").write_bytes(b"a" * 1000)
+        with pytest.raises(ImportAnnule):
+            Inventaire(source, annule=lambda: True)
+
     def test_source_inconnue(self, tmp_path):
         autre = tmp_path / "jeu.7z"
         autre.write_bytes(b"x")

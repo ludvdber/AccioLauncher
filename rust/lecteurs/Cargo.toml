@@ -1,8 +1,12 @@
 [package]
 name = "lecteurs-ea"
-description = "Lecteurs des formats d'EA des jeux Harry Potter 4 à 6 (modèles FPM), sans dépendance"
+description = "Lecteurs des formats d'EA des jeux Harry Potter 4 à 6 (modèles FPM), et empreintes SHA-256 des copies importées"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+
+[dependencies]
+# Les empreintes SHA-256 de l'import des copies (empreintes.rs) : SHA-NI détecté à l'exécution.
+sha2 = "0.10"

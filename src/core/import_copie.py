@@ -2,8 +2,8 @@
 
 La règle (Ludo, 2026-11-18 ; atelier `notes/IMPORT_1.6.md` § 6) : **le jeu importé est, fichier par fichier et à
 l'octet, celui que nous avons essayé.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible ;
-sinon il est ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu. La seule
-exception est le programme du jeu, qui vient toujours du joueur (`import_preparation`). Sa source n'est jamais modifiée.
+sinon il est ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu, pas même son
+programme : celui du joueur ne sert que s'il est le nôtre, sinon le complément le fournit. Sa source n'est jamais modifiée.
 
 Trois temps :
 1. `Inventaire(source)` ouvre ce qu'on lui donne (dossier : CD monté, jeu installé, copie ; `.iso` ; `.bin` + `.cue`)
@@ -12,12 +12,17 @@ Trois temps :
 2. `planifier(cible, inventaire)` dit, pour chaque fichier de la cible, s'il vient du joueur ou se télécharge.
 3. `poser(plan, destination, telecharger)` bâtit le jeu dans un dossier provisoire à côté de la destination, revérifie
    chaque fichier contre la cible, refuse s'il en manque un ou s'il en reste un en trop, puis seulement le met en place.
+
+Les fichiers d'un dossier, et la vérification de chaque fichier posé, prennent leur SHA-256 en Rust sur plusieurs cœurs
+(`accio_lecteurs.Empreintes`, sans le GIL : cinq fois plus vite que `hashlib` sur un fil, IMPORT_1.6 § 13) ; le contenu
+des images, des cabinets et des zips se lit encore ici.
 """
 
 import hashlib
 import json
 import shutil
 import struct
+import time
 import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
@@ -26,6 +31,8 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 from types import TracebackType
 from typing import IO, Any, BinaryIO, Self
+
+import accio_lecteurs
 
 from src.core import memoire_4go
 from src.core.cab_installshield import Cabinet, CabinetIllisible
@@ -112,6 +119,36 @@ def _sha(morceaux: Iterator[bytes], annule: Annule = _jamais) -> tuple[str, int]
     return h.hexdigest(), taille
 
 
+def empreintes(chemins: list[Path], annule: Annule = _jamais,
+               avance: Callable[[int, str], None] | None = None) -> list[tuple[str, int]]:
+    """(SHA-256, taille) de chaque fichier, dans l'ordre, calculés en Rust par plusieurs fils. `avance` reçoit les
+    octets lus et le dernier fichier commencé ; une annulation arrête les fils au bloc suivant. Un fichier illisible
+    lève `OSError`, comme une lecture ici."""
+    travail = accio_lecteurs.Empreintes([str(c) for c in chemins])
+    while not travail.fini():
+        if annule():
+            travail.annuler()
+        if avance is not None:
+            avance(*travail.avance())
+        time.sleep(0.02)
+    resultats = travail.resultats()
+    if annule():
+        raise ImportAnnule
+    sortie: list[tuple[str, int]] = []
+    for sha, taille, erreur in resultats:
+        if erreur:
+            raise OSError(erreur)
+        sortie.append((sha, taille))
+    return sortie
+
+
+def _relatif(chemin: str, racine: Path) -> str:
+    try:
+        return Path(chemin).relative_to(racine).as_posix()
+    except ValueError:
+        return chemin
+
+
 def _morceaux(ouvrir: Callable[[], IO[bytes]]) -> Iterator[bytes]:
     with ouvrir() as flux:
         while bloc := flux.read(MORCEAU):
@@ -187,10 +224,17 @@ class Inventaire:
     def _dossier(self, racine: Path) -> None:
         fichiers = sorted(p for p in racine.rglob("*") if p.is_file())
         total = sum(p.stat().st_size for p in fichiers)
-        for chemin in fichiers:
+
+        def avance(fait: int, courant: str) -> None:
+            if self._progression is not None and courant:
+                self._progression(_relatif(courant, racine), min(fait, total), total)
+
+        releve = empreintes(fichiers, self._annule, avance)
+        for chemin, (sha, taille) in zip(fichiers, releve, strict=True):
             nom = chemin.relative_to(racine).as_posix()
             ouvrir = partial(_ouvrir_fichier, chemin)
-            self._ajouter(nom, partial(_morceaux, ouvrir), total)
+            self.pieces.append(Piece(nom, taille, sha, partial(_morceaux, ouvrir)))
+            self._fait += taille
             if chemin.suffix.lower() == ".exe":
                 self._avant_le_drapeau(nom, chemin)
             if chemin.name.lower() in ENTETES_CABINET and self._premier_du_cabinet(str(chemin.parent)):
@@ -372,11 +416,11 @@ def _verifier(racine: Path, attendus: list[FichierCible], annule: Annule, progre
         raise ImportRefuse(f"{len(manquants)} fichier(s) manquant(s), {len(en_trop)} en trop "
                            f"({', '.join((manquants + en_trop)[:3])})")
     total = sum(f.taille for f in attendus)
-    fait = 0
-    for cle, f in par_chemin.items():
-        sha, taille = _sha(_morceaux(partial(_ouvrir_fichier, presents[cle])), annule)
+    cles = list(par_chemin)
+    suivre = None if progression is None else lambda fait, _courant: progression(min(fait, total), total)
+    for cle, (sha, taille) in zip(cles, empreintes([presents[c] for c in cles], annule, suivre), strict=True):
+        f = par_chemin[cle]
         if sha != f.sha256 or taille != f.taille:
             raise ImportRefuse(f"{f.chemin} : contenu différent de la cible")
-        fait += taille
-        if progression is not None:
-            progression(fait, total)
+    if progression is not None:
+        progression(total, total)
