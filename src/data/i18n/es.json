@@ -2006,6 +2006,15 @@
     "Votre édition n'est pas encore dans notre liste. Rien ne change pour vous : chaque fichier identique au nôtre vient de votre copie, le reste se télécharge.": "Tu edición aún no está en nuestra lista. Nada cambia para ti: cada archivo idéntico al nuestro viene de tu copia, el resto se descarga.",
     "Votre copie a une langue que nous n'avons pas ? Partagez-la sur le Discord : nous l'ajouterons pour tout le monde.": "¿Tu copia tiene un idioma que no tenemos? Compártela en el Discord: lo añadiremos para todos.",
     "Partager ma version sur le Discord": "Compartir mi versión en el Discord",
-    "Voir sa fiche": "Ver su ficha"
+    "Voir sa fiche": "Ver su ficha",
+    "Cette archive est abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.": "Este archivo está dañado o incompleto.\nCompruébalo, o elige otra copia.",
+    "L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.": "La importación falló.\nInténtalo de nuevo; si vuelve a pasar, el Discord puede ayudarte.",
+    "Le disque est plein.\nLibérez de la place, puis réessayez.": "El disco está lleno.\nLibera espacio y vuelve a intentarlo.",
+    "Le dossier {} existe déjà : un import ne remplace jamais un jeu présent.": "La carpeta {} ya existe: una importación nunca reemplaza un juego presente.",
+    "Un fichier de votre copie a changé ou disparu depuis sa lecture.\nChoisissez à nouveau votre copie.": "Un archivo de tu copia cambió o desapareció desde su lectura.\nVuelve a elegir tu copia.",
+    "Un fichier n'est pas celui attendu.\nRéessayez ; si ça recommence, le Discord peut vous aider.": "Un archivo no es el esperado.\nInténtalo de nuevo; si vuelve a pasar, el Discord puede ayudarte.",
+    "{} : le premier volume de l'archive est introuvable à côté de {}.": "{}: no se encuentra el primer volumen del archivo junto a {}.",
+    "{} : ni un dossier, ni une image de disque (.iso, .bin, .cue).": "{}: ni una carpeta ni una imagen de disco (.iso, .bin, .cue).",
+    "{} : l'image du disque ne se lit pas, elle est peut-être abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.": "{}: la imagen del disco no se puede leer; quizá esté dañada o incompleta.\nCompruébala, o elige otra copia."
   }
 }

@@ -13,6 +13,7 @@ import pytest
 from src.core import disque_iso
 from src.core.import_copie import (
     FichierCible,
+    ImportAnnule,
     ImportRefuse,
     Inventaire,
     charger_cible,
@@ -320,6 +321,21 @@ class TestPoser:
         (tmp_path / "jeu").mkdir()
         with inv, pytest.raises(ImportRefuse):
             poser(plan, tmp_path / "jeu", lambda f, chemin: None)
+
+    def test_annuler_pendant_la_pose_ne_laisse_rien(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+        with inv, pytest.raises(ImportAnnule):
+            poser(plan, tmp_path / "jeu", self._telecharger, annule=lambda: True)
+        assert not (tmp_path / "jeu").exists() and not (tmp_path / "jeu.import").exists()
+
+    def test_un_disque_plein_ne_laisse_rien(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+
+        def plein(f: FichierCible, chemin: Path) -> None:
+            raise OSError(28, "No space left on device")
+        with inv, pytest.raises(OSError):
+            poser(plan, tmp_path / "jeu", plein)
+        assert not (tmp_path / "jeu").exists() and not (tmp_path / "jeu.import").exists()
 
 
 DISQUES = Path(r"E:\h")

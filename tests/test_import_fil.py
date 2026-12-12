@@ -194,6 +194,31 @@ class TestPreparation:
         assert not ip.disponible(_jeu(f"{ADRESSE.replace('1.7', '1.8')}/hpx.7z"))
 
 
+class TestPourLeJoueur:
+    """Un échec se dit par sa cause et son remède, jamais par le texte brut de Windows ou de 7-Zip."""
+
+    def test_disque_plein(self, tmp_path):
+        from src.core.import_fil import pour_le_joueur
+        plein = OSError(28, "No space left on device")
+        assert pour_le_joueur(plein, tmp_path / "jeux").startswith("Le disque est plein.")
+
+    def test_archive_abimee(self, tmp_path):
+        from src.core.extractors import ExtractionEchouee
+        from src.core.import_fil import pour_le_joueur
+        abimee = ExtractionEchouee("7z.exe a échoué (code 2)", "ERROR: Unexpected end of archive")
+        assert pour_le_joueur(abimee, tmp_path).startswith("Cette archive est abîmée ou incomplète.")
+
+    def test_un_refus_technique_reste_au_journal(self, tmp_path):
+        from src.core.import_fil import pour_le_joueur
+        texte = pour_le_joueur(ImportRefuse("paquet de différences : en-tête invalide"), tmp_path)
+        assert "en-tête" not in texte and "Discord" in texte
+
+    def test_un_refus_dit_passe_tel_quel(self, tmp_path):
+        from src.core.import_copie import RefusDit
+        from src.core.import_fil import pour_le_joueur
+        assert pour_le_joueur(RefusDit("Phrase pour le joueur."), tmp_path) == "Phrase pour le joueur."
+
+
 def test_le_telechargement_porte_sa_taille_et_son_empreinte(monkeypatch, tmp_path):
     from src.core import import_fil
     recus: list = []
@@ -329,7 +354,7 @@ class TestFil:
         with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
             fil.importer()
         fil.wait(5000)
-        assert sig.args == ["Le serveur ne répond pas"] and not (tmp_path / "jeux" / "HPX").exists()
+        assert sig.args[0].startswith("Le téléchargement a échoué.") and not (tmp_path / "jeux" / "HPX").exists()
         FauxTelechargeur.echec = ""
         with qtbot.waitSignal(fil.import_finished, timeout=10_000):
             fil.importer()
@@ -401,7 +426,7 @@ class TestFil:
         with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
             fil.start()
         fil.wait(5000)
-        assert "7z.exe" in sig.args[0] and not (tmp_path / "cache" / "copie.extrait").exists()
+        assert sig.args[0].startswith("L'import a échoué.") and not (tmp_path / "cache" / "copie.extrait").exists()
 
     def test_une_destination_existante_est_refusee(self, qtbot, tmp_path):
         (tmp_path / "jeux" / "HPX").mkdir(parents=True)
@@ -541,7 +566,7 @@ class TestPage:
         FauxTelechargeur.echec = "Le serveur ne répond pas"
         p.principal.click()
         qtbot.waitUntil(lambda: bool(p.session.erreur), timeout=10_000)
-        assert "Le serveur ne répond pas" in self._textes(p) and p.principal.text() == "Réessayer"
+        assert "Le téléchargement a échoué" in self._textes(p) and p.principal.text() == "Réessayer"
         FauxTelechargeur.echec = ""
         with qtbot.waitSignal(p.session.importe, timeout=10_000):
             p.principal.click()

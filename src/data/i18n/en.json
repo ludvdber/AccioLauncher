@@ -2005,6 +2005,15 @@
     "Votre édition n'est pas encore dans notre liste. Rien ne change pour vous : chaque fichier identique au nôtre vient de votre copie, le reste se télécharge.": "Your edition isn't on our list yet. Nothing changes for you: every file identical to ours comes from your copy, the rest is downloaded.",
     "Votre copie a une langue que nous n'avons pas ? Partagez-la sur le Discord : nous l'ajouterons pour tout le monde.": "Does your copy have a language we don't? Share it on the Discord: we'll add it for everyone.",
     "Partager ma version sur le Discord": "Share my version on the Discord",
-    "Voir sa fiche": "Go to its page"
+    "Voir sa fiche": "Go to its page",
+    "Cette archive est abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.": "This archive is damaged or incomplete.\nCheck it, or choose another copy.",
+    "L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.": "The import failed.\nTry again; if it happens again, the Discord can help.",
+    "Le disque est plein.\nLibérez de la place, puis réessayez.": "The disk is full.\nFree up some space, then try again.",
+    "Le dossier {} existe déjà : un import ne remplace jamais un jeu présent.": "The folder {} already exists: an import never replaces an installed game.",
+    "Un fichier de votre copie a changé ou disparu depuis sa lecture.\nChoisissez à nouveau votre copie.": "A file of your copy changed or disappeared since it was read.\nChoose your copy again.",
+    "Un fichier n'est pas celui attendu.\nRéessayez ; si ça recommence, le Discord peut vous aider.": "A file is not the one expected.\nTry again; if it happens again, the Discord can help.",
+    "{} : le premier volume de l'archive est introuvable à côté de {}.": "{}: the archive's first volume cannot be found next to {}.",
+    "{} : ni un dossier, ni une image de disque (.iso, .bin, .cue).": "{}: neither a folder nor a disc image (.iso, .bin, .cue).",
+    "{} : l'image du disque ne se lit pas, elle est peut-être abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.": "{}: the disc image cannot be read; it may be damaged or incomplete.\nCheck it, or choose another copy."
   }
 }

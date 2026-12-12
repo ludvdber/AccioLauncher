@@ -37,6 +37,7 @@ import accio_lecteurs
 from src.core import memoire_4go
 from src.core.cab_installshield import Cabinet, CabinetIllisible
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
+from src.core.i18n import tr
 
 MORCEAU = 1 << 20
 IMAGES = (".iso", ".bin", ".cue")
@@ -47,11 +48,16 @@ Progression = Callable[[int, int], None]
 
 
 class ImportRefuse(Exception):
-    """L'import ne peut pas aller au bout ; le message dit pourquoi au joueur (déjà traduit par l'appelant)."""
+    """L'import ne peut pas aller au bout. Le message, technique, part au journal ; le joueur lit la phrase de
+    `import_fil.pour_le_joueur`."""
 
 
 class ImportAnnule(ImportRefuse):
     """Le joueur a annulé : rien à lui dire."""
+
+
+class RefusDit(ImportRefuse):
+    """Un refus dont le message, déjà traduit, est fait pour le joueur : la page le montre tel quel."""
 
 
 # Ce qu'on lit (chemin dans la source), les octets lus, le total.
@@ -206,7 +212,7 @@ class Inventaire:
             elif source.suffix.lower() in IMAGES:
                 self._image(source)
             else:
-                raise ImportRefuse(f"{source.name} : ni un dossier, ni une image .iso, .bin ou .cue")
+                raise RefusDit(tr("{} : ni un dossier, ni une image de disque (.iso, .bin, .cue).").format(source.name))
         except BaseException:
             self._pile.close()
             raise
@@ -301,7 +307,8 @@ class Inventaire:
         try:
             image = self._pile.enter_context(ImageDisque(chemin))
         except (ImageIllisible, OSError) as erreur:
-            raise ImportRefuse(f"{chemin.name} : {erreur}") from erreur
+            raise RefusDit(tr("{} : l'image du disque ne se lit pas, elle est peut-être abîmée ou incomplète.\n"
+                              "Vérifiez-la, ou choisissez une autre copie.").format(chemin.name)) from erreur
         entrees = image.fichiers()
         total = sum(entree.taille for entree in entrees)
         par_dossier: dict[str, dict[str, EntreeDisque]] = {}
@@ -397,7 +404,7 @@ def poser(plan: Plan, destination: Path, telecharger: Telecharger,
     `destination` ne doit pas exister : un import ne remplace jamais un jeu déjà là. En cas d'échec, le dossier
     provisoire est effacé et rien d'autre n'a bougé."""
     if destination.exists():
-        raise ImportRefuse(f"{destination} existe déjà")
+        raise RefusDit(tr("Le dossier {} existe déjà : un import ne remplace jamais un jeu présent.").format(destination))
     provisoire = destination.with_name(destination.name + ".import")
     if provisoire.exists():
         shutil.rmtree(provisoire)

@@ -29,7 +29,9 @@ from PyQt6.QtCore import QObject, QThread, pyqtBoundSignal, pyqtSignal
 
 from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
-from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, poser
+from src.core.echecs import Echec, cause_installation, explication, explication_installation
+from src.core.i18n import tr
+from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, RefusDit, poser
 from src.core.import_abd import reconstruire
 from src.core.import_paquets import ABD, DepuisPaquets, Paquet
 from src.core.import_preparation import Analyse, Preparation, analyser, jeu_porte
@@ -87,10 +89,32 @@ def archive_de(source: Path) -> Path | None:
     if volume is not None:
         premier = source.with_name(f"{volume['base']}.001")
         if not premier.is_file():
-            raise ImportRefuse(f"{premier.name} : le premier volume de l'archive est introuvable à côté de "
-                               f"{source.name}")
+            raise RefusDit(tr("{} : le premier volume de l'archive est introuvable à côté de {}.").format(
+                premier.name, source.name))
         return premier
     return source if source.is_file() and source.suffix.lower() in ARCHIVES else None
+
+
+def pour_le_joueur(exc: BaseException, install_path: Path) -> str:
+    """La phrase que la page montre pour un échec : la cause et le remède, traduits. Le détail technique part au
+    journal (`ImportCopie.run`)."""
+    if isinstance(exc, RefusDit):
+        return str(exc)
+    if isinstance(exc, ImportRefuse):
+        return tr("Un fichier n'est pas celui attendu.\nRéessayez ; si ça recommence, le Discord peut vous aider.")
+    dossier = next((d for d in (install_path, *install_path.parents) if d.exists()), None)
+    try:
+        libres = shutil.disk_usage(dossier).free if dossier is not None else None
+    except OSError:
+        libres = None
+    cause = cause_installation(exc, libres)
+    if cause == "archive":
+        return tr("Cette archive est abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.")
+    if cause == "disque_plein":
+        return tr("Le disque est plein.\nLibérez de la place, puis réessayez.")
+    if cause in ("antivirus", "acces_refuse", "chemin_long", "outil"):
+        return explication_installation(cause)
+    return tr("L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.")
 
 
 class ImportCopie(QThread):
@@ -155,11 +179,11 @@ class ImportCopie(QThread):
         except ImportAnnule:
             self.fermer()
         except (ImportRefuse, OSError, ValueError, RuntimeError) as exc:     # RuntimeError : 7-Zip a échoué
-            log.warning("Import de %s : %s", self.preparation.jeu, exc)
+            log.warning("Import de %s : %s (%r)", self.preparation.jeu, exc, exc.__cause__)
             if not self._importer:
                 self.fermer()
             if not self._annule.is_set():
-                self.error.emit(str(exc))
+                self.error.emit(pour_le_joueur(exc, self.install_path))
 
     def _analyser(self) -> None:
         source = self.source
@@ -191,7 +215,8 @@ class ImportCopie(QThread):
         if analyse is None or self._inventaire is None:
             return
         if self.destination.exists():
-            raise ImportRefuse(f"{self.destination} existe déjà")
+            raise RefusDit(tr("Le dossier {} existe déjà : un import ne remplace jamais un jeu présent.").format(
+                self.destination))
         dossiers: list[Path] = []
         try:
             for paquet in analyse.paquets:
@@ -237,7 +262,8 @@ class ImportCopie(QThread):
             for rang, sha in enumerate(paquet.sources):
                 piece = par_sha.get(sha)
                 if piece is None:
-                    raise ImportRefuse(f"{paquet.nom} : un fichier de votre copie a disparu")
+                    raise RefusDit(tr("Un fichier de votre copie a changé ou disparu depuis sa lecture.\n"
+                                      "Choisissez à nouveau votre copie."))
                 if piece.chemin is not None:
                     chemins.append(piece.chemin)
                     continue
@@ -250,7 +276,8 @@ class ImportCopie(QThread):
                         h.update(morceau)
                         sortie.write(morceau)
                 if h.hexdigest() != sha:
-                    raise ImportRefuse(f"{piece.origine} : le fichier a changé depuis la vérification")
+                    raise RefusDit(tr("Un fichier de votre copie a changé ou disparu depuis sa lecture.\n"
+                                      "Choisissez à nouveau votre copie."))
                 chemins.append(chemin)
             vu = [-1]
 
@@ -269,10 +296,10 @@ class ImportCopie(QThread):
         self.travail.mkdir(parents=True, exist_ok=True)
         dl = self._fabrique(paquet, self.travail / f"{paquet.nom}.{paquet.sorte}")
         recu: list[str] = []
-        echec: list[str] = []
+        echec: list[tuple[str, object]] = []
         dl.progress.connect(lambda fait, total: self.progress.emit(TELECHARGEMENT, fait, total))
         dl.download_finished.connect(recu.append)
-        dl.error.connect(lambda message, *_: echec.append(str(message)))
+        dl.error.connect(lambda message, detail=None, *_: echec.append((str(message), detail)))
         self._en_cours = dl
         try:
             dl.run()        # dans CE fil : ses signaux arrivent ici, en direct
@@ -281,5 +308,7 @@ class ImportCopie(QThread):
         if self._annule.is_set():
             return None
         if echec or not recu:
-            raise ImportRefuse(echec[0] if echec else f"{paquet.nom} : téléchargement interrompu")
+            log.warning("Téléchargement de %s : %s", paquet.nom, echec[0][0] if echec else "interrompu")
+            detail = echec[0][1] if echec and isinstance(echec[0][1], Echec) else Echec()
+            raise RefusDit(explication(detail, avec_reste=False))
         return Path(recu[0])
