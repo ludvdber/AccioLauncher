@@ -1,5 +1,6 @@
 """Panneau d'actions dynamique — boutons et barres de progression selon l'état du jeu."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -97,6 +98,9 @@ class ActionPanel(QWidget):
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._focus_pose = False         # le premier focus, posé une fois (`showEvent`)
+        # Le dernier contrôle de la fiche AU-DESSUS du panneau (le Folio, « Lire la suite ») : Tab passe de lui aux
+        # boutons du panneau (`_ordonner`). Posé par la fiche.
+        self.precede: Callable[[], QWidget | None] = lambda: None
         self._manager = manager
         self._game: GameData | None = None
         transparent(self)
@@ -209,9 +213,24 @@ class ActionPanel(QWidget):
         garde = focus.objectName() if focus is not None and self.isAncestorOf(focus) else ""
         anneau = bool(garde) and bool(focus.property(focus_visible.PROPRIETE))
         self._refaire()
+        self._ordonner()
         if garde:
             # Au tour suivant : un bouton neuf ne s'affiche qu'après son ajout au layout.
             QTimer.singleShot(0, lambda: self._rendre_focus(garde, anneau))
+
+    def _ordonner(self) -> None:
+        """Range les contrôles du panneau juste après `precede()` dans l'ordre de Tab. Qt met un widget neuf en fin
+        de chaîne : les boutons refaits à chaque `refresh` passaient avant « Lire la suite », plus haut à l'écran, et
+        Tab remontait des boutons à la description puis aux onglets (audit de Codex, 2026-12-12)."""
+        avant = self.precede()
+        if avant is None:
+            return
+        # Un bouton neuf n'est montré qu'au tour suivant ; un bouton retiré est masqué EXPRÈS, en attente de destruction.
+        for w in self.findChildren(QWidget):
+            retire = w.isHidden() and w.testAttribute(Qt.WidgetAttribute.WA_WState_ExplicitShowHide)
+            if w.focusPolicy() & Qt.FocusPolicy.TabFocus and not retire:
+                QWidget.setTabOrder(avant, w)
+                avant = w
 
     def showEvent(self, event) -> None:
         super().showEvent(event)

@@ -136,6 +136,7 @@ class GameDetailView(QWidget):
         # Action panel (boutons jouer/télécharger/désinstaller)
         self._action_panel = ActionPanel(manager, self)
         self._info.add_bottom_widget(self._action_panel)
+        self._action_panel.precede = self._info.ordre_avant_les_actions
         self._info.add_stretch()
 
         # Audio bar (extrait dans src/ui/audio_bar.py)

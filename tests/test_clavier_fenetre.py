@@ -85,6 +85,34 @@ class TestAnneau:
         assert anneau.geometry().contains(bouton.geometry())
 
 
+class TestOrdreDeLaFiche:
+    """Tab suit l'écran : « Lire la suite », puis les boutons d'action. Refaits à chaque rafraîchissement, les boutons
+    passaient en fin de chaîne : de Course, Tab remontait à « Lire la suite » (audit de Codex, 2026-12-12)."""
+
+    @staticmethod
+    def _suivant(w):
+        w = w.nextInFocusChain()
+        while not (w.focusPolicy() & Qt.FocusPolicy.TabFocus and w.isVisible()):
+            w = w.nextInFocusChain()
+        return w
+
+    def test_lire_la_suite_precede_les_actions_meme_apres_un_rafraichissement(self, make_window, qtbot, monkeypatch):
+        from src.core.game_manager import GameState
+        win = make_window()
+        win.show()
+        qtbot.waitExposed(win)
+        monkeypatch.setitem(win.manager._states, win._detail.game.id, GameState.INSTALLED)
+        win._detail.refresh_actions()
+        QApplication.processEvents()
+        suite = win._detail._info._btn_expand
+        assert suite.isVisible(), "la description du jeu de test doit être assez longue pour « Lire la suite »"
+        assert self._suivant(suite).objectName() == "btnPlay"
+        dernier = self._suivant(suite)
+        while _dans(self._suivant(dernier), win._detail._action_panel):
+            dernier = self._suivant(dernier)
+        assert self._suivant(dernier) is not suite
+
+
 class TestVisite:
     def test_tab_tourne_dans_la_carte(self, make_window, qtbot):
         win = make_window(visite_vue=False)
