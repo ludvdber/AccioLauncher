@@ -59,6 +59,7 @@ class SessionImport(QObject):
         self.etat = APPORTER
         self.erreur = ""
         self.analyse: ip.Analyse | None = None
+        self.source: Path | None = None       # la copie montrée, pour le récapitulatif de la page
         self._fil: ImportCopie | None = None
 
     @property
@@ -68,6 +69,7 @@ class SessionImport(QObject):
     def verifier(self, source: Path) -> None:
         """La première passe : lire la copie et dire ce qu'elle apporte."""
         self.revenir()
+        self.source = source
         if zombie_de(self.game.id):
             self._passer(APPORTER, tr("Un import précédent se termine encore : réessayez dans un instant."))
             return

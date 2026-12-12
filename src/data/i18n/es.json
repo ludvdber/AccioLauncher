@@ -1933,7 +1933,6 @@
     "Revenir au jeu": "Volver al juego",
     "Rien n'a été copié ni téléchargé.": "No se ha copiado ni descargado nada.",
     "Rien n'est encore copié ni téléchargé.": "Todavía no se ha copiado ni descargado nada.",
-    "Rien ne se télécharge avant votre accord.": "No se descarga nada sin tu permiso.",
     "Réessayer": "Reintentar",
     "Téléchargement de ce qui manque": "Descarga de lo que falta",
     "Un dossier : une ancienne installation, ou une copie d'un autre PC.": "Una carpeta: una instalación antigua o una copia de otro PC.",
@@ -1946,8 +1945,6 @@
     "Le correctif d'Accio dans sa dernière version.": "La última versión del parche de Accio.",
     "Votre copie est importée": "Tu copia está importada",
     "Votre copie est reconnue": "Tu copia ha sido reconocida",
-    "Votre copie n'est jamais modifiée. Accio la lit et bâtit le jeu dans son propre dossier.": "Tu copia nunca se modifica. Accio la lee y crea el juego en su propia carpeta.",
-    "Vous pouvez parcourir le launcher pendant l'import. Annulé, il ne laisse rien dans le dossier du jeu.": "Puedes recorrer el launcher durante la importación. Si la cancelas, no deja nada en la carpeta del juego.",
     "Vérification de chaque fichier": "Comprobación de cada archivo",
     "Vérifier ma copie": "Comprobar mi copia",
     "en cours": "en curso",
@@ -1988,6 +1985,20 @@
     "Choisir une archive…": "Elegir un archivo…",
     "Un fichier .7z ou .zip, même en plusieurs parties.": "Un archivo .7z o .zip, incluso en varias partes.",
     "En plusieurs parties (.7z.001, .7z.002…), choisissez la première. Accio l'extrait, la lit, puis efface ce qu'il a extrait.": "En varias partes (.7z.001, .7z.002…), elige la primera. Accio lo extrae, lo lee y luego borra lo que extrajo.",
-    "Archives du jeu ({})": "Archivos del juego ({})"
+    "Archives du jeu ({})": "Archivos del juego ({})",
+    "Votre copie reste intacte": "Tu copia queda intacta",
+    "Accio la lit et bâtit le jeu dans son propre dossier.": "Accio la lee y construye el juego en su propia carpeta.",
+    "Rien sans votre accord": "Nada sin tu permiso",
+    "Le bilan dit ce qui se télécharge avant que rien ne parte.": "El resumen indica lo que se descargará antes de que empiece nada.",
+    "Votre copie": "Tu copia",
+    "Aucune copie choisie": "Ninguna copia elegida",
+    "Ce que fait la lecture": "Qué hace la lectura",
+    "Ouverture de la copie…": "Abriendo la copia…",
+    "Extraction de l'archive…": "Extrayendo el archivo…",
+    "Comparaison des fichiers…": "Comparando archivos…",
+    "Continuez à parcourir": "Sigue navegando",
+    "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "La importación continúa si sales de esta página; la ficha del juego te devuelve aquí.",
+    "Annulé, rien ne reste": "Cancelada, no queda nada",
+    "Un import annulé ne laisse rien dans le dossier du jeu.": "Una importación cancelada no deja nada en la carpeta del juego."
   }
 }

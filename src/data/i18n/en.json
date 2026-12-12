@@ -1932,7 +1932,6 @@
     "Revenir au jeu": "Back to the game",
     "Rien n'a été copié ni téléchargé.": "Nothing was copied or downloaded.",
     "Rien n'est encore copié ni téléchargé.": "Nothing has been copied or downloaded yet.",
-    "Rien ne se télécharge avant votre accord.": "Nothing is downloaded before you agree.",
     "Réessayer": "Try again",
     "Téléchargement de ce qui manque": "Downloading what is missing",
     "Un dossier : une ancienne installation, ou une copie d'un autre PC.": "A folder: an old installation, or a copy from another PC.",
@@ -1945,8 +1944,6 @@
     "Le correctif d'Accio dans sa dernière version.": "The latest version of the Accio fix.",
     "Votre copie est importée": "Your copy is imported",
     "Votre copie est reconnue": "Your copy is recognised",
-    "Votre copie n'est jamais modifiée. Accio la lit et bâtit le jeu dans son propre dossier.": "Your copy is never modified. Accio reads it and builds the game in its own folder.",
-    "Vous pouvez parcourir le launcher pendant l'import. Annulé, il ne laisse rien dans le dossier du jeu.": "You can browse the launcher during the import. If cancelled, it leaves nothing in the game folder.",
     "Vérification de chaque fichier": "Checking every file",
     "Vérifier ma copie": "Check my copy",
     "en cours": "in progress",
@@ -1987,6 +1984,20 @@
     "Choisir une archive…": "Choose an archive…",
     "Un fichier .7z ou .zip, même en plusieurs parties.": "A .7z or .zip file, even in several parts.",
     "En plusieurs parties (.7z.001, .7z.002…), choisissez la première. Accio l'extrait, la lit, puis efface ce qu'il a extrait.": "In several parts (.7z.001, .7z.002…), pick the first one. Accio extracts it, reads it, then deletes what it extracted.",
-    "Archives du jeu ({})": "Game archives ({})"
+    "Archives du jeu ({})": "Game archives ({})",
+    "Votre copie reste intacte": "Your copy stays untouched",
+    "Accio la lit et bâtit le jeu dans son propre dossier.": "Accio reads it and builds the game in its own folder.",
+    "Rien sans votre accord": "Nothing without your consent",
+    "Le bilan dit ce qui se télécharge avant que rien ne parte.": "The summary shows what will be downloaded before anything starts.",
+    "Votre copie": "Your copy",
+    "Aucune copie choisie": "No copy chosen",
+    "Ce que fait la lecture": "What the reading does",
+    "Ouverture de la copie…": "Opening the copy…",
+    "Extraction de l'archive…": "Extracting the archive…",
+    "Comparaison des fichiers…": "Comparing files…",
+    "Continuez à parcourir": "Keep browsing",
+    "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "The import carries on if you leave this page; the game's page brings you back.",
+    "Annulé, rien ne reste": "Cancelled, nothing is left",
+    "Un import annulé ne laisse rien dans le dossier du jeu.": "A cancelled import leaves nothing in the game folder."
   }
 }
