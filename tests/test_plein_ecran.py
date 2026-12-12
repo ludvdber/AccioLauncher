@@ -89,22 +89,40 @@ class TestBandeau:
         qtbot.wait(10)
         assert lay.contentsMargins().left() == 40
 
-    def test_l_image_du_jeu_couvre_plus_que_le_coin(self, qtbot):
-        """À 1,7 fois la hauteur, l'image ne prenait que le coin droit d'un écran de 2 048 px."""
+    def test_l_image_du_jeu_s_arrete_au_bord_de_la_colonne(self, qtbot):
+        """Ancrée au bord de la fenêtre, l'image laissait un trou noir entre le nom et elle dès 2 048 px
+        (Ludo, 2026-12-12) : elle finit au bord droit de la colonne, et couvre sa moitié droite."""
         from PyQt6.QtCore import QSize
-        from src.ui.bandeau_jeu import _LARGEUR_MINI_IMAGE, Bandeau, fond_du_jeu
+        from src.ui.bandeau_jeu import Bandeau, fond_du_jeu, hauteur_bandeau
         chemin = fond_du_jeu("hp6")
         if not chemin.is_file():
             pytest.skip("fonds absents")
         bandeau = Bandeau(chemin)
         qtbot.addWidget(bandeau)
-        bandeau.resize(QSize(2048, 180))
+        bandeau.resize(QSize(2560, 180))
+        bandeau.show()
+        qtbot.waitExposed(bandeau)
+        assert bandeau.height() == hauteur_bandeau(2560)
         fond = bandeau._fond()
         assert fond is not None
-        # La colonne de gauche reste le noir de la page ; l'image commence avant 1 - 0,55 de la largeur.
         image = fond.toImage()
-        x = round(fond.width() * (1 - _LARGEUR_MINI_IMAGE)) + 4
-        assert image.pixelColor(x, image.height() // 3).name() != "#060611"
+        retrait = composants.retrait_de_colonne(2560)
+        y = image.height() // 3
+        assert image.pixelColor(retrait + composants.LARGEUR_PAGE_MAX * 3 // 4, y).name() != "#060611"
+        assert image.pixelColor(retrait + composants.LARGEUR_PAGE_MAX + 8, y).name() == "#060611"
+
+    def test_le_nom_s_arrete_avant_l_image(self, qtbot):
+        from PyQt6.QtWidgets import QPushButton
+        from src.ui.bandeau_jeu import bandeau_du_jeu
+
+        class Jeu:
+            id, name = "hp6", "Harry Potter et le Prince de sang-mêlé"
+        bandeau, nom, _rangee = bandeau_du_jeu(Jeu(), QPushButton("Bibliothèque"))
+        qtbot.addWidget(bandeau)
+        bandeau.resize(2560, 200)
+        bandeau.show()
+        qtbot.waitExposed(bandeau)
+        assert nom.maximumWidth() == composants.LARGEUR_PAGE_MAX // 2 - 50
 
 
 class TestPictogrammes:
