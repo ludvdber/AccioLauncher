@@ -309,6 +309,8 @@ def _jamais_d_elevation_uac(monkeypatch):
             "Bouchonner `composants_windows.executer_eleve`.")
 
     monkeypatch.setattr("src.core.composants_windows.executer_eleve", _installation_interdite)
+    # Le registre (`reg.exe add`, 2026-12-13) passe par le même ShellExecute « runas ».
+    monkeypatch.setattr("src.core.composants_windows.executer_programme_eleve", _installation_interdite)
 
     # L'écriture DIRECTE aussi : sous HKCU elle réussit sans rien demander, donc
     # un test sans bouchon changerait EN SILENCE le vrai registre de celui qui

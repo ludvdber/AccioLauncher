@@ -11,8 +11,8 @@ Trois contraintes, relevées sur une vraie installation le 2026-08-21
   « 1.0 » porte un `Language` en `REG_DWORD` : écrire tout en chaîne ne marche pas.
 * **HKLM exige l'élévation.** On n'impose donc JAMAIS d'UAC pour rien : on lit
   d'abord (gratuit), on compare, et on n'écrit que si ça diffère réellement.
-  L'écriture élevée passe par un .reg + « regedit /s », et **on relit derrière
-  pour vérifier** — regedit est muet en mode silencieux, y compris quand il échoue.
+  L'écriture élevée passe par `reg.exe add` (`commande_reg_elevee`), et **on relit
+  derrière pour vérifier** : c'est la relecture qui fait foi.
 
 Sous Linux : le registre du PRÉFIXE Wine
 ========================================
@@ -25,7 +25,6 @@ sous Wine — mais la prévenance (`confirmer`) reste : on ne modifie pas le
 réglage de quelqu'un sans le lui dire, quel que soit le système.
 """
 
-import base64
 import logging
 import subprocess
 import sys
@@ -285,65 +284,83 @@ def _ecrire_direct(ruche: str, cle: str, valeurs: Valeurs, vue: int) -> bool:
 
 
 def _ecrire_eleve(ruche: str, cle: str, valeurs: Valeurs, vue: int) -> bool:
-    """Écriture élevée : .reg + « regedit /s » derrière une invite UAC.
+    """Écriture élevée : `reg.exe add` derrière UNE invite UAC (`commande_reg_elevee`).
 
-    Le fichier est en UTF-16 avec BOM, seul encodage que regedit accepte pour le
-    format « Version 5.00 » — et le seul qui tienne un chemin ou une valeur
-    accentués. Rien n'est déduit de regedit lui-même : en mode silencieux il ne
-    dit rien, même en échec. C'est la RELECTURE qui fait foi (`ecrire_valeurs`).
-
-    Sous Linux, le même `.reg` part dans le préfixe (`_ecrire_par_wine`).
+    Le code de reg.exe est journalisé, mais c'est la RELECTURE qui fait foi (`ecrire_valeurs`).
+    Sous Linux, un `.reg` (`construire_reg`) part dans le préfixe (`_ecrire_par_wine`).
     """
     if sys.platform != "win32":
         return _ecrire_par_wine(ruche, cle, valeurs, vue)
+    return _reg_eleve(ruche, cle, valeurs, vue)
+
+
+def _reg_eleve(ruche: str, cle: str, valeurs: Valeurs, vue: int) -> bool:
+    """`commande_reg_elevee` lancée derrière l'invite UAC. False si refusée (invite ou valeurs)."""
     try:
-        contenu = construire_reg(ruche, cle, valeurs, vue)
+        programme, parametres = commande_reg_elevee(ruche, cle, valeurs, vue)
     except ValueError as exc:
         log.warning("Écriture élevée refusée : %s", exc)
         return False
-    return _importer_eleve(contenu)
+    from src.core.composants_windows import executer_programme_eleve
 
-
-def _importer_eleve(contenu_reg: str) -> bool:
-    """Importe le `.reg` derrière UNE invite UAC, sans fichier chez l'utilisateur."""
-    from src.core.composants_windows import executer_eleve
-
-    code = executer_eleve(script_registre_eleve(contenu_reg))
+    code = executer_programme_eleve(programme, parametres)
     if code is None:
         log.info("Élévation refusée (invite UAC)")
         return False
+    if code != 0:
+        log.warning("reg.exe a rendu le code %d : %s\\%s", code, ruche, cle)
     return True
 
 
-def script_registre_eleve(contenu_reg: str) -> str:
-    """Le script PowerShell qui importe `contenu_reg`, lancé ÉLEVÉ. Pure.
+# Ce que `cmd` interpréterait même entre guillemets : la fin de la chaîne et le développement des variables.
+_HORS_CMD = ('"', "%")
 
-    Le `.reg` n'existe plus dans un dossier de l'utilisateur : il était écrit
-    dans un `mkdtemp`, qu'un programme sans privilège tournant sous le MÊME
-    compte peut encore modifier pendant l'invite UAC, et regedit l'aurait
-    importé en administrateur (audit du 2026-10-29). Son contenu voyage dans
-    la ligne de commande (`-EncodedCommand`) ; le processus élevé l'écrit
-    dans un dossier neuf de `C:\\Windows\\Temp`, à nom aléatoire et à lui,
-    puis lance regedit par le chemin que donne `GetFolderPath` (jamais
-    `%SystemRoot%`, qu'un utilisateur peut redéfinir). UTF-16 avec BOM : seul
-    encodage que regedit accepte pour « Version 5.00 ».
+
+def _argument(texte: str) -> str:
+    """Un argument entre guillemets pour reg.exe : les antislashs qui précèdent le guillemet fermant sont doublés
+    (règle de lecture des arguments de Windows), les autres restent tels quels."""
+    fin = len(texte) - len(texte.rstrip("\\"))
+    return '"' + texte + "\\" * fin + '"'
+
+
+def commande_reg_elevee(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> tuple[str, str]:
+    """(programme, paramètres) qui posent `valeurs` par `reg.exe add`, lancés ÉLEVÉS. Pure hors Windows.
+
+    Remplace, le 2026-12-13, un PowerShell élevé (`-ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand`) que
+    Windows Defender a classé cheval de Troie (`!#SLF:CMD_HSTR:General.ML.B`) au lancement de HP7 importé : la forme
+    de la commande, pas son contenu. Ici, aucun script : `cmd /d /s /c` enchaîne un `reg add` par valeur (`&&` : la
+    première qui échoue arrête la suite), chacun par le chemin système ABSOLU de reg.exe, la vue par `/reg:32` ou
+    `/reg:64`. Aucun fichier, donc rien qu'un programme du même compte pourrait remplacer pendant l'invite UAC
+    (audit du 2026-10-29). `/d` : aucune commande AutoRun de cmd ; `/s` : seuls les guillemets extérieurs tombent.
+
+    Mêmes refus que `construire_reg`, plus `"` et `%`, que cmd lirait même entre guillemets. `ValueError` sinon.
     """
-    octets = base64.b64encode(contenu_reg.encode("utf-16")).decode("ascii")
-    return "\n".join([
-        "$ErrorActionPreference = 'Stop'",
-        f"$o = [Convert]::FromBase64String('{octets}')",
-        "$win = [Environment]::GetFolderPath('Windows')",
-        "$d = Join-Path $win ('Temp\\accio_reg_' + [guid]::NewGuid().ToString('N'))",
-        "New-Item -ItemType Directory -Path $d | Out-Null",
-        "try {",
-        "  $f = Join-Path $d 'langue.reg'",
-        "  [IO.File]::WriteAllBytes($f, $o)",
-        "  Start-Process -FilePath (Join-Path $win 'regedit.exe') -ArgumentList '/s', ('\"' + $f + '\"') "
-        "-Wait -WindowStyle Hidden",
-        "} finally {",
-        "  Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue",
-        "}",
-    ]) + "\n"
+    raison = refus_de_cle(ruche, cle)
+    if raison is not None:
+        raise ValueError(f"clé de registre refusée ({raison}) : {cle!r}")
+    morceaux = [cle, *valeurs]
+    for nom, valeur in valeurs.items():
+        raison = refus_de_valeur(nom, valeur)
+        if raison is not None:
+            raise ValueError(f"valeur de registre refusée ({raison}) : {nom!r}")
+        if isinstance(valeur, str):
+            morceaux.append(valeur)
+    if any(c in m for m in morceaux for c in _HORS_CMD):
+        raise ValueError(f"guillemet ou % dans la clé, un nom ou une valeur : {cle!r}")
+    if not valeurs:
+        raise ValueError("aucune valeur à écrire")
+    if sys.platform == "win32":
+        from src.core.win_utils import dossier_systeme
+        systeme = Path(dossier_systeme())
+    else:
+        systeme = Path("C:/Windows/System32")
+    reg = _argument(str(systeme / "reg.exe"))
+    commandes = []
+    for nom, valeur in valeurs.items():
+        type_, donnee = ("REG_DWORD", str(valeur)) if isinstance(valeur, int) else ("REG_SZ", valeur)
+        commandes.append(f"{reg} add {_argument(ruche + chr(92) + cle)} /v {_argument(nom)} /t {type_} "
+                         f"/d {_argument(donnee)} /f /reg:{32 if vue == 32 else 64}")
+    return str(systeme / "cmd.exe"), '/d /s /c "' + " && ".join(commandes) + '"'
 
 
 # Délai maximal d'un import par le lanceur de compatibilité. umu démarre le
@@ -458,9 +475,9 @@ def ecrire_valeurs(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32,
     try:
         if not _ecrire_eleve(ruche, cle, valeurs, vue):
             return False
-        # L'import est fini quand on arrive ici : `executer_eleve` attend la
-        # fin de PowerShell, qui attend regedit (`-Wait`). La relecture reste
-        # comme filet, parce que `regedit /s` ne signale aucun échec. Sous Wine,
+        # L'écriture est finie quand on arrive ici : `executer_programme_eleve`
+        # attend la fin de cmd, donc de chaque reg.exe. La relecture fait foi
+        # (Wine : `regedit /S` ne signale aucun échec). Sous Wine,
         # le registre n'arrive sur le disque qu'à l'arrêt du wineserver, et
         # chaque relecture reparse un `system.reg` de plusieurs Mo : un pas
         # plus long, pour une attente qui l'est aussi.

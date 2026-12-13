@@ -95,8 +95,7 @@ class TestScript:
         de PowerShell en vérifie au moins la syntaxe, sur le job Windows."""
         import base64
         import subprocess
-        from src.core import game_registry
-        for script in (self._script(), game_registry.script_registre_eleve("Windows Registry Editor Version 5.00\r\n")):
+        for script in (self._script(),):
             texte = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
             verifie = ("$t = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('" + texte + "')); "
                        "$e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t, [ref]$null, [ref]$e); "

@@ -277,6 +277,16 @@ def executer_eleve(script: str, abandonner: Callable[[], bool] = lambda: False) 
     """
     if sys.platform != "win32":
         return None
+    return executer_programme_eleve(*commande_powershell_elevee(script), abandonner=abandonner)
+
+
+def executer_programme_eleve(programme: str, parametres: str,
+                             abandonner: Callable[[], bool] = lambda: False) -> int | None:
+    """`programme parametres` derrière une invite administrateur, attendu jusqu'à sa fin.
+
+    Mêmes retours que `executer_eleve`. `programme` est un chemin système absolu, choisi par l'appelant."""
+    if sys.platform != "win32":
+        return None
     import ctypes
     from ctypes import wintypes
 
@@ -298,7 +308,7 @@ def executer_eleve(script: str, abandonner: Callable[[], bool] = lambda: False) 
     info.cbSize = ctypes.sizeof(_Info)
     info.fMask = see_mask_nocloseprocess | see_mask_noasync
     info.lpVerb = "runas"
-    info.lpFile, info.lpParameters = commande_powershell_elevee(script)
+    info.lpFile, info.lpParameters = programme, parametres
     info.lpDirectory = dossier_windows()
     info.nShow = 0
     shell32 = ctypes.WinDLL("shell32", use_last_error=True)
