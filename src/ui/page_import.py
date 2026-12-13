@@ -14,6 +14,7 @@ les deux cas.
 """
 
 import shutil
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
@@ -36,7 +37,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import import_preparation as ip
-from src.core.formatting import format_bytes
+from src.core.formatting import format_bytes, morceaux_de_progression
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn
 from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
@@ -239,6 +240,8 @@ class ImportPage(QDialog):
         self._fichier: QLabel | None = None
         self._compte: QLabel | None = None
         self._phase: QLabel | None = None
+        self._detail_dl: QLabel | None = None
+        self._mesure = (time.monotonic(), 0, 0.0)     # instant, octets reçus, débit : le débit se lisse à la seconde
         self._lignes: dict[str, tuple[QLabel, QLabel, QLabel]] = {}
         self._faits: list[tuple[str, str, str, str]] = []
         self.principal: QPushButton | None = None
@@ -661,7 +664,10 @@ class ImportPage(QDialog):
             col.setSpacing(2)
             nom = visuel.libelle(texte, 16, visuel.GRIS_CLAIR)
             col.addWidget(nom)
-            col.addWidget(visuel.libelle(detail, 13, visuel.GRIS, retour=True))
+            sous = visuel.libelle(detail, 13, visuel.GRIS, retour=True)
+            col.addWidget(sous)
+            if cle == TELECHARGEMENT:
+                self._detail_dl = sous
             h.addLayout(col, 1)
             etat = visuel.temps("", 13, visuel.GRIS)
             h.addWidget(etat)
@@ -724,6 +730,29 @@ class ImportPage(QDialog):
         ici = TELECHARGEMENT if etape == EXTRACTION else etape
         if ici in self._lignes:
             self._marquer(ici)
+        if self._detail_dl is not None and ici == TELECHARGEMENT:
+            self._detail_dl.setText(self._ou_en_est_le_telechargement(etape, fait, total))
+
+    def _ou_en_est_le_telechargement(self, etape: str, fait: int, total: int) -> str:
+        """Sous « Téléchargement de ce qui manque » : reçu sur attendu, débit et temps restant ; puis la décompression,
+        qui suit le téléchargement et dont le pourcentage reste longtemps à 99 (Ludo, 2026-12-13 : « figé à 99 %, on
+        sait pas où en est le téléchargement »)."""
+        if etape == EXTRACTION:
+            return tr("Décompression des fichiers reçus : {} %").format(fait)
+        maintenant = time.monotonic()
+        instant, recu, debit = self._mesure
+        if fait < recu:                         # un autre paquet commence
+            self._mesure = (maintenant, fait, 0.0)
+        elif maintenant - instant >= 1.0:
+            debit = (fait - recu) / (maintenant - instant)
+            self._mesure = (maintenant, fait, debit)
+        debit = self._mesure[2]
+        _pc, deja, attendu, vitesse, reste = morceaux_de_progression(
+            fait, total, debit, (total - fait) / debit if debit > 0 else 0)
+        morceaux = [tr("{fait} sur {attendu}").format(fait=deja, attendu=attendu)]
+        if debit > 0:
+            morceaux += [vitesse, reste] if reste else [vitesse]
+        return " · ".join(morceaux)
 
     def _lit(self, fichier: str) -> None:
         source = self.session.source
@@ -751,13 +780,15 @@ class ImportPage(QDialog):
     # ── Les gestes ──
 
     def choisir(self, cle: str) -> None:
-        """Une tuile : la source retenue. Une image ou un dossier pas encore montrés se demandent tout de suite."""
+        """Une tuile : la source retenue, rien d'autre. Le fichier ou le dossier se demande par le bouton « Choisir… »
+        dessous : une tuile parcourue au clavier (les flèches la cochent) ou cliquée n'ouvre aucune fenêtre (Ludo,
+        2026-12-13). La tuile garde le focus, l'écran rebâti."""
         self._type = cle
-        if cle != DISQUE and cle not in self._chemins:
-            self._parcourir()
-            return
         self._source = self._chemins.get(cle)
         self._montrer()
+        tuile = self.sources.get(cle)
+        if tuile is not None:
+            tuile.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def _parcourir(self) -> None:
         depart = str(self._chemins.get(self._type, Path.home()))

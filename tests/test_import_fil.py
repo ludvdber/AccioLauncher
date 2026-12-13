@@ -480,6 +480,32 @@ class TestPage:
         with qtbot.waitSignal(p.jouer):
             p.principal.click()
 
+    def test_choisir_une_source_n_ouvre_aucune_fenetre(self, page, monkeypatch):
+        """Au clavier, les flèches cochent les tuiles : chacune ouvrait le sélecteur de fichiers (Ludo, 2026-12-13)."""
+        from PyQt6.QtWidgets import QFileDialog
+        from src.ui import page_import
+        ouvertes: list = []
+        for nom in ("getOpenFileName", "getExistingDirectory"):
+            monkeypatch.setattr(QFileDialog, nom, staticmethod(lambda *a, **k: ouvertes.append(a) or ("", "")))
+        p = page()
+        for cle in (page_import.IMAGE, page_import.ARCHIVE, page_import.DOSSIER):
+            p.sources[cle].click()
+            assert p.sources[cle].isChecked() and p._source is None and not p.principal.isEnabled()
+        assert ouvertes == []
+
+    def test_le_telechargement_dit_ou_il_en_est_puis_la_decompression(self, page, monkeypatch):
+        from src.ui import page_import
+        p = page()
+        p.session.etat = "import"
+        p._montrer()
+        p._detail_dl = QLabel()
+        monkeypatch.setattr(page_import.time, "monotonic", lambda: 102.0)
+        p._mesure = (100.0, 0, 0.0)
+        p._avance(page_import.TELECHARGEMENT, 10 * 2**20, 40 * 2**20)
+        assert "sur" in p._detail_dl.text() and "/s" in p._detail_dl.text()
+        p._avance(page_import.EXTRACTION, 99, 100)
+        assert p._detail_dl.text() == "Décompression des fichiers reçus : 99 %"
+
     def test_un_refus_dit_pourquoi_et_propose_une_autre_copie(self, qtbot, tmp_path, page):
         p = page()
         self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))

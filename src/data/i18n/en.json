@@ -1993,6 +1993,7 @@
     "Ouverture de la copie…": "Opening the copy…",
     "Extraction de l'archive…": "Extracting the archive…",
     "Comparaison des fichiers…": "Comparing files…",
+    "Décompression des fichiers reçus : {} %": "Unpacking the downloaded files: {}%",
     "Continuez à parcourir": "Keep browsing",
     "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "The import carries on if you leave this page; the game's page brings you back.",
     "Annulé, rien ne reste": "Cancelled, nothing is left",
