@@ -308,6 +308,20 @@ class TestPoser:
             poser(plan, tmp_path / "jeu", self._telecharger)
         assert not (tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr").samefile(tmp_path / "cd" / "Maps" / "Entry.unr")
 
+    def test_un_disque_sans_liens_durs_recopie(self, tmp_path, monkeypatch):
+        """FAT32, exFAT ou un autre volume : le lien dur est refusé, le fichier est recopié, à l'octet."""
+        source = tmp_path / "copie.extrait" / "Maps" / "Entry.unr"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(JEU["Maps/Entry.unr"])
+
+        def refuse(self: Path, cible: Path) -> None:
+            raise OSError(1, "Incorrect function")       # ce que Windows répond sur un volume FAT
+        monkeypatch.setattr(Path, "hardlink_to", refuse)
+        with Inventaire(tmp_path / "copie.extrait", a_nous=True) as inv:
+            poser(planifier(charger_cible(table_du_jeu(JEU), "v1"), inv), tmp_path / "jeu", self._telecharger)
+        pose = tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr"
+        assert pose.read_bytes() == JEU["Maps/Entry.unr"] and not pose.samefile(source)
+
     def test_un_fichier_du_cache_n_est_lie_qu_une_fois(self, tmp_path):
         source = tmp_path / "a"
         source.write_bytes(b"x")
