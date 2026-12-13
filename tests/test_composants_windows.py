@@ -1,6 +1,6 @@
 """Composants Windows installés d'un clic (ACT-054, audit du 2026-10-07).
 
-Aucun test n'exécute un installeur ni n'ouvre d'invite : `executer_eleve` est
+Aucun test n'exécute un installeur ni n'ouvre d'invite : `executer_programme_eleve` est
 interdit par `conftest`, le réseau et la signature sont bouchonnés ici.
 """
 import sys
@@ -39,86 +39,55 @@ class TestPaquets:
             assert p.url.startswith(("https://download.microsoft.com/", "https://aka.ms/"))
 
 
-class TestScript:
-    """Audit du 2026-10-29 : les installeurs vérifiés côté utilisateur étaient
-    lancés ÉLEVÉS depuis un `mkdtemp` que tout programme du même compte peut
-    modifier pendant l'invite UAC, par un `.bat` posé au même endroit."""
+class TestCommande:
+    """Audit du 2026-10-29 : rien de modifiable par l'utilisateur ne doit être lancé élevé. 2026-12-13 : plus de
+    PowerShell élevé, que Defender a classé cheval de Troie (règle 133) ; un `cmd` enchaîne les installeurs,
+    verrouillés par le launcher (`verrouiller`)."""
 
-    _SOURCE = Path("C:/Users/Frédéric O'Brien/AppData/Local/Temp/accio_composants_x")
+    _SOURCE = Path("C:/Users/Frédéric O'Brien (&)/AppData/Local/Temp/accio_composants_x")
 
-    def _script(self, prerequis=("vcredist2005_x86", "xinput1_3")):
-        paquets = cw.paquets_pour(prerequis)
-        return cw.script_d_installation(paquets, self._SOURCE, {p.cle: p.cle * 8 for p in paquets})
+    def test_un_seul_cmd_par_son_chemin_systeme_enchaine_les_installeurs(self):
+        programme, parametres = cw.commande_d_installation(
+            cw.paquets_pour(("vcredist2005_x86", "xinput1_3")), self._SOURCE)
+        assert programme.replace("/", "\\").lower().endswith("\\system32\\cmd.exe")
+        source = str(self._SOURCE)
+        assert parametres == (f'/d /s /c ""{source}\\vc2005.exe" /q & "{source}\\directx.exe" /Q"')
+        assert "powershell" not in parametres.lower() and "Bypass" not in parametres
 
-    def test_rien_n_est_lance_depuis_le_dossier_de_l_utilisateur(self):
-        corps = self._script()
-        lances = [ligne for ligne in corps.splitlines() if "Start-Process" in ligne]
-        assert lances and all("-FilePath $cible" in ligne for ligne in lances)
-        assert "$d = Join-Path $win ('Temp\\accio_composants_' + [guid]::NewGuid()" in corps
-        assert "GetFolderPath('Windows')" in corps and "SystemRoot" not in corps
+    @pytest.mark.parametrize("piege", ['"', "%TEMP%", "\n"])
+    def test_refuse_ce_que_cmd_lirait(self, piege):
+        with pytest.raises(ValueError):
+            cw.commande_d_installation(cw.paquets_pour(("vcredist_x86",)), Path(f"C:/T{piege}x"))
 
-    def test_la_copie_est_verifiee_avant_d_etre_lancee(self):
-        corps = self._script(("vcredist2005_x86",))
-        copie = corps.index("Copy-Item")
-        empreinte = corps.index("Get-FileHash -LiteralPath $cible")
-        signature = corps.index("Get-AuthenticodeSignature -LiteralPath $cible")
-        lancement = corps.index("Start-Process")
-        assert copie < empreinte < lancement and copie < signature < lancement
-        assert "'vc2005vc2005vc2005vc2005vc2005vc2005vc2005vc2005'" in corps
-
-    def test_le_chemin_est_une_chaine_powershell_sure(self):
-        """Une apostrophe dans le nom du compte se double, rien ne s'interprète."""
-        assert "'C:\\Users\\Frédéric O''Brien" in self._script().replace("/", "\\")
-
-    def test_rien_n_est_ecrit_dans_le_dossier_de_l_utilisateur(self):
-        """Le processus élevé écrivait son bilan dans `source` : une jonction ou
-        un lien posé là par un programme sans privilège redirige une écriture
-        ADMINISTRATEUR vers n'importe quel fichier du système. Le bilan revient
-        par le code de sortie de PowerShell."""
-        corps = self._script(("vcredist2005_x86", "vcredist_x86"))
-        for ecriture in ("Set-Content", "Out-File", "Add-Content", "resultats"):
-            assert ecriture not in corps, ecriture
-        assert corps.rstrip().endswith(f"exit ($bilan + {cw.MARQUE_BILAN})")
-        # Trois bits par paquet, dans l'ordre : vc2005 au rang 0, vc2022 au rang 1.
-        assert "$bilan += $n * 1" in corps and "$bilan += $n * 8" in corps
-
-    def test_le_script_voyage_dans_la_ligne_de_commande(self):
-        import base64
-        programme, parametres = cw.commande_powershell_elevee("Write-Output 1")
-        assert programme.lower().endswith("powershell.exe")
-        encode = parametres.split("-EncodedCommand ")[1]
-        assert base64.b64decode(encode).decode("utf-16-le") == "Write-Output 1"
-
-    @pytest.mark.skipif(sys.platform != "win32", reason="parseur de Windows PowerShell")
-    def test_windows_powershell_accepte_la_syntaxe(self):
-        """Le script n'est jamais EXÉCUTÉ par la suite (invite UAC) : le parseur
-        de PowerShell en vérifie au moins la syntaxe, sur le job Windows."""
-        import base64
+    @pytest.mark.skipif(sys.platform != "win32", reason="verrou Windows")
+    def test_le_verrou_laisse_lancer_mais_rien_remplacer(self, tmp_path):
+        """Le fichier verrouillé se lance et se lit ; il ne s'écrit, ne se renomme ni ne s'efface, et son dossier
+        ne se renomme pas : un programme du même compte ne peut rien glisser à sa place pendant l'invite."""
+        import os
+        import shutil
         import subprocess
-        for script in (self._script(),):
-            texte = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
-            verifie = ("$t = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('" + texte + "')); "
-                       "$e = $null; [void][Management.Automation.Language.Parser]::ParseInput($t, [ref]$null, [ref]$e); "
-                       "[Console]::Out.Write($e.Count)")
-            programme, _ = cw.commande_powershell_elevee("")
-            sortie = subprocess.run(  # nosec B603 : test, chemin système absolu
-                [programme, "-NoProfile", "-NonInteractive", "-EncodedCommand",
-                 base64.b64encode(verifie.encode("utf-16-le")).decode("ascii")],
-                capture_output=True, timeout=60,
-                # Comme `signature_microsoft` : sans le PSModulePath de PowerShell 7 (la CI).
-                env={k: v for k, v in __import__("os").environ.items() if k.upper() != "PSMODULEPATH"})
-            assert sortie.stdout.decode("utf-8", "replace").strip() == "0", sortie.stderr
+        from contextlib import ExitStack
+        dossier = tmp_path / "accio_composants_x"
+        dossier.mkdir()
+        exe = dossier / "where.exe"
+        shutil.copyfile(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "where.exe"), exe)
+        with ExitStack() as pile:
+            cw.verrouiller(exe, pile)
+            assert subprocess.run([str(exe), "/?"], capture_output=True, timeout=30).returncode == 0  # nosec B603
+            assert exe.read_bytes()[:2] == b"MZ"
+            for geste in (lambda: exe.open("r+b"), lambda: exe.rename(dossier / "autre.exe"), exe.unlink,
+                          lambda: dossier.rename(tmp_path / "ailleurs")):
+                with pytest.raises(OSError):
+                    geste()
+        exe.unlink()        # le verrou tombé, tout redevient possible
 
-    def test_lire_le_bilan(self):
-        paquets = cw.paquets_pour(("vcredist2005_x86", "vcredist_x86"))
-        code = cw.MARQUE_BILAN + 1 * 1 + 2 * 8
-        assert cw.lire_bilan(code, paquets) == {"vc2005": "réussi", "vc2022": "redémarrage demandé"}
-        assert cw.lire_bilan(cw.MARQUE_BILAN + 4 + 5 * 8, paquets) == {
-            "vc2005": "copie refusée", "vc2022": "échec"}
-        # PowerShell arrêté par une exception : code 1, pas un bilan.
-        assert cw.lire_bilan(1, paquets) == {}
-        assert cw.lire_bilan(cw.MARQUE_BILAN, paquets) == {
-            "vc2005": "non lancé", "vc2022": "non lancé"}
+    @pytest.mark.skipif(sys.platform != "win32", reason="verrou Windows")
+    def test_un_fichier_deja_ouvert_en_ecriture_refuse_le_verrou(self, tmp_path):
+        from contextlib import ExitStack
+        exe = tmp_path / "vc.exe"
+        exe.write_bytes(b"MZ")
+        with exe.open("r+b"), ExitStack() as pile, pytest.raises(OSError):
+            cw.verrouiller(exe, pile)
 
 
 class TestSignature:
@@ -195,12 +164,15 @@ class _Fil(cw.InstallationComposants):
 class TestLeFil:
     def _executer(self, monkeypatch, fil, code, restants=()):
         lances = []
-        monkeypatch.setattr(cw, "signature_microsoft", lambda _f: fil._signe)
+        verrouilles = []
+        monkeypatch.setattr(cw, "signature_microsoft", lambda f: f.name in verrouilles and fil._signe)
+        monkeypatch.setattr(cw, "verrouiller", lambda f, _pile: verrouilles.append(f.name))
 
-        def eleve(script, _abandon=None):
-            lances.append(script)
+        def eleve(programme, parametres, _abandon=None, couper=False):
+            assert couper, "fermer le launcher arrête la chaîne : ses verrous tombent avec lui"
+            lances.append(parametres)
             return code
-        monkeypatch.setattr(cw, "executer_eleve", eleve)
+        monkeypatch.setattr(cw, "executer_programme_eleve", eleve)
         monkeypatch.setattr(system_checks, "prerequis_manquants", lambda _r: list(restants))
         fins = []
         fil.installation_terminee.connect(lambda ok, raison: fins.append((ok, raison)))
