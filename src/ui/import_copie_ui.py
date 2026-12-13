@@ -66,6 +66,10 @@ class SessionImport(QObject):
         self._fil: ImportCopie | None = None
 
     @property
+    def manager(self) -> GameManager | None:
+        return self._manager
+
+    @property
     def en_import(self) -> bool:
         return self.etat == IMPORT
 
@@ -192,6 +196,8 @@ def ouvrir(view: GameDetailView) -> None:
     page.finished.connect(lambda _r, s=session: _page_fermee(view, s))
     page.jouer.connect(lambda: handlers.on_play(view))
     page.telecharger.connect(lambda: handlers.on_download(view))
+    page.langue.connect(lambda code: handlers._appliquer_langue(view, code))
+    page.reglages.connect(lambda: handlers.on_game_settings(view))
     page.vers_autre_jeu.connect(lambda autre, source, importer: _vers_autre_jeu(view, autre, source, importer))
     if view.receivers(view.page_demandee):
         view.page_demandee.emit(page)

@@ -493,6 +493,28 @@ class TestPage:
             assert p.sources[cle].isChecked() and p._source is None and not p.principal.isEnabled()
         assert ouvertes == []
 
+    def test_fini_propose_la_langue_et_les_reglages(self, qtbot, page):
+        """Le disque ne décide pas de la langue : l'écran « Fini » la propose (Ludo, 2026-12-13). Un choix refusé
+        (invite UAC dite non) ne reste pas coché."""
+        from types import SimpleNamespace as NS
+        p = page()
+        faux = NS(code="fr", accepte=True,
+                  langues_disponibles=lambda _g: [NS(code="fr", label="Français"), NS(code="es", label="Español")])
+        faux.game_language = lambda _g: faux.code
+        p.session._manager = faux
+        p.game = NS(langues=object(), name="Harry Potter X")
+        p.langue.connect(lambda code: setattr(faux, "code", code) if faux.accepte else None)
+        p.session.etat = "fini"
+        p._montrer()
+        assert p._radios["fr"].isChecked() and "langue du jeu" in self._textes(p).lower()
+        p._radios["es"].click()
+        assert faux.code == "es" and p._radios["es"].isChecked()
+        faux.accepte = False
+        p._radios["fr"].click()
+        assert faux.code == "es" and p._radios["es"].isChecked() and not p._radios["fr"].isChecked()
+        with qtbot.waitSignal(p.reglages):
+            next(b for b in p.findChildren(QPushButton) if "réglages du jeu" in b.text()).click()
+
     def test_le_telechargement_dit_ou_il_en_est_puis_la_decompression(self, page, monkeypatch):
         from src.ui import page_import
         p = page()

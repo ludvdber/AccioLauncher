@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QLayout,
     QProgressBar,
     QPushButton,
+    QRadioButton,
     QVBoxLayout,
     QWidget,
 )
@@ -51,10 +52,12 @@ from src.ui.composants import (
     bouton_retour,
     colonne_centree,
     feuille_de_style,
+    lien,
     surtitre,
     transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
+from src.ui.styles import RADIO_STYLE
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
 from src.ui.theme import themed
@@ -197,6 +200,8 @@ def _barre() -> QProgressBar:
 class ImportPage(QDialog):
     jouer = pyqtSignal()
     telecharger = pyqtSignal()
+    langue = pyqtSignal(str)          # le code choisi sur l'écran « Fini » ; la fiche l'applique
+    reglages = pyqtSignal()           # « Tous les réglages du jeu » sur l'écran « Fini »
     vers_autre_jeu = pyqtSignal(object, object, bool)    # le jeu que porte la copie, la copie, l'y importer
 
     def __init__(self, session: SessionImport, parent: QWidget | None = None, poids_du_jeu: str = "") -> None:
@@ -714,8 +719,59 @@ class ImportPage(QDialog):
             "{} fichiers vérifiés, identiques aux nôtres. Le jeu n'a plus besoin de votre copie.").format(n), 15,
             visuel.GRIS_CLAIR, retour=True))
         self._faits = [self._ligne_dossier()]
+        self._langues_du_jeu(lay)
+        reglages = lien(tr("Résolution, manette et le reste : les réglages du jeu"))
+        reglages.setStyleSheet(feuille_de_style())
+        reglages.clicked.connect(self._reglages)
+        lay.addSpacing(6)
+        lay.addWidget(reglages, 0, Qt.AlignmentFlag.AlignLeft)
         return self._colonne([], (tr("Jouer"), self._jouer),
                              (tr("Revenir au jeu"), self.accept))
+
+    def _langues_du_jeu(self, lay: QVBoxLayout) -> None:
+        """Avant de jouer : la langue dans laquelle le jeu démarrera, à changer d'un clic. Le disque n'en décide pas
+        (l'import refait notre version, toutes ses langues comprises) : sans ce choix, un joueur qui importe son CD
+        espagnol découvrait le jeu dans la langue du launcher (Ludo, 2026-12-13)."""
+        self._radios: dict[str, QRadioButton] = {}
+        manager = self.session.manager
+        if manager is None or self.game.langues is None:
+            return
+        proposables = manager.langues_disponibles(self.game)
+        if len(proposables) < 2:
+            return
+        lay.addSpacing(10)
+        lay.addWidget(surtitre(tr("Langue du jeu")))
+        rangee = QHBoxLayout()
+        rangee.setSpacing(22)
+        groupe = QButtonGroup(self._corps)
+        courant = manager.game_language(self.game)
+        for langue in proposables:
+            radio = QRadioButton(langue.label)
+            radio.setCursor(Qt.CursorShape.PointingHandCursor)
+            radio.setStyleSheet(themed(RADIO_STYLE))
+            radio.setChecked(langue.code == courant)
+            radio.toggled.connect(lambda coche, code=langue.code: self._choisir_langue(code) if coche else None)
+            groupe.addButton(radio)
+            rangee.addWidget(radio)
+            self._radios[langue.code] = radio
+        rangee.addStretch(1)
+        lay.addLayout(rangee)
+        lay.addWidget(_phrase("infos", visuel.GRIS, tr("Par défaut, le jeu suit la langue du launcher quand il l'a.")))
+
+    def _choisir_langue(self, code: str) -> None:
+        """La fiche applique (registre ou fichiers, une invite possible) ; les boutons reviennent ensuite sur ce que
+        le jeu porte VRAIMENT, un choix refusé ne reste pas coché."""
+        self.langue.emit(code)
+        manager = self.session.manager
+        courant = manager.game_language(self.game) if manager is not None else None
+        for cle, radio in self._radios.items():
+            radio.blockSignals(True)
+            radio.setChecked(cle == courant)
+            radio.blockSignals(False)
+
+    def _reglages(self) -> None:
+        self.accept()
+        self.reglages.emit()
 
     # ── Ce que dit la session ──
 

@@ -1994,6 +1994,8 @@
     "Extraction de l'archive…": "Extracting the archive…",
     "Comparaison des fichiers…": "Comparing files…",
     "Décompression des fichiers reçus : {} %": "Unpacking the downloaded files: {}%",
+    "Par défaut, le jeu suit la langue du launcher quand il l'a.": "By default, the game follows the launcher's language when it has it.",
+    "Résolution, manette et le reste : les réglages du jeu": "Resolution, controller and more: the game's settings",
     "Continuez à parcourir": "Keep browsing",
     "L'import se poursuit si vous quittez cette page ; la fiche du jeu y ramène.": "The import carries on if you leave this page; the game's page brings you back.",
     "Annulé, rien ne reste": "Cancelled, nothing is left",
