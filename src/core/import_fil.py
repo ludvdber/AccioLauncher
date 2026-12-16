@@ -21,7 +21,8 @@ import math
 import re
 import shutil
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -31,7 +32,8 @@ from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
 from src.core.echecs import Echec, cause_installation, explication, explication_installation
 from src.core.i18n import tr
-from src.core.import_copie import MORCEAU, ImportAnnule, ImportRefuse, Inventaire, RefusDit, poser
+from src.core.import_copie import (
+    MORCEAU, FichierCible, ImportAnnule, ImportRefuse, Inventaire, Piece, RefusDit, poser)
 from src.core.import_abd import reconstruire
 from src.core.import_paquets import ABD, DepuisPaquets, Paquet
 from src.core.import_preparation import Analyse, Preparation, analyser, jeu_porte
@@ -59,7 +61,7 @@ Fabrique = Callable[[Paquet, Path], _Telechargeur]
 Extraire = Callable[[Path, Path, Callable[[int], None], Callable[[], bool]], None]
 
 
-def _telechargeur(paquet: Paquet, destination: Path) -> _Telechargeur:
+def telechargeur(paquet: Paquet, destination: Path) -> _Telechargeur:
     """Le `Downloader` du paquet, plafonné à sa taille et vérifié volume par volume quand ses empreintes sont
     connues : un volume corrompu ou démesuré s'arrête au téléchargement, pas à la pose."""
     plafond = math.ceil(paquet.taille / (1024 * 1024))
@@ -71,7 +73,7 @@ def _telechargeur(paquet: Paquet, destination: Path) -> _Telechargeur:
                       expected_sha256=volumes[0] if volumes else None)
 
 
-def _extraire(archive: Path, dossier: Path, progression: Callable[[int], None], annule: Callable[[], bool]) -> None:
+def extraire_7z(archive: Path, dossier: Path, progression: Callable[[int], None], annule: Callable[[], bool]) -> None:
     extract_7z(archive, dossier, progression, annule)
 
 
@@ -95,8 +97,8 @@ def archive_de(source: Path) -> Path | None:
     return source if source.is_file() and source.suffix.lower() in ARCHIVES else None
 
 
-def pour_le_joueur(exc: BaseException, install_path: Path) -> str:
-    """La phrase que la page montre pour un échec : la cause et le remède, traduits. Le détail technique part au
+def pour_le_joueur(exc: BaseException, install_path: Path, repli: str = "") -> str:
+    """La phrase que la page montre pour un échec : la cause et le remède, traduits ; `repli`, la cause inconnue. Le détail technique part au
     journal (`ImportCopie.run`)."""
     if isinstance(exc, RefusDit):
         return str(exc)
@@ -114,7 +116,7 @@ def pour_le_joueur(exc: BaseException, install_path: Path) -> str:
         return tr("Le disque est plein.\nLibérez de la place, puis réessayez.")
     if cause in ("antivirus", "acces_refuse", "chemin_long", "outil"):
         return explication_installation(cause)
-    return tr("L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.")
+    return repli or tr("L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.")
 
 
 class ImportCopie(QThread):
@@ -125,7 +127,7 @@ class ImportCopie(QThread):
     import_finished = pyqtSignal(str)                        # le dossier du jeu posé
 
     def __init__(self, preparation: Preparation, source: Path, install_path: Path, travail: Path,
-                 fabrique: Fabrique = _telechargeur, extraire: Extraire = _extraire,
+                 fabrique: Fabrique = telechargeur, extraire: Extraire = extraire_7z,
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.preparation, self.source = preparation, source
@@ -136,6 +138,7 @@ class ImportCopie(QThread):
         self._analyse: Analyse | None = None
         self._importer = False
         self._en_cours: _Telechargeur | None = None
+        self.detail = ""      # la cause technique du dernier échec, pour le rapport
         self._lecture = ""
         self._vu = ("", 0)
 
@@ -162,6 +165,10 @@ class ImportCopie(QThread):
             return None
         return jeu_porte(tables, self._inventaire)
 
+    def pieces_lues(self) -> list[Piece]:
+        """Les fichiers de la copie, pour le rapport ; vide si elle n'a pas pu être lue."""
+        return list(self._inventaire.pieces) if self._inventaire is not None else []
+
     def fermer(self) -> None:
         """Relâche la source du joueur (à la fermeture du dialogue, ou après l'import) ; une archive extraite pour la
         lire s'efface."""
@@ -180,13 +187,22 @@ class ImportCopie(QThread):
             self.fermer()
         except (ImportRefuse, OSError, ValueError, RuntimeError) as exc:     # RuntimeError : 7-Zip a échoué
             log.warning("Import de %s : %s (%r)", self.preparation.jeu, exc, exc.__cause__)
+            self.detail = f"{exc!r}, {exc.__cause__!r}"
             if not self._importer:
                 self.fermer()
             if not self._annule.is_set():
-                self.error.emit(pour_le_joueur(exc, self.install_path))
+                self.error.emit(self._phrase(exc))
+
+    def _phrase(self, exc: BaseException) -> str:
+        return pour_le_joueur(exc, self.install_path)
 
     def _analyser(self) -> None:
-        source = self.source
+        self._inventaire = self._ouvrir(self.source)
+        self._analyse = analyser(self.preparation, self._inventaire)
+        self.analyse_finished.emit(self._analyse)
+
+    def _ouvrir(self, source: Path) -> Inventaire:
+        """Lit la copie du joueur ; une archive s'extrait d'abord dans le dossier de travail."""
         archive = archive_de(source)
         if archive is not None:
             source = self.travail / EXTRAIT
@@ -195,9 +211,7 @@ class ImportCopie(QThread):
             self._extraire(archive, source, lambda pc: self.progress.emit(EXTRACTION, pc, 100), self._annule.is_set)
             if self._annule.is_set():
                 raise ImportAnnule
-        self._inventaire = Inventaire(source, self._lu, self._annule.is_set, a_nous=archive is not None)
-        self._analyse = analyser(self.preparation, self._inventaire)
-        self.analyse_finished.emit(self._analyse)
+        return Inventaire(source, self._lu, self._annule.is_set, a_nous=archive is not None)
 
     def _lu(self, origine: str, fait: int, total: int) -> None:
         if origine != self._lecture:
@@ -217,12 +231,24 @@ class ImportCopie(QThread):
         if self.destination.exists():
             raise RefusDit(tr("Le dossier {} existe déjà : un import ne remplace jamais un jeu présent.").format(
                 self.destination))
+        with self._paquets(analyse.paquets, analyse.plan.a_telecharger) as depuis:
+            poser(analyse.plan, self.destination, depuis, lambda fait, total: self._avance(POSE, fait, total),
+                  self._annule.is_set, lambda fait, total: self._avance(VERIFICATION, fait, total))
+        self._finir()
+
+    def _finir(self) -> None:
+        self.fermer()
+        # Le jeu est posé : les paquets du cache ne serviront plus.
+        shutil.rmtree(self.travail, ignore_errors=True)
+        self.import_finished.emit(str(self.destination))
+
+    @contextmanager
+    def _paquets(self, paquets: Iterable[Paquet], voulus: Iterable[FichierCible]) -> Iterator[DepuisPaquets]:
+        """Les paquets téléchargés et extraits, le temps de poser ce qu'ils portent. ImportAnnule si annulé."""
         dossiers: list[Path] = []
         try:
-            for paquet in analyse.paquets:
+            for paquet in paquets:
                 archive = self._telecharger(paquet)
-                if archive is None:
-                    return
                 dossier = self.travail / f"{paquet.nom}.extrait"
                 shutil.rmtree(dossier, ignore_errors=True)
                 dossiers.append(dossier)
@@ -232,17 +258,15 @@ class ImportCopie(QThread):
                     self._extraire(archive, dossier, lambda pc: self.progress.emit(EXTRACTION, pc, 100),
                                    self._annule.is_set)
                 if self._annule.is_set():
-                    return
-            depuis = DepuisPaquets(dossiers, analyse.plan.a_telecharger)
-            poser(analyse.plan, self.destination, depuis, lambda fait, total: self._avance(POSE, fait, total),
-                  self._annule.is_set, lambda fait, total: self._avance(VERIFICATION, fait, total))
+                    raise ImportAnnule
+            yield DepuisPaquets(dossiers, voulus)
         finally:
             for dossier in dossiers:
                 shutil.rmtree(dossier, ignore_errors=True)
-        self.fermer()
-        # Le jeu est posé : les paquets du cache ne serviront plus.
-        shutil.rmtree(self.travail, ignore_errors=True)
-        self.import_finished.emit(str(self.destination))
+
+    def _pieces(self) -> list[Piece]:
+        """Les fichiers d'où un paquet de différences peut tirer ses sources."""
+        return self._inventaire.pieces if self._inventaire is not None else []
 
     def _refaire(self, paquet: Paquet, abd: Path, dossier: Path) -> None:
         """Refait le fichier d'un paquet de différences dans `dossier`, où `DepuisPaquets` le trouvera par son contenu.
@@ -251,9 +275,7 @@ class ImportCopie(QThread):
         sur place : `reconstruire` revérifie sa taille et son SHA-256. Un fichier lu en flux (une image, un zip dans
         une image), où le paquet ne peut pas sauter d'une position à l'autre, est d'abord recopié dans le cache,
         SHA-256 vérifié au fil de la copie, puis effacé une fois le fichier refait."""
-        if self._inventaire is None:
-            raise ImportRefuse(f"{paquet.nom} : la copie n'est plus ouverte")
-        par_sha = {p.sha256: p for p in self._inventaire.pieces}
+        par_sha = {p.sha256: p for p in self._pieces()}
         copies = self.travail / f"{paquet.nom}.sources"
         shutil.rmtree(copies, ignore_errors=True)
         copies.mkdir(parents=True)
@@ -291,8 +313,8 @@ class ImportCopie(QThread):
         finally:
             shutil.rmtree(copies, ignore_errors=True)
 
-    def _telecharger(self, paquet: Paquet) -> Path | None:
-        """Le chemin de l'archive (premier volume), None si annulé ; ImportRefuse sur un échec."""
+    def _telecharger(self, paquet: Paquet) -> Path:
+        """Le chemin de l'archive (premier volume) ; ImportAnnule ou ImportRefuse sinon."""
         self.travail.mkdir(parents=True, exist_ok=True)
         dl = self._fabrique(paquet, self.travail / f"{paquet.nom}.{paquet.sorte}")
         recu: list[str] = []
@@ -306,7 +328,7 @@ class ImportCopie(QThread):
         finally:
             self._en_cours = None
         if self._annule.is_set():
-            return None
+            raise ImportAnnule
         if echec or not recu:
             log.warning("Téléchargement de %s : %s", paquet.nom, echec[0][0] if echec else "interrompu")
             detail = echec[0][1] if echec and isinstance(echec[0][1], Echec) else Echec()

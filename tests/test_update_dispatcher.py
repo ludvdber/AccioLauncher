@@ -441,6 +441,7 @@ class _FauxChecker(QObject):
     catalog_updated = pyqtSignal(object)
     launcher_update = pyqtSignal(str, str, str, str, str)
     update_counts = pyqtSignal(int)
+    tables_recues = pyqtSignal()
     download_counts = pyqtSignal(object)
     asset_digests = pyqtSignal(object)
     asset_sizes = pyqtSignal(object)

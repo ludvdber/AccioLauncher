@@ -14,7 +14,7 @@ from PyQt6.QtCore import QObject, QThread, pyqtSignal
 from src.core import classement, liens, reseau
 from src.core.config import APP_VERSION, LOCAL_CATALOG_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
-from src.core.game_data import Catalog, _parse_catalog
+from src.core.game_data import Catalog, GameData, _parse_catalog
 from src.core.version_utils import compare_versions, update_disponible
 
 log = logging.getLogger(__name__)
@@ -267,6 +267,34 @@ def aggregate_download_counts(
     return totals
 
 
+# Un paquet de base par import, un correctif par import et par mise à jour : « on compte tout » (Ludo, 2026-12-14).
+# Les langues et les paquets de différences, plusieurs par import, gonfleraient le nombre. Les noms d'`import_paquets`,
+# recopiés : l'importer ici chargerait le lecteur Rust au démarrage (`test_remise` tient les deux d'accord).
+_PAQUETS_COMPTES = ("noyau", "complement", "correctif")
+
+
+def compter_les_paquets(releases: list[dict[str, Any]], codes: dict[str, str]) -> dict[str, int]:
+    """Téléchargements des paquets d'import par jeu, d'après le nom de code qui ouvre celui de chaque asset
+    (`dolomie-noyau-1.11.7z`) : toutes les versions publiées comptent, pas seulement celle que la table cite. Pure."""
+    totaux: dict[str, int] = {}
+    for url, asset in _assets_publies(releases):
+        code, _, suite = url.rsplit("/", 1)[-1].partition("-")
+        n = asset.get("download_count", 0)
+        if suite.split("-", 1)[0] not in _PAQUETS_COMPTES or not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+            continue
+        for jeu, attendu in codes.items():
+            if code == attendu:
+                totaux[jeu] = totaux.get(jeu, 0) + n
+    return totaux
+
+
+def compteur_par_jeu(games: Iterable[GameData], archives: dict[str, int], paquets: dict[str, int]) -> dict[str, int]:
+    """Archives et paquets réunis. Le nombre figé du catalogue remplace celui des archives retirées ; tant qu'elles
+    sont là, le plus grand des deux l'emporte, jamais leur somme. Pure."""
+    totaux = {g.id: max(archives.get(g.id, 0), g.telechargements_archives) + paquets.get(g.id, 0) for g in games}
+    return {jeu: n for jeu, n in totaux.items() if n}
+
+
 # Architectures qu'un nom d'AppImage peut porter, ramenées à la forme de
 # `platform.machine()` (« amd64 » et « x86_64 » désignent la même chose).
 _ARCHITECTURES = {"x86_64": "x86_64", "amd64": "x86_64", "aarch64": "aarch64",
@@ -330,6 +358,7 @@ class UpdateChecker(QThread):
     catalog_updated = pyqtSignal(object)        # Catalog
     launcher_update = pyqtSignal(str, str, str, str, str)  # (version, url_release, url_asset_exe, sha256 hex, notes)
     update_counts = pyqtSignal(int)             # nombre de jeux avec mise à jour dispo
+    tables_recues = pyqtSignal()                # des tables d'import neuves : mises à jour et imports à relire
     download_counts = pyqtSignal(object)        # dict game_id → téléchargements GitHub cumulés
     asset_digests = pyqtSignal(object)          # dict url_asset → sha256 hex (publié par GitHub)
     asset_sizes = pyqtSignal(object)            # dict url_asset → taille réelle en octets
@@ -411,9 +440,11 @@ class UpdateChecker(QThread):
     def _check_download_counts(self) -> None:
         """Lit les releases du repo des jeux : compteurs ⬇ ET empreintes SHA-256.
 
-        Une seule requête sert les deux usages — voir `extract_asset_digests`.
+        Une seule requête sert les deux usages — voir `extract_asset_digests`. Une seconde compte les paquets.
         """
         import httpx  # import différé (thread) — voir en-tête de module
+
+        from src.core.game_data import load_catalog
 
         if not self._games_asset_urls:
             return
@@ -428,7 +459,9 @@ class UpdateChecker(QThread):
                 releases = resp.json()
             if not isinstance(releases, list):
                 return
-            totals = aggregate_download_counts(releases, self._games_asset_urls)
+            games = (self._catalogue_lu or load_catalog()).games
+            totals = compteur_par_jeu(games, aggregate_download_counts(releases, self._games_asset_urls),
+                                      self._compteurs_des_paquets(games))
             if totals:
                 log.info("Compteurs de téléchargement : %s", totals)
                 self.download_counts.emit(totals)
@@ -450,6 +483,24 @@ class UpdateChecker(QThread):
             self._note_transport_error(exc)
             log.warning("Impossible de récupérer les compteurs de téléchargement : %s", exc)
 
+    def _compteurs_des_paquets(self, games: Iterable[GameData]) -> dict[str, int]:
+        """Les téléchargements des paquets d'import ; vide si le dépôt ne répond pas (le compteur reste celui des
+        archives jusqu'à la prochaine vérification)."""
+        import httpx  # import différé (thread) — voir en-tête de module
+
+        codes = {g.id: g.import_.code for g in games if g.import_ is not None}
+        if not codes:
+            return {}
+        try:
+            with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
+                resp = client.get(liens.RELEASES_PAQUETS_API)
+                resp.raise_for_status()
+                releases = resp.json()
+            return compter_les_paquets(releases, codes) if isinstance(releases, list) else {}
+        except (httpx.HTTPError, ValueError, AttributeError, TypeError, RecursionError) as exc:
+            log.warning("Compteurs des paquets d'import non récupérés : %s", exc)
+            return {}
+
     def _check_tables(self) -> None:
         """Les tables d'import (1.6) que le catalogue épingle et que le launcher n'a pas encore : téléchargées,
         gardées sous leur SHA-256 si elles sont bien celles du catalogue. La préparation d'un import ne lit que
@@ -463,6 +514,7 @@ class UpdateChecker(QThread):
         manquantes = [g.import_ for g in catalogue.games if g.import_ is not None and chemin_table(g) is None]
         if not manquantes:
             return
+        gardees = 0
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
                 for imp in manquantes:
@@ -476,10 +528,13 @@ class UpdateChecker(QThread):
                     destination = chemin_en_cache(imp.table_sha256)
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     ecrire_octets_atomique(destination, brut)
+                    gardees += 1
                     log.info("Table d'import gardée : %s", imp.table)
         except (httpx.HTTPError, OSError, ValueError) as exc:
             self._note_transport_error(exc)
             log.warning("Tables d'import non récupérées : %s", exc)
+        if gardees:
+            self.tables_recues.emit()
 
     def _check_catalog(self) -> None:
         """Télécharge et valide le catalogue distant."""
@@ -531,11 +586,9 @@ class UpdateChecker(QThread):
                 # Compter les mises à jour disponibles
                 # Même règle que `GameManager.has_update` — elle vit dans
                 # version_utils pour ne pas pouvoir diverger d'un site à l'autre.
-                count = 0
-                for game in catalog.games:
-                    if update_disponible(self._installed_versions.get(game.id),
-                                         game.recommended_version):
-                        count += 1
+                from src.core.import_preparation import version_visee
+                count = sum(update_disponible(posee, version_visee(game)) for game in catalog.games
+                            if (posee := self._installed_versions.get(game.id)) is not None)
                 if count > 0:
                     self.update_counts.emit(count)
             else:

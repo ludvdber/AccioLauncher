@@ -28,7 +28,7 @@ def jeu(tmp_path):
     (install / "HP2" / "system" / "Game.exe").write_bytes(b"MZ")
     game = SimpleNamespace(
         id="hp2", name="Harry Potter II", executable="HP2/system/Game.exe",
-        fichiers_essentiels=(),
+        import_=None, fichiers_essentiels=(),
         post_install=PostInstall(config_files=(
             ConfigFile("config/Game.ini", "~/Documents/Harry Potter II/Game.ini"),
             ConfigFile("config/User.ini", "~/Documents/Harry Potter II/User.ini"),

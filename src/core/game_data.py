@@ -198,6 +198,10 @@ def _chemins_listes(brut: object, champ: str) -> tuple[str, ...]:
     return gardes
 
 
+def _compte_valide(valeur: object) -> int:
+    return valeur if isinstance(valeur, int) and not isinstance(valeur, bool) and valeur > 0 else 0
+
+
 def _blocs_listes[T](brut: object, champ: str, lire: Callable[[dict[str, Any]], T]) -> tuple[T, ...]:
     """`ini_patches` / `config_files` : un bloc mal formé ÉCARTÉ seul."""
     if not isinstance(brut, list):
@@ -376,6 +380,9 @@ class GameData:
     course: course_regles.Regles | None = None
     # Bloc `import` (1.6) : la version par paquets du jeu. None : le jeu ne s'importe que par sa table embarquée.
     import_: ImportJeu | None = None
+    # Téléchargements des archives d'avant l'import, figés juste avant leur retrait (une release supprimée emporte son
+    # compteur). 0 tant qu'elles sont en ligne.
+    telechargements_archives: int = 0
 
     @property
     def langues(self) -> LanguageRegistry | LanguageFiles | None:
@@ -520,6 +527,7 @@ class GameData:
             videos_lancement=_videos_de_lancement_valides(data.get("launch_videos")),
             course=course_regles.lire(data.get("race")),
             import_=_parse_import(data.get("import")),
+            telechargements_archives=_compte_valide(data.get("telechargements_archives")),
             post_install=PostInstall(
                 config_files=_blocs_listes(pi.get("config_files"), "config_files",
                                            ConfigFile.from_dict),

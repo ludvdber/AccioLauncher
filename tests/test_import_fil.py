@@ -223,7 +223,7 @@ def test_le_telechargement_porte_sa_taille_et_son_empreinte(monkeypatch, tmp_pat
     from src.core import import_fil
     recus: list = []
     monkeypatch.setattr(import_fil, "Downloader", lambda *a, **k: recus.append((a, k)))
-    import_fil._telechargeur(ip.preparer(_jeu(), _table()).paquets[0], tmp_path / "c.7z")
+    import_fil.telechargeur(ip.preparer(_jeu(), _table()).paquets[0], tmp_path / "c.7z")
     (args, options), = recus
     assert args[0] == f"{ADRESSE}/complement.7z"
     assert options == {"expected_size_mb": 1, "expected_sha256": SHA_COMPLEMENT}
@@ -271,6 +271,24 @@ class TestFil:
         assert analyse.refus == attendu and analyse.paquets == ()
         fil.importer()
         assert not fil.isRunning(), "un refus ne s'importe pas"
+        fil.fermer()
+
+    def test_un_correctif_neuf_s_ajoute_au_noyau_d_avant(self, qtbot, tmp_path):
+        """Une mise à jour ne publie que le correctif : la table cite l'ancien noyau, qui garde l'exe, et le neuf."""
+        table = _avec_accio()
+        paquets = table["archives"][TAG]["paquets"]
+        for p in paquets:
+            p["fichiers"] = [sha(NOTRE_EXE), sha(b"correctif d'avant")]
+        paquets.append({"nom": "correctif", "parts": [{"nom": "c.7z", "taille": 10, "sha256": "f" * 64}],
+                        "fichiers": [sha(CORRECTIF)]})
+        ancien = _dossier(tmp_path, {**JEU, "System/dinput8.dll": b"correctif d'avant"})
+        fil = _fil(tmp_path, ancien, table)
+        analyse = _analyser(qtbot, fil)
+        assert (analyse.refus, [p.nom for p in analyse.paquets], analyse.depuis_accio) == ("", ["correctif"], True)
+        fil.fermer()
+        fil = _fil(tmp_path, _image(tmp_path), table)
+        analyse = _analyser(qtbot, fil)
+        assert analyse.refus == "" and {p.nom for p in analyse.paquets} == {"noyau", "correctif"}
         fil.fermer()
 
     def test_toutes_les_langues_entrent(self, qtbot, tmp_path):
@@ -479,6 +497,34 @@ class TestPage:
         assert p.session.etat == "fini" and "5 fichiers vérifiés" in self._textes(p)
         with qtbot.waitSignal(p.jouer):
             p.principal.click()
+
+    def test_un_refus_se_rapporte_en_un_clic(self, qtbot, tmp_path, page, monkeypatch):
+        """Le rapport nomme ce qui manque, ce que la copie porte sous ce nom, et chaque fichier lu."""
+        from PyQt6.QtGui import QGuiApplication
+        monkeypatch.setattr("src.ui.about_page.dossier_du_rapport", lambda: tmp_path)
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path, {**DISQUE, "Music/Theme.umx": b"autre musique"}, "copie.iso"))
+        assert p.session.analyse.refus
+        liens = [b for b in p.findChildren(QPushButton) if b.property("role") == "rapportImport"]
+        liens[0].click()
+        texte = (tmp_path / "Accio Launcher - hpx - import.txt").read_text(encoding="utf-8")
+        assert "Music/Theme.umx : attendu 3000 octets" in texte and sha(b"autre musique") in texte
+        assert sha(DISQUE["System/Core.u"]) in texte and "fichier .iso, copie.iso" in texte
+        assert str(Path.home()) not in texte
+        assert QGuiApplication.clipboard().mimeData().urls(), "Ctrl+V joint le fichier"
+
+    def test_rien_a_rapporter_sur_une_copie_reconnue(self, qtbot, tmp_path, page):
+        p = page()
+        self._lire(qtbot, p, _image(tmp_path))
+        assert not [b for b in p.findChildren(QPushButton) if b.property("role") == "rapportImport" and b.isVisibleTo(p)]
+
+    def test_un_echec_porte_sa_cause_technique(self, qtbot, tmp_path, page):
+        from src.ui import rapport_import
+        p = page()
+        p._source = tmp_path / "absente.iso"
+        p._verifier()
+        qtbot.waitUntil(lambda: bool(p.session.erreur), timeout=10_000)
+        assert "Détail : " in rapport_import.texte(p.session) and p.session.detail
 
     def test_choisir_une_source_n_ouvre_aucune_fenetre(self, page, monkeypatch):
         """Au clavier, les flèches cochent les tuiles : chacune ouvrait le sélecteur de fichiers (Ludo, 2026-12-13)."""
@@ -715,6 +761,44 @@ class TestFiche:
         assert "btnDownload" not in noms and {"discordImport", "jeuComplet"} <= set(noms)
         noms["discordImport"].click()
         assert ouverts == [action_panel.DISCORD_URL]
+
+    def test_l_avertissement_suit_le_lien_du_jeu_complet(self, make_window, tmp_path, monkeypatch):
+        """1.6.0 : la dernière occasion se dit là où le jeu complet se télécharge, et nulle part ailleurs."""
+        import dataclasses
+        win = make_window()
+        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        table = _table()
+        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
+        panneau = win._detail._action_panel
+        self._liens(win, jeu)
+        texte = panneau._urgence.text()
+        assert not panneau._urgence.isHidden() and "Dernière occasion" in texte and "Discord" in texte
+        assert panneau._urgence.height() >= panneau._urgence.heightForWidth(panneau._urgence.width())
+        assert panneau.alert_height() >= panneau._urgence.height()
+        self._liens(win, dataclasses.replace(jeu, versions=tuple(
+            dataclasses.replace(v, download_url=None, download_parts=None) for v in jeu.versions)))
+        assert panneau._urgence.isHidden()
+
+    def test_un_dossier_deja_la_mene_a_la_reparation(self, make_window, tmp_path, monkeypatch):
+        """Un antivirus a retiré le programme : le jeu passe pour absent, l'import refuserait ce dossier."""
+        from src.core.game_manager import GameState
+        from src.ui import import_copie_ui as ui
+        from src.ui import remise_ui
+        win = make_window()
+        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        dossier = jeu.executable.replace(chr(92), "/").split("/")[0]
+        table = _table({Path(jeu.executable).name: NOTRE_EXE}, prefixe=f"{dossier}/")
+        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        self._poser_table(monkeypatch, tmp_path, jeu, table)
+        (win.manager.config.install_path / dossier).mkdir(parents=True)
+        win.manager._states[jeu.id] = GameState.NOT_INSTALLED
+        win._detail.set_game(jeu)
+        repares: list = []
+        monkeypatch.setattr(remise_ui, "message", lambda *a, **k: 0)
+        monkeypatch.setattr(win._detail.ops, "repair", repares.append)
+        ui.ouvrir(win._detail)
+        assert repares == [jeu] and win._detail.session_import is None
 
     def test_sans_archive_en_ligne_seul_l_import_reste(self, make_window, tmp_path, monkeypatch):
         """Les archives retirées du catalogue : plus de « Bientôt disponible », l'import et le Discord."""

@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QGraphicsOpacityEffect, QWidget
 from src.ui import game_detail_handlers as handlers
 from src.ui.action_panel import ActionPanel
 from src.ui.audio_bar import AudioBar
-from src.ui import course_ui, fiche_gpu, import_copie_ui
+from src.ui import course_ui, fiche_gpu, import_copie_ui, remise_ui
 from src.ui import filtres_globaux
 from src.ui import fond_gpu
 from src.ui import bandeau_jeu
@@ -176,6 +176,8 @@ class GameDetailView(QWidget):
         self._action_panel.progression_courante = lambda: self._ops.derniere_progression
         self._ops.operation_finished.connect(self._on_operation_finished)
         self._ops.operation_error.connect(self._deferred_warning)
+        self._ops.remise_prevue.connect(lambda jeu, vu: remise_ui.bilan(self, jeu, vu))
+        self._ops.remise_partielle.connect(lambda jeu, n: remise_ui.partielle(self, jeu, n))
         self._ops.state_changed.connect(self._on_ops_state_changed)
         self._ops.status_message.connect(self.status_message)
 

@@ -57,7 +57,7 @@ from src.ui.fonts import cinzel, cinzel_decorative
 from src.ui.icon_button import pixmap_icone
 from src.ui.theme import THEMES, accent_qcolor, current as theme_courant, set_theme, themed
 from src.ui.toggle_switch import ToggleSwitch
-from src.ui.utils import avertir, is_writable_dir, zone_defilable
+from src.ui.utils import avertir, icone_application, is_writable_dir, zone_defilable
 
 log = logging.getLogger(__name__)
 
@@ -134,6 +134,7 @@ class OnboardingDialog(QDialog):
         super().__init__()
         entree_suit_le_focus(self)
         self.setObjectName("assistant")
+        self.setWindowIcon(icone_application())     # la première fenêtre du launcher : jamais l'icône générique
         self.setWindowTitle(tr("Bienvenue dans Accio Launcher") if config else "Accio Launcher")
         self.setMinimumSize(860, 600)
         self.resize(960, 640)

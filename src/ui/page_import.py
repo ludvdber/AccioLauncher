@@ -44,7 +44,7 @@ from src.core.i18n import tr, trn
 from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
 from src.core.lecteurs import ChercheDisque, Disque
 from src.core.liens import DISCORD_URL
-from src.ui import course_visuel as visuel
+from src.ui import course_visuel as visuel, rapport_import
 from src.ui.bandeau_jeu import bandeau_du_jeu
 from src.ui.composants import (
     MARGES_PAGE,
@@ -215,6 +215,7 @@ class ImportPage(QDialog):
         self._source: Path | None = None
         self._type = DOSSIER
         self._chercheur: ChercheDisque | None = None
+        self._rapport: QPushButton | None = None
         self.setWindowTitle(tr("Apporter votre copie"))
         self.setMinimumSize(*TAILLE_MINIMALE_PAGE)
         self.setStyleSheet(feuille_de_style() + themed(visuel.STYLE + _STYLE))
@@ -350,8 +351,19 @@ class ImportPage(QDialog):
         chemin = self.session.install_path / self.session.preparation.dossier_jeu
         return ("dossier", tr("Installé dans"), chemin.name, str(chemin.parent))
 
-    @staticmethod
-    def _aide() -> QWidget:
+    def _a_signaler(self) -> bool:
+        """Un refus, un échec ou une édition pas encore relevée : l'équipe a besoin du détail."""
+        a = self.session.analyse
+        return bool(self.session.erreur or (a is not None and self.session.autre is None and (
+            a.refus or (a.edition is None and not a.depuis_accio))))
+
+    def _copier_le_rapport(self) -> None:
+        ecrit = rapport_import.copier(self.session)
+        if self._rapport is not None:
+            self._rapport.setText(tr("Copié : Ctrl+V sur le Discord"))
+            self._rapport.setToolTip(tr("Il est aussi sur votre Bureau.") if ecrit else "")
+
+    def _aide(self) -> QWidget:
         """Sous chaque écran, le Discord (Ludo, 2026-12-11 : l'aide du Discord conseillée partout) : une copie qui
         ne passe pas, une édition inconnue ou une question s'y règlent avec l'équipe."""
         ligne = QWidget()
@@ -367,6 +379,13 @@ class ImportPage(QDialog):
         lien_discord.setProperty("role", "discordImport")   # le nom « lien » reste : la feuille le vise
         lien_discord.clicked.connect(lambda: open_url(DISCORD_URL))
         g.addWidget(lien_discord, 1, 1, Qt.AlignmentFlag.AlignLeft)
+        self._rapport = None
+        if self._a_signaler():
+            self._rapport = visuel.lien_or(tr("Copier le rapport à y coller"))
+            self._rapport.setProperty("role", "rapportImport")
+            self._rapport.setToolTip(tr("Les fichiers de votre copie et leurs empreintes, sans votre nom ni le contenu."))
+            self._rapport.clicked.connect(self._copier_le_rapport)
+            g.addWidget(self._rapport, 2, 1, Qt.AlignmentFlag.AlignLeft)
         g.setColumnStretch(1, 1)
         return ligne
 

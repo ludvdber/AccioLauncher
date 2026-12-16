@@ -57,6 +57,10 @@ def _police_action():
     return police
 
 
+# Largeur imposée : la hauteur d'un texte replié se calcule à cette largeur-là.
+_LARGEUR_URGENCE = 460
+
+
 class _BoutonIcone(IconButton):
     """Bouton encadré de la rangée : le contour reste discret, l'encre se lit. `vif` : un
     état qui dévie de l'habituel (la difficulté hors Normal), cadre et encre à l'accent."""
@@ -149,6 +153,16 @@ class ActionPanel(QWidget):
         self._update_row_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._layout.addWidget(self._update_row)
 
+        # 1.6.0 : le jeu complet se télécharge pour la dernière fois (Ludo, 2026-12-13 : « met quand même l'urgence »).
+        # Part avec le lien qu'il accompagne.
+        self._urgence = QLabel()
+        self._urgence.setObjectName("urgenceJeuComplet")
+        self._urgence.setFont(body_font(12))
+        self._urgence.setWordWrap(True)
+        self._urgence.setStyleSheet("color: #f0b27a; background: transparent;")
+        self._urgence.hide()
+        self._layout.addWidget(self._urgence)
+
         # Widgets dynamiques. La carte de progression vit tant que le jeu se
         # télécharge ou s'installe ; `phase_courante` dit où en est l'opération
         # quand la fiche se reconstruit en route (retour sur ce jeu).
@@ -194,7 +208,8 @@ class ActionPanel(QWidget):
         propriété de CE layout, que le widget n'a pas à connaître.
         """
         hauteur = self._alert.hauteur_reservee()
-        return hauteur + self._layout.spacing() if hauteur else 0
+        hauteur += self._layout.spacing() if hauteur else 0
+        return hauteur if self._urgence.isHidden() else hauteur + self._urgence.height() + self._layout.spacing()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -258,6 +273,7 @@ class ActionPanel(QWidget):
         self._clear_layout(self._action_layout)
         self._clear_layout(self._update_row_layout)
         self._update_row.hide()
+        self._urgence.hide()
         self._carte = None
         self._coming_soon_note = None
         self._btn_reglages = None
@@ -413,6 +429,12 @@ class ActionPanel(QWidget):
             complet.setEnabled(self._online)
             complet.clicked.connect(self.download_clicked)
             self._update_row_layout.addWidget(complet)
+            self._urgence.setText(tr(
+                "Dernière occasion de télécharger le jeu complet : pour des raisons de droits d'auteur, ce ne sera "
+                "bientôt plus possible. Il faudra alors importer votre propre copie. Rejoignez dès maintenant le "
+                "Discord : l'équipe vous y aidera."))
+            self._urgence.setFixedSize(_LARGEUR_URGENCE, self._urgence.heightForWidth(_LARGEUR_URGENCE))
+            self._urgence.show()
         self._update_row.show()
 
     def _ajouter_import_copie(self) -> None:
@@ -525,7 +547,7 @@ class ActionPanel(QWidget):
             self._carte.regler_parties(*chiffres["parties"])
         if phase == "download" and "telechargement" in chiffres:
             self._carte.regler_telechargement(*chiffres["telechargement"])
-        elif phase == "install" and "installation" in chiffres:
+        elif phase in ("install", "controle") and "installation" in chiffres:
             self._carte.regler_installation(*chiffres["installation"])
 
     def _build_installed(self) -> None:
@@ -584,7 +606,7 @@ class ActionPanel(QWidget):
 
         if self._manager.has_update(self._game.id):
             installed_ver = self._manager.installed_version(self._game.id) or "?"
-            recommended = self._game.recommended_version
+            recommended = self._manager.version_visee(self._game)
             lbl = QLabel(tr("Mise à jour disponible : v{} → v{}").format(installed_ver, recommended))
             lbl.setFont(body_font(12))
             lbl.setStyleSheet(themed("color: #d6a72c; background: transparent;"))

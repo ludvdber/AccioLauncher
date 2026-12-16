@@ -19,7 +19,7 @@ from src.ui.fonts import body_font, cinzel
 from src.ui.theme import themed
 
 # Étapes affichées par le stepper (clé interne → libellé tr())
-_PHASES = ("download", "verify", "install", "finalize")
+_PHASES = ("controle", "download", "verify", "install", "finalize")
 # Phases sans progression chiffrée → barre indéterminée le temps qu'elles durent.
 _INDETERMINATE_PHASES = ("verify", "finalize")
 
@@ -203,13 +203,16 @@ class DownloadBar(QWidget):
         """
         if phase not in _PHASES:
             return
+        self._phase = phase
         labels = {
+            "controle": tr("Vérification des fichiers"),
             "download": tr("1/4 · Téléchargement"),
             "verify": tr("2/4 · Vérification"),
             "install": tr("3/4 · Installation"),
             "finalize": tr("4/4 · Finalisation"),
         }
         self._phase_label.setText(labels[phase])
+        self._btn_cancel.setVisible(phase in ("controle", "download", "verify"))
         if phase in _INDETERMINATE_PHASES:
             self._progress.setRange(0, 0)
             self._status.setText(
@@ -236,6 +239,9 @@ class DownloadBar(QWidget):
         if self._progress.maximum() == 0:
             self._progress.setRange(0, 100)
         self._progress.setValue(pct)
+        if self._phase == "controle":
+            self._status.setText(tr("Comparaison à l'original… {} %").format(pct))
+            return
         self._status.setText(tr("Installation… {} %").format(pct))
         self._btn_cancel.hide()
 
@@ -247,6 +253,7 @@ class DownloadBar(QWidget):
         self._chrono.stop()
         self._preparation = False
         self._partie = None
+        self._phase = ""
         self._btn_cancel.setAccessibleName(tr("Annuler le téléchargement"))
         self._game = None
         self._title.setText("")

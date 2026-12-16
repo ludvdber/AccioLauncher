@@ -43,6 +43,9 @@ _ICONES = {
 _ROLES_PRINCIPAUX = (QMessageBox.ButtonRole.AcceptRole, QMessageBox.ButtonRole.YesRole,
                      QMessageBox.ButtonRole.ApplyRole)
 
+# Marges intérieures et bordure d'un bouton (`feuille_de_style`), avec un peu d'air.
+_MARGES_BOUTON = 40
+
 
 class FenetreMessage(QDialog):
     """Un message à lire, avec un ou plusieurs boutons nommés."""
@@ -180,8 +183,12 @@ class FenetreMessage(QDialog):
                 bouton.setObjectName("principal")
             else:
                 bouton.setObjectName("secondaire")
+            # Sans minimum, quatre boutons se serraient et leurs libellés étaient rognés (« apeta o disc »).
+            bouton.setMinimumWidth(bouton.fontMetrics().horizontalAdvance(bouton.text()) + _MARGES_BOUTON)
             rangee.addWidget(bouton)
         lay.addLayout(rangee)
+        # Qt borne une boîte aux deux tiers de l'écran : sur un petit écran, la rangée débordait.
+        self.setMinimumWidth(min(self.maximumWidth(), max(self.minimumWidth(), lay.minimumSize().width())))
         cible = self._defaut or (self._boutons[0][0] if self._boutons else None)
         if cible is not None:
             cible.setDefault(True)

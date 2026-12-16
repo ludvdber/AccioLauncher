@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QMessageBox
 
+from src.core import import_maj
 from src.core import import_preparation as ip
 from src.core import reglages_conserves
 from src.core.config import cache_pour
@@ -23,11 +24,11 @@ from src.core.game_data import GameData
 from src.core.formatting import format_size
 from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
-from src.core.import_copie import ImportRefuse
+from src.core.import_copie import ImportRefuse, Piece
 from src.core.import_fil import ImportCopie
 from src.core.post_install import apply_config_files, ranger_dans_sous_dossier
 from src.core.thread_utils import arreter_a_la_fermeture, liberer_apres_fin
-from src.ui import filtres_globaux
+from src.ui import filtres_globaux, remise_ui
 from src.ui.fenetre_message import message
 
 if TYPE_CHECKING:
@@ -63,6 +64,8 @@ class SessionImport(QObject):
         self.source: Path | None = None       # la copie montrée, pour le récapitulatif de la page
         self.autre: GameData | None = None    # sur un refus « autre jeu » : le jeu que la copie porte
         self.autre_a_importer = False         # … pas encore installé, et son import est proposé
+        self.pieces: list[Piece] = []         # les fichiers lus et la cause technique, pour `rapport_import`
+        self.detail = ""
         self._fil: ImportCopie | None = None
 
     @property
@@ -76,7 +79,7 @@ class SessionImport(QObject):
     def verifier(self, source: Path) -> None:
         """La première passe : lire la copie et dire ce qu'elle apporte."""
         self.revenir()
-        self.source = source
+        self.source, self.pieces, self.detail = source, [], ""
         if zombie_de(self.game.id):
             self._passer(APPORTER, tr("Un import précédent se termine encore : réessayez dans un instant."))
             return
@@ -119,6 +122,7 @@ class SessionImport(QObject):
 
     def _analyse_prete(self, analyse: ip.Analyse) -> None:
         self.analyse = analyse
+        self.pieces = self._fil.pieces_lues() if self._fil is not None else []
         if analyse.refus == ip.AUTRE_JEU and self._fil is not None and self._manager is not None:
             self._fil.wait(1000)      # la passe a émis sa fin juste avant de rendre la main
             autres = {e.game.id: e.game for e in self._manager.get_games() if e.game.id != self.game.id}
@@ -129,6 +133,7 @@ class SessionImport(QObject):
         self._passer(BILAN)
 
     def _echec(self, texte: str) -> None:
+        self.detail = self._fil.detail if self._fil is not None else ""
         if self.etat == IMPORT:
             self._passer(BILAN, texte)
             return
@@ -185,6 +190,9 @@ def ouvrir(view: GameDetailView) -> None:
             log.warning("Import de %s impossible : %s", game.id, exc)
             message(view, QMessageBox.Icon.Warning, tr("J'ai déjà {}").format(game.name),
                     tr("L'import de ce jeu n'est pas possible avec cette version du launcher."))
+            return
+        if (view.manager.config.install_path / preparation.dossier_jeu).exists():
+            remise_ui.dossier_deja_la(view, game)
             return
         session = SessionImport(game, preparation, view.manager.config.install_path, view.manager, view)
         session.change.connect(lambda s=session: _reserver(view, s))
@@ -243,7 +251,9 @@ def finir(view: GameDetailView, session: SessionImport) -> None:
                        garder_existants=True)
     reglages_conserves.garder_les_origines(game, install)
     view.manager.set_game_state(game.id, GameState.INSTALLED)
-    view.manager.save_installed_version(game.id)
+    version = ip.version_importee(game)
+    view.manager.save_installed_version(game.id, version)
+    import_maj.garder_le_releve(game.id, version, session.preparation.cible)
     view.session_import = None
     view._refresh()
     view.state_changed.emit()

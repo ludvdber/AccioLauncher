@@ -43,8 +43,9 @@ from src.core.import_copie import (
     planifier,
     reconnaitre,
 )
-from src.core.import_paquets import COMPLEMENT, NOYAU, Paquet, charger_paquets, choisir, utilisables
+from src.core.import_paquets import COMPLEMENT, CORRECTIF, NOYAU, Paquet, charger_paquets, choisir, utilisables
 from src.core.reglages_table import LANGUES_MENU
+from src.core.version_utils import compare_versions
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -116,6 +117,23 @@ def disponible(game: GameData) -> bool:
     cible = _version_cible(game)
     archives = table.get("archives") if table is not None else None
     return cible is not None and isinstance(archives, dict) and cible[0] in archives
+
+
+def version_importee(game: GameData) -> str:
+    """Le numéro Accio de la version que l'import pose (« 1.11 »), pas toujours celle des archives."""
+    return game.import_.version if game.import_ is not None else game.recommended_version
+
+
+def par_paquets(game: GameData) -> bool:
+    """Vrai si le jeu se met à jour et se répare par les paquets : son bloc `import` est lisible, et l'archive
+    n'est pas plus récente."""
+    return (game.import_ is not None and compare_versions(game.import_.version, game.recommended_version) >= 0
+            and disponible(game))
+
+
+def version_visee(game: GameData) -> str:
+    """La version vers laquelle un jeu installé se met à jour."""
+    return version_importee(game) if par_paquets(game) else game.recommended_version
 
 
 @dataclass(frozen=True)
@@ -203,7 +221,7 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     # Une copie d'Accio n'a besoin que du noyau (correctif à jour) et des paquets de langues ; un disque, même d'une
     # édition inconnue, a toujours besoin du complément (ce qu'aucun disque ne porte). Mesuré sur HP3 : la copie
     # anglaise d'Accio ne manque que de 45 fichiers de langues, un disque de 7 fichiers que seul le complément porte.
-    noyau = next((p.contenu for p in preparation.paquets if p.nom == NOYAU), None)
+    noyau = frozenset().union(*(p.contenu for p in preparation.paquets if p.nom in (NOYAU, CORRECTIF))) or None
     hors_complement = frozenset().union(*(p.contenu for p in paquets if p.nom != COMPLEMENT))
     depuis_accio = (edition is None and noyau is not None and bool(plan.du_joueur)
                     and all(f.sha256 in hors_complement for f in plan.a_telecharger))
