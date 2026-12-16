@@ -1500,7 +1500,7 @@
         "cible": "hp3-v1.10",
         "code": "cobalt",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.10.json",
-        "table_sha256": "a163a3b171c17db6e4aee52df9b29570d40961141a656d7bb5a604a27ea6a33e"
+        "table_sha256": "3496c418af9bbf0f619f83c10e097e5c835af86578dbf1f50c05be5a6deaf793"
       },
       "versions": [
         {

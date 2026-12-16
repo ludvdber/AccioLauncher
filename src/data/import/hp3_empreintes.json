@@ -4199,6 +4199,11 @@
      "chemin": "HP3/system/WinDrv.dll",
      "taille": 405504,
      "sha256": "12307a3f166d134f5599efede5e4a69f8ad0945e247daedf54cc9a1d0ab65216"
+    },
+    {
+     "chemin": "HP3/system/reglages_graphiques.conf",
+     "taille": 21679,
+     "sha256": "4e831758d586a4554aecbd02220f6d85d549d69fd4e86b491e1efc8a47d7dfe1"
     }
    ],
    "paquets": [
@@ -4387,6 +4392,20 @@
       "f47d686fff7f60c5d87b6eb8c525a43ea76a8a1c00f34bcdb3d033b86af8b05c",
       "fd3d6da206aac2a75a58eae4bc4e9476d0ddc24a634afc1f077204b438782ad2",
       "ff820f14dd945eff2b27fb82288528e96e4abdf73e2dc219fb3523e47de6514d"
+     ]
+    },
+    {
+     "nom": "correctif-1.10",
+     "parts": [
+      {
+       "nom": "cobalt-correctif-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.10/cobalt-correctif-1.10.7z",
+       "taille": 6388,
+       "sha256": "0413bbc3ff6d2653a2e9edf8e08a9e8e2e7e67c3e04139b133fcba05e62fc6e0"
+      }
+     ],
+     "fichiers": [
+      "4e831758d586a4554aecbd02220f6d85d549d69fd4e86b491e1efc8a47d7dfe1"
      ]
     }
    ]
