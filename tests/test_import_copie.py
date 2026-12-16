@@ -189,6 +189,21 @@ class TestPlan:
             assert len(inv.illisibles) == 1
             assert len(inv.pieces) == 1
 
+    def test_une_image_rangee_dans_un_dossier_est_lue(self, tmp_path):
+        """Le dossier de l'image, ou l'image dans un .zip : refusés comme « un autre jeu » jusqu'au 2026-12-16."""
+        (tmp_path / "CD1.bin").write_bytes(en_bin(faire_iso({"un.txt": b"un", "a.zip": un_zip({"dedans": b"zip"})})))
+        (tmp_path / "Disque 1.cue").write_text('FILE "CD1.bin" BINARY\n  TRACK 01 MODE1/2352\n', encoding="latin-1")
+        (tmp_path / "CD2.iso").write_bytes(faire_iso({"deux.txt": b"deux"}))
+        (tmp_path / "carte.bin").write_bytes(b"un fichier du jeu")
+        (tmp_path / "abimee.iso").write_bytes(b"rien")
+        (tmp_path / "._CD2.iso").write_bytes(b"macOS")
+        with Inventaire(tmp_path) as inventaire:
+            vus = {p.sha256 for p in inventaire.pieces}
+            assert {sha(x) for x in (b"un", b"zip", b"deux", b"un fichier du jeu")} <= vus
+            assert [p.origine for p in inventaire.pieces].count("CD1.bin → un.txt") == 1
+            assert not any(p.origine in ("CD1.bin", "CD2.iso") for p in inventaire.pieces)
+            assert len(inventaire.illisibles) == 1 and "abimee.iso" in inventaire.illisibles[0]
+
     def test_reconnaitre_par_commun_et_signature(self, tmp_path):
         source = tmp_path / "cd"
         source.mkdir()

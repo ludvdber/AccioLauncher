@@ -254,6 +254,8 @@ class Inventaire:
     def _dossier(self, racine: Path) -> None:
         fichiers = sorted(p for p in racine.rglob("*") if p.is_file())
         total = sum(p.stat().st_size for p in fichiers)
+        images = self._images_du_dossier(fichiers)
+        fichiers = [p for p in fichiers if p not in images]
 
         def avance(fait: int, courant: str) -> None:
             if self._progression is not None and courant:
@@ -271,6 +273,29 @@ class Inventaire:
                 self._cabinet(nom, partial(Cabinet, chemin.parent), total)
             elif chemin.suffix.lower() == ".zip":
                 self._zip(nom, ouvrir, total)
+        for chemin, image in images.items():
+            try:
+                self._contenu_image(image, total, f"{chemin.relative_to(racine).as_posix()} → ")
+            except (ImageIllisible, OSError) as erreur:
+                self.illisibles.append(f"{chemin.name} : {erreur}")
+
+    def _images_du_dossier(self, fichiers: list[Path]) -> dict[Path, ImageDisque]:
+        """Les images de disque rangées dans un dossier (ou dans l'archive du joueur) : leur contenu compte, pas elles.
+        Un `.cue` ouvre son `.bin`, qui n'est alors pas lu deux fois ; sans lui, le `.bin` s'ouvre seul. Un `.bin` qui
+        n'est pas une image est un fichier du jeu comme un autre."""
+        images: dict[Path, ImageDisque] = {}
+        candidats = [p for p in fichiers if p.suffix.lower() in IMAGES and not p.name.startswith("._")]   # « ._ » : macOS
+        for chemin in sorted(candidats, key=lambda p: p.suffix.lower() != ".cue"):
+            if chemin in images:
+                continue
+            try:
+                image = self._pile.enter_context(ImageDisque(chemin))
+            except (ImageIllisible, OSError) as erreur:
+                if chemin.suffix.lower() != ".bin":
+                    self.illisibles.append(f"{chemin.name} : {erreur}")
+                continue
+            images[image.chemin] = image
+        return images
 
     def _avant_le_drapeau(self, nom: str, chemin: Path) -> None:
         """Un exe d'un dossier installé par Accio porte le drapeau 4 Go (`memoire_4go`, posé à chaque lancement) :
@@ -311,20 +336,23 @@ class Inventaire:
         except (ImageIllisible, OSError) as erreur:
             raise RefusDit(tr("{} : l'image du disque ne se lit pas, elle est peut-être abîmée ou incomplète.\n"
                               "Vérifiez-la, ou choisissez une autre copie.").format(chemin.name)) from erreur
+        self._contenu_image(image, sum(entree.taille for entree in image.fichiers()))
+
+    def _contenu_image(self, image: ImageDisque, total: int, prefixe: str = "") -> None:
         entrees = image.fichiers()
-        total = sum(entree.taille for entree in entrees)
         par_dossier: dict[str, dict[str, EntreeDisque]] = {}
         for entree in entrees:
             dossier, _, nom = entree.chemin.rpartition("/")
             par_dossier.setdefault(dossier.lower(), {})[nom.lower()] = entree
         for entree in entrees:
-            self._ajouter(entree.chemin, partial(image.lire, entree), total)
+            nom_entier = prefixe + entree.chemin
+            self._ajouter(nom_entier, partial(image.lire, entree), total)
             dossier, _, nom = entree.chemin.rpartition("/")
-            if nom.lower() in ENTETES_CABINET and self._premier_du_cabinet(dossier):
+            if nom.lower() in ENTETES_CABINET and self._premier_du_cabinet(prefixe + dossier):
                 ouvreur = partial(_ouvrir_voisin, image, par_dossier[dossier.lower()])
-                self._cabinet(entree.chemin, partial(Cabinet, ouvreur), total)
+                self._cabinet(nom_entier, partial(Cabinet, ouvreur), total)
             elif nom.lower().endswith(".zip"):
-                self._zip(entree.chemin, partial(image.ouvrir, entree), total)
+                self._zip(nom_entier, partial(image.ouvrir, entree), total)
 
     def _cabinet(self, origine: str, ouvrir: Callable[[], Cabinet], total: int) -> None:
         try:
