@@ -78,6 +78,7 @@ class GameManager:
         self._games = self._catalog.games
         self._index: dict[str, GameData] = {g.id: g for g in self._games}
         demarrage.annoncer(demarrage.JEUX)
+        self._rattraper_les_mises_a_jour()
         self._states: dict[str, GameState] = {
             g.id: self._detect_state(g) for g in self._games
         }
@@ -165,6 +166,20 @@ class GameManager:
                 log.info("Version inconnue pour %s (installé) — considérée v%s",
                          g.id, g.recommended_version)
 
+    def _rattraper_les_mises_a_jour(self) -> None:
+        """Une coupure de courant pendant l'échange des fichiers d'une mise à jour : les anciens reprennent leur place
+        (`import_maj.poser_par_dessus`), avant de chercher quels jeux sont là."""
+        for g in self._games:
+            if g.import_ is None or not chemin_relatif_sur(g.executable):
+                continue
+            dossier = self.config.install_path / dossier_de(g.executable) / g.post_install.sous_dossier
+            if dossier.with_name(dossier.name + ".maj").exists():
+                from src.core import import_maj     # différé : le lecteur Rust, inutile au démarrage
+                try:
+                    import_maj.rattraper(dossier)
+                except OSError:
+                    log.warning("Mise à jour interrompue de %s non rattrapée", g.id, exc_info=True)
+
     def redetect_state(self, game_id: str) -> None:
         """Force la re-détection disque d'un seul jeu (après annulation/erreur d'opération).
 
@@ -227,7 +242,15 @@ class GameManager:
         game = self._index.get(game_id)
         if game is None:
             return False
-        return update_disponible(self.installed_version(game_id), game.recommended_version)
+        return update_disponible(self.installed_version(game_id), self.version_visee(game))
+
+    def version_visee(self, game: GameData) -> str:
+        """La version vers laquelle ce jeu se met à jour : celle des paquets de l'import quand elle existe. La table
+        ne se lit que si elle peut changer la réponse."""
+        if game.import_ is None or self.installed_version(game.id) == game.import_.version == game.recommended_version:
+            return game.recommended_version
+        from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
+        return import_preparation.version_visee(game)
 
     def set_game_state(self, game_id: str, state: GameState) -> None:
         if game_id not in self._index:

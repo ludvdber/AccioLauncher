@@ -92,12 +92,18 @@ class TestReglages:
 
     def test_egal_au_catalogue_publie_quand_son_depot_est_la(self):
         """Les deux catalogues ensemble : l'embarqué et `accio-launcher-games/games.json` portent le même
-        contenu et le même numéro. Sauté quand le dépôt voisin n'est pas cloné (CI)."""
+        contenu et le même numéro. Sauté quand le dépôt voisin n'est pas cloné (CI), et quand la copie
+        embarquée porte un numéro PLUS GRAND : elle attend la fusion du catalogue, le jour de la sortie."""
         from pathlib import Path
+        from src.core.version_utils import compare_versions
         voisin = Path(__file__).resolve().parents[2] / "accio-launcher-games" / "games.json"
         if not voisin.is_file():
             pytest.skip("dépôt accio-launcher-games absent")
-        assert json.loads(voisin.read_text(encoding="utf-8")) == json.loads(GAMES_JSON_PATH.read_text(encoding="utf-8"))
+        publie = json.loads(voisin.read_text(encoding="utf-8"))
+        embarque = json.loads(GAMES_JSON_PATH.read_text(encoding="utf-8"))
+        if compare_versions(embarque["catalog_version"], publie["catalog_version"]) > 0:
+            pytest.skip(f"catalogue {embarque['catalog_version']} pas encore publié ({publie['catalog_version']} en ligne)")
+        assert publie == embarque
 
     def test_hp7b_n_a_pas_de_format(self, catalogue):
         """Son ini n'a pas d'AspectRatio : rien ne lirait la clé."""

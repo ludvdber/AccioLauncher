@@ -274,12 +274,13 @@ class TestEncorePlus:
     def test_les_compteurs_d_une_vraie_liste_sont_emis(self, monkeypatch):
         """L399 (une liste valide n'est pas écartée) ; L258 (un seul téléchargement compte)."""
         releases = [{"assets": [{"browser_download_url": "https://x/hp1.7z", "download_count": 1}]}]
-        _Reseau(monkeypatch, {updater._GAMES_RELEASES_API: releases})
+        _Reseau(monkeypatch, {updater._GAMES_RELEASES_API: releases, liens.RELEASES_PAQUETS_API: [
+            {"assets": [{"browser_download_url": "https://x/ambre-noyau-1.10.7z", "download_count": 4}]}]})
         checker = _verificateur(urls={"hp1": [["https://x/hp1.7z"]]})
         recu = []
         checker.download_counts.connect(recu.append)
         checker._check_download_counts()
-        assert recu == [{"hp1": 1}]
+        assert recu == [{"hp1": 5}]     # l'archive, et le paquet de l'import
 
     def test_un_double_tiret_n_arrete_pas_les_notes(self):
         """L131 : « -- » est trop court pour un trait : sauté, la suite reste."""

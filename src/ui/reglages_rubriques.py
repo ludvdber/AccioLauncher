@@ -391,7 +391,14 @@ class RubriquesDuJeu:
         self._minuteur_pied.start()
 
     def _note(self, corps: QVBoxLayout, texte: str, entete: QWidget | None = None) -> None:
-        """Une phrase seule dans une carte : ce que la rubrique ne peut pas encore faire."""
+        """Une phrase seule dans une carte : ce que la rubrique ne peut pas encore faire.
+
+        Une fois par page : les réglages du correctif et ses commandes, rangés dans la même page « Jeu », y
+        posaient deux fois « Installez le jeu… » (audit du 2026-12-12)."""
+        posees = list(corps.property("notes") or [])
+        if texte in posees:
+            return
+        corps.setProperty("notes", [*posees, texte])
         carte = Carte()
         lbl = QLabel(texte)
         lbl.setFont(police(13))

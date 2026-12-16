@@ -1,5 +1,6 @@
 """Panneau d'actions dynamique — boutons et barres de progression selon l'état du jeu."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -12,6 +13,7 @@ from src.core import reprise, une_vie
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
+from src.core.liens import DISCORD_URL
 from src.ui import focus_visible
 from src.ui.composants import feuille_de_style, lien, transparent
 from src.ui.alert_banner import AlertBanner
@@ -23,14 +25,14 @@ from src.core.formatting import (
     format_size,
 )
 from src.ui.theme import current as palette_courante, themed
-from src.ui.utils import clear_layout
+from src.ui.utils import clear_layout, open_url
 
 # Largeur du bloc « bientôt disponible » : le bouton ET la note en dessous.
 # Une seule constante parce que la hauteur de la note se calcule à cette
 # largeur-là — deux valeurs qui divergent, et la note se fait rogner.
 _COMING_SOON_W = 300
 # L'action principale d'un jeu, d'un état à l'autre : le focus de l'une passe à l'autre.
-_PRINCIPAUX = ("btnPlay", "btnDownload")
+_PRINCIPAUX = ("btnPlay", "btnDownload", "btnImport")
 
 # Bornes du bouton d'action principal. Il suit son libellé (les traductions
 # s'allongent) mais reste imposant quand il est court, et ne dépasse jamais la
@@ -53,6 +55,11 @@ def _police_action():
     police = body_font(15)
     police.setBold(True)
     return police
+
+
+# Largeur imposée : la hauteur d'un texte replié se calcule à cette largeur-là. Deux lignes au plus : quatre
+# faisaient défiler la fiche en petite fenêtre (`tools/audit_geometrie.py`, CI du 2026-12-16).
+_LARGEUR_URGENCE = 540
 
 
 class _BoutonIcone(IconButton):
@@ -96,6 +103,9 @@ class ActionPanel(QWidget):
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._focus_pose = False         # le premier focus, posé une fois (`showEvent`)
+        # Le dernier contrôle de la fiche AU-DESSUS du panneau (le Folio, « Lire la suite ») : Tab passe de lui aux
+        # boutons du panneau (`_ordonner`). Posé par la fiche.
+        self.precede: Callable[[], QWidget | None] = lambda: None
         self._manager = manager
         self._game: GameData | None = None
         transparent(self)
@@ -144,6 +154,16 @@ class ActionPanel(QWidget):
         self._update_row_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._layout.addWidget(self._update_row)
 
+        # 1.6.0 : le jeu complet se télécharge pour la dernière fois (Ludo, 2026-12-13 : « met quand même l'urgence »).
+        # Part avec le lien qu'il accompagne.
+        self._urgence = QLabel()
+        self._urgence.setObjectName("urgenceJeuComplet")
+        self._urgence.setFont(body_font(12))
+        self._urgence.setWordWrap(True)
+        self._urgence.setStyleSheet("color: #f0b27a; background: transparent;")
+        self._urgence.hide()
+        self._layout.addWidget(self._urgence)
+
         # Widgets dynamiques. La carte de progression vit tant que le jeu se
         # télécharge ou s'installe ; `phase_courante` dit où en est l'opération
         # quand la fiche se reconstruit en route (retour sur ce jeu).
@@ -189,7 +209,8 @@ class ActionPanel(QWidget):
         propriété de CE layout, que le widget n'a pas à connaître.
         """
         hauteur = self._alert.hauteur_reservee()
-        return hauteur + self._layout.spacing() if hauteur else 0
+        hauteur += self._layout.spacing() if hauteur else 0
+        return hauteur if self._urgence.isHidden() else hauteur + self._urgence.height() + self._layout.spacing()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -208,9 +229,24 @@ class ActionPanel(QWidget):
         garde = focus.objectName() if focus is not None and self.isAncestorOf(focus) else ""
         anneau = bool(garde) and bool(focus.property(focus_visible.PROPRIETE))
         self._refaire()
+        self._ordonner()
         if garde:
             # Au tour suivant : un bouton neuf ne s'affiche qu'après son ajout au layout.
             QTimer.singleShot(0, lambda: self._rendre_focus(garde, anneau))
+
+    def _ordonner(self) -> None:
+        """Range les contrôles du panneau juste après `precede()` dans l'ordre de Tab. Qt met un widget neuf en fin
+        de chaîne : les boutons refaits à chaque `refresh` passaient avant « Lire la suite », plus haut à l'écran, et
+        Tab remontait des boutons à la description puis aux onglets (audit de Codex, 2026-12-12)."""
+        avant = self.precede()
+        if avant is None:
+            return
+        # Un bouton neuf n'est montré qu'au tour suivant ; un bouton retiré est masqué EXPRÈS, en attente de destruction.
+        for w in self.findChildren(QWidget):
+            retire = w.isHidden() and w.testAttribute(Qt.WidgetAttribute.WA_WState_ExplicitShowHide)
+            if w.focusPolicy() & Qt.FocusPolicy.TabFocus and not retire:
+                QWidget.setTabOrder(avant, w)
+                avant = w
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -238,6 +274,7 @@ class ActionPanel(QWidget):
         self._clear_layout(self._action_layout)
         self._clear_layout(self._update_row_layout)
         self._update_row.hide()
+        self._urgence.hide()
         self._carte = None
         self._coming_soon_note = None
         self._btn_reglages = None
@@ -282,6 +319,13 @@ class ActionPanel(QWidget):
     # ── Construction des états ──
 
     def _build_not_installed(self) -> None:
+        from src.core import import_preparation
+        # 1.6 : un jeu que le catalogue décrit pour l'import s'importe d'abord. Le joueur apporte
+        # sa copie, Accio ne télécharge que ce qui manque ; l'archive complète, tant qu'elle
+        # existe, n'est plus qu'un lien discret (`_build_importer`).
+        if self._game.import_ is not None and import_preparation.disponible(self._game):
+            self._build_importer()
+            return
         dl = self._game.current_download
         if dl is None or not dl.is_available:
             self._build_coming_soon()
@@ -348,12 +392,58 @@ class ActionPanel(QWidget):
         self._action_layout.addWidget(btn)
         self._ajouter_import_copie()
 
+    def _build_importer(self) -> None:
+        """« Importer mon jeu » en action principale, l'aide du Discord juste dessous.
+
+        Le bouton garde la place, la couleur et la taille d'« Installer » (maquette validée,
+        `Main.dc.html`) : seuls le verbe et le pictogramme du disque changent. La seconde
+        ligne porte le Discord, toujours visible (Ludo, 2026-12-11 : conseiller l'aide du
+        Discord partout), et l'archive complète tant que le catalogue la publie encore.
+        """
+        libelle = tr("Importer mon jeu")
+        btn = GlowButton(libelle, text_color=palette_courante().bg, icone="disque")
+        btn.setObjectName("btnImport")
+        btn.setAccessibleName(tr("Importer {}").format(self._game.name))
+        btn.setFont(_police_action())
+        btn.setFixedSize(self._largeur_bouton(libelle, _police_action()), 46)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers qui manquent "
+                          "se téléchargent."))
+        btn.clicked.connect(self.import_copie_clicked)
+        if not self._online:
+            btn.setEnabled(False)
+            btn.setToolTip(tr("Hors ligne : une connexion est nécessaire pour importer."))
+        self._action_layout.addWidget(btn)
+
+        aide = lien(tr("Besoin d'aide ? Le Discord répond"))
+        aide.setStyleSheet(feuille_de_style())     # le panneau n'a pas la feuille des pages
+        aide.setProperty("role", "discordImport")   # le nom d'objet reste « lien » : la feuille le vise
+        aide.setToolTip(tr("Ouvrir le Discord"))
+        aide.clicked.connect(lambda: open_url(DISCORD_URL))
+        self._update_row_layout.addWidget(aide)
+        dl = self._game.current_download
+        if dl is not None and dl.is_available:
+            poids = self._manager.archive_size_mb(dl) or dl.size_mb
+            complet = lien(tr("Télécharger le jeu complet · {}").format(format_size(poids)), discret=True)
+            complet.setProperty("role", "jeuComplet")
+            complet.setStyleSheet(feuille_de_style())
+            complet.setEnabled(self._online)
+            complet.clicked.connect(self.download_clicked)
+            self._update_row_layout.addWidget(complet)
+            self._urgence.setText(tr(
+                "Dernière occasion : pour des raisons de droits d'auteur, ce téléchargement va disparaître. "
+                "Il faudra importer votre copie, avec l'aide du Discord."))
+            self._urgence.setFixedSize(_LARGEUR_URGENCE, self._urgence.heightForWidth(_LARGEUR_URGENCE))
+            self._urgence.show()
+        self._update_row.show()
+
     def _ajouter_import_copie(self) -> None:
         from src.core import import_preparation
         if not import_preparation.disponible(self._game):
             return
         lien_import = lien(tr("J'ai déjà le jeu"), discret=True)
-        lien_import.setObjectName("lienImportCopie")
+        lien_import.setProperty("role", "importCopie")
+        lien_import.setStyleSheet(feuille_de_style())
         lien_import.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers identiques aux "
                                   "nôtres sont repris, le reste se télécharge."))
         lien_import.setEnabled(self._online)
@@ -457,7 +547,7 @@ class ActionPanel(QWidget):
             self._carte.regler_parties(*chiffres["parties"])
         if phase == "download" and "telechargement" in chiffres:
             self._carte.regler_telechargement(*chiffres["telechargement"])
-        elif phase == "install" and "installation" in chiffres:
+        elif phase in ("install", "controle") and "installation" in chiffres:
             self._carte.regler_installation(*chiffres["installation"])
 
     def _build_installed(self) -> None:
@@ -516,7 +606,7 @@ class ActionPanel(QWidget):
 
         if self._manager.has_update(self._game.id):
             installed_ver = self._manager.installed_version(self._game.id) or "?"
-            recommended = self._game.recommended_version
+            recommended = self._manager.version_visee(self._game)
             lbl = QLabel(tr("Mise à jour disponible : v{} → v{}").format(installed_ver, recommended))
             lbl.setFont(body_font(12))
             lbl.setStyleSheet(themed("color: #d6a72c; background: transparent;"))

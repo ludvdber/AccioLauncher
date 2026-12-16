@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QGraphicsOpacityEffect, QWidget
 from src.ui import game_detail_handlers as handlers
 from src.ui.action_panel import ActionPanel
 from src.ui.audio_bar import AudioBar
-from src.ui import course_ui, fiche_gpu, import_copie_ui
+from src.ui import course_ui, fiche_gpu, import_copie_ui, remise_ui
 from src.ui import filtres_globaux
 from src.ui import fond_gpu
 from src.ui import bandeau_jeu
@@ -75,6 +75,8 @@ class GameDetailView(QWidget):
     son_demande = pyqtSignal()
     # Le lien « Musique » de la fiche : la Médiathèque sur ce jeu.
     mediatheque_demandee = pyqtSignal(str)
+    # Un autre jeu à montrer (l'import a reconnu sa copie) : la fenêtre le sélectionne dans le carrousel.
+    jeu_demande = pyqtSignal(str)
 
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -101,6 +103,7 @@ class GameDetailView(QWidget):
         # Géométrie en attente de rattrapage de hauteur (cf. _fit_info_height).
         self._pending_fit: tuple[int, int, int] | None = None
         self._ops = GameOperations(manager, self)
+        self.session_import: import_copie_ui.SessionImport | None = None
         # Ce qui manque à Windows pour lancer un jeu : le préfixe Wine et ses
         # composants sous Linux, les composants de Microsoft sous Windows
         # (ACT-054). Même contrat : la fiche et la barre du bas n'en savent rien.
@@ -133,6 +136,7 @@ class GameDetailView(QWidget):
         # Action panel (boutons jouer/télécharger/désinstaller)
         self._action_panel = ActionPanel(manager, self)
         self._info.add_bottom_widget(self._action_panel)
+        self._action_panel.precede = self._info.ordre_avant_les_actions
         self._info.add_stretch()
 
         # Audio bar (extrait dans src/ui/audio_bar.py)
@@ -172,6 +176,8 @@ class GameDetailView(QWidget):
         self._action_panel.progression_courante = lambda: self._ops.derniere_progression
         self._ops.operation_finished.connect(self._on_operation_finished)
         self._ops.operation_error.connect(self._deferred_warning)
+        self._ops.remise_prevue.connect(lambda jeu, vu: remise_ui.bilan(self, jeu, vu))
+        self._ops.remise_partielle.connect(lambda jeu, n: remise_ui.partielle(self, jeu, n))
         self._ops.state_changed.connect(self._on_ops_state_changed)
         self._ops.status_message.connect(self.status_message)
 
@@ -628,6 +634,8 @@ class GameDetailView(QWidget):
 
     def cancel_operations(self) -> None:
         self._ops.cancel_all()
+        if self.session_import is not None:
+            self.session_import.fermer_le_launcher()
         self._wine.shutdown()
 
     # ──────────────────── Composants manquants (Wine, Microsoft) ────────────────────

@@ -637,6 +637,12 @@ class InfoPanel(QWidget):
             + sep.join(morceaux) + '</span>'
         )
 
+    def ordre_avant_les_actions(self) -> QWidget:
+        """Tab va de « Lire la suite » au Folio, posé dessous : rend le Folio, après lequel viennent les boutons
+        d'action (`ActionPanel.precede`). Un contrôle masqué est sauté par Tab, l'ordre tient sans lui."""
+        QWidget.setTabOrder(self._btn_expand, self._bloc)
+        return self._bloc
+
     def add_bottom_widget(self, widget: QWidget) -> None:
         """Épingle un widget sous la zone défilante : le bloc du folio
         au-dessus, la ligne d'indices (« À propos du jeu ») juste dessous."""

@@ -142,7 +142,7 @@ class CoursesPage(QWidget):
                  classement_: classement.Classement = classement.VIDE, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("courses")
-        self.setStyleSheet(themed(_STYLE) + feuille_de_style() + visuel.STYLE)
+        self.setStyleSheet(themed(_STYLE) + feuille_de_style() + themed(visuel.STYLE))
         self.game = game
         self.regles = game.course
         self.temps = self.regles.temps if self.regles is not None else course.SANS_CHARGEMENTS

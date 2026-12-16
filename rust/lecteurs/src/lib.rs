@@ -4,9 +4,11 @@
 //!
 //! Ils lisent des fichiers venus du disque de l'utilisateur : aucune lecture ne sort du tampon (toute
 //! position passe par [`Octets`]) et un fichier mal formé donne une [`Erreur`], jamais une panique.
-//! Le module Python natif (`../python`) les expose ; ils ne dépendent de rien.
+//! Le module Python natif (`../python`) les expose. Une seule dépendance : `sha2`, pour les empreintes de
+//! l'import des copies ([`empreintes`]).
 
 pub mod dxt;
+pub mod empreintes;
 pub mod fpm;
 pub mod maillages_ue;
 pub mod paquet_ue;
