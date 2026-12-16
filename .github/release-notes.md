@@ -29,6 +29,12 @@ retours sont les bienvenus sur le [Discord](https://discord.gg/TNwDQd7KGe).
 
 Si vous avez déjà le launcher, il vous propose la mise à jour tout seul.
 
+**Analyse antivirus** — les deux fichiers sont envoyés à VirusTotal, qui les
+passe dans des dizaines d'antivirus :
+[AccioLauncher.exe](https://www.virustotal.com/gui/file/{SHA256}) ·
+[AppImage Linux](https://www.virustotal.com/gui/file/{SHA256_LINUX}).
+Un ou deux antivirus peuvent se tromper sur un programme récent et non signé.
+
 **Soutenir le projet** — le launcher est gratuit et le restera. Un café sur
 [Ko-fi](https://ko-fi.com/ludovic01) finance le travail sur le launcher et les
 correctifs ; il ne paie aucun jeu et ne débloque rien.
