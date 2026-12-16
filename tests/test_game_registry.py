@@ -444,11 +444,12 @@ class TestImportEleveSansFichier:
         from src.core import game_registry
         programme, parametres = game_registry.commande_reg_elevee(
             "HKLM", self.CLE, {"Install Dir": "C:" + BS + "Jeux" + BS + "HP7" + BS, "Locale": "fr_FR"}, 32)
-        assert programme.lower().endswith(BS + "cmd.exe") and ":" in programme
+        # Sous Linux (la CI), `Path` écrit ces chemins avec « / » : la commande, elle, ne sert que sous Windows.
+        assert programme.replace("/", BS).lower().endswith(BS + "cmd.exe") and ":" in programme
         assert parametres.startswith('/d /s /c "') and parametres.endswith('"')
         bas = parametres.lower()
         assert "powershell" not in bas and "encodedcommand" not in bas and "bypass" not in bas
-        assert bas.count(BS + 'reg.exe" add ') == 2 and " && " in parametres
+        assert bas.replace('/reg.exe', BS + 'reg.exe').count(BS + 'reg.exe" add ') == 2 and " && " in parametres
         assert '/v "Install Dir" /t REG_SZ /d "C:' + BS + "Jeux" + BS + "HP7" + BS + BS + '" /f /reg:32' in parametres
         assert '/v "Locale" /t REG_SZ /d "fr_FR" /f /reg:32' in parametres
         assert '"HKLM' + BS + self.CLE + '"' in parametres

@@ -279,16 +279,16 @@ class TestFil:
         paquets = table["archives"][TAG]["paquets"]
         for p in paquets:
             p["fichiers"] = [sha(NOTRE_EXE), sha(b"correctif d'avant")]
-        paquets.append({"nom": "correctif", "parts": [{"nom": "c.7z", "taille": 10, "sha256": "f" * 64}],
+        paquets.append({"nom": "correctif-1.1", "parts": [{"nom": "c.7z", "taille": 10, "sha256": "f" * 64}],
                         "fichiers": [sha(CORRECTIF)]})
         ancien = _dossier(tmp_path, {**JEU, "System/dinput8.dll": b"correctif d'avant"})
         fil = _fil(tmp_path, ancien, table)
         analyse = _analyser(qtbot, fil)
-        assert (analyse.refus, [p.nom for p in analyse.paquets], analyse.depuis_accio) == ("", ["correctif"], True)
+        assert (analyse.refus, [p.nom for p in analyse.paquets], analyse.depuis_accio) == ("", ["correctif-1.1"], True)
         fil.fermer()
         fil = _fil(tmp_path, _image(tmp_path), table)
         analyse = _analyser(qtbot, fil)
-        assert analyse.refus == "" and {p.nom for p in analyse.paquets} == {"noyau", "correctif"}
+        assert analyse.refus == "" and {p.nom for p in analyse.paquets} == {"noyau", "correctif-1.1"}
         fil.fermer()
 
     def test_toutes_les_langues_entrent(self, qtbot, tmp_path):

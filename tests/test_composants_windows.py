@@ -50,8 +50,8 @@ class TestCommande:
         programme, parametres = cw.commande_d_installation(
             cw.paquets_pour(("vcredist2005_x86", "xinput1_3")), self._SOURCE)
         assert programme.replace("/", "\\").lower().endswith("\\system32\\cmd.exe")
-        source = str(self._SOURCE)
-        assert parametres == (f'/d /s /c ""{source}\\vc2005.exe" /q & "{source}\\directx.exe" /Q"')
+        vc2005, directx = self._SOURCE / "vc2005.exe", self._SOURCE / "directx.exe"
+        assert parametres == f'/d /s /c ""{vc2005}" /q & "{directx}" /Q"'
         assert "powershell" not in parametres.lower() and "Bypass" not in parametres
 
     @pytest.mark.parametrize("piege", ['"', "%TEMP%", "\n"])

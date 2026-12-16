@@ -43,7 +43,7 @@ from src.core.import_copie import (
     planifier,
     reconnaitre,
 )
-from src.core.import_paquets import COMPLEMENT, CORRECTIF, NOYAU, Paquet, charger_paquets, choisir, utilisables
+from src.core.import_paquets import COMPLEMENT, Paquet, charger_paquets, choisir, d_accio, utilisables
 from src.core.reglages_table import LANGUES_MENU
 from src.core.version_utils import compare_versions
 
@@ -221,7 +221,7 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
     # Une copie d'Accio n'a besoin que du noyau (correctif à jour) et des paquets de langues ; un disque, même d'une
     # édition inconnue, a toujours besoin du complément (ce qu'aucun disque ne porte). Mesuré sur HP3 : la copie
     # anglaise d'Accio ne manque que de 45 fichiers de langues, un disque de 7 fichiers que seul le complément porte.
-    noyau = frozenset().union(*(p.contenu for p in preparation.paquets if p.nom in (NOYAU, CORRECTIF))) or None
+    noyau = frozenset().union(*(p.contenu for p in preparation.paquets if d_accio(p.nom))) or None
     hors_complement = frozenset().union(*(p.contenu for p in paquets if p.nom != COMPLEMENT))
     depuis_accio = (edition is None and noyau is not None and bool(plan.du_joueur)
                     and all(f.sha256 in hors_complement for f in plan.a_telecharger))

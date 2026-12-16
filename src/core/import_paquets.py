@@ -26,8 +26,16 @@ _HEX = frozenset("0123456789abcdef")
 SEPT_Z, ABD = "7z", "abd"
 # Le paquet « noyau » : ce qui change dans un dossier installé par Accio (correctif, programme, réglages, polices regravées) :
 # un tel dossier réimporté ne télécharge que lui. Le complément porte, lui, ce qu'aucun disque ne porte.
-# `correctif` : le petit paquet d'une mise à jour, quand seul le correctif change ; le noyau garde l'ancienne release.
+# `correctif-<version>` : le petit paquet d'une mise à jour ; le noyau garde l'ancienne release. Une table peut en citer
+# plusieurs (l'exe de la 1.11, la DLL de la 1.12), d'où la version dans le nom : il sert aussi de dossier de travail.
 NOYAU, COMPLEMENT, CORRECTIF = "noyau", "complement", "correctif"
+
+
+def d_accio(nom: str) -> bool:
+    """Le paquet porte ce qu'Accio change dans un jeu : le noyau, ou un correctif paru après lui."""
+    return nom == NOYAU or nom.split("-", 1)[0] == CORRECTIF
+
+
 # Les seuls hôtes d'où un paquet se télécharge (releases GitHub) : la table vient d'en ligne.
 HOTES_PAQUETS = frozenset({"github.com"})
 
