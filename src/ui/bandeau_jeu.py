@@ -1,13 +1,17 @@
 """Le bandeau en tête des réglages d'un jeu (maquette B « L'En-tête », choisie par Ludo le 2026-11-13).
 
-Le fond du jeu (`assets/backgrounds/<id>_bg.jpg`, 3840 × 1240, sombre à gauche et le personnage à droite) en
-fond, fondu vers la page à gauche et en bas ; dessus, le retour vers la bibliothèque, le nom du jeu en grand et
+Le fond du jeu (`assets/backgrounds/<id>_bg.jpg`, 1 240 à 1 688 px de haut et 2 653 à 3 840 px de large selon le
+jeu, sombre à gauche et les personnages à droite) en fond, fondu vers la page à gauche et en bas ; dessus, le retour vers la bibliothèque, le nom du jeu en grand et
 ses rubriques en pastilles, les mêmes que celles du Carnet et des Collections (`composants.filtre`). Il remplace
 le rail de gauche : la page gagne ses 270 px (« on reconnaît le jeu plus vite à la vue », Ludo).
 
 Les Paramètres ont le même bandeau (maquette A « Voûte », Ludo, 2026-11-15), sur un ciel : la Voie lactée de
 l'ESO (`ciel_parametres.jpg`, CC BY 4.0, repeinte dans les bleus du thème), cadrée pour COUVRIR toute la largeur,
 fondue en bleu nuit sur ses bords (`Bandeau(couvrir=True, bords=…)`).
+
+Deuxième tour (piste 3 « Proposée, corrigée », choisie par Ludo le 2026-12-12) : l'image s'arrête au bord droit de
+la COLONNE centrée des pages, pas de la fenêtre. Ancrée à la fenêtre, un trou noir s'ouvrait entre le nom et
+l'image dès 2 048 px. Elle couvre au moins 45 % de la colonne, les visages entiers ; le nom s'arrête à sa moitié.
 """
 
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -19,21 +23,25 @@ from PyQt6.QtGui import (QColor, QFontMetrics, QIcon, QImage, QLinearGradient, Q
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from src.core.config import ASSETS_DIR
-from src.ui.composants import ECART_PICTO, MARGES_PAGE, filtre, picto_espace, retrait_de_colonne, transparent
+from src.ui.composants import (ECART_PICTO, LARGEUR_PAGE_MAX, MARGES_PAGE, filtre, picto_espace, retrait_de_colonne,
+                               transparent)
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
 from src.ui.theme import current
 
-# Hauteur du bandeau : retour, nom, pastilles, et l'air autour. Le fond se cadre sur le haut du personnage.
-HAUTEUR_BANDEAU = 180
-# L'image fait ce multiple de la hauteur du bandeau : assez grande pour le visage, assez petite pour laisser
-# le nom du jeu sur le noir de sa gauche (à la largeur du bandeau, le visage passait sous le titre).
-_ECHELLE = 1.7
-# Où, dans la hauteur de l'image, tombe le haut du cadrage (le visage des huit fonds est dans le premier tiers).
-_HAUT_DU_CADRAGE = 0.04
-# La part de la largeur que l'image couvre au moins : à 1,7 fois la hauteur, elle ne prenait que le coin droit
-# d'un écran de 2 048 px, le reste du bandeau restait noir (audit plein écran, 2026-11-16).
-_LARGEUR_MINI_IMAGE = 0.55
+# Hauteur du bandeau d'un jeu : retour, nom, pastilles et l'air autour, 10,5 % de la largeur entre ces bornes.
+HAUTEUR_BANDEAU = 190
+HAUTEUR_BANDEAU_MAXI = 230
+# L'image fait au moins ce multiple de la hauteur du bandeau (les visages entiers), et couvre au moins cette part
+# de la colonne : à 1,7 fois la hauteur, elle ne prenait que le coin droit d'un écran de 2 048 px.
+_ECHELLE = 1.22
+_COUVERTURE = 0.45
+# Le haut de l'image dépasse du bandeau de cette part de sa hauteur (les visages sont dans le premier tiers).
+_HAUT_DU_CADRAGE = 0.03
+# Les fondus de l'image : depuis son bord gauche sur 42 % de sa largeur, vers son bord droit sur 18 % quand la
+# colonne ne touche pas le bord de la fenêtre.
+_FONDU_GAUCHE = 0.42
+_FONDU_DROIT = 0.18
 _FOND_PAGE = QColor("#060611")
 _TAILLE_PICTO = 16
 
@@ -47,7 +55,7 @@ def fond_du_jeu(ident: str) -> Path:
     return ASSETS_DIR / "backgrounds" / f"{ident}_bg.jpg"
 
 
-# Le JPEG du fond (3 840 × 1 240) prenait 100 à 170 ms sur le fil de l'interface, à chaque ouverture des
+# Le JPEG du fond (jusqu'à 3 840 × 1 240) prenait 100 à 170 ms sur le fil de l'interface, à chaque ouverture des
 # réglages d'un jeu (banc du 2026-11-19) : il se décode ici pendant que la page se bâtit, et la
 # première peinture le prend. Une QImage sur ce fil, jamais une QPixmap (fil de l'interface seul).
 _FIL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bandeau")
@@ -72,6 +80,11 @@ def _decodage(chemin: Path) -> Future[QImage] | None:
     return _DERNIER[cle]
 
 
+def hauteur_bandeau(largeur: int) -> int:
+    """La hauteur du bandeau d'un jeu dans une fenêtre de `largeur` px."""
+    return max(HAUTEUR_BANDEAU, min(HAUTEUR_BANDEAU_MAXI, round(largeur * 0.105)))
+
+
 def precharger(ident_jeu: str) -> None:
     """Décode d'avance le fond du bandeau de ce jeu, sur le fil : ses réglages s'ouvriront sans l'attendre."""
     _decodage(fond_du_jeu(ident_jeu))
@@ -80,15 +93,17 @@ def precharger(ident_jeu: str) -> None:
 class Bandeau(QWidget):
     """Le bandeau peint : l'image, puis les fondus. Les widgets se posent dessus.
 
-    `couvrir` : l'image couvre toute la largeur (le ciel des Paramètres) au lieu d'être mise à `_ECHELLE` fois
-    la hauteur, ancrée à droite (le personnage d'un jeu). `bords` : une couleur qui voile les bords avant le
-    fondu vers la page (le bleu nuit du ciel)."""
+    `couvrir` : l'image couvre toute la largeur (le ciel des Paramètres) au lieu d'être posée au bout de la
+    colonne (les personnages d'un jeu). `bords` : une couleur qui voile les bords avant le fondu vers la page (le
+    bleu nuit du ciel). Sans `hauteur`, celle d'un jeu, qui suit la largeur (`hauteur_bandeau`)."""
 
-    def __init__(self, image: Path, parent: QWidget | None = None, *, hauteur: int = HAUTEUR_BANDEAU,
+    def __init__(self, image: Path, parent: QWidget | None = None, *, hauteur: int | None = None,
                  couvrir: bool = False, bords: QColor | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("bandeauJeu")
-        self.setFixedHeight(hauteur)
+        self._hauteur_suit = hauteur is None
+        self.setFixedHeight(HAUTEUR_BANDEAU if hauteur is None else hauteur)
+        self.nom: QLabel | None = None
         self._couvrir = couvrir
         self._bords = bords
         self._chemin = image
@@ -99,9 +114,13 @@ class Bandeau(QWidget):
         self._marges_de_base: tuple[int, int, int, int] | None = None
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
-        """Le contenu (retour, nom, pastilles) s'aligne sur la colonne centrée des pages ; l'image, elle, reste
-        sur toute la largeur."""
+        """Le contenu (retour, nom, pastilles) s'aligne sur la colonne centrée des pages ; le nom s'arrête à sa
+        moitié, avant l'image ; la hauteur d'un jeu suit la largeur."""
         super().resizeEvent(event)
+        if self._hauteur_suit and self.height() != (h := hauteur_bandeau(self.width())):
+            self.setFixedHeight(h)
+        if self.nom is not None:
+            self.nom.setMaximumWidth(max(1, min(self.width(), LARGEUR_PAGE_MAX) // 2 - 50))
         lay = self.layout()
         if lay is None:
             return
@@ -143,22 +162,44 @@ class Bandeau(QWidget):
                 mise = image.scaled(round(image.width() * echelle), round(image.height() * echelle),
                                     transformMode=Qt.TransformationMode.SmoothTransformation)
                 haut = (mise.height() - taille.height()) // 2
+                self._cache = QPixmap(taille)
+                self._cache.fill(_FOND_PAGE)
+                peintre = QPainter(self._cache)
+                peintre.drawPixmap(taille.width() - mise.width(), -haut, mise)
+                peintre.end()
             else:
-                hauteur = round(taille.height() * _ECHELLE)
-                largeur_mini = taille.width() * _LARGEUR_MINI_IMAGE
-                if image.width() * hauteur / image.height() < largeur_mini:
-                    hauteur = round(largeur_mini * image.height() / image.width())
-                mise = image.scaledToHeight(hauteur, Qt.TransformationMode.SmoothTransformation)
-                haut = min(round(mise.height() * _HAUT_DU_CADRAGE), max(0, mise.height() - taille.height()))
-            # Ancré à droite : le personnage est à droite des huit fonds ; à gauche, la page.
-            self._cache = QPixmap(taille)
-            self._cache.fill(_FOND_PAGE)
-            peintre = QPainter(self._cache)
-            peintre.drawPixmap(taille.width() - mise.width(), -haut, mise)
-            peintre.end()
+                self._cache = self._scene(image, taille, dpr)
             self._cache.setDevicePixelRatio(dpr)
             self._cache_pour = taille
         return self._cache
+
+    def _scene(self, image: QPixmap, taille: QSize, dpr: float) -> QPixmap:
+        """Les personnages au bout de la colonne, fondus vers la page à gauche et, hors de la colonne, à droite."""
+        largeur, hauteur = taille.width(), taille.height()
+        colonne = min(self.width(), LARGEUR_PAGE_MAX) * dpr
+        droite = retrait_de_colonne(self.width()) * dpr + colonne
+        h = max(hauteur * _ECHELLE, colonne * _COUVERTURE * image.height() / image.width())
+        mise = image.scaledToHeight(round(h), Qt.TransformationMode.SmoothTransformation)
+        x = droite - mise.width()
+        scene = QPixmap(taille)
+        scene.fill(_FOND_PAGE)
+        p = QPainter(scene)
+        p.drawPixmap(round(x), -round(h * _HAUT_DU_CADRAGE), mise)
+        fin = mise.width() * _FONDU_GAUCHE
+        gauche = QLinearGradient(x, 0, x + fin, 0)
+        gauche.setColorAt(0.0, _FOND_PAGE)
+        gauche.setColorAt(0.35, QColor(6, 6, 17, 170))
+        gauche.setColorAt(1.0, QColor(6, 6, 17, 0))
+        p.fillRect(QRectF(x, 0, fin + 1, hauteur), gauche)
+        if droite < largeur:
+            debut = droite - mise.width() * _FONDU_DROIT
+            vers_droite = QLinearGradient(debut, 0, droite, 0)
+            vers_droite.setColorAt(0.0, QColor(6, 6, 17, 0))
+            vers_droite.setColorAt(1.0, _FOND_PAGE)
+            p.fillRect(QRectF(debut, 0, droite - debut, hauteur), vers_droite)
+            p.fillRect(QRectF(droite, 0, largeur - droite, hauteur), _FOND_PAGE)
+        p.end()
+        return scene
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt)
         p = QPainter(self)
@@ -177,20 +218,20 @@ class Bandeau(QWidget):
             couleur.setAlpha(225)
             voile.setColorAt(1.0, couleur)
             p.fillRect(r, voile)
-        # Fondu vers la gauche : le nom et les pastilles se lisent sur du noir, l'image vit à droite.
-        gauche = QLinearGradient(0, 0, r.width(), 0)
-        if self._bords is None:
-            gauche.setColorAt(0.0, _FOND_PAGE)
-            gauche.setColorAt(0.45, _FOND_PAGE)
-            gauche.setColorAt(0.7, QColor(6, 6, 17, 90))
-        else:
-            # Le ciel reste visible sous les pastilles : un fondu bleu nuit, pas un noir plein.
+            # Le ciel reste visible sous les pastilles : un fondu bleu nuit vers la gauche, pas un noir plein.
+            gauche = QLinearGradient(0, 0, r.width(), 0)
             gauche.setColorAt(0.0, QColor(8, 10, 30, 225))
             gauche.setColorAt(0.36, QColor(16, 30, 86, 120))
-        gauche.setColorAt(1.0, QColor(6, 6, 17, 0))
-        p.fillRect(r, gauche)
+            gauche.setColorAt(1.0, QColor(6, 6, 17, 0))
+            p.fillRect(r, gauche)
+        else:
+            # Un voile en haut : le retour se lit sur le ciel des images claires.
+            haut = QLinearGradient(0, 0, 0, r.height() * 0.2)
+            haut.setColorAt(0.0, QColor(6, 6, 17, 120))
+            haut.setColorAt(1.0, QColor(6, 6, 17, 0))
+            p.fillRect(r, haut)
         # Fondu vers le bas : le bandeau se fond dans la page, sans trait.
-        bas = QLinearGradient(0, r.height() * 0.55, 0, r.height())
+        bas = QLinearGradient(0, r.height() * (0.55 if self._bords is not None else 0.6), 0, r.height())
         bas.setColorAt(0.0, QColor(6, 6, 17, 0))
         bas.setColorAt(1.0, _FOND_PAGE)
         p.fillRect(r, bas)
@@ -273,6 +314,7 @@ def bandeau_du_jeu(game, retour: QPushButton) -> tuple[Bandeau, QLabel, QHBoxLay
     lay.addWidget(retour, alignment=Qt.AlignmentFlag.AlignLeft)
     lay.addSpacing(10)
     nom = NomDuJeu(game.name)
+    bandeau.nom = nom
     lay.addWidget(nom)
     lay.addSpacing(16)
     rangee_w = QWidget()

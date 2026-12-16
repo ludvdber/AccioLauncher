@@ -73,6 +73,7 @@ class UpdateDispatcher(QObject):
     catalog_updated = pyqtSignal(object)          # Catalog distant plus récent
     launcher_update = pyqtSignal(str, str, str, str, str)  # version, url, asset, sha256, notes
     update_counts = pyqtSignal(int)               # nb de jeux à mettre à jour
+    tables_recues = pyqtSignal()                  # tables d'import neuves
     download_counts = pyqtSignal(dict)            # compteurs ⬇ de GitHub
     asset_sizes = pyqtSignal(dict)                # tailles réelles des archives
     network_status = pyqtSignal(bool)
@@ -145,6 +146,7 @@ class UpdateDispatcher(QObject):
         self._checker.catalog_updated.connect(self.catalog_updated)
         self._checker.launcher_update.connect(self.launcher_update)
         self._checker.update_counts.connect(self.update_counts)
+        self._checker.tables_recues.connect(self.tables_recues)
         self._checker.download_counts.connect(self._on_download_counts)
         self._checker.asset_digests.connect(self._on_asset_digests)
         self._checker.asset_sizes.connect(self._on_asset_sizes)
@@ -162,6 +164,7 @@ class UpdateDispatcher(QObject):
         checker = self._new_checker(forced=True)
         self._extra_checkers.append(checker)
         checker.update_counts.connect(self.update_counts)
+        checker.tables_recues.connect(self.tables_recues)
         checker.download_counts.connect(self._on_download_counts)
         checker.asset_digests.connect(self._on_asset_digests)
         checker.asset_sizes.connect(self._on_asset_sizes)
@@ -222,6 +225,7 @@ class UpdateDispatcher(QObject):
         for signal, slot in ((checker.catalog_updated, self.catalog_updated),
                              (checker.launcher_update, self.launcher_update),
                              (checker.update_counts, self.update_counts),
+                             (checker.tables_recues, self.tables_recues),
                              (checker.download_counts, self._on_download_counts),
                              (checker.asset_digests, self._on_asset_digests),
                              (checker.asset_sizes, self._on_asset_sizes),

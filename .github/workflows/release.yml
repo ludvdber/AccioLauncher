@@ -232,10 +232,12 @@ jobs:
   # rien apporter. Conteneur plutôt que runner `ubuntu-22.04` : l'image de
   # runner sera retirée par GitHub, l'image Docker reste (choix de Ludo,
   # 2026-10-29). L'étape « glibc exigée » le PROUVE à chaque build.
+  # L'image officielle, prise au miroir public d'Amazon : le 2026-12-16, Docker Hub
+  # refusait les runners de GitHub (« 429 Too Many Requests »), release bloquée.
   linux:
     needs: version
     runs-on: ubuntu-latest
-    container: ubuntu:22.04
+    container: public.ecr.aws/docker/library/ubuntu:22.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -460,3 +462,33 @@ jobs:
             --draft --target "$GITHUB_SHA" \
             --title "$titre" \
             --notes-file "$notes"
+
+  # Les deux fichiers partent chez VirusTotal (demande de Ludo du 2026-12-16) ;
+  # les notes portent déjà le lien de chaque analyse, déduit de son empreinte.
+  # Job à part : la clé (secret VT_API_KEY, compte gratuit) n'approche ni les
+  # builds ni le droit de créer la release. `continue-on-error` : une panne de
+  # VirusTotal ne retient pas une release, le résumé du run dit quoi envoyer à
+  # la main. Le compte des alertes s'y lit AVANT « Publish release ».
+  virustotal:
+    needs: [version, windows, linux]
+    if: inputs.release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: publication-*
+          path: dist
+          merge-multiple: true
+
+      - name: Analyse VirusTotal
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: python3 build/virustotal.py dist/AccioLauncher.exe dist/AccioLauncher-x86_64.AppImage

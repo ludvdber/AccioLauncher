@@ -297,12 +297,20 @@ class TestTelechargerRefuse:
         assert not lances and vue.notify.recus
 
 
+@pytest.fixture
+def boites_de_la_remise(boites, monkeypatch):
+    from src.ui import remise_ui
+    monkeypatch.setattr(remise_ui, "message", lambda v, icone, *a, **k: h._boite(icone, v, *a, **k))
+
+
+@pytest.mark.usefixtures("boites_de_la_remise")
 class TestMiseAJourDuJeu:
     def _vue_maj(self, tmp_path):
         changes = []
         ver = SimpleNamespace(version="1.2", changes=["Textures HD", "Correctif son"])
-        jeu = _jeu(recommended_version="1.2", current_download=ver)
-        vue = _vue(tmp_path, jeu, installed_version=lambda _id: "1.1")
+        jeu = _jeu(recommended_version="1.2", current_download=ver, get_version=lambda _v: ver, import_=None)
+        vue = _vue(tmp_path, jeu, installed_version=lambda _id: "1.1", version_visee=lambda _jeu: "1.2")
+        vue.partie_en_cours = lambda: ""
         vue._ops = SimpleNamespace(is_busy=False,
                                    mettre_a_jour=lambda g: changes.append(g.current_download.version))
         return vue, changes

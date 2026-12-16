@@ -267,7 +267,7 @@ class CourseResultat(QDialog):
         self.meilleurs: list[int] = []
         self.setWindowTitle(tr("Course : {}").format(nom))
         self.setMinimumSize(980, 600)
-        self.setStyleSheet(themed(_FENETRE) + feuille_de_style() + visuel.STYLE)
+        self.setStyleSheet(themed(_FENETRE) + feuille_de_style() + themed(visuel.STYLE))
         racine = QHBoxLayout(self)
         racine.setContentsMargins(32, 28, 32, 24)
         racine.setSpacing(32)

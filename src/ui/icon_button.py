@@ -95,6 +95,7 @@ _FICHIERS = {
     # Atelier des artistes et galerie de captures (2026-10-14).
     "pinceau": "phosphor/paint-brush-bold.svg",
     "images": "phosphor/images-bold.svg",
+    "archive": "phosphor/file-archive-bold.svg",
     "appareil": "phosphor/camera-bold.svg",
     "copier": "phosphor/copy-bold.svg",
     # Folio, depuis la fiche du jeu (2026-10-14).
@@ -110,6 +111,8 @@ _FICHIERS = {
     # Personnages et Bestiaire des Collections (2026-10-26).
     "personnages": "phosphor/users-three-bold.svg",
     "patte": "phosphor/paw-print-bold.svg",
+    # « Apporter votre copie » (1.6) : dessiné pour Accio.
+    "disque": "accio/disque.svg",
     # La course de la 1.5 (2026-11-19).
     "chrono": "phosphor/timer-bold.svg",
     "discord": "marques/Discord-Symbol-White.svg",

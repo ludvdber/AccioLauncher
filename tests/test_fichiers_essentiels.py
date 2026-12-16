@@ -13,7 +13,7 @@ from src.core.catalogue_blocs import _MAX_FICHIERS_ESSENTIELS, _fichiers_essenti
 
 def _jeu(essentiels=("HP2/system/d3d11drv.dll", "HP2/system/Effects11.dll")):
     return SimpleNamespace(id="hp2", name="Harry Potter II", executable="HP2/system/Game.exe",
-                           fichiers_essentiels=tuple(essentiels))
+                           fichiers_essentiels=tuple(essentiels), import_=None)
 
 
 def _installer(racine, *relatifs):
@@ -101,7 +101,7 @@ class TestBoite:
             manager=SimpleNamespace(config=SimpleNamespace(install_path=install)),
             notify=SimpleNamespace(emit=appels.append),
             _ops=SimpleNamespace(is_busy=occupe, repair=lambda g: appels.append(("repair", g.id))),
-            _refresh=lambda: None)
+            _refresh=lambda: None, partie_en_cours=lambda: "")
         return vue, appels
 
     def _repondre(self, monkeypatch, h, choix):

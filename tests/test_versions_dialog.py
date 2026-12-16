@@ -200,8 +200,18 @@ class TestPageDesVersions:
 
     def test_un_changelog_venu_du_catalogue_est_echappe(self, qtbot):
         dlg = _dialogue(qtbot, None)
+        dlg.choisir("1.0")
         textes = [lbl.text() for lbl in dlg.findChildren(QLabel)]
         assert any("Version &lt;b&gt;originale&lt;/b&gt;" in t for t in textes)
+
+    def test_seule_la_version_regardee_est_construite(self, qtbot):
+        """539 ms pour ouvrir le journal de HP3 quand toutes les versions se construisaient (audit du
+        2026-12-12) : la page ne bâtit que celle qu'on regarde, les autres au premier clic."""
+        dlg = _dialogue(qtbot, None)
+        assert dlg._details.count() == 1
+        dlg.choisir("1.0")
+        dlg.choisir("1.2")
+        assert dlg._details.count() == 2 and dlg._details.currentIndex() == dlg._index["1.2"]
 
 
 class TestNomDuJeuAuMemeEndroit:

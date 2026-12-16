@@ -2,10 +2,12 @@
 
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from src.core import reglages_conserves, stats
+from src.core.config import cache_pour
 from src.core.downloader import Downloader
 from src.core.echecs import Echec, explication, explication_installation, reste
 from src.core.game_data import GameData, GameVersion, dossier_de
@@ -15,6 +17,9 @@ from src.core.installer import Installer, supprimer_archive
 from src.core.system_checks import needed_space_mb
 from src.core.thread_utils import arreter_a_la_fermeture, liberer_apres_fin
 from src.core.speed_tracker import SpeedTracker
+
+if TYPE_CHECKING:
+    from src.core.import_remise import Prevision, RemiseAuPropre
 
 log = logging.getLogger(__name__)
 
@@ -63,7 +68,11 @@ class GameOperations(QObject):
     state_changed = pyqtSignal()
     # Message de statut
     status_message = pyqtSignal(str)
-    # Phase de l'opération en cours : "download" | "verify" | "install"
+    # Réparation par les paquets : le jeu est comparé, l'interface répond par `poser_la_remise`,
+    # `remettre_avec_copie` ou `abandonner_la_remise`
+    remise_prevue = pyqtSignal(object, object)     # GameData, import_remise.Prevision
+    remise_partielle = pyqtSignal(object, int)     # GameData, fichiers qui manquent encore
+    # Phase de l'opération en cours : "controle" | "download" | "verify" | "install"
     phase_changed = pyqtSignal(str)
 
     def __init__(self, manager: GameManager, parent: QObject | None = None) -> None:
@@ -82,12 +91,18 @@ class GameOperations(QObject):
         self._reglages_gardes: dict[Path, bytes] = {}
         # Downloaders annulés dont le thread n'a pas fini dans le délai
         # (read réseau bloquant) — gardés vivants jusqu'à leur fin réelle.
-        self._zombies: list[Downloader] = []
+        self._zombies: list[Downloader | RemiseAuPropre] = []
+        # Mise à jour ou réparation par les paquets (1.6), et les octets de ses paquets déjà finis.
+        self._remise: RemiseAuPropre | None = None
+        self._recus = (0, 0)
         self._phase = ""  # phase courante (dédupliquée avant émission)
         # Les derniers chiffres émis de l'opération en cours : la carte de la
         # fiche, rebâtie en route (retour sur ce jeu), repartait à 0 % pendant
         # que la barre du bas disait 57 %, et perdait « partie 2 sur 3 ».
         self.derniere_progression: dict[str, tuple] = {}
+        # Le jeu qu'un import « Apportez votre copie » est en train de poser (`import_copie_ui`) : une opération
+        # comme une autre, une seule à la fois.
+        self.importe: GameData | None = None
 
     def _set_phase(self, phase: str) -> None:
         if phase != self._phase:
@@ -96,16 +111,17 @@ class GameOperations(QObject):
 
     @property
     def is_busy(self) -> bool:
-        """True si un téléchargement ou une installation est en cours."""
-        return self._downloader is not None or self._installer is not None
+        """True si un téléchargement, une installation ou un import est en cours."""
+        return (self._downloader is not None or self._installer is not None or self._remise is not None
+                or self.importe is not None)
 
     @property
     def active_game(self) -> GameData | None:
-        return self._active_game
+        return self.importe or self._active_game
 
     @property
     def phase(self) -> str:
-        """Phase en cours : "download" | "verify" | "install" | "finalize" | "".
+        """Phase en cours : "controle" | "download" | "verify" | "install" | "finalize" | "".
 
         Publiée parce qu'un appelant a besoin de savoir CE QUI serait perdu, et
         pas seulement qu'il y a quelque chose en cours : un téléchargement
@@ -196,6 +212,10 @@ class GameOperations(QObject):
 
     def cancel_download(self) -> None:
         """Annule le téléchargement en cours."""
+        if self._remise is not None:
+            self.abandonner_la_remise()
+            self.status_message.emit(tr("Opération annulée."))
+            return
         dl = self._downloader
         self._downloader = None
         dest: Path | None = None
@@ -248,12 +268,15 @@ class GameOperations(QObject):
         if self._installer is not None:
             self._installer.cancel()
             arreter_a_la_fermeture(self._installer, "Installation")
+        if self._remise is not None:
+            self._remise.cancel()
+            arreter_a_la_fermeture(self._remise, "Mise à jour par paquets")
         for z in self._zombies:
             arreter_a_la_fermeture(z, "Téléchargement annulé")
         self._zombies.clear()
 
-    def _reap_zombie(self, dl: Downloader) -> None:
-        """Détruit un downloader annulé une fois son thread réellement terminé."""
+    def _reap_zombie(self, dl: Downloader | RemiseAuPropre) -> None:
+        """Détruit un fil annulé une fois son thread réellement terminé."""
         if dl in self._zombies:
             self._zombies.remove(dl)
         dl.deleteLater()
@@ -351,6 +374,9 @@ class GameOperations(QObject):
         if self.is_busy:
             self.status_message.emit(tr("Un téléchargement ou une installation est déjà en cours."))
             return
+        if self._par_paquets(game):
+            self._comparer(game, maj=True)
+            return
         version = game.current_download
         if version is None or not version.is_available:
             self.status_message.emit(tr("Aucune version disponible."))
@@ -358,9 +384,13 @@ class GameOperations(QObject):
         self.download(game, version, uninstall_first=self._manager.is_installed(game.id))
 
     def repair(self, game: GameData) -> None:
-        """Re-télécharge l'archive (vérifiée par SHA-256 si dispo) et réinstalle par-dessus."""
+        """Compare chaque fichier à l'original et remplace ceux qui diffèrent ; sans table d'empreintes, l'archive
+        est retéléchargée et réinstallée par-dessus."""
         if self.is_busy:
             self.status_message.emit(tr("Un téléchargement ou une installation est déjà en cours."))
+            return
+        if self._par_paquets(game):
+            self._comparer(game, maj=False)
             return
         installed = self._manager.installed_version(game.id)
         ver = (game.get_version(installed) if installed else None) or game.current_download
@@ -369,6 +399,159 @@ class GameOperations(QObject):
             return
         self.status_message.emit(tr("Vérification de {}…").format(game.name))
         self.download(game, ver)
+
+    # ──────────────────── Par les paquets (1.6) ────────────────────
+
+    @staticmethod
+    def _par_paquets(game: GameData) -> bool:
+        if game.import_ is None:
+            return False
+        from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
+        return import_preparation.par_paquets(game)
+
+    @property
+    def prevision(self) -> Prevision | None:
+        return self._remise.prevision if self._remise is not None else None
+
+    def _comparer(self, game: GameData, *, maj: bool) -> None:
+        """La première passe : ce qui diffère. Une mise à jour s'enchaîne, une réparation attend une réponse."""
+        from src.core import import_maj, import_preparation
+        from src.core.import_copie import ImportRefuse
+        from src.core.import_remise import RemiseAuPropre
+        install = self._manager.config.install_path
+        try:
+            preparation = import_preparation.preparer(game, import_preparation.table_du_jeu(game) or {})
+        except ImportRefuse as exc:
+            log.warning("%s par les paquets impossible : %s", game.id, exc)
+            self.operation_error.emit(
+                tr("Échec de la mise à jour") if maj else tr("Échec de la réparation"),
+                tr("Cette version du launcher ne sait pas lire les fichiers publiés pour ce jeu. Mettez le launcher "
+                   "à jour."), self._ce_qui_reste(game))
+            return
+        # Un fil annulé mais sourd tient encore le dossier de travail de ce jeu.
+        if any(isinstance(z, RemiseAuPropre) and z.game.id == game.id for z in self._zombies):
+            self.status_message.emit(tr("Un téléchargement ou une installation est déjà en cours."))
+            return
+        ancien = import_maj.releve(game.id, self._manager.installed_version(game.id)) if maj else None
+        fil = RemiseAuPropre(game, preparation, install, cache_pour(install) / "import" / game.id,
+                             maj=maj, ancien=ancien, parent=self)
+        for signal, slot in self._signaux(fil):
+            signal.connect(slot)
+        self._remise, self._active_game, self._recus = fil, game, (0, 0)
+        self._manager.set_game_state(game.id, GameState.DOWNLOADING)
+        self._speed_tracker.reset()
+        self.derniere_progression = {}
+        self.status_message.emit(tr("Vérification de {}…").format(game.name))
+        self.state_changed.emit()     # après le fil, comme dans `download`
+        self._set_phase("controle")
+        fil.start()
+
+    def _signaux(self, fil: RemiseAuPropre) -> tuple:
+        return ((fil.progress, self._on_remise_progress), (fil.prevue, self._on_remise_prevue),
+                (fil.error, self._on_remise_error), (fil.import_finished, self._on_remise_finie))
+
+    def _on_remise_prevue(self, prevision: Prevision) -> None:
+        if prevision.maj:
+            self.poser_la_remise()
+        elif self._active_game is not None:
+            self.remise_prevue.emit(self._active_game, prevision)
+
+    def poser_la_remise(self) -> None:
+        fil, game = self._remise, self._active_game
+        if fil is None or game is None:
+            return
+        fil.wait(1000)      # la première passe a émis sa fin juste avant de rendre la main
+        self._reglages_gardes = fil.reglages_a_reposer(
+            reglages_conserves.mettre_de_cote(game, self._manager.config.install_path))
+        fil.importer()
+
+    def remettre_avec_copie(self, copie: Path) -> None:
+        """La réparation reprend avec la copie du joueur : `remise_prevue` revient avec le nouveau compte."""
+        if self._remise is not None:
+            self._remise.wait(1000)
+            self._set_phase("controle")
+            self._remise.avec_copie(copie)
+
+    def abandonner_la_remise(self) -> None:
+        fil = self._liberer_remise()
+        if fil is None:
+            return
+        fil.cancel()
+        if fil.wait(3000):
+            fil.fermer()
+            fil.deleteLater()
+        else:
+            log.warning("Mise à jour par paquets encore active après annulation — nettoyage différé")
+            self._zombies.append(fil)
+            fil.finished.connect(lambda: self._reap_zombie(fil))
+        self._rendre_le_jeu()
+
+    def _liberer_remise(self) -> RemiseAuPropre | None:
+        fil, self._remise = self._remise, None
+        if fil is not None:
+            for signal, slot in self._signaux(fil):
+                try:
+                    signal.disconnect(slot)
+                except TypeError:
+                    pass
+        return fil
+
+    def _rendre_le_jeu(self) -> GameData | None:
+        game, _ = self._relacher_operation()
+        if game is not None:
+            self._manager.redetect_state(game.id)
+        self.state_changed.emit()
+        return game
+
+    def _on_remise_progress(self, etape: str, fait: int, total: int) -> None:
+        from src.core.import_fil import INVENTAIRE, TELECHARGEMENT
+        if self._remise is None or total <= 0:
+            return
+        if etape != TELECHARGEMENT:
+            self._set_phase("controle" if etape == INVENTAIRE else "install")
+            self._on_install_progress(min(100, fait * 100 // total))
+            return
+        # Un paquet après l'autre : un seul compte pour tous.
+        finis, dernier = self._recus
+        if fait < dernier:
+            finis += dernier
+        self._recus = (finis, fait)
+        prevision = self._remise.prevision
+        somme = max(prevision.remise.octets_a_telecharger if prevision is not None else 0, finis + total)
+        self._on_download_progress(finis + fait, somme)
+
+    def _on_remise_finie(self, _chemin: str) -> None:
+        from src.core.import_preparation import version_importee
+        from src.core.post_install import apply_config_files
+        fil = self._liberer_remise()
+        if fil is None:
+            return
+        manquants, maj = fil.manquants(), fil.maj
+        stats.enregistrer_telechargement(sum(self._recus))
+        liberer_apres_fin(fil)
+        reglages = self._reglages_gardes
+        game, _ = self._relacher_operation()
+        if game is None:
+            return
+        apply_config_files(self._manager.config.install_path, fil.preparation.dossier_jeu,
+                           [(cf.source, cf.destination) for cf in game.post_install.config_files],
+                           garder_existants=True)
+        log.info("%s : %s par les paquets, %d fichier(s) manquant(s)", game.id,
+                 "mise à jour" if maj else "réparation", manquants)
+        if self._conclure(game, version_importee(game), reglages) and manquants:
+            self.remise_partielle.emit(game, manquants)
+
+    def _on_remise_error(self, texte: str) -> None:
+        fil = self._liberer_remise()
+        if fil is None:
+            return
+        maj = fil.maj
+        fil.fermer()
+        liberer_apres_fin(fil)
+        game = self._rendre_le_jeu()
+        titre = tr("Échec de la mise à jour") if maj else tr("Échec de la réparation")
+        self.status_message.emit(titre)
+        self.operation_error.emit(titre, texte, self._ce_qui_reste(game))
 
     # ──────────────────── Callbacks téléchargement ────────────────────
 
@@ -475,9 +658,11 @@ class GameOperations(QObject):
         self._liberer_installer()
         reglages = self._reglages_gardes
         game, target_ver = self._relacher_operation()
-        if game is None:
-            return
+        if game is not None:
+            self._conclure(game, target_ver.version if target_ver else None, reglages)
 
+    def _conclure(self, game: GameData, version: str | None, reglages: dict[Path, bytes]) -> bool:
+        """Les fichiers sont posés : réglages, état et version. Faux si le programme du jeu n'est pas là."""
         exe_path = self._manager.config.install_path / game.executable
         if not exe_path.exists():
             log.warning("Exécutable introuvable après extraction : %s", exe_path)
@@ -493,7 +678,7 @@ class GameOperations(QObject):
                    "Un antivirus l'a peut-être retiré : consultez sa quarantaine, puis réessayez."),
                 self._ce_qui_reste(None),
             )
-            return
+            return False
 
         # NB : pas d'apply_ini_patches ici — les .ini live dans Documents
         # et n'existent souvent pas encore à ce stade. Ils seront patchés au lancement.
@@ -501,9 +686,10 @@ class GameOperations(QObject):
             reglages_conserves.reposer(game, self._manager.config.install_path, reglages)
         reglages_conserves.garder_les_origines(game, self._manager.config.install_path)
         self._manager.set_game_state(game.id, GameState.INSTALLED)
-        self._manager.save_installed_version(game.id, target_ver.version if target_ver else None)
+        self._manager.save_installed_version(game.id, version)
         self.state_changed.emit()
         self.operation_finished.emit(game)
+        return True
 
     def _on_install_error(self, message: str, cause: str) -> None:
         inst = self._installer

@@ -133,7 +133,7 @@ class CoursePage(QDialog):
         self.bloquants = course_ui.bloquants(game, config) if self.ini is not None else []
         self.setWindowTitle(tr("Course : {}").format(game.name))
         self.setMinimumSize(*TAILLE_MINIMALE_PAGE)
-        self.setStyleSheet(themed(_BARRE) + feuille_de_style() + visuel.STYLE)
+        self.setStyleSheet(themed(_BARRE) + feuille_de_style() + themed(visuel.STYLE))
         self._construire()
         self._montrer_categorie()
 

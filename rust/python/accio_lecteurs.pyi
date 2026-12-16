@@ -1,5 +1,7 @@
 """Le module natif du launcher : les lecteurs Rust des formats des jeux (rust/lecteurs)."""
 
+import os
+
 Point = tuple[float, float, float]
 UV = tuple[float, float]
 
@@ -91,3 +93,26 @@ def cles_ue2(donnees: bytes, pistes: list[tuple[int, int, int, int, int, int]], 
              cadence: float, repere: tuple[Quat, float, Point]) -> list[Cles]:
     """Les clés décodées des pistes d'un mouvement de HP3 (pistes rendues par `animation_ue2`), la
     piste de la racine redressée par `repere` ; ValueError hors du tampon."""
+
+
+class Empreintes:
+    """Les empreintes SHA-256 de `chemins`, calculées en arrière-plan par `fils` fils (0 : les cœurs de la
+    machine, au plus 8). Le travail part à la construction."""
+
+    def __init__(self, chemins: list[str] | list[os.PathLike[str]], fils: int = 0) -> None: ...
+
+    @property
+    def total(self) -> int:
+        """La somme des tailles des fichiers au départ."""
+
+    def avance(self) -> tuple[int, str]:
+        """(octets lus, dernier fichier commencé)."""
+
+    def annuler(self) -> None:
+        """Arrête les fils au prochain bloc ; les fichiers pas finis rendent l'erreur « annulé »."""
+
+    def fini(self) -> bool: ...
+
+    def resultats(self) -> list[tuple[str, int, str]]:
+        """(sha256 hexadécimal, taille, "") ou ("", 0, erreur) pour chaque fichier, dans l'ordre donné ; attend
+        la fin sans tenir le GIL. Une seule fois : ValueError ensuite."""

@@ -28,6 +28,8 @@ CATALOGUE_URL = f"https://raw.githubusercontent.com/{DEPOT_JEUX}/main/games.json
 # Le classement Accio (1.5, `classement.py`), à côté du catalogue et pour la même raison une constante.
 CLASSEMENT_URL = f"https://raw.githubusercontent.com/{DEPOT_JEUX}/main/classement.json"
 RELEASES_JEUX_API = f"https://api.github.com/repos/{DEPOT_JEUX}/releases?per_page=100"
+# Le dépôt des paquets de l'import : lu pour le compteur seulement, les tables portent l'adresse de chaque paquet.
+RELEASES_PAQUETS_API = "https://api.github.com/repos/ASTeamDB/asteam-ressources/releases?per_page=100"
 # Notes de chaque version du launcher, ouvertes par le numéro de version dans
 # À propos. La LISTE et non le tag courant : un exe lancé avant la publication
 # de sa release (essais, build locale) mènerait sinon à une page 404.

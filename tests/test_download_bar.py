@@ -37,6 +37,14 @@ class TestDownloadBarLifecycle:
         assert bar._title.text() == "Harry Potter 1"
         assert bar._progress.value() == 0
 
+    def test_la_jaquette_tient_dans_les_marges_de_la_barre(self, qtbot):
+        """40 × 56 dans une barre de 56 px aux marges de 8 : la jaquette en débordait (audit du 2026-12-12)."""
+        bar = DownloadBar()
+        qtbot.addWidget(bar)
+        bar.show_for_game(_GAME, GameState.DOWNLOADING)
+        haut, bas = bar.layout().contentsMargins().top(), bar.layout().contentsMargins().bottom()
+        assert bar._cover.height() <= bar.height() - haut - bas
+
     def test_install_state_hides_cancel(self, qtbot):
         bar = DownloadBar()
         qtbot.addWidget(bar)

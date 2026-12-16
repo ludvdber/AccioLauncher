@@ -35,7 +35,7 @@ from src.ui.fichiers_manquants import (
     constat_complet, ouvrir_dossier_du_jeu as _ouvrir_dossier_du_jeu, signaler_fichiers_manquants)
 from src.ui.game_settings_dialog import GameSettingsDialog
 from src.ui.reglages_rubriques import ActionFichier
-from src.ui import filtres_globaux, rapport_jeu
+from src.ui import filtres_globaux, rapport_jeu, remise_ui
 from src.ui.versions_dialog import VersionsDialog
 
 if TYPE_CHECKING:
@@ -542,18 +542,7 @@ def _ce_qui_reste(game: GameData) -> str:
 def on_update_clicked(view: GameDetailView) -> None:
     if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
-    ver = view.game.current_download
-    if ver is None or ver.version != view.game.recommended_version:
-        return
-    installed = view.manager.installed_version(view.game.id) or "?"
-    changes = "\n".join(f"• {c}" for c in ver.changes)
-    reply = _boite(QMessageBox.Icon.Question,
-        view, tr("Mise à jour disponible"),
-        tr("Mettre à jour de v{} vers v{} ?\n\nChangements :\n{}\n\nLa version actuelle sera remplacée une fois le téléchargement terminé.").format(
-            installed, ver.version, changes),
-        (tr("Mettre à jour"), tr("Plus tard")), 1,
-    )
-    if reply == 0:
+    if remise_ui.accepte_la_mise_a_jour(view, view.game):
         view._ops.mettre_a_jour(view.game)
 
 
@@ -599,11 +588,10 @@ def on_repair(view: GameDetailView) -> None:
         view, tr("Vérifier / réparer les fichiers"),
         # Ni méthode, ni « Continuer ? » sous un bouton qui le dit déjà (audit UI f96) ; les
         # sauvegardes restent dites : c'est la crainte d'un geste qui réécrit le jeu.
-        constat + tr("{} va être retéléchargé puis réinstallé par-dessus.\n\n"
-                     "Les sauvegardes et la configuration ne sont pas touchées.").format(view.game.name),
+        constat + remise_ui.phrase_reparer(view.game),
         (tr("Vérifier et réparer"), tr("Annuler")), 1,
     )
-    if reply == 0:
+    if reply == 0 and not remise_ui.jeu_ouvert(view):
         view._ops.repair(view.game)
         view._refresh()
 
@@ -616,16 +604,15 @@ def _proposer_la_configuration(view: GameDetailView, constat: str = "") -> None:
         view, tr("Vérifier / réparer les fichiers"),
         constat + tr("Le jeu ne démarre plus après un changement dans ses options graphiques ? "
            "Remettre sa configuration ({}) suffit le plus souvent : c'est immédiat. L'ancienne est gardée "
-           "de côté ; les sauvegardes ne sont pas touchées.\n\n"
-           "Si le problème vient des fichiers du jeu, « Retélécharger le jeu » télécharge à nouveau l'archive "
-           "et la réinstalle par-dessus.").format(noms),
-        (tr("Remettre la configuration"), tr("Retélécharger le jeu"), tr("Annuler")), 2,
+           "de côté ; les sauvegardes ne sont pas touchées.").format(noms)
+        + "\n\n" + remise_ui.phrase_si_fichiers(game),
+        (tr("Remettre la configuration"), remise_ui.bouton_reparer(game), tr("Annuler")), 2,
     )
     if choix == 0:
         _remettre_la_configuration(view, game)
     elif choix == 1:
         # Re-gardé : une préparation de Wine a pu démarrer pendant la question.
-        if _preparation_bloque(view) or _occupe(view):
+        if _preparation_bloque(view) or _occupe(view) or remise_ui.jeu_ouvert(view):
             return
         view._ops.repair(game)
         view._refresh()

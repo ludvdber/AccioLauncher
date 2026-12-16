@@ -433,30 +433,52 @@ class TestPrevenanceAvantEcriture:
 
 
 class TestImportEleveSansFichier:
-    """Audit du 2026-10-29 : le `.reg` importé EN ADMINISTRATEUR était écrit dans
-    un `mkdtemp` de l'utilisateur, modifiable par tout programme du même compte
-    pendant l'invite UAC. Il voyage maintenant dans la ligne de commande."""
+    """Audit du 2026-10-29 : rien d'écrit côté utilisateur ne doit être lu EN ADMINISTRATEUR (un programme du même
+    compte pourrait le changer pendant l'invite UAC). Depuis le 2026-12-13, plus de PowerShell non plus : Defender a
+    classé sa ligne de commande élevée cheval de Troie (`!#SLF:CMD_HSTR:General.ML.B`). `reg.exe add`, valeurs dans la
+    ligne de commande."""
 
-    def test_aucun_fichier_et_le_contenu_dans_le_script(self, monkeypatch):
-        import base64
+    CLE = r"SOFTWARE\Electronic Arts\Harry Potter and the Deathly Hallows Part 1"
 
+    def test_reg_add_par_chemins_absolus_sans_powershell(self):
+        from src.core import game_registry
+        programme, parametres = game_registry.commande_reg_elevee(
+            "HKLM", self.CLE, {"Install Dir": "C:" + BS + "Jeux" + BS + "HP7" + BS, "Locale": "fr_FR"}, 32)
+        # Sous Linux (la CI), `Path` écrit ces chemins avec « / » : la commande, elle, ne sert que sous Windows.
+        assert programme.replace("/", BS).lower().endswith(BS + "cmd.exe") and ":" in programme
+        assert parametres.startswith('/d /s /c "') and parametres.endswith('"')
+        bas = parametres.lower()
+        assert "powershell" not in bas and "encodedcommand" not in bas and "bypass" not in bas
+        assert bas.replace('/reg.exe', BS + 'reg.exe').count(BS + 'reg.exe" add ') == 2 and " && " in parametres
+        assert '/v "Install Dir" /t REG_SZ /d "C:' + BS + "Jeux" + BS + "HP7" + BS + BS + '" /f /reg:32' in parametres
+        assert '/v "Locale" /t REG_SZ /d "fr_FR" /f /reg:32' in parametres
+        assert '"HKLM' + BS + self.CLE + '"' in parametres
+
+    def test_dword_et_vue_64(self):
+        from src.core import game_registry
+        _, parametres = game_registry.commande_reg_elevee("HKLM", self.CLE, {"Language": 12}, 64)
+        assert '/v "Language" /t REG_DWORD /d "12" /f /reg:64' in parametres
+
+    @pytest.mark.parametrize("valeur", ['C:\\a"b', "%COMSPEC%", "x" + chr(10) + "y"])
+    def test_refuse_ce_que_cmd_lirait(self, valeur):
+        from src.core import game_registry
+        with pytest.raises(ValueError):
+            game_registry.commande_reg_elevee("HKLM", self.CLE, {"Locale": valeur}, 32)
+
+    def test_aucun_fichier_et_le_programme_eleve(self, monkeypatch):
         from src.core import composants_windows, game_registry
 
         def interdit(*_a, **_k):
             raise AssertionError("un fichier temporaire a été créé côté utilisateur")
         monkeypatch.setattr(game_registry.tempfile, "mkdtemp", interdit)
-        scripts = []
-        monkeypatch.setattr(composants_windows, "executer_eleve",
-                            lambda script, *_a: scripts.append(script) or 0)
-        contenu = game_registry.construire_reg(
-            "HKLM", r"SOFTWARE\Electronic Arts\Harry Potter", {"Locale": "fr_FR"}, 32)
-        assert game_registry._importer_eleve(contenu) is True
-        (script,) = scripts
-        encode = script.split("FromBase64String('")[1].split("'")[0]
-        assert base64.b64decode(encode).decode("utf-16") == contenu
-        assert "GetFolderPath('Windows')" in script and "SystemRoot" not in script
+        lances = []
+        monkeypatch.setattr(composants_windows, "executer_programme_eleve",
+                            lambda programme, parametres, *_a, **_k: lances.append((programme, parametres)) or 0)
+        assert game_registry._reg_eleve("HKLM", self.CLE, {"Locale": "fr_FR"}, 32) is True
+        ((programme, parametres),) = lances
+        assert programme.lower().endswith("cmd.exe") and "reg.exe" in parametres.lower()
 
     def test_une_invite_refusee_ne_compte_pas_comme_une_ecriture(self, monkeypatch):
         from src.core import composants_windows, game_registry
-        monkeypatch.setattr(composants_windows, "executer_eleve", lambda *_a: None)
-        assert game_registry._importer_eleve("Windows Registry Editor Version 5.00\r\n") is False
+        monkeypatch.setattr(composants_windows, "executer_programme_eleve", lambda *_a, **_k: None)
+        assert game_registry._reg_eleve("HKLM", self.CLE, {"Locale": "fr_FR"}, 32) is False

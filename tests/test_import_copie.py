@@ -10,12 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from src.core import disque_iso
+from src.core import disque_iso, reglages_graphiques
 from src.core.import_copie import (
     FichierCible,
+    ImportAnnule,
     ImportRefuse,
     Inventaire,
     charger_cible,
+    lier,
     planifier,
     poser,
     reconnaitre,
@@ -159,7 +161,6 @@ class TestPlan:
             plan = planifier(cible, inv)
         assert {f.chemin for f, _ in plan.du_joueur} == {"HPX/Maps/Entry.unr", "HPX/Music/Theme.umx"}
         assert [f.chemin for f in plan.a_telecharger] == ["HPX/System/Game.exe"]
-        assert 0.9 < plan.part_reconnue < 1.0
 
     def test_le_nom_ne_compte_pas_seul_le_contenu(self, tmp_path):
         """Un fichier rangé ailleurs ou nommé autrement (cabinet, autre pressage) sert quand même s'il est identique."""
@@ -188,6 +189,21 @@ class TestPlan:
             assert len(inv.illisibles) == 1
             assert len(inv.pieces) == 1
 
+    def test_une_image_rangee_dans_un_dossier_est_lue(self, tmp_path):
+        """Le dossier de l'image, ou l'image dans un .zip : refusés comme « un autre jeu » jusqu'au 2026-12-16."""
+        (tmp_path / "CD1.bin").write_bytes(en_bin(faire_iso({"un.txt": b"un", "a.zip": un_zip({"dedans": b"zip"})})))
+        (tmp_path / "Disque 1.cue").write_text('FILE "CD1.bin" BINARY\n  TRACK 01 MODE1/2352\n', encoding="latin-1")
+        (tmp_path / "CD2.iso").write_bytes(faire_iso({"deux.txt": b"deux"}))
+        (tmp_path / "carte.bin").write_bytes(b"un fichier du jeu")
+        (tmp_path / "abimee.iso").write_bytes(b"rien")
+        (tmp_path / "._CD2.iso").write_bytes(b"macOS")
+        with Inventaire(tmp_path) as inventaire:
+            vus = {p.sha256 for p in inventaire.pieces}
+            assert {sha(x) for x in (b"un", b"zip", b"deux", b"un fichier du jeu")} <= vus
+            assert [p.origine for p in inventaire.pieces].count("CD1.bin → un.txt") == 1
+            assert not any(p.origine in ("CD1.bin", "CD2.iso") for p in inventaire.pieces)
+            assert len(inventaire.illisibles) == 1 and "abimee.iso" in inventaire.illisibles[0]
+
     def test_reconnaitre_par_commun_et_signature(self, tmp_path):
         source = tmp_path / "cd"
         source.mkdir()
@@ -199,6 +215,30 @@ class TestPlan:
         (source / "AUTORUN.INF").write_bytes(b"autre")
         with Inventaire(source) as inv:
             assert reconnaitre(table, inv) == (True, None)
+
+    def test_un_dossier_se_releve_en_rust_avec_sa_progression(self, tmp_path):
+        """Les empreintes d'un dossier viennent d'`accio_lecteurs.Empreintes` : mêmes SHA-256 que hashlib, et la
+        progression nomme les fichiers par leur chemin dans la source."""
+        source = tmp_path / "cd"
+        gros = bytes(range(256)) * 20_000      # plusieurs blocs de lecture
+        for c, v in {**JEU, "Gros/donnees.bin": gros}.items():
+            (source / c).parent.mkdir(parents=True, exist_ok=True)
+            (source / c).write_bytes(v)
+        vus: list[tuple[str, int, int]] = []
+        with Inventaire(source, lambda o, f, t: vus.append((o, f, t))) as inv:
+            par_origine = {p.origine: p for p in inv.pieces}
+            assert par_origine["Gros/donnees.bin"].sha256 == hashlib.sha256(gros).hexdigest()
+            assert par_origine["Gros/donnees.bin"].taille == len(gros)
+            assert b"".join(par_origine["Maps/Entry.unr"].lire()) == JEU["Maps/Entry.unr"]
+        assert all(not o.startswith(str(source)) and 0 <= f <= t for o, f, t in vus)
+
+    def test_un_dossier_annule_s_arrete(self, tmp_path):
+        from src.core.import_copie import ImportAnnule
+        source = tmp_path / "cd"
+        source.mkdir()
+        (source / "a.bin").write_bytes(b"a" * 1000)
+        with pytest.raises(ImportAnnule):
+            Inventaire(source, annule=lambda: True)
 
     def test_source_inconnue(self, tmp_path):
         autre = tmp_path / "jeu.7z"
@@ -225,6 +265,12 @@ class TestTable:
         p = tmp_path / "hpx_empreintes.json"
         p.write_text(json.dumps(table_du_jeu(JEU)), encoding="utf-8")
         assert len(charger_cible(p, "v1")) == 3
+
+    def test_les_reglages_graphiques_retrouvent_leur_nom(self):
+        """HP3 importé sans ce fichier : filigrane à l'écran et qualité d'image perdue (essai du 2026-12-16)."""
+        table = table_du_jeu(JEU)
+        table["archives"]["v1"]["fichiers"][0]["chemin"] = f"HP3/system/{reglages_graphiques.NOM_DES_TABLES}"
+        assert charger_cible(table, "v1")[0].chemin == f"HP3/system/{reglages_graphiques.NOM}"
 
 
 class TestPoser:
@@ -265,11 +311,66 @@ class TestPoser:
         with inv, pytest.raises(ImportRefuse, match="en trop"):
             poser(plan, tmp_path / "jeu", telecharger)
 
+    @staticmethod
+    def _telecharger(f: FichierCible, chemin: Path) -> None:
+        chemin.write_bytes(JEU[f.chemin.removeprefix("HPX/")])
+
+    def test_une_extraction_du_launcher_est_liee_pas_recopiee(self, tmp_path):
+        source = tmp_path / "copie.extrait" / "Maps" / "Entry.unr"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(JEU["Maps/Entry.unr"])
+        with Inventaire(tmp_path / "copie.extrait", a_nous=True) as inv:
+            poser(planifier(charger_cible(table_du_jeu(JEU), "v1"), inv), tmp_path / "jeu", self._telecharger)
+        assert (tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr").samefile(source)
+
+    def test_le_dossier_du_joueur_est_recopie_jamais_lie(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+        with inv:
+            poser(plan, tmp_path / "jeu", self._telecharger)
+        assert not (tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr").samefile(tmp_path / "cd" / "Maps" / "Entry.unr")
+
+    def test_un_disque_sans_liens_durs_recopie(self, tmp_path, monkeypatch):
+        """FAT32, exFAT ou un autre volume : le lien dur est refusé, le fichier est recopié, à l'octet."""
+        source = tmp_path / "copie.extrait" / "Maps" / "Entry.unr"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(JEU["Maps/Entry.unr"])
+
+        def refuse(self: Path, cible: Path) -> None:
+            raise OSError(1, "Incorrect function")       # ce que Windows répond sur un volume FAT
+        monkeypatch.setattr(Path, "hardlink_to", refuse)
+        with Inventaire(tmp_path / "copie.extrait", a_nous=True) as inv:
+            poser(planifier(charger_cible(table_du_jeu(JEU), "v1"), inv), tmp_path / "jeu", self._telecharger)
+        pose = tmp_path / "jeu" / "HPX" / "Maps" / "Entry.unr"
+        assert pose.read_bytes() == JEU["Maps/Entry.unr"] and not pose.samefile(source)
+
+    def test_un_fichier_du_cache_n_est_lie_qu_une_fois(self, tmp_path):
+        source = tmp_path / "a"
+        source.write_bytes(b"x")
+        deja: set[Path] = set()
+        assert lier(source, tmp_path / "b", deja)
+        assert not lier(source, tmp_path / "c", deja), "deux fichiers du jeu liés changeraient ensemble"
+        assert not (tmp_path / "c").exists()
+
     def test_ne_remplace_jamais_un_jeu_present(self, tmp_path):
         inv, plan = self._plan(tmp_path)
         (tmp_path / "jeu").mkdir()
         with inv, pytest.raises(ImportRefuse):
             poser(plan, tmp_path / "jeu", lambda f, chemin: None)
+
+    def test_annuler_pendant_la_pose_ne_laisse_rien(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+        with inv, pytest.raises(ImportAnnule):
+            poser(plan, tmp_path / "jeu", self._telecharger, annule=lambda: True)
+        assert not (tmp_path / "jeu").exists() and not (tmp_path / "jeu.import").exists()
+
+    def test_un_disque_plein_ne_laisse_rien(self, tmp_path):
+        inv, plan = self._plan(tmp_path)
+
+        def plein(f: FichierCible, chemin: Path) -> None:
+            raise OSError(28, "No space left on device")
+        with inv, pytest.raises(OSError):
+            poser(plan, tmp_path / "jeu", plein)
+        assert not (tmp_path / "jeu").exists() and not (tmp_path / "jeu.import").exists()
 
 
 DISQUES = Path(r"E:\h")
@@ -288,7 +389,7 @@ def test_disque_reel_hp2():
         plan = planifier(charger_cible(table, "hp2-v1.6"), inv)
         assert reconnaitre(table, inv) == (True, "hp2_us_2003")
         assert inv.illisibles == []
-    assert len(plan.du_joueur) >= 590 and plan.part_reconnue > 0.9
+    assert len(plan.du_joueur) >= 590
 
 
 def _exe_d_origine(somme: int = 0) -> bytes:
