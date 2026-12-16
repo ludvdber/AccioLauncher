@@ -240,22 +240,11 @@ class TestOutilsEpingles:
         cible = tmp_path / "1.0" / "outil"
         cible.parent.mkdir()
         cible.write_bytes(contenu)
-        monkeypatch.setattr(appimage.urllib.request, "urlopen",
-                            lambda *a, **k: pytest.fail("téléchargé malgré le cache"))
+        monkeypatch.setattr(appimage, "telecharger", lambda *a, **k: pytest.fail("téléchargé malgré le cache"))
         assert appimage.outil("https://x/download/1.0/outil", sha, tmp_path) == cible
 
     def test_une_empreinte_fausse_est_refusee(self, tmp_path, monkeypatch):
-        import io
-
-        class _Reponse(io.BytesIO):
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *exc):
-                return False
-
-        monkeypatch.setattr(appimage.urllib.request, "urlopen",
-                            lambda *a, **k: _Reponse(b"remplace en route"))
+        monkeypatch.setattr(appimage, "telecharger", lambda *a, **k: b"remplace en route")
         with pytest.raises(SystemExit, match="Empreinte inattendue"):
             appimage.outil("https://x/download/1.0/outil", "0" * 64, tmp_path)
         assert not list((tmp_path / "1.0").iterdir()), "un fichier refusé est resté"

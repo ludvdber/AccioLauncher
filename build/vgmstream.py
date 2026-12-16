@@ -16,11 +16,12 @@ intacts : rien n'est téléchargé.
 """
 
 import sys
-import urllib.request
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RACINE))
+sys.path[:0] = [str(RACINE), str(RACINE / "build")]
+
+from telechargement import telecharger  # noqa: E402
 
 from src.core.vgmstream import EMPREINTE_ZIP, FICHIERS, URL, VERSION, _empreinte  # noqa: E402
 
@@ -43,8 +44,7 @@ def main() -> int:
         return 0
     print(f"vgmstream : {len(manquants)} fichier(s) à poser, téléchargement de {URL}")
     try:
-        with urllib.request.urlopen(URL, timeout=120) as reponse:  # nosec B310 : URL fixe en https  # noqa: S310
-            archive = reponse.read()
+        archive = telecharger(URL)
     except OSError as exc:
         print(f"ERREUR : vgmstream n'a pas pu être téléchargé : {exc}")
         return 1
