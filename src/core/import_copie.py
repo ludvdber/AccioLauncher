@@ -34,7 +34,7 @@ from typing import IO, Any, BinaryIO, Self
 
 import accio_lecteurs
 
-from src.core import memoire_4go
+from src.core import memoire_4go, reglages_graphiques
 from src.core.cab_installshield import Cabinet, CabinetIllisible
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 from src.core.i18n import tr
@@ -127,6 +127,8 @@ def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCib
         chemin = PurePosixPath(f["chemin"])
         if chemin.is_absolute() or ".." in chemin.parts:
             raise ImportRefuse(f"{f['chemin']} : chemin hors du jeu dans la table")
+        if chemin.name == reglages_graphiques.NOM_DES_TABLES:
+            chemin = chemin.with_name(reglages_graphiques.NOM)
         somme = f.get("somme_pe")
         cible.append(FichierCible(str(chemin), int(f["taille"]), sha.lower(), None if somme is None else int(somme)))
     return cible

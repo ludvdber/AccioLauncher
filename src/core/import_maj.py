@@ -22,7 +22,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path, PurePosixPath
 
-from src.core import memoire_4go, texte_ue1, videos_lancement
+from src.core import memoire_4go, reglages_graphiques, texte_ue1, videos_lancement
 from src.core.config import LAUNCHER_DATA_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -117,7 +117,7 @@ def _adapte(game: GameData, f: FichierCible, chemin: Path) -> bool:
     if not chemin.is_file() or not chemin.stat().st_size:
         return False
     polices = {p.chemin.lower() for p in texte_ue1.PAQUETS.get(game.id, ())}
-    return chemin.suffix.lower() == ".ini" or f.chemin.lower() in polices
+    return chemin.suffix.lower() == ".ini" or chemin.name == reglages_graphiques.NOM or f.chemin.lower() in polices
 
 
 def _video_passee(game: GameData, f: FichierCible, chemin: Path) -> bool:

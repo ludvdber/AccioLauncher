@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from src.core import disque_iso
+from src.core import disque_iso, reglages_graphiques
 from src.core.import_copie import (
     FichierCible,
     ImportAnnule,
@@ -250,6 +250,12 @@ class TestTable:
         p = tmp_path / "hpx_empreintes.json"
         p.write_text(json.dumps(table_du_jeu(JEU)), encoding="utf-8")
         assert len(charger_cible(p, "v1")) == 3
+
+    def test_les_reglages_graphiques_retrouvent_leur_nom(self):
+        """HP3 importé sans ce fichier : filigrane à l'écran et qualité d'image perdue (essai du 2026-12-16)."""
+        table = table_du_jeu(JEU)
+        table["archives"]["v1"]["fichiers"][0]["chemin"] = f"HP3/system/{reglages_graphiques.NOM_DES_TABLES}"
+        assert charger_cible(table, "v1")[0].chemin == f"HP3/system/{reglages_graphiques.NOM}"
 
 
 class TestPoser:

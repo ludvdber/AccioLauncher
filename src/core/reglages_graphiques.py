@@ -47,6 +47,8 @@ log = logging.getLogger(__name__)
 
 NOM = "dgVoodoo.conf"
 SUFFIXE_ORIGINE = ".origine"
+# Le nom que les tables d'import donnent à ce fichier ; `import_copie.charger_cible` le rend à son vrai nom.
+NOM_DES_TABLES = "reglages_graphiques.conf"
 
 ANTIALIASING = (("off", ""), ("2x", "×2"), ("4x", "×4"), ("8x", "×8"))
 FILTRAGES = (("appdriven", ""), ("4", "×4"), ("8", "×8"), ("16", "×16"))
