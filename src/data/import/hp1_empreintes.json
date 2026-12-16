@@ -42,7 +42,32 @@
     "en",
     "es"
    ],
-   "signature": []
+   "signature": [
+    {
+     "chemin": "System/HarryPotter.u",
+     "sha256": "5f18066ac7d6a64ba315a19753308613c0819b3944da551a17bd0f710560cf60"
+    },
+    {
+     "chemin": "AUTORUN.INF",
+     "sha256": "6f704f95108cde63ad76e9460605b87c4ce3a9aa5e37e8995307570229313075"
+    },
+    {
+     "chemin": "readme.txt",
+     "sha256": "17858aa0e981a13a5773a5420b2b075277c80fcc5800ca141ae059c2a29b3bce"
+    },
+    {
+     "chemin": "secdrv.sys",
+     "sha256": "65d7e6d64c7bea67772c0cde8682e2b88eb2ba205dde0cf1842b7361c39e58e1"
+    },
+    {
+     "chemin": "drvmgt.dll",
+     "sha256": "916b1767d80b932d5b05b24fd75294e27291fd9bceb9eb6d057df334f8679f6b"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "3177e5fb3d97e21c33dc7d370689b728ab0a2170fd07c7e12acc2c51c271c8f4"
+    }
+   ]
   },
   "hp1_us_2003": {
    "titre": "Harry Potter and the Sorcerer's Stone, réédition des États-Unis (2003)",

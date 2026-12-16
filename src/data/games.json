@@ -125,7 +125,7 @@
         "cible": "hp1-v1.10",
         "code": "ambre",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp1-1.10.json",
-        "table_sha256": "d592d196a503cc6b6ab317115eb22a6056501481af7b566ad644c0bd0051c92d"
+        "table_sha256": "3056c18b83bcc14d6152690d49243dbe5f716d9a2fc50f56eba488bab40d5e33"
       },
       "versions": [
         {
