@@ -103,6 +103,8 @@ class TestOrdreDeLaFiche:
         qtbot.waitExposed(win)
         monkeypatch.setitem(win.manager._states, win._detail.game.id, GameState.INSTALLED)
         win._detail.refresh_actions()
+        # Sans DirectX (le runner Windows de la CI), la bannière du composant manquant passe à juste titre avant Jouer.
+        win._detail._action_panel._alert.hide()
         QApplication.processEvents()
         suite = win._detail._info._btn_expand
         assert suite.isVisible(), "la description du jeu de test doit être assez longue pour « Lire la suite »"
