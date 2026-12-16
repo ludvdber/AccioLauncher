@@ -355,7 +355,7 @@ class TestWorkflowDeRelease:
         le workflow le PROUVE sur l'AppImage produite."""
         linux = _job("linux")
         assert "runs-on: ubuntu-latest" in linux
-        assert "container: ubuntu:22.04" in linux
+        assert "container: public.ecr.aws/docker/library/ubuntu:22.04" in linux
         assert "glibc_exigee.py dist/AccioLauncher-x86_64.AppImage 2.35" in linux
         assert "sudo" not in linux, "root dans le conteneur, et sudo n'y est pas"
         assert linux.index("run: ./build.sh") < linux.index("glibc_exigee.py")

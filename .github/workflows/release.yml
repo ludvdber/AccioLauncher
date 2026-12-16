@@ -232,10 +232,12 @@ jobs:
   # rien apporter. Conteneur plutôt que runner `ubuntu-22.04` : l'image de
   # runner sera retirée par GitHub, l'image Docker reste (choix de Ludo,
   # 2026-10-29). L'étape « glibc exigée » le PROUVE à chaque build.
+  # L'image officielle, prise au miroir public d'Amazon : le 2026-12-16, Docker Hub
+  # refusait les runners de GitHub (« 429 Too Many Requests »), release bloquée.
   linux:
     needs: version
     runs-on: ubuntu-latest
-    container: ubuntu:22.04
+    container: public.ecr.aws/docker/library/ubuntu:22.04
     timeout-minutes: 45
     permissions:
       contents: read
