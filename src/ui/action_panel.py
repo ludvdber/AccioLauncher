@@ -57,8 +57,9 @@ def _police_action():
     return police
 
 
-# Largeur imposée : la hauteur d'un texte replié se calcule à cette largeur-là.
-_LARGEUR_URGENCE = 460
+# Largeur imposée : la hauteur d'un texte replié se calcule à cette largeur-là. Deux lignes au plus : quatre
+# faisaient défiler la fiche en petite fenêtre (`tools/audit_geometrie.py`, CI du 2026-12-16).
+_LARGEUR_URGENCE = 540
 
 
 class _BoutonIcone(IconButton):
@@ -430,9 +431,8 @@ class ActionPanel(QWidget):
             complet.clicked.connect(self.download_clicked)
             self._update_row_layout.addWidget(complet)
             self._urgence.setText(tr(
-                "Dernière occasion de télécharger le jeu complet : pour des raisons de droits d'auteur, ce ne sera "
-                "bientôt plus possible. Il faudra alors importer votre propre copie. Rejoignez dès maintenant le "
-                "Discord : l'équipe vous y aidera."))
+                "Dernière occasion : pour des raisons de droits d'auteur, ce téléchargement va disparaître. "
+                "Il faudra importer votre copie, avec l'aide du Discord."))
             self._urgence.setFixedSize(_LARGEUR_URGENCE, self._urgence.heightForWidth(_LARGEUR_URGENCE))
             self._urgence.show()
         self._update_row.show()
