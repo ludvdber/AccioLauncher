@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.66",
+  "catalog_version": "0.67",
   "contributors": [
     {
       "name": "ASTeam",
@@ -4008,6 +4008,7 @@
         "manette_playstation",
         "vibrations",
         "son_arriere_plan",
+        "passer_logos",
         "filtrage",
         "lissage",
         "nettete",

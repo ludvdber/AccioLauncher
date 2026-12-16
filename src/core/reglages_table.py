@@ -312,6 +312,14 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Au démarrage, le jeu restait parfois figé sur le journal, à chercher sans fin un morceau de vidéo. "
             "Allumé, il abandonne au bout d'une fraction de seconde et continue.",
             defaut=True, onglet="perfs", correctif_min=(2, 6)),
+    # HP7 partie 1, [Accio.Game] SkipIntro du correctif 2.6.5 : la vidéo des logos (E3_logo.vp6) n'est pas mise
+    # en file, le jeu suit son propre chemin « fichier absent » et montre le titre tout de suite (VU aux essais
+    # 63 et 65 du 2026-12-10). Livré éteint, comme le jeu d'origine.
+    Reglage("passer_logos", "Accio.Game", "SkipIntro",
+            "Passer les logos au démarrage",
+            "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une douzaine de "
+            "secondes). Éteint, ils passent comme dans le jeu d'origine.",
+            defaut=False, correctif_min=(2, 6, 5)),
     Reglage("synchro_verticale", "Accio.Graphics", "VSync",
             "Synchronisation verticale",
             "Cale les images sur la fréquence de l'écran : plus de déchirure horizontale "
