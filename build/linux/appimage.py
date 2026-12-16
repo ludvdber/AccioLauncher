@@ -23,17 +23,16 @@ import hashlib
 import os
 import platform
 import shutil
-import ssl
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parent.parent
-sys.path.insert(0, str(ICI))
+sys.path[:0] = [str(ICI), str(ICI.parent)]
 
 from dependances import verifier_dossier  # noqa: E402
+from telechargement import telecharger  # noqa: E402
 
 # Identifiant de bureau : le MÊME que `main.DESKTOP_ID` (tenu par un test) —
 # c'est lui qui relie la fenêtre, sous Wayland, à ce fichier et à son icône.
@@ -75,9 +74,7 @@ def outil(url: str, sha256: str, cache: Path) -> Path:
         print(f"  téléchargement : {url}")
         temporaire = cible.with_suffix(".part")
         # URL https constante ci-dessus ; son contenu est vérifié juste après.
-        with urllib.request.urlopen(url, context=ssl.create_default_context(),  # nosec B310  # noqa: S310
-                                    timeout=120) as reponse, open(temporaire, "wb") as f:
-            shutil.copyfileobj(reponse, f)
+        temporaire.write_bytes(telecharger(url))
         trouvee = empreinte(temporaire)
         if trouvee != sha256:
             temporaire.unlink()

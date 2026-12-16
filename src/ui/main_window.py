@@ -122,7 +122,6 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(self._notif_bar)
 
         games = [entry.game for entry in self.manager.get_games()]
-
         self._detail = GameDetailView(self.manager, self)
         self._detail.setMouseTracking(True)
         self._detail.status_message.connect(self._show_status)
@@ -177,6 +176,7 @@ class MainWindow(QMainWindow):
         self._visite = PiloteVisite(self, self.config, self._pages, self._carousel, self._detail,
                                     self._title_bar, lambda: bool(self._session.nom_en_cours))
         self._detail.page_demandee.connect(self._pages.ouvrir)
+        self._detail.jeu_demande.connect(self._carousel.select_id)
         self._title_bar.discord_demande.connect(lambda: open_url(DISCORD_URL))
         self._title_bar.contribuer_demande.connect(self._detail.ouvrir_atelier)
         self._btn_settings = self._title_bar.onglet(PARAMETRES)
@@ -268,6 +268,7 @@ class MainWindow(QMainWindow):
         self._updates.catalog_updated.connect(self._on_catalog_updated)
         self._updates.launcher_update.connect(self._on_launcher_update)
         self._updates.update_counts.connect(self._on_update_counts)
+        self._updates.tables_recues.connect(self._rafraichir_fiche)
         self._updates.download_counts.connect(self._rafraichir_fiche)
         self._updates.asset_sizes.connect(self._rafraichir_fiche)
         self._updates.network_status.connect(self._on_network_status)
@@ -299,9 +300,8 @@ class MainWindow(QMainWindow):
         self._on_update_counts(pending)
 
     def _rafraichir_fiche(self, *_args) -> None:
-        """Compteurs de téléchargements ou tailles réelles reçus : la fiche
-        affichée se refait (même id = pas de transition), sinon le bouton
-        garderait la taille INSTALLÉE du catalogue."""
+        """Compteurs, tailles réelles ou tables d'import reçus : la fiche se refait (même id = pas de transition)."""
+        self._carousel.refresh_indicators()
         if self._detail.game is not None:
             self._detail.set_game(self._detail.game)
 

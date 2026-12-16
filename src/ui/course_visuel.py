@@ -40,8 +40,9 @@ GRIS_CLAIR = "#c9c9dc"
 VERT = "#7fdcaa"
 ROUGE = "#f39a8f"
 
-# Les feuilles des pièces, à poser une fois sur la page (`themed` : l'or suit le thème).
-STYLE = themed(f"""
+# Les feuilles des pièces, à poser une fois sur la page sous `themed(STYLE)` : l'or suit le thème ACTIF à
+# l'ouverture (calculée au chargement du module, elle gardait celui du premier import, audit du 2026-12-12).
+STYLE = f"""
 QFrame#panneauCourse {{ background: rgba(13, 13, 26, 0.92); border: 1px solid #1f1f3a; border-radius: 10px; }}
 QFrame#panneauOr {{ background: rgba(13, 13, 26, 0.92); border: 1px solid rgba(214, 167, 44, 0.4);
                     border-radius: 8px; }}
@@ -91,7 +92,7 @@ QPushButton#coinEcran {{
 }}
 QPushButton#coinEcran:hover {{ border-color: #f0d060; }}
 QPushButton#coinEcran:checked {{ background: rgba(0, 0, 0, 0.78); border: 1px solid #f0d060; }}
-""")
+"""
 
 # Les fonds des ronds à initiale : ceux de la maquette, choisis par le nom du joueur (toujours le même rond pour
 # le même joueur, d'une page à l'autre).
@@ -111,7 +112,7 @@ def libelle(contenu: str, px: int = 14, encre: str = ENCRE, *, retour: bool = Fa
     lbl = QLabel(contenu)
     lbl.setTextFormat(Qt.TextFormat.PlainText)
     lbl.setFont(police(px, gras=gras))
-    lbl.setStyleSheet(f"color: {encre}; background: transparent;")
+    lbl.setStyleSheet(themed(f"color: {encre}; background: transparent;"))
     if retour:
         lbl.setWordWrap(True)
         lbl.setMinimumWidth(1)

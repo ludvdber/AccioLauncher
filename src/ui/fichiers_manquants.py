@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QMessageBox
 from src.core import fichiers_essentiels
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn
+from src.ui import remise_ui
 from src.ui.utils import open_local_path
 
 if TYPE_CHECKING:
@@ -59,15 +60,13 @@ def signaler_fichiers_manquants(view: GameDetailView, game: GameData) -> bool:
         tr("Ces fichiers du jeu ne sont plus dans son dossier :\n{}\n\n"
            "Le plus souvent, c'est l'antivirus qui les a mis en quarantaine. Restaurez-les "
            "depuis son historique, puis ajoutez le dossier des jeux à ses exclusions : "
-           "sinon il les retirera encore.\n\n"
-           "« Retélécharger le jeu » réinstalle tous ses fichiers par-dessus.").format(
-               "\n".join(noms)),
-        (tr("Retélécharger le jeu"), tr("Ouvrir le dossier du jeu"), tr("Fermer")), 2,
-        conserve=tr("Vos sauvegardes ne sont pas touchées, même si vous retéléchargez le jeu."),
+           "sinon il les retirera encore.").format("\n".join(noms)) + "\n\n" + remise_ui.phrase_si_fichiers(game),
+        (remise_ui.bouton_reparer(game), tr("Ouvrir le dossier du jeu"), tr("Fermer")), 2,
+        conserve=tr("Vos sauvegardes ne sont pas touchées, quoi que vous choisissiez."),
     )
     if choix == 0:
         # Re-gardé : la boîte a pu rester ouverte pendant qu'autre chose démarrait.
-        if not view._ops.is_busy and not h._preparation_bloque(view):
+        if not view._ops.is_busy and not h._preparation_bloque(view) and not remise_ui.jeu_ouvert(view):
             view._ops.repair(game)
             view._refresh()
     elif choix == 1:

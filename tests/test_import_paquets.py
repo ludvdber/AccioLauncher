@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from src.core.import_copie import FichierCible, ImportRefuse, Plan, poser
-from src.core.import_paquets import DepuisPaquets, Paquet, archive_entiere, charger_paquets, choisir
+from src.core.import_paquets import DepuisPaquets, Paquet, charger_paquets, choisir
 
 
 def _f(chemin: str, contenu: bytes) -> FichierCible:
@@ -25,17 +25,12 @@ class TestChoisir:
         assert choisir([], [_p("complement", 10, A)]) == []
 
     def test_le_complement_suffit(self) -> None:
-        complement, archive = _p("complement", 100, A, B), archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert choisir([A, B], [complement, archive]) == [complement]
-
-    def test_l_archive_quand_le_complement_ne_suffit_pas(self) -> None:
-        complement, archive = _p("complement", 100, A), archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert choisir([A, B], [complement, archive]) == [archive]
+        complement, langue = _p("complement", 100, A, B), _p("langue-fr", 50, C)
+        assert choisir([A, B], [complement, langue]) == [complement]
 
     def test_complement_et_langue_ensemble(self) -> None:
         complement, langue = _p("complement", 100, A), _p("langue-fr", 50, B)
-        archive = archive_entiere([A, B, C], ["https://x/a.7z"], 10_000)
-        assert set(choisir([A, B], [complement, langue, archive])) == {complement, langue}
+        assert set(choisir([A, B], [complement, langue])) == {complement, langue}
 
     def test_un_seul_paquet_moins_lourd_que_le_glouton(self) -> None:
         petit_a, petit_b, les_deux = _p("a", 60, A), _p("b", 60, B), _p("ab", 100, A, B)
@@ -77,8 +72,9 @@ class TestChargerPaquets:
             charger_paquets(table, "hp2-v1.7", "https://h")
 
     def test_adresse_http_refusee(self) -> None:
+        paquet = {"nom": "c", "fichiers": [A.sha256], "parts": [{"nom": "c.7z", "taille": 1, "sha256": A.sha256}]}
         with pytest.raises(ImportRefuse, match="HTTPS"):
-            charger_paquets(self._table([]), "hp2-v1.7", "http://h")
+            charger_paquets(self._table([paquet]), "hp2-v1.7", "http://h")
 
     def test_version_absente(self) -> None:
         with pytest.raises(ImportRefuse, match="pas d'archive"):
@@ -98,6 +94,20 @@ class TestDepuisPaquets:
         destination.parent.mkdir()
         poser(Plan([], [A, B]), destination, servir)
         assert (destination / "HP2" / "System" / "Game.exe").read_bytes() == b"exe" * 100
+        assert (destination / "HP2" / "System" / "Game.exe").samefile(extrait / "ailleurs" / "nom_quelconque"), \
+            "un paquet extrait dans le cache est lié, pas recopié"
+
+    def test_sans_lien_possible_recopie_et_verifie(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Un disque FAT ou exFAT refuse le lien dur : la copie de secours vérifie le SHA-256 au fil de l'eau."""
+        monkeypatch.setattr("src.core.import_paquets.lier", lambda *_: False)
+        source = tmp_path / "a"
+        source.write_bytes(b"exe" * 100)
+        servir = DepuisPaquets([tmp_path], [A])
+        servir(A, tmp_path / "copie")
+        assert not (tmp_path / "copie").samefile(source)
+        source.write_bytes(b"EXE" * 100)
+        with pytest.raises(ImportRefuse, match="a changé"):
+            servir(A, tmp_path / "copie2")
 
     def test_fichier_absent_refuse(self, tmp_path: Path) -> None:
         servir = DepuisPaquets([tmp_path], [A])
@@ -109,5 +119,7 @@ class TestDepuisPaquets:
         source.write_bytes(b"exe" * 100)
         servir = DepuisPaquets([tmp_path], [A])
         source.write_bytes(b"EXE" * 100)
-        with pytest.raises(ImportRefuse, match="a changé"):
-            servir(A, tmp_path / "copie")
+        (tmp_path / "jeux").mkdir()
+        with pytest.raises(ImportRefuse, match="contenu différent"):
+            poser(Plan([], [A]), tmp_path / "jeux" / "HP2", servir)
+        assert not (tmp_path / "jeux" / "HP2").exists()

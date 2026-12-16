@@ -1,6 +1,98 @@
 {
   "versions": [
     {
+      "version": "1.6.0",
+      "nom": "Accio",
+      "depuis": "1.5.2",
+      "annonce": {
+        "titre": {
+          "fr": "Dernière occasion de télécharger les jeux complets",
+          "en": "Last chance to download the full games",
+          "es": "Última oportunidad de descargar los juegos completos"
+        },
+        "paragraphes": [
+          {
+            "fr": "Pour des raisons de droits d'auteur, le téléchargement des jeux complets s'arrêtera bientôt. Les jeux déjà installés restent à vous : ils continueront de marcher et de recevoir les correctifs.",
+            "en": "For copyright reasons, downloading the full games will soon come to an end. The games you have already installed stay with you: they will keep working and receiving the fixes.",
+            "es": "Por motivos de derechos de autor, la descarga de los juegos completos terminará pronto. Los juegos que ya tienes instalados se quedan contigo: seguirán funcionando y recibiendo las correcciones."
+          },
+          {
+            "fr": "Ensuite, il faudra importer votre propre copie. C'est possible dès cette version, jeu par jeu. Gardez vos CD, vos DVD et vos images de disque.",
+            "en": "After that, you will need to import your own copy. You can already do it in this version, one game at a time. Keep your CDs, DVDs and disc images.",
+            "es": "Después tendrás que importar tu propia copia. Ya puedes hacerlo en esta versión, juego por juego. Guarda tus CD, tus DVD y tus imágenes de disco."
+          }
+        ],
+        "appel": {
+          "fr": "Une question, une copie qui ne passe pas ? L'équipe vous aide sur le Discord.",
+          "en": "A question, or a copy that does not work? The team will help you on the Discord.",
+          "es": "¿Una pregunta, una copia que no funciona? El equipo te ayuda en el Discord."
+        },
+        "discord": true
+      },
+      "points_forts": [
+        {
+          "icone": "disque",
+          "titre": {
+            "fr": "Importez votre propre jeu",
+            "en": "Import your own game",
+            "es": "Importa tu propio juego"
+          },
+          "texte": {
+            "fr": "CD, DVD, image de disque, archive ou dossier déjà installé : Accio reconnaît votre copie, reprend tout ce qui est bon et ne télécharge que ce qui manque. Votre copie n'est jamais modifiée, et le jeu arrive prêt à jouer, avec ses correctifs et ses langues.",
+            "en": "CD, DVD, disc image, archive or a folder already installed: Accio recognises your copy, reuses everything that is good and downloads only what is missing. Your copy is never changed, and the game comes ready to play, with its fixes and languages.",
+            "es": "CD, DVD, imagen de disco, archivo comprimido o carpeta ya instalada: Accio reconoce tu copia, aprovecha todo lo que está bien y descarga solo lo que falta. Tu copia nunca se modifica, y el juego queda listo para jugar, con sus correcciones y sus idiomas."
+          }
+        },
+        {
+          "icone": "telechargement",
+          "titre": {
+            "fr": "Des mises à jour bien plus légères",
+            "en": "Much lighter updates",
+            "es": "Actualizaciones mucho más ligeras"
+          },
+          "texte": {
+            "fr": "Mettre un jeu à jour ne retélécharge plus tout le jeu : seuls les fichiers qui ont changé sont remplacés. Si la mise à jour échoue ou si vous l'annulez, le jeu reste tel qu'il était.",
+            "en": "Updating a game no longer downloads the whole game again: only the files that changed are replaced. If the update fails or you cancel it, the game stays as it was.",
+            "es": "Actualizar un juego ya no vuelve a descargarlo entero: solo se sustituyen los archivos que han cambiado. Si la actualización falla o la cancelas, el juego queda como estaba."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "Réparer un jeu remet chaque fichier abîmé à l'original. Pour ceux qu'Accio ne distribue pas, montrez votre copie ; sans elle, il répare tout ce qu'il peut.",
+            "en": "Repairing a game restores every damaged file to the original. For the ones Accio does not distribute, show your copy; without it, Accio repairs everything it can.",
+            "es": "Reparar un juego devuelve cada archivo dañado al original. Para los que Accio no distribuye, muestra tu copia; sin ella, repara todo lo que puede."
+          }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP7 partie 1 : les logos du démarrage peuvent être passés, dans les réglages du jeu.",
+            "en": "HP7 part 1: the startup logos can be skipped, in the game settings.",
+            "es": "HP7 parte 1: los logotipos del inicio se pueden omitir, en los ajustes del juego."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Si une copie n'est pas reconnue, un rapport se copie en un clic pour le Discord. Il ne contient ni votre nom ni le contenu des fichiers.",
+            "en": "If a copy is not recognised, one click copies a report for the Discord. It contains neither your name nor the contents of the files.",
+            "es": "Si una copia no se reconoce, un clic copia un informe para el Discord. No contiene ni tu nombre ni el contenido de los archivos."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "L'installation des composants Windows et la langue de HP7 ne sont plus bloquées par Windows Defender.",
+            "en": "Installing the Windows components and setting the language of HP7 are no longer blocked by Windows Defender.",
+            "es": "La instalación de los componentes de Windows y el idioma de HP7 ya no quedan bloqueados por Windows Defender."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.5.2",
       "nom": "Lumos Solem",
       "depuis": "1.5.1",
@@ -109,7 +201,14 @@
       "points_forts": [
         {
           "icone": "chrono",
-          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3",
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "Mode course (bêta)",
             "en": "Race mode (beta)",
@@ -123,7 +222,11 @@
         },
         {
           "icone": "ecran",
-          "jeux": ["hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "Écran du jeu",
             "en": "Game screen",
@@ -137,7 +240,14 @@
         },
         {
           "icone": "pinceau",
-          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3",
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "Compteur à votre goût",
             "en": "Your own counter",
@@ -216,7 +326,11 @@
       "points_forts": [
         {
           "icone": "ecran",
-          "jeux": ["hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "Des bords plus nets",
             "en": "Cleaner edges",
@@ -334,7 +448,14 @@
       "points_forts": [
         {
           "icone": "jauge",
-          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3",
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "La difficulté, à votre mesure",
             "en": "Difficulty, your way",
@@ -348,7 +469,13 @@
         },
         {
           "icone": "epee",
-          "jeux": ["hp1", "hp2", "hp3", "hp4", "hp6"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3",
+            "hp4",
+            "hp6"
+          ],
           "titre": {
             "fr": "Une seule vie",
             "en": "One life",
@@ -362,7 +489,11 @@
         },
         {
           "icone": "ecran",
-          "jeux": ["hp1", "hp2", "hp3"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3"
+          ],
           "titre": {
             "fr": "Toute l'image de HP1, HP2 et HP3 dans le launcher",
             "en": "All of HP1, HP2 and HP3 graphics in the launcher",
@@ -465,7 +596,11 @@
       "points_forts": [
         {
           "icone": "ecran",
-          "jeux": ["hp1", "hp2", "hp3"],
+          "jeux": [
+            "hp1",
+            "hp2",
+            "hp3"
+          ],
           "titre": {
             "fr": "Toute l'image de HP1, HP2 et HP3 dans le launcher",
             "en": "All of HP1, HP2 and HP3 graphics in the launcher",
@@ -573,7 +708,11 @@
       "points_forts": [
         {
           "icone": "jauge",
-          "jeux": ["hp4", "hp5", "hp6"],
+          "jeux": [
+            "hp4",
+            "hp5",
+            "hp6"
+          ],
           "titre": {
             "fr": "Fini les saccades",
             "en": "No more stutter",
@@ -587,7 +726,9 @@
         },
         {
           "icone": "film",
-          "jeux": ["hp7a"],
+          "jeux": [
+            "hp7a"
+          ],
           "titre": {
             "fr": "Les cinématiques à la bonne vitesse",
             "en": "Cutscenes at the right speed",

@@ -28,6 +28,9 @@ from src.ui.theme import accent_qcolor, themed
 # Les phases de `GameOperations`, dans l'ordre du parcours.
 ETAPES = ("download", "verify", "install", "finalize")
 _SANS_CHIFFRE = ("verify", "finalize")
+# Comparer les fichiers du jeu, avant une mise à jour ou une réparation par les paquets : il n'y a pas toujours de
+# suite, donc pas de numéro d'étape.
+CONTROLE = "controle"
 _LARGEUR = 460
 
 
@@ -119,15 +122,15 @@ class CarteProgression(QWidget):
         self.regler_phase(phase)
 
     def regler_phase(self, phase: str) -> None:
-        if phase not in ETAPES:
+        if phase not in (*ETAPES, CONTROLE):
             return
         self.phase = phase
-        rang = ETAPES.index(phase)
-        self._etape.setText(tr("Étape {n} sur {total} · {etape}").format(
-            n=rang + 1, total=len(ETAPES), etape=_libelle(phase)).upper())
+        self._etape.setText((tr("Vérification des fichiers") if phase == CONTROLE else
+                             tr("Étape {n} sur {total} · {etape}").format(
+                                 n=ETAPES.index(phase) + 1, total=len(ETAPES), etape=_libelle(phase))).upper())
         # Annuler ne vaut que tant que rien n'est extrait : une installation
         # arrêtée en route laisserait un jeu à moitié posé.
-        self.bouton_annuler.setVisible(phase in ("download", "verify"))
+        self.bouton_annuler.setVisible(phase in (CONTROLE, "download", "verify"))
         if phase in _SANS_CHIFFRE:
             self.pourcentage.setText("")
             self.detail.setText(tr("Vérification de l'archive…") if phase == "verify"
@@ -136,6 +139,8 @@ class CarteProgression(QWidget):
             return
         self.pourcentage.setText(tr("{} %").format(0))
         self._barre.regler(0)
+        if phase == CONTROLE:
+            self.detail.setText(tr("Chaque fichier du jeu est comparé à l'original."))
         if phase == "install":
             self.detail.setText(tr("Extraction des fichiers. Le jeu sera prêt à jouer juste après."))
 
@@ -154,7 +159,7 @@ class CarteProgression(QWidget):
         self._partie = tr("partie {n} sur {total}").format(n=courante, total=total) if total > 1 else ""
 
     def regler_installation(self, pct: int) -> None:
-        if self.phase != "install":
+        if self.phase not in ("install", CONTROLE):
             self.phase = "install"
             self.regler_phase("install")
         self.pourcentage.setText(tr("{} %").format(pct))

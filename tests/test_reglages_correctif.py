@@ -788,6 +788,12 @@ class TestFenetre:
         dlg = _dialogue(qtbot, _jeu(tmp_path, ["arriere_plan"]), _manager(tmp_path))
         assert tr("Installez le jeu pour régler son correctif.") in _textes(dlg)
 
+    def test_jeu_absent_le_dit_une_fois_par_page(self, qtbot, tmp_path):
+        """L'arrière-plan et les touches vivent dans la page « Jeu » : deux cartes y portaient la même phrase
+        (audit du 2026-12-12)."""
+        dlg = _dialogue(qtbot, _jeu(tmp_path, ["arriere_plan", "touches_zqsd"]), _manager(tmp_path))
+        assert _textes(dlg).count(tr("Installez le jeu pour régler son correctif.")) == 1
+
     def test_ancien_correctif_dit_que_ca_arrive(self, qtbot, tmp_path):
         (tmp_path / "HP4").mkdir()
         (tmp_path / "HP4" / "d3d9.ini").write_bytes(INI_ANCIEN.encode("ascii"))

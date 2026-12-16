@@ -97,6 +97,7 @@ a = Analysis(
         (os.path.join(ROOT, "src", "data", "discographie.json"), os.path.join("data")),
         (os.path.join(ROOT, "src", "data", "cinematiques.json"), os.path.join("data")),
         (os.path.join(ROOT, "src", "data", "encyclopedie.json"), os.path.join("data")),
+        (os.path.join(ROOT, "src", "data", "import"), os.path.join("data", "import")),
         (os.path.join(ROOT, "assets"), "assets"),
         (os.path.join(ROOT, "assets", "7z"), os.path.join("assets", "7z")),
     ],
