@@ -895,8 +895,8 @@ HOTES_TABLES = frozenset({"raw.githubusercontent.com"})
 class ImportJeu:
     """Bloc `import` d'un jeu (1.6, atelier `notes/doc/import/DISTRIBUTION_PAQUETS.md` § 2).
 
-    Lu par la 1.6 seule : les versions par paquets n'entrent jamais dans `versions`, que la 1.5.x lit et dont elle
-    proposerait la mise à jour sans archive. La table, un fichier par version jamais réécrit, est épinglée par son
+    Lu par la 1.6 seule. Une version par paquets a aussi son entrée dans `versions`, sans archive, pour ses nouveautés ;
+    elle n'est jamais `recommended_version`, que la 1.5.x proposerait sans archive. La table, un fichier par version jamais réécrit, est épinglée par son
     SHA-256 ; ses paquets portent leurs adresses complètes."""
     version: str          # numéro Accio du jeu importé
     cible: str            # identifiant de l'archive de référence dans la table

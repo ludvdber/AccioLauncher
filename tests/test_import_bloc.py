@@ -1,6 +1,6 @@
 """Bloc `import` du catalogue (1.6) : table épinglée par son SHA-256, paquets à adresse complète, tables en ligne.
 
-Atelier `notes/doc/import/DISTRIBUTION_PAQUETS.md` § 2 : les versions par paquets n'entrent jamais dans `versions`
+Atelier `notes/doc/import/DISTRIBUTION_PAQUETS.md` § 2 : une version par paquets a son entrée sans archive dans `versions`, jamais recommandée
 (la 1.5.x en proposerait la mise à jour sans archive) ; la préparation d'un import ne lit jamais le réseau.
 """
 import hashlib
@@ -113,6 +113,17 @@ class TestAdresses:
 
 @pytest.mark.tables_embarquees
 class TestCatalogueEmbarque:
+    def test_chaque_version_par_paquets_dit_ses_nouveautes(self):
+        """La mise à jour de HP7 du 2026-12-17 est partie sans rien dire au joueur. Son entrée n'a pas d'archive et
+        n'est pas la version recommandée : la 1.5.x ne la propose pas."""
+        from src.core.game_data import GAMES_JSON_PATH, load_catalog
+        for g in load_catalog(GAMES_JSON_PATH).games:
+            if g.import_ is None:
+                continue
+            version = g.get_version(g.import_.version)
+            assert version is not None and version.changes, g.id
+            assert g.is_downloadable, g.id
+
     def test_chaque_table_embarquee_est_a_l_octet_celle_du_catalogue(self):
         """Hors ligne, l'import ne vit que de la table embarquée : son SHA-256 doit être celui du bloc (`-text`
         dans `.gitattributes` : aucune conversion de fin de ligne)."""
