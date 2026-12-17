@@ -56,7 +56,7 @@
   }
  },
  "archives": {
-  "hp7-v1.5": {
+  "hp7-v1.6": {
    "fichiers": [
     {
      "chemin": "HP7/01_TO_SKULL.vp6",
@@ -129,9 +129,14 @@
      "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
     },
     {
+     "chemin": "HP7/d3d9.dll",
+     "taille": 793600,
+     "sha256": "581bd2deec26a813036b20c9da68e0cab5d25beadc66e43967921d236de90541"
+    },
+    {
      "chemin": "HP7/d3d9.ini",
-     "taille": 16005,
-     "sha256": "51601c071d9272272030844dfca20ca12c9858abc4d85b85862d363bb2ab0c17"
+     "taille": 16265,
+     "sha256": "a1b40fb313541c558e69647faca5fda888509d7d06e3ecd09a9058106fa8a83b"
     },
     {
      "chemin": "HP7/Deathly_Hallows.pck",
@@ -249,46 +254,6 @@
      "sha256": "2ac1d7bfa99075ecb830d4f16c9dc0a86ebd5e7e0992525dadcb3c3e752ea3f6"
     },
     {
-     "chemin": "HP7/frontend~frontendlocation_eng_gb.bin.gz",
-     "taille": 1134414,
-     "sha256": "e6ae1b64a9b6eec628ae54f5e552c9efd0dc2f21da9fb79cb47714896faedd72"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_eng_us.bin.gz",
-     "taille": 1134412,
-     "sha256": "c59ee49e344092fbcd01829859feb2a6e5b27659cd23ea8801ad9dc42484cf92"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_fre_fr.bin.gz",
-     "taille": 1132043,
-     "sha256": "0b4f69ca62d564322a600c1d1551501e83a42aa86c93db128fc265e0a09d4236"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_ger_de.bin.gz",
-     "taille": 1128674,
-     "sha256": "2107641eb2f6365926e605b1c1632c68c604ed926379c5821683c144194e6db9"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_ita_it.bin.gz",
-     "taille": 1124230,
-     "sha256": "c55047be8fd242c0d707e9a0d682633023e25ae633a8da5144626a8d8912d9a5"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_pol_pl.bin.gz",
-     "taille": 1124608,
-     "sha256": "79bae18690a1cd78cc6e5123bc5b1de4a624e2a125027e566180ab94b18840f2"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_rus_ru.bin.gz",
-     "taille": 1114613,
-     "sha256": "bc3968e49cd79adc0e8e7dfe78bd62b4de38e0825cf1fca7f1cda7bc7fe83fe7"
-    },
-    {
-     "chemin": "HP7/frontend~frontendlocation_spa_es.bin.gz",
-     "taille": 1126118,
-     "sha256": "cbf80dad2b4d53972d579f714f1fb7073f31f684867dd351dba61d5072768de0"
-    },
-    {
      "chemin": "HP7/frontend~frontend_eng_gb.bin.gz",
      "taille": 1077534,
      "sha256": "154bb6b8c744199f87d8dfe7c7030294787f473af314e15f0c06cf077d0bfa36"
@@ -327,6 +292,46 @@
      "chemin": "HP7/frontend~frontend_spa_es.bin.gz",
      "taille": 1076782,
      "sha256": "0d3f151888d601cf3e10cae4a700a4a688a005f1883f025132b53c17afe007b7"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_eng_gb.bin.gz",
+     "taille": 1134414,
+     "sha256": "e6ae1b64a9b6eec628ae54f5e552c9efd0dc2f21da9fb79cb47714896faedd72"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_eng_us.bin.gz",
+     "taille": 1134412,
+     "sha256": "c59ee49e344092fbcd01829859feb2a6e5b27659cd23ea8801ad9dc42484cf92"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_fre_fr.bin.gz",
+     "taille": 1132043,
+     "sha256": "0b4f69ca62d564322a600c1d1551501e83a42aa86c93db128fc265e0a09d4236"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_ger_de.bin.gz",
+     "taille": 1128674,
+     "sha256": "2107641eb2f6365926e605b1c1632c68c604ed926379c5821683c144194e6db9"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_ita_it.bin.gz",
+     "taille": 1124230,
+     "sha256": "c55047be8fd242c0d707e9a0d682633023e25ae633a8da5144626a8d8912d9a5"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_pol_pl.bin.gz",
+     "taille": 1124608,
+     "sha256": "79bae18690a1cd78cc6e5123bc5b1de4a624e2a125027e566180ab94b18840f2"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_rus_ru.bin.gz",
+     "taille": 1114613,
+     "sha256": "bc3968e49cd79adc0e8e7dfe78bd62b4de38e0825cf1fca7f1cda7bc7fe83fe7"
+    },
+    {
+     "chemin": "HP7/frontend~frontendlocation_spa_es.bin.gz",
+     "taille": 1126118,
+     "sha256": "cbf80dad2b4d53972d579f714f1fb7073f31f684867dd351dba61d5072768de0"
     },
     {
      "chemin": "HP7/frontend~tiny.bin.gz",
@@ -387,6 +392,12 @@
      "chemin": "HP7/gp_grimauld_place_anim.bin",
      "taille": 5590948,
      "sha256": "cbb113633fbc9e15efa0da387046c6c6bc0384134d388bd02f4890fcf6b23807"
+    },
+    {
+     "chemin": "HP7/hp7.exe",
+     "taille": 3142928,
+     "sha256": "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
+     "somme_pe": 3200447
     },
     {
      "chemin": "HP7/KT1_0.vp6",
@@ -699,6 +710,11 @@
      "sha256": "7c3123b000a4ae1189695eeabce323d1e5ab477a46e544e9e42e8baf3a7e6093"
     },
     {
+     "chemin": "HP7/xinput1_3.dll",
+     "taille": 161280,
+     "sha256": "72a495ce145eba2ddce1be7091933b893f269b8be22eb9789b3429b29f170c0d"
+    },
+    {
      "chemin": "HP7/XL2_0_Combined.vp6",
      "taille": 102054240,
      "sha256": "2fd11127a0443618aa72b9242b5cd9b77ab2c55aeb48e9d48322efbb05049c43"
@@ -742,22 +758,6 @@
      "chemin": "HP7/XL4_8.vp6",
      "taille": 35820776,
      "sha256": "46e01375e801e8678b980aef63a49d7160b5b4441a8dbbb406fbd14967be1072"
-    },
-    {
-     "chemin": "HP7/d3d9.dll",
-     "taille": 788992,
-     "sha256": "d42afcb6762863e7b0bb6bafd485b85878c54ed6af4e49cc12dcbb0f4a25b0e5"
-    },
-    {
-     "chemin": "HP7/hp7.exe",
-     "taille": 3142928,
-     "sha256": "c6c6d9a8520be525f324882ce8ce85939b7e99a96fefe2ffa462379dcce55fce",
-     "somme_pe": 3200447
-    },
-    {
-     "chemin": "HP7/xinput1_3.dll",
-     "taille": 160768,
-     "sha256": "90a623641348c025c97e15902cfa10b395af306bd466ae4327615da5f65a2167"
     }
    ],
    "paquets": [
@@ -830,6 +830,22 @@
       "c55047be8fd242c0d707e9a0d682633023e25ae633a8da5144626a8d8912d9a5",
       "cbf80dad2b4d53972d579f714f1fb7073f31f684867dd351dba61d5072768de0",
       "f3579402cf42aee185d5021c4fe7b7943b267806d3b171cf163d69e97fa58732"
+     ]
+    },
+    {
+     "nom": "correctif-1.6",
+     "parts": [
+      {
+       "nom": "grenat-correctif-1.6.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/grenat-1.6/grenat-correctif-1.6.7z",
+       "taille": 296893,
+       "sha256": "c14e4ada30cf9ec107e79aac27bafe9ae9b3a27291e7dcf5998a600e2991bbb4"
+      }
+     ],
+     "fichiers": [
+      "581bd2deec26a813036b20c9da68e0cab5d25beadc66e43967921d236de90541",
+      "72a495ce145eba2ddce1be7091933b893f269b8be22eb9789b3429b29f170c0d",
+      "a1b40fb313541c558e69647faca5fda888509d7d06e3ecd09a9058106fa8a83b"
      ]
     }
    ]

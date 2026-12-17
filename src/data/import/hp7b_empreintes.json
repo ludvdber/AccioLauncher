@@ -4,7 +4,7 @@
  "commun": [],
  "editions": {},
  "archives": {
-  "hp8-v1.4": {
+  "hp8-v1.5": {
    "fichiers": [
     {
      "chemin": "HP8/CharacterHistory.vp6",
@@ -127,9 +127,14 @@
      "sha256": "bfc6922af59e53f7b64708d5a131d500f0855dc63dff39c9b1198997d644b462"
     },
     {
+     "chemin": "HP8/d3d9.dll",
+     "taille": 793600,
+     "sha256": "581bd2deec26a813036b20c9da68e0cab5d25beadc66e43967921d236de90541"
+    },
+    {
      "chemin": "HP8/d3d9.ini",
-     "taille": 15771,
-     "sha256": "49de77b6264bf6538e9e71de2d0d6f5b3e31b914348e7deefd2431f127458457"
+     "taille": 16031,
+     "sha256": "7eea1540b70bf3215fde7d8fc018cd6a7fe7902a6705104f080cbf4834b17597"
     },
     {
      "chemin": "HP8/delta-global.bin.gz",
@@ -202,41 +207,6 @@
      "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
     },
     {
-     "chemin": "HP8/frontend~frontendlocation_eng_gb.bin.gz",
-     "taille": 21393442,
-     "sha256": "d7e76c932f2cd715a3efbff88ee1843ce22f1a890ed69ca99c57c796d852392a"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_fre_fr.bin.gz",
-     "taille": 21394717,
-     "sha256": "789b24ad355d5becc10de93b8c2a7b62244882f1bd640ad11599757b213233a7"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_ger_de.bin.gz",
-     "taille": 21394942,
-     "sha256": "924db323cc3ddc553276bd1034fa8bce8e65448fccdb9b7a8389ed4fc0b6eeb3"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_ita_it.bin.gz",
-     "taille": 21392546,
-     "sha256": "91eb79cc1b5c486c80a81871451e690d980d11fbfaefc5720359058074e0c117"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_pol_pl.bin.gz",
-     "taille": 21389515,
-     "sha256": "dc2b1ad95db1b110f0471f28063562b0f84928e78574258f92f6b7041022267e"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_rus_ru.bin.gz",
-     "taille": 21875979,
-     "sha256": "0463ad787daaa427a50773da685f7c1162b05199508f78e23e6d8b1d434f36d6"
-    },
-    {
-     "chemin": "HP8/frontend~frontendlocation_spa_es.bin.gz",
-     "taille": 21395162,
-     "sha256": "d6db4dce336087c7d3c8751fc0ff270d1b9f17d3882c659e32238758b5570354"
-    },
-    {
      "chemin": "HP8/frontend~frontend_eng_gb.bin.gz",
      "taille": 1236485,
      "sha256": "44a48142de1bbfeec4025c4bfbffe3f4485f72732cee1c6c88e5db48fd04e5df"
@@ -270,6 +240,41 @@
      "chemin": "HP8/frontend~frontend_spa_es.bin.gz",
      "taille": 1238280,
      "sha256": "7c095f16498ac2e4be6761a3c1f06a3afe2817994a50fb746ae635842b77ac79"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_eng_gb.bin.gz",
+     "taille": 21393442,
+     "sha256": "d7e76c932f2cd715a3efbff88ee1843ce22f1a890ed69ca99c57c796d852392a"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_fre_fr.bin.gz",
+     "taille": 21394717,
+     "sha256": "789b24ad355d5becc10de93b8c2a7b62244882f1bd640ad11599757b213233a7"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_ger_de.bin.gz",
+     "taille": 21394942,
+     "sha256": "924db323cc3ddc553276bd1034fa8bce8e65448fccdb9b7a8389ed4fc0b6eeb3"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_ita_it.bin.gz",
+     "taille": 21392546,
+     "sha256": "91eb79cc1b5c486c80a81871451e690d980d11fbfaefc5720359058074e0c117"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_pol_pl.bin.gz",
+     "taille": 21389515,
+     "sha256": "dc2b1ad95db1b110f0471f28063562b0f84928e78574258f92f6b7041022267e"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_rus_ru.bin.gz",
+     "taille": 21875979,
+     "sha256": "0463ad787daaa427a50773da685f7c1162b05199508f78e23e6d8b1d434f36d6"
+    },
+    {
+     "chemin": "HP8/frontend~frontendlocation_spa_es.bin.gz",
+     "taille": 21395162,
+     "sha256": "d6db4dce336087c7d3c8751fc0ff270d1b9f17d3882c659e32238758b5570354"
     },
     {
      "chemin": "HP8/gr_gringotts.bin.gz",
@@ -372,16 +377,6 @@
      "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
     },
     {
-     "chemin": "HP8/hc_stairs_hall_complete.bin.gz",
-     "taille": 88080831,
-     "sha256": "225808f41fef4a8658b9425b237a085a8bc3e6b0adffa538d0c10f3f02bf3b93"
-    },
-    {
-     "chemin": "HP8/hc_stairs_hall_complete_anim.bin",
-     "taille": 15948,
-     "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
-    },
-    {
      "chemin": "HP8/hc_stairs_hall_comp_boss.bin.gz",
      "taille": 76203980,
      "sha256": "d8d32ae7541b6e94ec573afc94ea09b62cd1b29c1707269e1fae31eb81d2a63c"
@@ -392,12 +387,12 @@
      "sha256": "a5b832f4c512a4019860688302958cca11a14d18ff05257d4a1c761d87ad7b95"
     },
     {
-     "chemin": "HP8/hc_stairs_hall_damage.bin.gz",
-     "taille": 97103751,
-     "sha256": "06ff7e5f06d023923279200f04175b146a3f66b90693f4c1725c261fa8e74c6b"
+     "chemin": "HP8/hc_stairs_hall_complete.bin.gz",
+     "taille": 88080831,
+     "sha256": "225808f41fef4a8658b9425b237a085a8bc3e6b0adffa538d0c10f3f02bf3b93"
     },
     {
-     "chemin": "HP8/hc_stairs_hall_damage_anim.bin",
+     "chemin": "HP8/hc_stairs_hall_complete_anim.bin",
      "taille": 15948,
      "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
     },
@@ -422,14 +417,14 @@
      "sha256": "c0b39e57074db52d314cbde33fa5d20dec655d0cd893166aad8f8e3287ef52a1"
     },
     {
-     "chemin": "HP8/hc_viaduct_courtyrd_complete.bin.gz",
-     "taille": 108187167,
-     "sha256": "7416a9dac9a44c989936f3d315e832fac14393a661b39f072996595a0008e6ee"
+     "chemin": "HP8/hc_stairs_hall_damage.bin.gz",
+     "taille": 97103751,
+     "sha256": "06ff7e5f06d023923279200f04175b146a3f66b90693f4c1725c261fa8e74c6b"
     },
     {
-     "chemin": "HP8/hc_viaduct_courtyrd_complete_anim.bin",
-     "taille": 157832,
-     "sha256": "0d52aa45bca080fb2bbea22919ca2baf0fc51e3b28fa023cd2a9743ed0457d8a"
+     "chemin": "HP8/hc_stairs_hall_damage_anim.bin",
+     "taille": 15948,
+     "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
     },
     {
      "chemin": "HP8/hc_viaduct_court_dam_boss_1.bin.gz",
@@ -482,6 +477,16 @@
      "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
     },
     {
+     "chemin": "HP8/hc_viaduct_courtyrd_complete.bin.gz",
+     "taille": 108187167,
+     "sha256": "7416a9dac9a44c989936f3d315e832fac14393a661b39f072996595a0008e6ee"
+    },
+    {
+     "chemin": "HP8/hc_viaduct_courtyrd_complete_anim.bin",
+     "taille": 157832,
+     "sha256": "0d52aa45bca080fb2bbea22919ca2baf0fc51e3b28fa023cd2a9743ed0457d8a"
+    },
+    {
      "chemin": "HP8/hm_hogsmeade.bin.gz",
      "taille": 129651836,
      "sha256": "8fa2d41e85c8f8f447078233cc1528c0cb82377880495b77edc3636ef60e4edf"
@@ -490,6 +495,12 @@
      "chemin": "HP8/hm_hogsmeade_anim.bin",
      "taille": 15948,
      "sha256": "04aae621e1f065228613e4ec6b7530d6740751a85af17057ae5915217da69713"
+    },
+    {
+     "chemin": "HP8/hp8.exe",
+     "taille": 14334296,
+     "sha256": "aa1ab850d6a1751e4988c9716973b0ff08da5aa22280e50fc643d7ed1e16a1dd",
+     "somme_pe": 14372485
     },
     {
      "chemin": "HP8/Logopt1.vp6",
@@ -502,6 +513,11 @@
      "sha256": "8f504cf2de3f80065e9e29dec218aae34975985721fc7fd31a3127bf6defa4f0"
     },
     {
+     "chemin": "HP8/paul.dll",
+     "taille": 77312,
+     "sha256": "b8e223ee0cd38cc3347e7d314bc8bd26d9cbe5f528ffa5e0115d333152bac8e6"
+    },
+    {
      "chemin": "HP8/RUS_RU/Logopt1.vp6",
      "taille": 81257348,
      "sha256": "4bbe9c3835372a11238dfc573781c31b081035eda7f4a603e895ba9eaefa80f0"
@@ -512,25 +528,9 @@
      "sha256": "d3034355778f31062ccceeb2fbca963e78ce4ebfcd024747c058fefbfa0fef45"
     },
     {
-     "chemin": "HP8/d3d9.dll",
-     "taille": 788480,
-     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
-    },
-    {
-     "chemin": "HP8/hp8.exe",
-     "taille": 14334296,
-     "sha256": "aa1ab850d6a1751e4988c9716973b0ff08da5aa22280e50fc643d7ed1e16a1dd",
-     "somme_pe": 14372485
-    },
-    {
-     "chemin": "HP8/paul.dll",
-     "taille": 77312,
-     "sha256": "b8e223ee0cd38cc3347e7d314bc8bd26d9cbe5f528ffa5e0115d333152bac8e6"
-    },
-    {
      "chemin": "HP8/xinput1_3.dll",
-     "taille": 160768,
-     "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
+     "taille": 161280,
+     "sha256": "72a495ce145eba2ddce1be7091933b893f269b8be22eb9789b3429b29f170c0d"
     }
    ],
    "paquets": [
@@ -583,6 +583,22 @@
       "e6279b257fa54a28db609588c4bfad4e9b4d01a9e8577135f078a7b494aff87f",
       "ef0e94d6e256198d7c7d082bb145be0a53c49081aa1744a186862ccd76cbc8e2",
       "fc837c29e8c9233a0f32385069d839361e3a79190bc5c36dc08d22427b962e99"
+     ]
+    },
+    {
+     "nom": "correctif-1.5",
+     "parts": [
+      {
+       "nom": "hematite-correctif-1.5.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/hematite-1.5/hematite-correctif-1.5.7z",
+       "taille": 296823,
+       "sha256": "34216da779753690f319344268ba5182087cc8e6c04aad7a0a3780f843ebddcd"
+      }
+     ],
+     "fichiers": [
+      "581bd2deec26a813036b20c9da68e0cab5d25beadc66e43967921d236de90541",
+      "72a495ce145eba2ddce1be7091933b893f269b8be22eb9789b3429b29f170c0d",
+      "7eea1540b70bf3215fde7d8fc018cd6a7fe7902a6705104f080cbf4834b17597"
      ]
     }
    ]

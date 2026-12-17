@@ -334,7 +334,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "{1}, Extremos sur {2}. Les touches d'origine continuent de marcher, sauf {3}, "
             "qui fait reculer.", onglet="commandes"),
     # HP7a et HP7b, [Accio.Game] HoldToCast du correctif (ticket #81, `source/hold.h`) : lu par d3d9.dll pour la
-    # souris et par xinput1_3.dll pour la gâchette droite. Livré à 0 ; vu en jeu à la souris dans la partie 1.
+    # souris et par xinput1_3.dll pour la gâchette droite. Livré à 0 ; vu en jeu à la souris dans les deux parties.
     Reglage("sort_maintenu", "Accio.Game", "HoldToCast",
             "Sorts à la suite en tenant le bouton",
             "Garder le clic gauche ou la gâchette droite enfoncés lance des sorts à la suite, sans "
