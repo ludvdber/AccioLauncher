@@ -4,6 +4,31 @@
       "version": "1.6.1",
       "nom": "Ascendio",
       "depuis": "1.6.0",
+      "annonce": {
+        "titre": {
+          "fr": "Bientôt, les jeux complets ne se téléchargeront plus",
+          "en": "Soon, the full games will no longer be available to download",
+          "es": "Pronto, los juegos completos ya no se podrán descargar"
+        },
+        "paragraphes": [
+          {
+            "fr": "Pour des raisons de droits d'auteur, le téléchargement des jeux complets va disparaître d'Accio dans une prochaine version. S'il vous en manque un, c'est le moment de l'installer.",
+            "en": "For copyright reasons, downloading the full games will be removed from Accio in an upcoming version. If you are missing one, now is the time to install it.",
+            "es": "Por motivos de derechos de autor, la descarga de los juegos completos desaparecerá de Accio en una próxima versión. Si te falta alguno, es el momento de instalarlo."
+          },
+          {
+            "fr": "Les jeux déjà installés restent à vous : ils continueront de marcher et de recevoir les correctifs. Ensuite, il faudra importer votre propre copie, ce qui est déjà possible de HP1 à HP7. Gardez vos CD, vos DVD et vos images de disque.",
+            "en": "The games you have already installed stay with you: they will keep working and receiving the fixes. After that, you will need to import your own copy, which you can already do for HP1 to HP7. Keep your CDs, DVDs and disc images.",
+            "es": "Los juegos que ya tienes instalados se quedan contigo: seguirán funcionando y recibiendo las correcciones. Después tendrás que importar tu propia copia, algo que ya puedes hacer de HP1 a HP7. Guarda tus CD, tus DVD y tus imágenes de disco."
+          }
+        ],
+        "appel": {
+          "fr": "Une question, une copie qui ne passe pas ? Rejoignez le Discord : l'équipe vous aide.",
+          "en": "A question, or a copy that does not work? Join the Discord: the team will help you.",
+          "es": "¿Una pregunta, una copia que no funciona? Únete al Discord: el equipo te ayuda."
+        },
+        "discord": true
+      },
       "points_forts": [
         {
           "icone": "ecran",
