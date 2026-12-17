@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.69",
+  "catalog_version": "0.70",
   "contributors": [
     {
       "name": "ASTeam",
@@ -4041,11 +4041,11 @@
       "latest_version": "1.4",
       "recommended_version": "1.4",
       "import": {
-        "version": "1.5",
-        "cible": "hp7-v1.5",
+        "version": "1.6",
+        "cible": "hp7-v1.6",
         "code": "grenat",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7a-1.5.json",
-        "table_sha256": "438442d2d0a41d38cfe94b7bb6e5dc0134a0a57396b760a4ef8321533233753b"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7a-1.6.json",
+        "table_sha256": "5d3f9512507097fd00155a6e012a706e2006494fded015bce11a5621413794fa"
       },
       "versions": [
         {
@@ -4343,6 +4343,7 @@
         "ecran_jeu",
         "ecran_principal",
         "premier_plan",
+        "sort_maintenu",
         "manette_playstation",
         "vibrations",
         "son_arriere_plan",
@@ -4376,11 +4377,11 @@
       "latest_version": "1.4",
       "recommended_version": "1.4",
       "import": {
-        "version": "1.4",
-        "cible": "hp8-v1.4",
+        "version": "1.5",
+        "cible": "hp8-v1.5",
         "code": "hematite",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7b-1.4.json",
-        "table_sha256": "80c2a985d337c596caff1c958803176ffe06ebfe9814963aeebc0fc7f4b18dd3"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp7b-1.5.json",
+        "table_sha256": "db98faa3234dbb82a31b6349f24e0d8fe5dcc121a7206bcf12b39df87294ee21"
       },
       "versions": [
         {
