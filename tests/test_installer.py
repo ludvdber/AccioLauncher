@@ -3,10 +3,12 @@
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
+from src.core import extractors
 from src.core.extractors import (
     ArchiveRefusee,
     check_path_traversal,
@@ -551,3 +553,28 @@ class TestVerificationApresExtraction:
         (tmp_path / "HP2").symlink_to("/etc")
         with pytest.raises(ValueError):
             verify_extracted_paths(tmp_path, {"HP2"})
+
+
+@pytest.mark.skipif(find_7z_exe() is None, reason="7-Zip embarqué introuvable")
+class TestAnnulerUneExtractionFigee:
+    """Ticket #64 : un 7-Zip qui ne dit plus rien doit s'arrêter dès qu'on annule."""
+
+    def test_annuler_sans_rien_lire_de_7z(self, tmp_path, monkeypatch):
+        archive = _make_7z(tmp_path)
+        vrai_popen = subprocess.Popen
+        lances: list[subprocess.Popen] = []
+
+        def popen_fige(cmd, **kwargs):
+            if cmd[1] != "x":               # la liste du contenu reste le vrai 7-Zip
+                return vrai_popen(cmd, **kwargs)
+            # Un processus muet qui ne rend pas la main : 7-Zip figé à l'extraction.
+            p = vrai_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kwargs)
+            lances.append(p)
+            return p
+
+        monkeypatch.setattr(extractors.subprocess, "Popen", popen_fige)
+        debut = time.monotonic()
+        extract_7z(archive, tmp_path / "dest", lambda _: None,
+                   lambda: time.monotonic() - debut > 0.5)
+        assert time.monotonic() - debut < 5, "l'annulation doit agir sans attendre 7-Zip"
+        assert lances and lances[0].wait(timeout=5) is not None, "le processus est tué"
