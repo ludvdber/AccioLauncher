@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.71",
+  "catalog_version": "0.72",
   "contributors": [
     {
       "name": "ASTeam",
@@ -566,7 +566,9 @@
         ],
         "files": "Save*.usa",
         "first": 0,
-        "with": ["GameSaveInfo{n}"]
+        "with": [
+          "GameSaveInfo{n}"
+        ]
       },
       "language_files": {
         "languages": {
@@ -1331,7 +1333,10 @@
         ],
         "files": "Slot*/Save0.usa",
         "first": 1,
-        "with": ["*_pa.usa", "Save0.bmp"]
+        "with": [
+          "*_pa.usa",
+          "Save0.bmp"
+        ]
       },
       "display_locked": true,
       "relance": true,
@@ -1345,7 +1350,11 @@
         "file": "%DOCUMENTS%\\Harry Potter II\\User.ini",
         "section": "Engine.PlayerPawn",
         "key": "Difficulty",
-        "values": ["DifficultyEasy", "DifficultyMedium", "DifficultyHard"]
+        "values": [
+          "DifficultyEasy",
+          "DifficultyMedium",
+          "DifficultyHard"
+        ]
       },
       "controller": "partial",
       "controller_note": "Le jeu se joue à la manette, mais sa fenêtre de démarrage (avant la partie) se passe à la souris.",
@@ -4723,6 +4732,119 @@
           "Electronic Arts/Гарри Поттер*Часть вторая"
         ],
         "files": "auto.sav"
+      }
+    },
+    {
+      "id": "qwc",
+      "name": "Harry Potter : Coupe du Monde de Quidditch",
+      "year": 2003,
+      "description": "Enfourchez votre balai pour un jeu entièrement consacré au Quidditch. Entraînez-vous avec l'équipe de votre maison, remportez la Coupe de Poudlard, puis menez l'une des neuf équipes nationales jusqu'au titre de championne du monde. Passes, combinaisons et poursuite du Vif d'or, seul ou à deux sur le même écran.",
+      "developer": "EA UK",
+      "executable": "QWC/QWC.exe",
+      "essential_files": [
+        "QWC/d3d8.dll"
+      ],
+      "resolution_v2": {
+        "file": "%INSTALL_DIR%\\d3d8.ini",
+        "section": "Accio.Game",
+        "width": "Width",
+        "height": "Height"
+      },
+      "language_files": {
+        "languages": {
+          "fr": {
+            "label": "Français",
+            "requires_file": "QWC/Audio/French/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "fr"
+              }
+            ]
+          },
+          "de": {
+            "label": "Deutsch",
+            "requires_file": "QWC/Audio/German/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "de"
+              }
+            ]
+          },
+          "it": {
+            "label": "Italiano",
+            "requires_file": "QWC/Audio/Italian/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "it"
+              }
+            ]
+          }
+        }
+      },
+      "fix_settings": [
+        "limite_fps",
+        "synchro_verticale",
+        "format_image_quidditch",
+        "champ_vision_quidditch",
+        "formes_quidditch",
+        "passer_films_quidditch",
+        "clavier_quidditch"
+      ],
+      "dll_overrides": [
+        "d3d8"
+      ],
+      "dpi_aware": true,
+      "cover_image": "qwc_cover.jpg",
+      "latest_version": "1.0",
+      "recommended_version": "1.0",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-17",
+          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/qwc-v1.0/qwc.7z",
+          "size_mb": 412,
+          "changes": [
+            "Première version : le jeu démarre sur un Windows récent, à la taille et au format de votre écran",
+            "En français, en allemand et en italien",
+            "Correctif PC 2.6.7"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "First version: the game starts on a recent Windows, at the size and shape of your screen",
+                "In French, German and Italian",
+                "PC fix 2.6.7"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Primera versión: el juego arranca en un Windows reciente, con el tamaño y el formato de tu pantalla",
+                "En francés, alemán e italiano",
+                "Parche de PC 2.6.7"
+              ]
+            }
+          }
+        }
+      ],
+      "post_install": {},
+      "i18n": {
+        "en": {
+          "name": "Harry Potter: Quidditch World Cup",
+          "description": "Mount your broom for a game all about Quidditch. Train with your house team, win the Hogwarts Cup, then lead one of nine national teams to the world title. Passes, combos and the chase for the Golden Snitch, alone or with a friend on the same screen."
+        },
+        "es": {
+          "name": "Harry Potter: Quidditch, Copa del Mundo",
+          "description": "Monta en tu escoba en un juego dedicado por completo al Quidditch. Entrena con el equipo de tu casa, gana la Copa de Hogwarts y lleva a una de las nueve selecciones nacionales al título mundial. Pases, combinaciones y la persecución de la snitch dorada, en solitario o con un amigo en la misma pantalla."
+        }
       }
     }
   ]

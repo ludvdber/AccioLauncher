@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from src.core import reglages_conserves
 from src.core.game_data import GameData
 from src.core.post_install import apply_config_files
@@ -51,6 +53,17 @@ class TestChangementDeVersion:
         assert "Windowed=1" in texte and "NouvelleCle=1" in texte
         assert (dossier / "d3d9.ini.origine").read_bytes() == NEUF.encode(), \
             "l'origine est celle de la NOUVELLE version"
+
+    @pytest.mark.parametrize("nom", ["winmm.ini", "dinput8.ini", "d3d8.ini"])
+    def test_l_ini_des_autres_dll_aussi(self, tmp_path, nom):
+        """HP1 à HP3 et Quidditch : leur ini ne s'appelle pas `d3d9.ini`, leurs réglages partaient."""
+        ini = tmp_path / "HP4" / "system" / nom
+        ini.parent.mkdir(parents=True)
+        ini.write_bytes(ANCIEN.encode())
+        gardes = reglages_conserves.mettre_de_cote(_jeu(), tmp_path)
+        ini.write_bytes(NEUF.encode())
+        assert reglages_conserves.reposer(_jeu(), tmp_path, gardes) == 1
+        assert "Windowed=1" in ini.read_text()
 
     def test_un_fichier_que_la_version_neuve_n_a_pas_revient_tel_quel(self, tmp_path):
         jeu = _jeu()

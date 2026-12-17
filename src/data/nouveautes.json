@@ -1,6 +1,47 @@
 {
   "versions": [
     {
+      "version": "1.6.1",
+      "nom": "Ascendio",
+      "depuis": "1.6.0",
+      "points_forts": [
+        {
+          "icone": "ecran",
+          "jeux": [
+            "qwc"
+          ],
+          "titre": {
+            "fr": "La Coupe du Monde de Quidditch",
+            "en": "Quidditch World Cup",
+            "es": "Quidditch, Copa del Mundo"
+          },
+          "texte": {
+            "fr": "Le neuvième jeu arrive : Harry Potter : Coupe du Monde de Quidditch (2003) s'installe et se lance depuis Accio, à la taille et au format de votre écran. En français, en allemand et en italien.",
+            "en": "The ninth game is here: Harry Potter: Quidditch World Cup (2003) installs and starts from Accio, at the size and shape of your screen. In French, German and Italian.",
+            "es": "Llega el noveno juego: Harry Potter: Quidditch, Copa del Mundo (2003) se instala y se inicia desde Accio, con el tamaño y el formato de tu pantalla. En francés, alemán e italiano."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP7 parties 1 et 2 : garder le clic gauche ou la gâchette droite enfoncés lance des sorts à la suite, dans les réglages du jeu.",
+            "en": "HP7 parts 1 and 2: holding the left click or the right trigger casts spell after spell, in the game settings.",
+            "es": "HP7 partes 1 y 2: mantener pulsado el clic izquierdo o el gatillo derecho lanza hechizos seguidos, en los ajustes del juego."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP1, HP2 et HP3 : les réglages du correctif sont gardés quand le jeu est réparé ou réinstallé.",
+            "en": "HP1, HP2 and HP3: the fix settings are kept when the game is repaired or reinstalled.",
+            "es": "HP1, HP2 y HP3: los ajustes del parche se conservan cuando el juego se repara o se reinstala."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "nom": "Accio",
       "depuis": "1.5.2",

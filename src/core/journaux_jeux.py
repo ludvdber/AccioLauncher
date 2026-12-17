@@ -30,7 +30,7 @@ LANCEMENTS = 4
 OCTETS_MAX = 1_000_000
 PARAMETRES = "parametres.txt"
 # L'ini du correctif de chaque jeu (`Harry-Potter-PC-Fix/data/HPx/`), à côté de l'exe.
-INI_CORRECTIF = ("d3d9.ini", "winmm.ini", "dinput8.ini")
+INI_CORRECTIF = ("d3d9.ini", "winmm.ini", "dinput8.ini", "d3d8.ini")
 # HP3 : le fichier de ses réglages graphiques, à côté de l'exe ; jamais nommé dans le rapport.
 _REGLAGES_GRAPHIQUES = "dgVoodoo.conf"
 _FORMAT = "%Y-%m-%d_%H-%M-%S"

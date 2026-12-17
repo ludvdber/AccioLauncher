@@ -68,7 +68,7 @@ def etapes_launcher(carrousel: Carousel, fiche: QWidget, barre: QWidget,
     from src.ui.title_bar import CARNET, COLLECTIONS, PARAMETRES
 
     return [
-        Etape(tr("Vos huit jeux"),
+        Etape(tr("Vos jeux"),
               tr("Choisissez un jeu ici, à la souris, avec les flèches du clavier ou à la manette."),
               lambda: carrousel),
         Etape(tr("Vous découvrez les jeux ?"),

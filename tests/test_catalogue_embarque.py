@@ -20,8 +20,10 @@ from fnmatch import fnmatch
 
 import pytest
 
+from src.core import game_language, resolution_jeu
+from src.core import reglages_correctif as rc
 from src.core.catalogue_blocs import _parse_difficulte, _parse_language_files
-from src.core.config import GAMES_JSON_PATH
+from src.core.config import GAMES_JSON_PATH, Config
 from src.core.game_data import GameData, load_catalog
 
 
@@ -270,6 +272,7 @@ class TestSurchargesDeDll:
         # xinput1_3 : la DLL manette du correctif, `builtin` sans surcharge (HP6, 2026-10-01).
         "hp5": ("d3d9", "xinput1_3"), "hp6": ("d3d9", "xinput1_3"),
         "hp7a": ("d3d9", "xinput1_3"), "hp7b": ("d3d9", "xinput1_3"),
+        "qwc": ("d3d8",),
     }
 
     def test_releve(self):
@@ -288,6 +291,67 @@ def test_la_difficulte_native_de_hp2(catalogue):
     bloc = _parse_difficulte(_jeu(catalogue, "hp2").get("difficulty"))
     assert bloc is not None and bloc.values == ("DifficultyEasy", "DifficultyMedium", "DifficultyHard")
     assert bloc.file.endswith("\\Harry Potter II\\User.ini") and bloc.section == "Engine.PlayerPawn"
+
+
+class TestQuidditch:
+    """La Coupe du Monde de Quidditch (2026-12-17) : le neuvième jeu, hors des sept années."""
+
+    INI = """[Accio.Window]
+FPSLimit=60
+RetakeInputOnReturn=1
+Log=1
+
+[Accio.Game]
+Width=0
+Height=0
+AspectRatio=auto
+KeepShape=1
+FOV=0
+Language=auto
+SkipIntro=0
+
+[Accio.Graphics]
+VSync=0
+"""
+
+    @pytest.fixture
+    def installe(self, catalogue, tmp_path):
+        jeu = GameData.from_dict(_jeu(catalogue, "qwc"))
+        config = Config(install_path=tmp_path)
+        for lg in jeu.language_files.languages:
+            temoin = tmp_path / lg.requires_file
+            temoin.parent.mkdir(parents=True)
+            temoin.write_bytes(b"x")
+        ini = tmp_path / "QWC" / "d3d8.ini"
+        ini.write_text(self.INI, encoding="utf-8")
+        return jeu, config, ini
+
+    def test_hors_des_sept_annees(self, catalogue):
+        jeu = GameData.from_dict(_jeu(catalogue, "qwc"))
+        assert jeu.annee == 0 and jeu.is_downloadable
+
+    def test_le_launcher_1_6_0_ne_touche_pas_a_sa_taille(self, catalogue):
+        """Elle ne connaît pas `d3d8.ini` : elle y écrirait une taille qui n'est pas un mode de l'écran."""
+        assert "resolution" not in _jeu(catalogue, "qwc") and "resolution_v2" in _jeu(catalogue, "qwc")
+
+    def test_chaque_reglage_s_ecrit_et_se_relit(self, installe):
+        jeu, _config, ini = installe
+        assert rc.ini_du_correctif(ini.parent) == ini
+        reglages = rc.portes_par(ini, rc.reglages_du_jeu(jeu.fix_settings, jeu.id))
+        assert {r.ident for r in reglages} == set(jeu.fix_settings)
+        for r in reglages:
+            valeur = r.choix[-1] if r.choix else not r.defaut
+            rc.ecrire(ini, r, valeur)
+            assert rc.lire(ini, r).valeur == valeur, r.ident
+
+    def test_la_langue_et_la_taille_vont_dans_d3d8_ini(self, installe, monkeypatch):
+        jeu, config, ini = installe
+        monkeypatch.setattr(resolution_jeu, "modes_ecran", lambda _numero=0: [(2560, 1440), (1920, 1080)])
+        assert [lg.code for lg in game_language.langues_disponibles(jeu, config)] == ["fr", "de", "it"]
+        assert game_language.appliquer(jeu, config, "de")
+        assert resolution_jeu.appliquer(jeu, config, (2560, 1440)) == (2560, 1440)
+        texte = ini.read_text(encoding="utf-8")
+        assert all(ligne in texte for ligne in ("Language=de", "Width=2560", "Height=1440"))
 
 
 class TestLanguesHp1Hp2:

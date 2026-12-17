@@ -438,5 +438,6 @@ def test_un_nombre_fige_douteux_vaut_zero(valeur):
 def test_le_vrai_catalogue_donne_un_code_a_chaque_jeu():
     chemin = Path(__file__).resolve().parents[1] / "src" / "data" / "games.json"
     jeux = json.loads(chemin.read_text(encoding="utf-8"))["games"]
-    codes = [j["import"]["code"] for j in jeux]
-    assert len(set(codes)) == len(jeux) == 8
+    # Quidditch n'a encore que son archive : ni paquets, ni table d'import.
+    codes = [j["import"]["code"] for j in jeux if j["id"] != "qwc"]
+    assert len(set(codes)) == len(jeux) - 1 == 8

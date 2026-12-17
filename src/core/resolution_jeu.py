@@ -205,6 +205,15 @@ def _ecran_qt(numero: int) -> QScreen | None:
     return QGuiApplication.primaryScreen()
 
 
+# La taille du jeu tel que livré, sans nous : 640 × 480 partout sauf Quidditch (pas de `screen.cli`).
+_TAILLES_LIVREES = {"qwc": (800, 600)}
+
+
+def taille_livree(game: GameData) -> tuple[int, int]:
+    return _TAILLES_LIVREES.get(game.id, (640, 480))
+
+
+_INI_TAILLE = (reglages_correctif.NOM_INI, reglages_correctif.INI_QUIDDITCH)
 # [Accio.Window] Monitor du correctif (2026-11-24) : 0 = l'écran de Windows.
 _MONITOR = re.compile(r"^\s*Monitor\s*=\s*(\d+)", re.IGNORECASE | re.MULTILINE)
 
@@ -213,7 +222,7 @@ def ecran_du_jeu(game: GameData, config: Config) -> int:
     """Le numéro de l'écran choisi pour ce jeu (réglage « Écran du jeu »), 0 sans choix ou sans correctif."""
     if game.resolution is None or not du_correctif(game.resolution):
         return 0
-    ini = config.install_path / Path(game.executable).parent / reglages_correctif.NOM_INI
+    ini = _ini(game, config)
     try:
         texte = "\n".join(lire_lignes(ini)[0])   # lu une fois (règle 140)
     except OSError:
@@ -230,8 +239,14 @@ def oublier_les_modes() -> None:
 
 
 def du_correctif(spec: Resolution) -> bool:
-    """La taille va-t-elle dans l'ini du correctif de HP4 à HP6 (`d3d9.ini`, `[Accio.Game]`) ?"""
-    return PureWindowsPath(spec.file).name.lower() == reglages_correctif.NOM_INI
+    """La taille va-t-elle dans l'ini du correctif (`[Accio.Game]`) : HP4 à HP6 (`d3d9.ini`), Quidditch (`d3d8.ini`) ?"""
+    return PureWindowsPath(spec.file).name.lower() in _INI_TAILLE
+
+
+def _ini(game: GameData, config: Config) -> Path:
+    """L'ini du correctif qui porte la taille, à côté de l'exécutable."""
+    nom = PureWindowsPath(game.resolution.file).name if game.resolution else reglages_correctif.NOM_INI
+    return config.install_path / Path(game.executable).parent / nom
 
 
 # WS_OVERLAPPEDWINDOW : le cadre que le moteur donne à sa fenêtre.
@@ -315,7 +330,7 @@ _STYLE = re.compile(r"^\s*WindowStyle\s*=\s*(\d+)", re.IGNORECASE | re.MULTILINE
 
 def sans_bordure(game: GameData, config: Config) -> bool:
     """Le correctif de ce jeu ouvre-t-il une fenêtre SANS cadre (la place est alors l'écran entier) ?"""
-    ini = config.install_path / Path(game.executable).parent / reglages_correctif.NOM_INI
+    ini = _ini(game, config)
     try:
         texte = "\n".join(lire_lignes(ini)[0])   # lu une fois (règle 140)
     except OSError:

@@ -1324,6 +1324,10 @@ class PageImage(QWidget):
                       "l'écran, barre de titre comprise, sans passer sous la barre des tâches. Une taille "
                       "plus petite allège le travail de la carte graphique. Appliquée à chaque lancement, "
                       "même si le menu du jeu ou Alt+Entrée l'a changée entre-temps.")
+        if "surechantillonnage" not in self.game.fix_settings:
+            return tr("La taille de l'image du jeu. Par défaut, celle de votre écran : l'image la plus nette. "
+                      "Une taille plus petite allège le travail de la carte graphique. Appliquée à chaque "
+                      "lancement, même si le menu du jeu l'a changée.")
         return tr("La taille de l'image du jeu. Par défaut, celle de votre écran : l'image la plus nette. "
                   "Une taille plus petite allège le travail de la carte graphique. La « Résolution de rendu » "
                   "s'ajoute par-dessus : elle calcule l'image plus grande que cette taille, puis la réduit. "
@@ -1521,7 +1525,7 @@ class PageImage(QWidget):
             place = resolution_jeu.place_pour(self.game, self.config)
             ecran = "{} × {}".format(*place) if place else tr("Remplir l'écran")
             taille = resolution_jeu.lire(self.liste_resolution.currentData() or "")
-            f.valeurs.setText(self._html_valeurs("640 × 480", ecran,
+            f.valeurs.setText(self._html_valeurs("{} × {}".format(*resolution_jeu.taille_livree(self.game)), ecran,
                                                  "{} × {}".format(*taille) if taille else ecran))
             f.notes.setText("")
             f.bouton_accio.setEnabled(self.liste_resolution.currentIndex() != 0)

@@ -288,10 +288,11 @@ def chemin_ini(dossier_exe: Path) -> Path:
     return dossier_exe / NOM_INI
 
 
-# Les DLL du correctif de HP1-HP2 (winmm) et HP3 (dinput8) lisent les mêmes
+INI_QUIDDITCH = "d3d8.ini"
+# Les DLL du correctif de HP1-HP2 (winmm), HP3 (dinput8) et Quidditch (d3d8) lisent les mêmes
 # sections ([Accio.Window] : captures, FPSLimit ; [Accio.Overlay] : panneau)
 # dans LEUR ini.
-NOMS_INI = (NOM_INI, "winmm.ini", "dinput8.ini")
+NOMS_INI = (NOM_INI, "winmm.ini", "dinput8.ini", INI_QUIDDITCH)
 
 
 def ini_du_correctif(dossier_exe: Path) -> Path:
@@ -549,8 +550,8 @@ def touche_capture(ini: Path) -> str:
     Lue dans l'ini plutôt que déclarée : seul le NOUVEAU correctif en a une, et
     un joueur a pu la changer (`ScreenshotKey`, code de touche Windows, 0 = aucune).
     """
-    if not est_nouveau_correctif(ini):
-        return ""
+    if ini.name == INI_QUIDDITCH or not est_nouveau_correctif(ini):
+        return ""     # la DLL de Quidditch ne prend pas de captures
     try:
         lignes, _ = _lire(ini)
     except OSError:
