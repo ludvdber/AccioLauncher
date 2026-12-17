@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.70",
+  "catalog_version": "0.71",
   "contributors": [
     {
       "name": "ASTeam",
@@ -4049,6 +4049,56 @@
       },
       "versions": [
         {
+          "version": "1.6",
+          "date": "2026-12-17",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Nouveau, éteint au départ : garder le clic gauche ou la gâchette droite enfoncés pour lancer les sorts à la suite. La case arrive dans la prochaine version du launcher",
+            "Correctif PC 2.6.6"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "New, off by default: hold the left mouse button or the right trigger to keep casting spells. The option comes with the next launcher version",
+                "PC fix 2.6.6"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Nuevo, desactivado al principio: mantén pulsado el clic izquierdo o el gatillo derecho para lanzar hechizos seguidos. La opción llega con la próxima versión del launcher",
+                "Parche de PC 2.6.6"
+              ]
+            }
+          }
+        },
+        {
+          "version": "1.5",
+          "date": "2026-12-16",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Les logos du démarrage peuvent être passés : réglage « Passer les logos au démarrage »",
+            "Correctif PC 2.6.5"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "The start-up logos can be skipped: “Skip the start-up logos” option",
+                "PC fix 2.6.5"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Los logotipos del inicio se pueden saltar: opción «Saltar los logotipos al inicio»",
+                "Parche de PC 2.6.5"
+              ]
+            }
+          }
+        },
+        {
           "version": "1.4",
           "date": "2026-12-06",
           "download_url": null,
@@ -4384,6 +4434,31 @@
         "table_sha256": "db98faa3234dbb82a31b6349f24e0d8fe5dcc121a7206bcf12b39df87294ee21"
       },
       "versions": [
+        {
+          "version": "1.5",
+          "date": "2026-12-17",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Nouveau, éteint au départ : garder le clic gauche ou la gâchette droite enfoncés pour lancer les sorts à la suite. La case arrive dans la prochaine version du launcher",
+            "Correctif PC 2.6.6"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "New, off by default: hold the left mouse button or the right trigger to keep casting spells. The option comes with the next launcher version",
+                "PC fix 2.6.6"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Nuevo, desactivado al principio: mantén pulsado el clic izquierdo o el gatillo derecho para lanzar hechizos seguidos. La opción llega con la próxima versión del launcher",
+                "Parche de PC 2.6.6"
+              ]
+            }
+          }
+        },
         {
           "version": "1.4",
           "date": "2026-12-06",
