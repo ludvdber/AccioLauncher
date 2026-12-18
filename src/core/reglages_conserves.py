@@ -46,9 +46,9 @@ _CLE = re.compile(r"^\s*([A-Za-z0-9_.]+)\s*=(.*)$")
 def fichiers(game: GameData, install_path: Path) -> list[tuple[Path, Path]]:
     """(fichier de réglages, sa copie d'origine), à côté de l'exécutable du jeu."""
     dossier = install_path / Path(game.executable).parent
-    ini = reglages_correctif.chemin_ini(dossier)
+    inis = [dossier / nom for nom in reglages_correctif.NOMS_INI]
     conf = reglages_graphiques.chemin(dossier)
-    return [(ini, reglages_correctif.chemin_origine(ini)),
+    return [*((ini, reglages_correctif.chemin_origine(ini)) for ini in inis),
             (conf, reglages_graphiques.chemin_origine(conf))]
 
 

@@ -67,8 +67,8 @@ class TestLeSqueletteNeBougePas:
         qtbot.addWidget(dlg)
         frises = dlg.findChildren(_Releve)
         assert len(frises) == 1
-        assert len(frises[0]._entrees) == len(manager.get_games()) == 8
-        assert len(frises[0].findChildren(_Ligne)) == 8
+        assert len(frises[0]._entrees) == len(manager.get_games())
+        assert len(frises[0].findChildren(_Ligne)) == len(manager.get_games())
 
     def test_a_la_taille_d_un_portable_tout_reste_atteignable(self, qtbot, manager):
         """Devenue une PAGE de hauteur fixe, la page gardait le relevé hors de la
@@ -505,10 +505,10 @@ class TestReleveSeDessine:
 
     def test_hors_des_cours_seulement_s_il_y_a_un_tel_jeu(self, qtbot, manager):
         import dataclasses
-        w = _Releve(manager.get_games(), {}, {}, {}, {}, set())
+        entrees = [e for e in manager.get_games() if e.game.annee]   # sans Quidditch, hors des sept années
+        w = _Releve(entrees, {}, {}, {}, {}, set())
         qtbot.addWidget(w)
         assert "HORS DES COURS" not in [lbl.text() for lbl in w.findChildren(QLabel)]
-        entrees = list(manager.get_games())
         entrees[0] = entrees[0]._replace(game=dataclasses.replace(entrees[0].game, annee=0))
         w = _Releve(entrees, {}, {}, {}, {}, set())
         qtbot.addWidget(w)

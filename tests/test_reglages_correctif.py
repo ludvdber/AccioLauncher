@@ -340,10 +340,12 @@ class TestModeDifficile:
         # dans l'ini livré et qui tache HP6 à ×4 (audit UI f101), et le bord des ombres flouté de HP5 et
         # HP6 (ShadowBlur, écrit le 2026-11-18, pas encore vu en jeu), et les petits objets et l'horizon
         # de HP4 (CullDistance, MaxFarClip : posés au camping fermé, pas encore vus dans un extérieur),
-        # et les deux caméras de HP6 (vues au cercle de pierres, pas en combat ni dans un passage étroit).
+        # et les deux caméras de HP6 (vues au cercle de pierres, pas en combat ni dans un passage étroit),
+        # et les formes et les films de Quidditch (écrits après les essais du 2026-12-17).
         assert {r.ident for r in rc.REGLAGES.values() if r.beta and r.ident not in hardcore} == {
             "quidditch", "camera_fluide", "decor_entier", "textures_hd", "ombres_nettes", "ombres_floutees",
-            "petits_objets_lointains", "horizon", "camera_libre", "camera_orbite"}
+            "petits_objets_lointains", "horizon", "camera_libre", "camera_orbite",
+            "formes_quidditch", "passer_films_quidditch"}
 
     def test_le_bord_des_ombres_floute_attend_son_archive(self, tmp_path):
         """ShadowBlur : l'écart entre les prélèvements du flou, écrit tel quel ; aucun jeu ne le propose tant
@@ -2218,7 +2220,8 @@ class TestCoinEtCouleurDuCompteur:
         attendus = ["coin_compteur", "couleur_compteur"] if montre else ["coin_compteur"]
         assert [r.ident for r in rc.portes_par(ini, declares)] == attendus
 
-    def test_les_huit_jeux_les_declarent(self):
+    def test_les_jeux_au_panneau_les_declarent(self):
+        """Tous sauf Quidditch : sa DLL n'a pas de panneau."""
         catalogue = json.loads(Path("src/data/games.json").read_text(encoding="utf-8"))
-        for jeu in catalogue["games"]:
+        for jeu in (j for j in catalogue["games"] if j["id"] != "qwc"):
             assert {"coin_compteur", "couleur_compteur"} <= set(jeu["fix_settings"]), jeu["id"]

@@ -11,10 +11,12 @@ le 2026-06-10 : il ne savait ni annuler, ni progresser, ni lire BCJ2.
 
 import logging
 import os
+import queue
 import re
 import shutil
 import subprocess
 import sys
+import threading
 import zipfile
 from collections import deque
 from pathlib import Path
@@ -167,6 +169,32 @@ def _segments_de_progression(flux: IO[str]) -> Iterator[str]:
 # contrôlait d'autres noms que ceux écrits sur le disque (mesuré le 2026-10-25).
 # Sous Linux, 7zz écrit déjà en UTF-8 et un 7z système ancien ne connaît pas -scc.
 _SORTIE_UTF8 = ("-sccUTF-8",) if sys.platform == "win32" else ()
+
+# Toutes les combien de secondes l'annulation est regardée quand 7-Zip se tait.
+_VEILLE_ANNULATION_S = 0.2
+
+
+def _lu_a_part(lignes: Iterable[str]) -> queue.Queue[str | None]:
+    """Les lignes de 7-Zip lues par un fil à part, None à la fin du flux.
+
+    Lire le flux dans la boucle même ne regardait l'annulation qu'à chaque ligne :
+    un 7-Zip figé (disque qui ne répond plus, antivirus qui retient un fichier)
+    n'écrit plus rien, et « Annuler » restait sans effet (ticket #64). Le fil
+    s'arrête de lui-même quand le processus est tué : son flux se ferme.
+    """
+    file: queue.Queue[str | None] = queue.Queue()
+
+    def lire() -> None:
+        try:
+            for ligne in lignes:
+                file.put(ligne)
+        except (OSError, ValueError):
+            pass      # flux fermé par le kill : fin normale d'une annulation
+        finally:
+            file.put(None)
+
+    threading.Thread(target=lire, name="sortie-7z", daemon=True).start()
+    return file
 
 
 def list_7z_entries(archive: Path, exe: str) -> list[str]:
@@ -392,11 +420,18 @@ def extract_7z_subprocess(
     messages: deque[str] = deque(maxlen=12)
     try:
         last_pct = 0
-        for line in lignes:
+        file = _lu_a_part(lignes)
+        while True:
             if cancelled():
                 proc.kill()
                 return
-            line = line.strip()
+            try:
+                ligne = file.get(timeout=_VEILLE_ANNULATION_S)
+            except queue.Empty:
+                continue        # 7-Zip se tait : l'annulation est regardée quand même
+            if ligne is None:
+                break
+            line = ligne.strip()
             if line and "%" not in line:
                 messages.append(line)
             if line.endswith("%") or "%" in line:

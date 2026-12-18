@@ -1235,7 +1235,6 @@
     "Passer les logos": "Skip the logos",
     "Le jeu s'ouvre directement sur son menu, sans les logos des studios. Les vidéos sont gardées : il suffit de rallumer pour les revoir.": "The game opens straight on its menu, without the studio logos. The videos are kept: switch this back on to see them again.",
     "Démarrage": "Startup",
-    "Vos huit jeux": "Your eight games",
     "Choisissez un jeu ici, à la souris, avec les flèches du clavier ou à la manette.": "Pick a game here, with the mouse, the arrow keys or a controller.",
     "Le bouton principal installe le jeu, puis le lance. Pour les trois premiers jeux, il rouvre directement votre dernière partie.": "The main button installs the game, then launches it. For the first three games, it reopens your latest save directly.",
     "Vous découvrez les jeux ?": "New to the games?",
@@ -2067,6 +2066,16 @@
     "Réparer": "Repair",
     "Dossier ou disque": "Folder or disc",
     "Image ou archive": "Image or archive",
-    "Sans ma copie": "Without my copy"
+    "Sans ma copie": "Without my copy",
+    "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend la vue d'origine, étirée sur un écran large.": "“Match the screen” shows more of the pitch on each side, without stretching the players. “4:3” gives back the original view, stretched on a wide screen.",
+    "Celui de l'écran": "Match the screen",
+    "Élargit l'angle de vue de la caméra : on voit davantage de terrain autour du joueur. « D'origine » garde la vue du jeu.": "Widens the camera's angle: you see more of the pitch around the player. “Original” keeps the game's own view.",
+    "Textes et films sans étirement": "Unstretched text and films",
+    "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont étirés en largeur, comme dans le jeu d'origine.": "On a wide screen, text, icons and films keep their shape. Off, they are stretched sideways, as in the original game.",
+    "Passer les films au démarrage": "Skip the opening films",
+    "Le jeu s'ouvre directement sur l'écran titre, sans les logos ni le film d'ouverture (environ une minute et demie). Éteint, ils passent comme dans le jeu d'origine.": "The game opens straight on the title screen, without the logos or the opening film (about a minute and a half). Off, they play as in the original game.",
+    "Clavier prêt dès le lancement": "Keyboard ready from the start",
+    "Le jeu ignorait parfois le clavier jusqu'à un Alt+Tab. Allumé, il le prend dès que sa fenêtre passe devant.": "The game sometimes ignored the keyboard until an Alt+Tab. On, it takes it as soon as its window comes to the front.",
+    "La taille de l'image du jeu. Par défaut, celle de votre écran : l'image la plus nette. Une taille plus petite allège le travail de la carte graphique. Appliquée à chaque lancement, même si le menu du jeu l'a changée.": "The size of the game's picture. By default, your screen's: the sharpest image. A smaller size eases the graphics card's work. Applied at every launch, even if the game's menu changed it."
   }
 }

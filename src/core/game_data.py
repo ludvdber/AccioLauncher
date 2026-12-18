@@ -512,7 +512,9 @@ class GameData:
             relance=data.get("relance") is True,
             controller=_niveau_manette(data.get("controller")),
             controller_note=_loc(data, "controller_note", ""),
-            resolution=_parse_resolution(data.get("resolution")),
+            # `resolution_v2` d'abord (Quidditch) : la 1.6.0 ne connaît pas `d3d8.ini` et y écrirait la taille
+            # d'une fenêtre à cadre, qui n'est pas un mode de l'écran.
+            resolution=_parse_resolution(data.get("resolution_v2") or data.get("resolution")),
             plein_ecran=_parse_resolution(data.get("fullscreen_size")),
             difficulte=_parse_difficulte(data.get("difficulty")),
             annee=_annee_valide(data.get("annee")),

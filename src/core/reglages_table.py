@@ -34,6 +34,8 @@ MODES_FENETRE = ((1, "Plein écran sans bordure"), (2, "Fenêtre"), (3, "Fenêtr
                  (4, "Sans bordure, à la taille de l'image"))
 # AspectRatio : 0 = format livré. Les rapports sont écrits tels que le correctif les lit.
 FORMATS = (("0", ""), ("16:9", "16:9"), ("16:10", "16:10"), ("21:9", "21:9"), ("32:9", "32:9"))
+# AspectRatio de Quidditch : « auto » suit la taille de l'image ; 4:3 rend la vue de 2003.
+FORMATS_QUIDDITCH = (("auto", ""), ("4:3", "4:3"), *FORMATS[1:])
 # Langues du menu de démarrage de HP6 (les 16 qu'il propose), écrites dans leur
 # propre langue comme dans le menu du jeu : un nom de langue ne se traduit pas
 # pour celui qui la cherche. « auto » (le défaut du correctif) est la langue de
@@ -190,6 +192,25 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "vue du jeu.",
             choix=(0, 1.15, 1.25, 1.4), zero="D'origine", format_choix="×{}",
             onglet="affichage"),
+    # Quidditch (`d3d8.dll`, correctif 2.6.7) : le jeu dessinait toujours pour un écran 4:3. Format et champ de
+    # vision vus en jeu le 2026-12-17 ; `KeepShape` (textes, icônes, films) pas encore.
+    Reglage("format_image_quidditch", "Accio.Game", "AspectRatio",
+            "Format d'image",
+            "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend "
+            "la vue d'origine, étirée sur un écran large.",
+            choix=tuple(v for v, _ in FORMATS_QUIDDITCH), zero="Celui de l'écran", noms_choix=FORMATS_QUIDDITCH,
+            onglet="affichage"),
+    Reglage("champ_vision_quidditch", "Accio.Game", "FOV",
+            "Champ de vision",
+            "Élargit l'angle de vue de la caméra : on voit davantage de terrain autour du joueur. "
+            "« D'origine » garde la vue du jeu.",
+            choix=(0, 1.15, 1.25, 1.4), zero="D'origine", format_choix="×{}",
+            onglet="affichage"),
+    Reglage("formes_quidditch", "Accio.Game", "KeepShape",
+            "Textes et films sans étirement",
+            "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont "
+            "étirés en largeur, comme dans le jeu d'origine.",
+            onglet="affichage", beta=True),
     # HP6, [Accio.Game] AdaptiveFov du correctif (VU le 2026-10-30 nuit, livré allumé ; clé absente = allumé) :
     # au-delà de ×1,15, la course faisait « TGV » et la caméra voyait à travers les vêtements de Harry.
     Reglage("fov_course", "Accio.Game", "AdaptiveFov",
@@ -319,7 +340,19 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Passer les logos au démarrage",
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une douzaine de "
             "secondes). Éteint, ils passent comme dans le jeu d'origine.",
-            defaut=False, correctif_min=(2, 6, 5)),
+            defaut=False, onglet="demarrage", correctif_min=(2, 6, 5)),
+    # Le même dans Quidditch (`movies/eag`, `wb` et `Qintro`, environ 80 s) : pas encore vu en jeu jusqu'au titre.
+    Reglage("passer_films_quidditch", "Accio.Game", "SkipIntro",
+            "Passer les films au démarrage",
+            "Le jeu s'ouvre directement sur l'écran titre, sans les logos ni le film d'ouverture (environ une "
+            "minute et demie). Éteint, ils passent comme dans le jeu d'origine.",
+            defaut=False, onglet="demarrage", beta=True),
+    # Quidditch, vu en jeu le 2026-12-17 : lancé derrière une autre fenêtre, il ignorait chaque touche.
+    Reglage("clavier_quidditch", "Accio.Window", "RetakeInputOnReturn",
+            "Clavier prêt dès le lancement",
+            "Le jeu ignorait parfois le clavier jusqu'à un Alt+Tab. Allumé, il le prend dès que sa fenêtre "
+            "passe devant.",
+            onglet="commandes"),
     Reglage("synchro_verticale", "Accio.Graphics", "VSync",
             "Synchronisation verticale",
             "Cale les images sur la fréquence de l'écran : plus de déchirure horizontale "

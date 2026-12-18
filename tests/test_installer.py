@@ -3,10 +3,12 @@
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
+from src.core import extractors
 from src.core.extractors import (
     ArchiveRefusee,
     check_path_traversal,
@@ -323,25 +325,42 @@ class TestDeblocageSurReparation:
         assert inst._extracted_dirs == [dest / "HP1"], (
             "le dossier du jeu doit être débloqué même s'il préexistait")
 
-    def test_annuler_une_reparation_ne_supprime_que_ce_que_l_extraction_a_cree(self, tmp_path):
-        """M-01 : vraie archive, annulation posée depuis la progression. Le jeu
-        déjà installé reste intact, le dossier neuf de l'archive disparaît."""
+    @staticmethod
+    def _annulee_des_la_premiere_entree(inst):
+        """Lance `inst`, annulé dès la première entrée extraite ; rend (fins, erreurs)."""
+        inst.progress.connect(lambda _pct: inst.cancel())
+        fins, erreurs = [], []
+        inst.install_finished.connect(fins.append)
+        inst.error.connect(lambda *e: erreurs.append(e))
+        inst.run()
+        return fins, erreurs
+
+    def test_annuler_une_reparation_garde_le_jeu_installe(self, tmp_path):
+        """M-01 : vraie archive, annulation posée depuis la progression ; le jeu déjà installé reste intact.
+
+        L'ancienne version de ce test mettait un dossier `Extras/` dans l'archive : depuis que l'extraction
+        est confinée au dossier du jeu, l'archive était REFUSÉE avant d'être lue, et le test passait sans
+        jamais annuler (audit des tests du 2026-12-18). Aucune erreur ne doit donc sortir ici.
+        """
         dest = tmp_path / "jeux"
         jeu = dest / "HP1" / "System"
         jeu.mkdir(parents=True)
         (jeu / "Game.exe").write_text("precieux")
-        # « Extras » en tête : l'annulation tombe après la première entrée.
-        archive = _zip(tmp_path, ["Extras/lisez-moi.txt", "HP1/System/Core.dll"])
-        inst = self._installer(archive, dest)
-        inst.progress.connect(lambda _pct: inst.cancel())
-        fins = []
-        inst.install_finished.connect(fins.append)
-
-        inst.run()
-
-        assert (jeu / "Game.exe").read_text() == "precieux"
-        assert not (dest / "Extras").exists(), "le dossier créé par l'extraction devait partir"
+        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
+        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
+        assert erreurs == [], erreurs
         assert fins == [], "une installation annulée ne doit pas s'annoncer finie"
+        assert (jeu / "Game.exe").read_text() == "precieux"
+        assert not (jeu / "Engine.dll").exists(), "l'extraction devait s'arrêter à l'annulation"
+
+    def test_annuler_une_premiere_installation_retire_le_dossier_cree(self, tmp_path):
+        dest = tmp_path / "jeux"
+        (dest / "HP2").mkdir(parents=True)
+        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
+        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
+        assert erreurs == [] and fins == []
+        assert not (dest / "HP1").exists(), "le dossier créé par l'extraction devait partir"
+        assert (dest / "HP2").is_dir(), "un autre jeu ne bouge pas"
 
     def test_le_nettoyage_refuse_le_dossier_racine_d_installation(self, tmp_path, caplog):
         """M-02 : même si la liste des dossiers créés venait à contenir la racine."""
@@ -551,3 +570,28 @@ class TestVerificationApresExtraction:
         (tmp_path / "HP2").symlink_to("/etc")
         with pytest.raises(ValueError):
             verify_extracted_paths(tmp_path, {"HP2"})
+
+
+@pytest.mark.skipif(find_7z_exe() is None, reason="7-Zip embarqué introuvable")
+class TestAnnulerUneExtractionFigee:
+    """Ticket #64 : un 7-Zip qui ne dit plus rien doit s'arrêter dès qu'on annule."""
+
+    def test_annuler_sans_rien_lire_de_7z(self, tmp_path, monkeypatch):
+        archive = _make_7z(tmp_path)
+        vrai_popen = subprocess.Popen
+        lances: list[subprocess.Popen] = []
+
+        def popen_fige(cmd, **kwargs):
+            if cmd[1] != "x":               # la liste du contenu reste le vrai 7-Zip
+                return vrai_popen(cmd, **kwargs)
+            # Un processus muet qui ne rend pas la main : 7-Zip figé à l'extraction.
+            p = vrai_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kwargs)
+            lances.append(p)
+            return p
+
+        monkeypatch.setattr(extractors.subprocess, "Popen", popen_fige)
+        debut = time.monotonic()
+        extract_7z(archive, tmp_path / "dest", lambda _: None,
+                   lambda: time.monotonic() - debut > 0.5)
+        assert time.monotonic() - debut < 5, "l'annulation doit agir sans attendre 7-Zip"
+        assert lances and lances[0].wait(timeout=5) is not None, "le processus est tué"

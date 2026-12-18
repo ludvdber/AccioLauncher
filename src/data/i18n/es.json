@@ -1236,7 +1236,6 @@
     "Passer les logos": "Saltar los logotipos",
     "Le jeu s'ouvre directement sur son menu, sans les logos des studios. Les vidéos sont gardées : il suffit de rallumer pour les revoir.": "El juego se abre directamente en su menú, sin los logotipos de los estudios. Los vídeos se conservan: basta con volver a activarlo para verlos de nuevo.",
     "Démarrage": "Inicio",
-    "Vos huit jeux": "Tus ocho juegos",
     "Choisissez un jeu ici, à la souris, avec les flèches du clavier ou à la manette.": "Elige un juego aquí, con el ratón, las flechas del teclado o un mando.",
     "Le bouton principal installe le jeu, puis le lance. Pour les trois premiers jeux, il rouvre directement votre dernière partie.": "El botón principal instala el juego y luego lo inicia. En los tres primeros juegos, abre directamente tu última partida.",
     "Vous découvrez les jeux ?": "¿No conoces los juegos?",
@@ -2068,6 +2067,16 @@
     "Réparer": "Reparar",
     "Dossier ou disque": "Carpeta o disco",
     "Image ou archive": "Imagen o comprimido",
-    "Sans ma copie": "Sin mi copia"
+    "Sans ma copie": "Sin mi copia",
+    "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend la vue d'origine, étirée sur un écran large.": "«El de la pantalla» muestra más campo a los lados, sin estirar a los jugadores. «4:3» devuelve la vista original, estirada en una pantalla ancha.",
+    "Celui de l'écran": "El de la pantalla",
+    "Élargit l'angle de vue de la caméra : on voit davantage de terrain autour du joueur. « D'origine » garde la vue du jeu.": "Amplía el ángulo de la cámara: se ve más campo alrededor del jugador. «Original» conserva la vista del juego.",
+    "Textes et films sans étirement": "Textos y vídeos sin estirar",
+    "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont étirés en largeur, comme dans le jeu d'origine.": "En una pantalla ancha, los textos, los iconos y los vídeos conservan su forma. Apagado, se estiran a lo ancho, como en el juego original.",
+    "Passer les films au démarrage": "Saltar los vídeos del inicio",
+    "Le jeu s'ouvre directement sur l'écran titre, sans les logos ni le film d'ouverture (environ une minute et demie). Éteint, ils passent comme dans le jeu d'origine.": "El juego se abre directamente en la pantalla de título, sin los logotipos ni el vídeo inicial (cerca de un minuto y medio). Apagado, se ven como en el juego original.",
+    "Clavier prêt dès le lancement": "Teclado listo desde el inicio",
+    "Le jeu ignorait parfois le clavier jusqu'à un Alt+Tab. Allumé, il le prend dès que sa fenêtre passe devant.": "A veces el juego ignoraba el teclado hasta un Alt+Tab. Encendido, lo toma en cuanto su ventana pasa al frente.",
+    "La taille de l'image du jeu. Par défaut, celle de votre écran : l'image la plus nette. Une taille plus petite allège le travail de la carte graphique. Appliquée à chaque lancement, même si le menu du jeu l'a changée.": "El tamaño de la imagen del juego. Por defecto, el de tu pantalla: la imagen más nítida. Un tamaño menor alivia el trabajo de la tarjeta gráfica. Se aplica en cada inicio, aunque el menú del juego lo haya cambiado."
   }
 }

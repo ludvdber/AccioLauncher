@@ -296,3 +296,39 @@ def test_annuler_pendant_l_installation_ne_dit_pas_annulee(qtbot):
     inst.annuler()
     assert "vont au bout" in messages[-1]
     inst._fil = None
+
+
+class TestLeVraiTelechargement:
+    """`_telecharger` lui-même (audit des tests du 2026-12-18) : les autres tests du fil le remplacent."""
+
+    @staticmethod
+    def _fil(monkeypatch, reponse):
+        import httpx
+        monkeypatch.setattr("src.core.reseau.client",
+                            lambda timeout: httpx.Client(transport=httpx.MockTransport(reponse)))
+        fil = cw.InstallationComposants(())
+        lignes: list[str] = []
+        fil.avancement.connect(lignes.append)
+        return fil, lignes
+
+    _PAQUET = cw.Paquet("vc", "Visual C++ 2005", "https://download.microsoft.com/vc.exe", "/q", 3)
+
+    def test_le_fichier_est_ecrit_et_le_poids_annonce(self, monkeypatch, tmp_path):
+        import httpx
+        fil, lignes = self._fil(monkeypatch, lambda r: httpx.Response(200, content=b"x" * 3000,
+                                                                       headers={"Content-Length": "3000"}))
+        assert fil._telecharger(self._PAQUET, tmp_path / "vc.exe")
+        assert (tmp_path / "vc.exe").read_bytes() == b"x" * 3000
+        assert lignes and lignes[-1].startswith("Visual C++ 2005")
+
+    def test_une_erreur_du_serveur_rend_faux(self, monkeypatch, tmp_path):
+        import httpx
+        fil, _ = self._fil(monkeypatch, lambda r: httpx.Response(404))
+        assert not fil._telecharger(self._PAQUET, tmp_path / "vc.exe")
+
+    def test_une_annulation_arrete_l_ecriture(self, monkeypatch, tmp_path):
+        import httpx
+        fil, _ = self._fil(monkeypatch, lambda r: httpx.Response(200, content=b"x" * 300_000))
+        monkeypatch.setattr(fil, "isInterruptionRequested", lambda: True)   # requestInterruption() : fil en marche seulement
+        assert not fil._telecharger(self._PAQUET, tmp_path / "vc.exe")
+        assert (tmp_path / "vc.exe").stat().st_size < 300_000

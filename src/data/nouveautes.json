@@ -1,6 +1,72 @@
 {
   "versions": [
     {
+      "version": "1.6.1",
+      "nom": "Ascendio",
+      "depuis": "1.6.0",
+      "annonce": {
+        "titre": {
+          "fr": "Bientôt, les jeux complets ne se téléchargeront plus",
+          "en": "Soon, the full games will no longer be available to download",
+          "es": "Pronto, los juegos completos ya no se podrán descargar"
+        },
+        "paragraphes": [
+          {
+            "fr": "Pour des raisons de droits d'auteur, le téléchargement des jeux complets va disparaître d'Accio dans une prochaine version. S'il vous en manque un, c'est le moment de l'installer.",
+            "en": "For copyright reasons, downloading the full games will be removed from Accio in an upcoming version. If you are missing one, now is the time to install it.",
+            "es": "Por motivos de derechos de autor, la descarga de los juegos completos desaparecerá de Accio en una próxima versión. Si te falta alguno, es el momento de instalarlo."
+          },
+          {
+            "fr": "Les jeux déjà installés restent à vous : ils continueront de marcher et de recevoir les correctifs. Ensuite, il faudra importer votre propre copie, ce qui est déjà possible de HP1 à HP7. Gardez vos CD, vos DVD et vos images de disque.",
+            "en": "The games you have already installed stay with you: they will keep working and receiving the fixes. After that, you will need to import your own copy, which you can already do for HP1 to HP7. Keep your CDs, DVDs and disc images.",
+            "es": "Los juegos que ya tienes instalados se quedan contigo: seguirán funcionando y recibiendo las correcciones. Después tendrás que importar tu propia copia, algo que ya puedes hacer de HP1 a HP7. Guarda tus CD, tus DVD y tus imágenes de disco."
+          }
+        ],
+        "appel": {
+          "fr": "Une question, une copie qui ne passe pas ? Rejoignez le Discord : l'équipe vous aide.",
+          "en": "A question, or a copy that does not work? Join the Discord: the team will help you.",
+          "es": "¿Una pregunta, una copia que no funciona? Únete al Discord: el equipo te ayuda."
+        },
+        "discord": true
+      },
+      "points_forts": [
+        {
+          "icone": "ecran",
+          "jeux": [
+            "qwc"
+          ],
+          "titre": {
+            "fr": "La Coupe du Monde de Quidditch",
+            "en": "Quidditch World Cup",
+            "es": "Quidditch, Copa del Mundo"
+          },
+          "texte": {
+            "fr": "Le neuvième jeu arrive : Harry Potter : Coupe du Monde de Quidditch (2003) s'installe et se lance depuis Accio, à la taille et au format de votre écran. En onze langues, dont le français, l'anglais et l'espagnol.",
+            "en": "The ninth game is here: Harry Potter: Quidditch World Cup (2003) installs and starts from Accio, at the size and shape of your screen. In eleven languages, French, English and Spanish among them.",
+            "es": "Llega el noveno juego: Harry Potter: Quidditch, Copa del Mundo (2003) se instala y se inicia desde Accio, con el tamaño y el formato de tu pantalla. En once idiomas, entre ellos el francés, el inglés y el español."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP7 parties 1 et 2 : garder le clic gauche ou la gâchette droite enfoncés lance des sorts à la suite, dans les réglages du jeu.",
+            "en": "HP7 parts 1 and 2: holding the left click or the right trigger casts spell after spell, in the game settings.",
+            "es": "HP7 partes 1 y 2: mantener pulsado el clic izquierdo o el gatillo derecho lanza hechizos seguidos, en los ajustes del juego."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP1, HP2 et HP3 : les réglages du correctif sont gardés quand le jeu est réparé ou réinstallé.",
+            "en": "HP1, HP2 and HP3: the fix settings are kept when the game is repaired or reinstalled.",
+            "es": "HP1, HP2 y HP3: los ajustes del parche se conservan cuando el juego se repara o se reinstala."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "nom": "Accio",
       "depuis": "1.5.2",

@@ -6,7 +6,7 @@
 [![Sécurité](https://img.shields.io/github/actions/workflow/status/ludvdber/AccioLauncher/security.yml?branch=main&style=for-the-badge&label=s%C3%A9curit%C3%A9&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/ludvdber/AccioLauncher?style=for-the-badge&label=openssf%20scorecard&labelColor=0d0d1a)](https://scorecard.dev/viewer/?uri=github.com/ludvdber/AccioLauncher)
 [![OpenSSF Best Practices](https://img.shields.io/cii/summary/14714?style=for-the-badge&label=openssf%20best%20practices&labelColor=0d0d1a)](https://www.bestpractices.dev/projects/14714)
-[![Version](https://img.shields.io/badge/version-1.6.0-d6a72c?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.6.1-d6a72c?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
 [![Téléchargements](https://img.shields.io/github/downloads/ludvdber/AccioLauncher/total?style=for-the-badge&label=t%C3%A9l%C3%A9chargements&color=d6a72c&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases)
 [![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
 [![Python 3.15](https://img.shields.io/badge/Python-3.15-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0d0d1a)](https://www.python.org/downloads/)
@@ -30,6 +30,7 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 ## Ce que fait le launcher
 
 - **Les huit jeux de la saga**, de *l'École des Sorciers* (2001) aux deux parties des *Reliques de la Mort* (2011), prêts à jouer sur un PC récent.
+- **La *Coupe du Monde de Quidditch*** (2003), à la taille et au format de votre écran, en français, en allemand et en italien.
 - **Un clic pour télécharger et installer.** Une connexion qui coupe ? Le téléchargement reprend là où il s'est arrêté, et chaque fichier est vérifié à l'arrivée.
 - **Tout se gère au même endroit**, depuis une barre en haut (Bibliothèque, Carnet, Collections, Paramètres) : mises à jour des jeux, réparation d'une installation abîmée, journal des changements de chaque version. Un jeu qui ne démarre plus après un changement dans ses options graphiques est reconnu à son retour, et retrouve sa configuration en un clic, sans rien retélécharger.
 - **Un plantage expliqué** : quand un jeu s'arrête brutalement, le launcher lit ce que Windows a noté et dit où chercher (pilote graphique, programme qui s'incruste, fichier du jeu, fichier retiré par l'antivirus), avec un détail à copier pour demander de l'aide.
@@ -57,6 +58,7 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 |-----|:-----:|:--------------:|:---------------:|
 | Harry Potter à l'École des Sorciers | 2001 | 274 Mo | 466 Mo |
 | Harry Potter et la Chambre des Secrets | 2002 | 403 Mo | 664 Mo |
+| Harry Potter : Coupe du Monde de Quidditch | 2003 | 412 Mo | 595 Mo |
 | Harry Potter et le Prisonnier d'Azkaban | 2004 | 977 Mo | 1,8 Go |
 | Harry Potter et la Coupe de Feu | 2005 | 1,1 Go | 2,5 Go |
 | Harry Potter et l'Ordre du Phénix | 2007 | 3,3 Go | 5,8 Go |

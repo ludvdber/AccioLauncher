@@ -170,3 +170,30 @@ class TestExplicationInstallation:
         from src.core.echecs import explication_installation
         assert "supprimée" in explication_installation("archive", archive_du_launcher=True)
         assert "supprimée" not in explication_installation("archive", archive_du_launcher=False)
+
+
+class TestFichierBloqueParLAntivirus:
+    """Rapport de Firox, 2026-12-18 : l'antivirus bloque un fichier du jeu à sa lecture ; `open()` ne rend qu'un
+    « [Errno 22] Invalid argument » sans code Windows, et la boîte disait « L'opération a échoué » au lieu
+    d'envoyer vers la quarantaine."""
+
+    def test_le_code_windows_retrouve_fait_dire_antivirus(self, monkeypatch, tmp_path):
+        from src.core import echecs
+        monkeypatch.setattr(echecs.sys, "platform", "win32")
+        exc = OSError(errno.EINVAL, "Invalid argument", str(tmp_path / "bloque.dll"))
+        monkeypatch.setattr(echecs, "code_windows", lambda e: 225 if e is exc else None)
+        assert echecs.cause_installation(exc) == "antivirus"
+        assert echecs.cause_de(exc) == ("antivirus", 0)
+
+    @pytest.mark.skipif(__import__("sys").platform != "win32", reason="API de Windows")
+    def test_le_code_vient_de_windows(self, tmp_path):
+        from src.core.echecs import code_windows
+        present = tmp_path / "present.dll"
+        present.write_bytes(b"x")
+        assert code_windows(OSError(errno.EINVAL, "Invalid argument", str(present))) is None
+        assert code_windows(OSError(errno.EINVAL, "Invalid argument", str(tmp_path / "absent.dll"))) == 2
+
+    def test_un_code_deja_connu_n_est_pas_cherche(self):
+        from src.core.echecs import code_windows
+        assert code_windows(_winerror(112)) == 112
+        assert code_windows(OSError(errno.EINVAL, "Invalid argument")) is None

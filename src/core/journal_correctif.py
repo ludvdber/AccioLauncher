@@ -1,6 +1,6 @@
 """Le journal du correctif, relu au retour d'une partie (idée décidée par Ludo, 2026-11-05).
 
-Chaque DLL du correctif écrit à côté de l'exe du jeu un `<dll>_accio.log` (`d3d9`, `winmm`, `dinput8`, `xinput`) :
+Chaque DLL du correctif écrit à côté de l'exe du jeu un `<dll>_accio.log` (`d3d9`, `winmm`, `dinput8`, `xinput`, `d3d8`) :
 une ligne par réglage posé, et une ligne qui le dit quand un réglage n'a pas pu s'appliquer (« NOT set », « not
 found », « not the build read »…). Un joueur ne lit jamais ce fichier : un réglage resté sans effet ressemblait à un
 réglage cassé, et l'issue arrivait sans la preuve (#28). Ce module trouve ces lignes, pour la partie QUI VIENT DE
@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-JOURNAUX = ("d3d9_accio.log", "winmm_accio.log", "dinput8_accio.log", "xinput_accio.log")
+JOURNAUX = ("d3d9_accio.log", "winmm_accio.log", "dinput8_accio.log", "xinput_accio.log", "d3d8_accio.log")
 
 # Ce qu'écrivent les DLL quand un réglage ne s'applique pas (relevé dans les sources du correctif 2.4.0).
 _ECHEC = re.compile(r"\bNOT\b|not found|not the build read|failed|FAILED|missing|unexpected|hook refused")
