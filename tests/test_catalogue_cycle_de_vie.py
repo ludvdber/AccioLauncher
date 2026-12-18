@@ -10,12 +10,16 @@ qu'on ait à y penser.
 
 import shutil
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
-from src.core import captures, game_language, journaux_jeux, reglages_conserves, reglages_correctif
+from src.core import (
+    captures, copies_sauvegardes, game_language, journaux_jeux, partage_sauvegardes, reglages_conserves,
+    reglages_correctif, sauvegardes)
 from src.core.config import Config
-from src.core.game_data import GameData, load_catalog
+from src.core.game_data import Catalog, GameData, load_catalog
+from src.core.game_manager import GameManager
 from src.core.pre_launch import resolve_safe_path
 
 _JEUX = load_catalog().games
@@ -125,3 +129,69 @@ def test_chaque_langue_se_pose_et_se_relit(tmp_path, jeu):
     for langue in langues:
         assert game_language.appliquer(jeu, config, langue.code), (jeu.id, langue.code)
         assert game_language.detecter(jeu, config) == langue.code, (jeu.id, langue.code)
+
+
+def test_chaque_jeu_a_son_propre_dossier():
+    """Désinstaller un jeu efface son dossier racine : deux jeux ne le partagent jamais."""
+    racines = [Path(g.executable).parts[0].casefold() for g in _JEUX]
+    assert len(set(racines)) == len(racines), racines
+
+
+@pytest.mark.parametrize("jeu", _JEUX, ids=[g.id for g in _JEUX])
+def test_installe_detecte_puis_desinstalle_sans_toucher_aux_autres(tmp_path, jeu):
+    """Tous les jeux posés côte à côte ; on en retire un, les autres restent installés."""
+    catalogue = Catalog(catalog_version="1.0", catalog_url="", games=tuple(_JEUX))
+    config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")
+    for g in _JEUX:
+        for rel in (g.executable, *g.fichiers_essentiels):
+            f = tmp_path / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(b"x")
+    with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"), \
+            patch("src.core.game_manager.load_catalog", return_value=catalogue):
+        manager = GameManager(config)
+        assert all(manager.is_installed(g.id) for g in _JEUX)
+        assert manager.uninstall_game(jeu.id)
+        assert not manager.is_installed(jeu.id)
+        assert not (tmp_path / Path(jeu.executable).parts[0]).exists()
+        for autre in _JEUX:
+            if autre.id != jeu.id:
+                assert (tmp_path / autre.executable).is_file(), f"{autre.id} touché en désinstallant {jeu.id}"
+                assert manager.is_installed(autre.id)
+
+
+_AVEC_SAUVEGARDES = [g for g in _JEUX if g.sauvegardes is not None]
+
+
+def _une_sauvegarde(jeu: GameData) -> tuple[Path, str]:
+    """Une sauvegarde au nom que le jeu écrirait, dans le premier dossier que déclare le catalogue."""
+    spec = jeu.sauvegardes
+    assert spec is not None
+    base = sauvegardes.racines()[spec.racine]
+    assert base is not None
+    rel = spec.fichiers.replace("*", "1").replace("?", "1")
+    chemin = base / spec.dossiers[0].replace("*", "1").replace("?", "1") / rel
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    return chemin, rel
+
+
+@pytest.mark.parametrize("jeu", _AVEC_SAUVEGARDES, ids=[g.id for g in _AVEC_SAUVEGARDES])
+def test_une_partie_mise_a_l_abri_revient_et_se_partage(tmp_path, jeu):
+    spec = jeu.sauvegardes
+    assert spec is not None
+    chemin, rel = _une_sauvegarde(jeu)
+    chemin.write_bytes(b"partie A")
+    assert list(sauvegardes.fichiers(spec)) == [rel], f"{jeu.id} : la sauvegarde n'est pas reconnue"
+    assert copies_sauvegardes.avant_partie(jeu.id, spec) == 1
+    chemin.write_bytes(b"partie B, plus loin")
+    (version,) = copies_sauvegardes.versions(jeu.id)[rel]
+    assert copies_sauvegardes.revenir(jeu.id, spec, version)
+    assert chemin.read_bytes() == b"partie A"
+
+    paquet_zip = tmp_path / "partage.zip"
+    assert partage_sauvegardes.exporter(jeu.id, spec, rel, paquet_zip)
+    chemin.unlink()
+    paquet = partage_sauvegardes.lire(paquet_zip, spec)
+    assert not isinstance(paquet, str), f"{jeu.id} : {paquet}"
+    assert partage_sauvegardes.importer(jeu.id, spec, paquet, rel)
+    assert chemin.read_bytes() == b"partie A"
