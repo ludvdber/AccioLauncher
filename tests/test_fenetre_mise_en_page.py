@@ -102,6 +102,30 @@ class TestDescriptionEntreJeux:
         ecart = info._desc.height() - self._besoin(info._desc)
         assert abs(ecart) <= 2, f"{ecart} px de vide sous la description"
 
+    def test_deplier_garde_le_titre_en_place(self, make_window, qtbot, mise_en_page_stable):
+        """« Lire la suite » fait descendre le reste, le titre ne remonte plus (Ludo, 2026-12-18 : le panneau
+        remontait de toute la hauteur ajoutée, titre compris) ; replier rend la place d'avant."""
+        win = make_window()
+        win.resize(1600, 900)
+        win.show()
+        info = win._detail._info
+        for entry in win.manager.get_games():
+            win._detail.set_game(entry.game)
+            mise_en_page_stable(win)
+            if info._btn_expand.isVisible():
+                break
+        else:
+            pytest.skip("aucune description tronquée à cette taille")
+        haut, bas = info.y(), info.geometry().bottom()
+        info._toggle_desc()
+        mise_en_page_stable(win)
+        assert info.deplie()
+        assert info.y() == haut, f"le titre a bougé de {info.y() - haut} px"
+        assert info.geometry().bottom() > bas, "le texte ajouté descend, il ne remonte pas"
+        info._toggle_desc()
+        mise_en_page_stable(win)
+        assert (info.y(), info.geometry().bottom()) == (haut, bas)
+
     def test_bouton_coherent_avec_le_texte(self, make_window, qtbot, mise_en_page_stable):
         """« Lire la suite » ne s'affiche que si du texte est réellement caché."""
         win = make_window()
@@ -483,7 +507,7 @@ class TestSelecteurDeLangue:
         # La ligne méta n'a AUCUN lien ; la version est partie dans l'engrenage
         # (« Gérer les versions », maquette « Plan du launcher v2 », 2026-10-26).
         assert "href=" not in win._detail._info._meta.text()
-        indices = win._detail._info._indices.text()
+        indices = win._detail._info._indices.text() + win._detail._info.indice()
         assert 'href="changelog"' not in indices and "VERSION" not in indices.upper()
 
     def test_le_choix_est_bien_retenu(self, make_window_multilingue):

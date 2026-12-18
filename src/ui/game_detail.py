@@ -102,6 +102,11 @@ class GameDetailView(QWidget):
         self._video_timer.timeout.connect(self._on_video_timer)
         # Géométrie en attente de rattrapage de hauteur (cf. _fit_info_height).
         self._pending_fit: tuple[int, int, int] | None = None
+        # Le haut du panneau tel qu'il était replié, pour CE jeu et CETTE taille : déplier la description
+        # (« Lire la suite », « À propos du jeu ») garde le titre en place et fait descendre le reste. Le panneau
+        # remontait de la hauteur ajoutée, titre compris (Ludo, 2026-12-18).
+        self._ancre_repliee: tuple[tuple[str, int, int, int], int] | None = None
+        self._etait_deplie = False
         self._ops = GameOperations(manager, self)
         self.session_import: import_copie_ui.SessionImport | None = None
         # Ce qui manque à Windows pour lancer un jeu : le préfixe Wine et ses
@@ -240,6 +245,15 @@ class GameDetailView(QWidget):
         ancree = h >= _SEUIL_COMPACT and naturelle > 0
         ecart = naturelle - _HAUTEUR_REFERENCE if ancree else 0
         info_top = max(min(retrait, _INFO_TOP_MIN), retrait - ecart)
+        fige = self._haut_fige()
+        if fige is not None:
+            # Déplié : le titre reste où il était, le panneau grandit vers le bas jusqu'au carrousel.
+            info_top, ancree = fige, False
+        elif self._replie_a_l_instant() and self._ancre_repliee is not None:
+            # Replié : la place d'avant le dépliage, exactement. Recalculée, elle partait d'un budget de hauteur
+            # encore celui du texte déplié, et le titre remontait de 38 px.
+            info_top = self._ancre_repliee[1]
+        self._etait_deplie = self._info.deplie()
         dispo = h - info_top - 20
         if ancree:
             # Le BAS du panneau, donc Jouer, est le même pour les huit jeux : un contenu
@@ -257,7 +271,31 @@ class GameDetailView(QWidget):
         # Rattrapage DIFFÉRÉ, une fois la mise en page faite : rallonger
         # d'EXACTEMENT ce qui déborde plutôt que d'une marge au jugé.
         self._pending_fit = (info_top, info_w, dispo)
+        self._noter_haut(info_top)
         QTimer.singleShot(0, self._fit_info_height)
+
+    def _cle_ancre(self) -> tuple[str, int, int, int]:
+        """Ce dont dépend le haut replié : le jeu, la taille de la vue, le bandeau d'avertissement."""
+        return (self.game.id if self.game is not None else "", self.width(), self.height(),
+                self._action_panel.alert_height())
+
+    def _haut_fige(self) -> int | None:
+        """Le haut replié à garder quand la description est dépliée ; None si elle est repliée ou si la vue a changé
+        depuis (autre jeu, autre taille : le calcul ordinaire reprend)."""
+        if not self._info.deplie() or self._ancre_repliee is None:
+            return None
+        cle, haut = self._ancre_repliee
+        return haut if cle == self._cle_ancre() else None
+
+    def _replie_a_l_instant(self) -> bool:
+        """La description vient d'être repliée, sans que le jeu ni la taille aient changé."""
+        return (self._etait_deplie and not self._info.deplie() and self._ancre_repliee is not None
+                and self._ancre_repliee[0] == self._cle_ancre())
+
+    def _noter_haut(self, info_top: int) -> None:
+        """Retient le haut du panneau tant que la description est repliée."""
+        if not self._info.deplie():
+            self._ancre_repliee = (self._cle_ancre(), info_top)
 
     def _fit_info_height(self) -> None:
         """Rallonge le panneau de ce qui déborde encore, dans la place restante.
@@ -278,13 +316,15 @@ class GameDetailView(QWidget):
             QTimer.singleShot(0, self._fit_info_height)
             return
         # Avant de rogner du TEXTE, récupérer du VIDE (règle 41) : le retrait
-        # du haut ne porte aucune information.
-        if info_top > _INFO_TOP_MIN:
+        # du haut ne porte aucune information. Pas quand la description est
+        # dépliée : le titre garde sa place, la zone défile.
+        if info_top > _INFO_TOP_MIN and self._haut_fige() is None:
             gagne = min(trop, info_top - _INFO_TOP_MIN)
             if gagne > 0:
                 info_top -= gagne
                 dispo += gagne
                 self._pending_fit = (info_top, info_w, dispo)
+                self._noter_haut(info_top)
                 self._info.setGeometry(0, info_top, info_w,
                                        min(dispo, self._info.height() + trop))
                 QTimer.singleShot(0, self._fit_info_height)

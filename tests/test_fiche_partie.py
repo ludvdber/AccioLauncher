@@ -73,8 +73,8 @@ class TestDeuxEtats:
         assert panel._bloc.texte_detail() == "Serpentard mène", "le temps de jeu est près de l'engrenage"
         assert panel.partie_affichee()
         # « Folio › » est dans le bloc : la ligne d'indices porte la description rangée.
-        assert 'href="a-propos"' in panel._indices.text()
-        assert 'href="folio"' not in panel._indices.text()
+        assert panel.indice() == "a-propos"
+        assert panel.indice() != "folio"
 
     def test_jamais_joue_la_description_reste(self, fiche):
         panel, montrer, hp1, _, _, _ = fiche
@@ -147,7 +147,7 @@ class TestAvancementSansFolio:
         assert _visibles(panel) == (False, True, True), "le bloc, la description rangée"
         assert panel._bloc._compte.text() == "14 % terminé", "la plus récente, pas la première"
         assert panel.partie_affichee(), "les statistiques passent dans le bloc"
-        assert 'href="a-propos"' in panel._indices.text()
+        assert panel.indice() == "a-propos"
 
     def test_sans_sauvegarde_rien_de_plus(self, hp5):
         panel, montrer, jeu, _, _, _ = hp5
@@ -169,9 +169,11 @@ class TestAProposDuJeu:
         montrer(hp1)
         panel._on_meta_link("a-propos")
         assert _visibles(panel) == (True, False, True)
-        assert "MA PARTIE" in panel._indices.text().replace(chr(160), " ")
+        assert panel._indices.isChecked(), "la pastille reste cochée tant que la description est montrée"
+        assert panel.deplie(), "la fiche garde son titre en place (GameDetailView._haut_fige)"
         panel._on_meta_link("a-propos")
         assert _visibles(panel) == (False, True, True)
+        assert not panel._indices.isChecked() and not panel.deplie()
 
     def test_un_autre_jeu_repart_de_la_partie(self, fiche):
         panel, montrer, hp1, hp2, saves, _ = fiche
