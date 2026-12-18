@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.73",
+  "catalog_version": "0.74",
   "contributors": [
     {
       "name": "ASTeam",
@@ -4952,6 +4952,13 @@
       "cover_image": "qwc_cover.jpg",
       "latest_version": "1.0",
       "recommended_version": "1.0",
+      "import": {
+        "version": "1.0",
+        "cible": "qwc-v1.0",
+        "code": "ilmenite",
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/qwc-1.0.json",
+        "table_sha256": "94d4ac9b7649cf540df8a2b696618d010da300042ba16cf7550b93168d69a38d"
+      },
       "versions": [
         {
           "version": "1.0",
