@@ -1,0 +1,3819 @@
+{
+ "schema": 1,
+ "jeu": "qwc",
+ "commun": [
+  {
+   "chemin": "frontend/Common/Wipes.ccd",
+   "sha256": "d64892f71274dd198adb8145af76423103cd70e520eb3d42ac9e1de19b06d44f"
+  },
+  {
+   "chemin": "root/CLI.ccd",
+   "sha256": "51b5394f1ec2db15f1036c04fd585939097810cb468f19de0eac7e7e8e9c6c9b"
+  },
+  {
+   "chemin": "root/csmodels/beatbat.ccd",
+   "sha256": "47474fe55424fd5dd901e42202ac12bc7d32fca670824ce1dd7ec1a8577c4e59"
+  },
+  {
+   "chemin": "root/cs/chcomb.ccd",
+   "sha256": "acb700ebb9a6dbbcffa2d817892237d338daa28c9669905419b11fef31fab917"
+  },
+  {
+   "chemin": "frontend/Common/TextFX.ccd",
+   "sha256": "35379374b2c1890d1de3470668a0ae219a226a684a3bb3e8e7e0e30778774cbb"
+  },
+  {
+   "chemin": "root/CCSCLI.ccd",
+   "sha256": "9c32c7f8ff547c1f5ec1d51c45603ce5923351fdb2224a9be1728788976f17b6"
+  },
+  {
+   "chemin": "match/ctns.ccd",
+   "sha256": "e913dfd8e8098c2ec204a53cb04d2c4ec9ca0eecc92a8304d257e4c8b5763374"
+  },
+  {
+   "chemin": "match/csmt.ccd",
+   "sha256": "b9bb3e5dd6746500609d4e31b8e3505caa0cb02df979435f007d8b7de1ed2b94"
+  }
+ ],
+ "editions": {
+  "qwc-en-pl-cs": {
+   "titre": "Harry Potter: Quidditch World Cup, CD européen anglais, polonais, tchèque (2003)",
+   "langues": [
+    "en",
+    "pl",
+    "cs"
+   ],
+   "signature": [
+    {
+     "chemin": "pl_filelist.txt",
+     "sha256": "9eac45823d2d1021b7e82286f4c9d654822a08c250bb544e68235b3530858bd7"
+    },
+    {
+     "chemin": "cs_filelist.txt",
+     "sha256": "4ba97eb051e3e630320c976f13dce097315fdbb284a38edf3ddc9f3459b8ded3"
+    },
+    {
+     "chemin": "en-uk_filelist.txt",
+     "sha256": "621d7c7b3aa1f2c5c9190cc35f61011fa882aaf23c4554b21238a0a5cbdd44be"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "ec7f8cea4592c73d9332c1af03147ba345b671ff8055274d01bd12ca3a16b45e"
+    },
+    {
+     "chemin": "root/System.ccd",
+     "sha256": "c36e9905cc3cbaee8f189e255f95dc5ac4dabc6ee52bfdd0f667b6c6743182be"
+    },
+    {
+     "chemin": "Support/cs_eula.txt",
+     "sha256": "f760266e55ddfd4374bbb3e1c55c34200eecd844b2094c08eaf502bca179a259"
+    }
+   ]
+  },
+  "qwc-en-fr-es": {
+   "titre": "Harry Potter: Quidditch World Cup, CD américain anglais, français, espagnol (2003)",
+   "langues": [
+    "en",
+    "fr",
+    "es"
+   ],
+   "signature": [
+    {
+     "chemin": "fr-fr_filelist.txt",
+     "sha256": "d403c9b6e26cd5e3ad62d188395ca4c1fd92bf1b14233c8c4ebaddcf3e5ff0be"
+    },
+    {
+     "chemin": "en-us_filelist.txt",
+     "sha256": "718c89f32f43dc97aba171b10b167ee4984f8c917b25ba44cf0e370bbcaae858"
+    },
+    {
+     "chemin": "es_filelist.txt",
+     "sha256": "67a4078667cd23aac245b25c311dbfeb115de7111e65544960c7cac24c88a100"
+    },
+    {
+     "chemin": "eauninstall.exe",
+     "sha256": "54499c9478ad5b46bf3cd04846f96edc8972b450e3b331f5d6c0a2e2e9bba1fd"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "408b706762d6dc447bfd7b1ff5ac6007072ec05af77296a4710fbdfc1a0dcb86"
+    },
+    {
+     "chemin": "Support/en-us_eula.txt",
+     "sha256": "649b3529f60b9fe71da38226f68b263ba4065466098d183be7dd82d4907229d1"
+    }
+   ]
+  },
+  "qwc-en-nl-da": {
+   "titre": "Harry Potter: Quidditch World Cup, CD européen anglais, néerlandais, danois (2003)",
+   "langues": [
+    "en",
+    "nl",
+    "da"
+   ],
+   "signature": [
+    {
+     "chemin": "nl_filelist.txt",
+     "sha256": "9d640fe3f9db5d93f7e8409e5e0787a27e3e48ee5f679b1f0c38b167376e61dc"
+    },
+    {
+     "chemin": "da_filelist.txt",
+     "sha256": "c3976daa2ac1762459987b367da73fa3cd442f193f046c2d848097c6840229d8"
+    },
+    {
+     "chemin": "en-uk_filelist.txt",
+     "sha256": "e40ed85259b23b99dc9b503334ecadc004cd7b69264fb21e091daf22185e1dd2"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "f1d315736e38d34291d1e98543294094741c6b64787e8bf8074d094bd53b3bf9"
+    },
+    {
+     "chemin": "root/System.ccd",
+     "sha256": "5681da44e22f3710fc7764f5df9dcc2bb80cf4438e5b16f7a7680a12a5e11625"
+    },
+    {
+     "chemin": "Support/nl_eula.txt",
+     "sha256": "bfc5e096b0bd688552567420434c31fb7d50ec7cf465d0952fea613b537ed406"
+    }
+   ]
+  },
+  "qwc-en-sv-no": {
+   "titre": "Harry Potter: Quidditch World Cup, CD européen anglais, suédois, norvégien (2003)",
+   "langues": [
+    "en",
+    "sv",
+    "no"
+   ],
+   "signature": [
+    {
+     "chemin": "no_filelist.txt",
+     "sha256": "32b7800734346675e712ef15bdbc96a8f657f479785b66e3a5a7bc91cdf95f72"
+    },
+    {
+     "chemin": "en-uk_filelist.txt",
+     "sha256": "2f2cdb83af22f9b6c70260c17af45737305d4dfe325af036fb155b14e920839f"
+    },
+    {
+     "chemin": "sv_filelist.txt",
+     "sha256": "48810de35e120adfc9fd1d69d5f5f618a0e33ef42319cdc3bac8e82fa75f8fb7"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "d59237acdb003c0397c9efd75499e7fcea19125f507a65db196de1f035d10bcd"
+    },
+    {
+     "chemin": "Support/sv_eula.txt",
+     "sha256": "895eb4956d04013ce9847847f4257d5669f09901e58c3c132757cbde231eb1d1"
+    },
+    {
+     "chemin": "root/System.ccd",
+     "sha256": "19ba70250390691f6c251c632efbc7fa851d3c23ebba1d48edfe3ea2a6dad5f7"
+    }
+   ]
+  },
+  "qwc-fr-de-it": {
+   "titre": "Harry Potter : Coupe du Monde de Quidditch, CD européen français, allemand, italien (2003)",
+   "langues": [
+    "fr",
+    "de",
+    "it"
+   ],
+   "signature": [
+    {
+     "chemin": "de_filelist.txt",
+     "sha256": "f246be866de93e5cdbc156c99b92a27cb211768e3df53d75793510686e35104e"
+    },
+    {
+     "chemin": "fr-fr_filelist.txt",
+     "sha256": "62195d06ceb7cb057a2eb339a8f6097988a8ee3e5cea64c9fe209a11d47f746e"
+    },
+    {
+     "chemin": "it_filelist.txt",
+     "sha256": "1f239b4f25e8a0a3ec2d6c33a146437500ff002324a46197add6c8adda08060b"
+    },
+    {
+     "chemin": "common_filelist.txt",
+     "sha256": "2a42b80f1c91269bc13f36f553696cfdfb06d993aea409423a20373d9b35ef6d"
+    },
+    {
+     "chemin": "AutoRun.exe",
+     "sha256": "8557e23b01a9a4c7b85b13ac4ca7ab945674e4c5dc02daea20738b3c8a84131c"
+    },
+    {
+     "chemin": "root/System.ccd",
+     "sha256": "3d206801930bef21bd5fdb418a29d315770ea832ce719b68f92149657c9708d5"
+    }
+   ]
+  }
+ },
+ "archives": {
+  "qwc-v1.0": {
+   "fichiers": [
+    {
+     "chemin": "QWC/Locale/E1F",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E1G",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E1I",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E2E",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E2S",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E3N",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E3S",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E4D",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E4N",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E5C",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E5P",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Audio/banks.dat",
+     "taille": 57291776,
+     "sha256": "657cd660ebf74f0d78530e41c27644404d85c493c9455cc1468fcee04f9bd5cc"
+    },
+    {
+     "chemin": "QWC/Audio/cats.ccd",
+     "taille": 5079,
+     "sha256": "e64c152acc993566a4f0a51f739cf48266c8e2709f2845a8a1e9a13852e4a3c5"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/dat.dat",
+     "taille": 75779072,
+     "sha256": "7d29aa343dbdc0137d2ee055d004696cb2629bff2839efe6653e04e064dd2992"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/fat.ccd",
+     "taille": 4689,
+     "sha256": "9568d42603947174ad805c50cb02f1e3347cd0d64d565f189c428471192714f6"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/AV.ccd",
+     "taille": 6505,
+     "sha256": "9529f84b12931bc25b62312a05e7739200decd0dfad738f1c266a9728943a33f"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/Chal.ccd",
+     "taille": 3058,
+     "sha256": "aab8eda86410a91fc9a0802daa5811f1c8bd390ddf1037ca7df51b7fc4d2dc7e"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/JL.ccd",
+     "taille": 6386,
+     "sha256": "0c2aeb0affed4ca336381b0d152f67e4957ce6591e3ced7ff8ce3e5197103863"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/LB.ccd",
+     "taille": 10900,
+     "sha256": "511662617cb64edcb3f1ced437cbb0a92308cb54aaf0f11bfedb83d7c3a40115"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/LJ.ccd",
+     "taille": 7938,
+     "sha256": "cac4fb8b6dc4870658ade06a7aeb401c8749fddf8d4d061b6e4ec7dfc1b5a2f7"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/MG.ccd",
+     "taille": 5992,
+     "sha256": "405a3af66f164f3cf84e4a58627c07cc284069a7e8026b93ac10b94f44d81869"
+    },
+    {
+     "chemin": "QWC/Audio/Danish/hdr/SF.ccd",
+     "taille": 3249,
+     "sha256": "947906b18770ee2f51b995cb0761181a784e7293c2389fad398ea2fc13cca022"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/dat.dat",
+     "taille": 77836288,
+     "sha256": "597f6bde5cbe38d13cf3ca76bc0107212956429363ae2c865c9a0f91c1526f78"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/fat.ccd",
+     "taille": 4609,
+     "sha256": "9fce0ae2d239f61b87454f4058cea65b7d01908dbd7a998e64973fddeb30ac67"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/AV.ccd",
+     "taille": 6503,
+     "sha256": "4f013473047f53a343201f672b7e48057b8f1ed0d7bcc1a19c5257516753f53d"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/Chal.ccd",
+     "taille": 2992,
+     "sha256": "d10790cdbccb9472ca5332bb0b3a5dabe8fbeb4e4425fa720f2d3a7ddca452d1"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/JL.ccd",
+     "taille": 6355,
+     "sha256": "7995c8deedb1c12a9e4b56c20d4ee6093d35c7dc0e136c6591ca140d9bc3e2ce"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/LB.ccd",
+     "taille": 10892,
+     "sha256": "041175414754548496dbeb523ff08123713e5bb00aebee45211281df11fee23d"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/LJ.ccd",
+     "taille": 7948,
+     "sha256": "05f8e760920a077a0c5c87e4fce1a098a328537d650ec9335c0032e3d6b0c31a"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/MG.ccd",
+     "taille": 6001,
+     "sha256": "f1039dbaa0a89dc272609222f387e8bb2b073ab9b9cc2e40588a3c10c2d46f4e"
+    },
+    {
+     "chemin": "QWC/Audio/Dutch/hdr/SF.ccd",
+     "taille": 3236,
+     "sha256": "b7b3905dbd9cc7b909157c3de0c0e1f032bef5bca6893f69668e4681bcb67b68"
+    },
+    {
+     "chemin": "QWC/Audio/English/dat.dat",
+     "taille": 75234816,
+     "sha256": "dbc590d7e3fe4f5fc162ace0c1aa1163397be1c66bad333e6856ae7103fb42f4"
+    },
+    {
+     "chemin": "QWC/Audio/English/fat.ccd",
+     "taille": 4697,
+     "sha256": "0c26b4533161983fa41d4f01d50b2c55a216fd49bfcc55bece6cb4e3f5425778"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/AV.ccd",
+     "taille": 6481,
+     "sha256": "13c58e944d1a7f0819f1d6110519872e930c3d2bb2b00ca1b4f3ecc85aa6ece0"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/Chal.ccd",
+     "taille": 3167,
+     "sha256": "683dab6ad18fe8d3aac31d5bd1ff876dbd72602aca17e5bca15fca947b7e904a"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/JL.ccd",
+     "taille": 6177,
+     "sha256": "1db39784634e0e36e188273f155455d7d4656bffcdbde1a1009ae4c4307f8081"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/LB.ccd",
+     "taille": 11181,
+     "sha256": "2944214e6d7227386e1d05bbb6ddc8618205e169ea64e4c699613b10392c128b"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/LJ.ccd",
+     "taille": 8188,
+     "sha256": "b2448f8815fe438ce68c5b81debd74655c77ca002ab99f5fec84d479a5f0de33"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/MG.ccd",
+     "taille": 6051,
+     "sha256": "f7fe4079dc04083d3114911bda07de4c942155920b52de2247931f57957ad639"
+    },
+    {
+     "chemin": "QWC/Audio/English/hdr/SF.ccd",
+     "taille": 3270,
+     "sha256": "99bf7f1d97db7cab5235fe48ce8055857493397c56e72dabbe00ed08aa10dc47"
+    },
+    {
+     "chemin": "QWC/Audio/French/dat.dat",
+     "taille": 67529216,
+     "sha256": "c3ade6093106739948a019396a4974dc483c1ca230b13b807b7f0aa5d9d27ecb"
+    },
+    {
+     "chemin": "QWC/Audio/French/fat.ccd",
+     "taille": 4620,
+     "sha256": "fe03c92064a1a3f6d9adc6ef1e7cc8549e2faecb66cc82f5a1dc1e146cfc39f1"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/AV.ccd",
+     "taille": 6485,
+     "sha256": "a0106aacb2041177f260e2463d0bdd0f412adb516c2c3c9764cb69a8397e8bef"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/Chal.ccd",
+     "taille": 3094,
+     "sha256": "2ae7c9eba2af8d20ff267af4d8518f5737e7d63b2d797ec5d5c857e57d50103d"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/JL.ccd",
+     "taille": 6355,
+     "sha256": "81cc05c37a74a294a748db81a0348f96bff3b4bb67995f6bad44659590e617da"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/LB.ccd",
+     "taille": 10841,
+     "sha256": "c82cea529adb2472b77f87ceade2e32bdf14ee9bacd1e1829e439d83cb4b49c5"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/LJ.ccd",
+     "taille": 7897,
+     "sha256": "b971e30041c8ee14c2384c92a3577745be65e3e766680a76a4adfb956f8237a6"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/MG.ccd",
+     "taille": 5977,
+     "sha256": "0c4e80a67186da51ba3d430f20946c8a1dc1d95b697dafde6371a25c1d088c37"
+    },
+    {
+     "chemin": "QWC/Audio/French/hdr/SF.ccd",
+     "taille": 3182,
+     "sha256": "499d110da9e972233f3e1a4e25cbd22ffcc2cf19eb4d0cda1d8fc1837b746c9b"
+    },
+    {
+     "chemin": "QWC/Audio/German/dat.dat",
+     "taille": 75649536,
+     "sha256": "0b2bcb814bb9bf6fef0729e8db28fd123309b01c2a1df88be5e769206306c1c0"
+    },
+    {
+     "chemin": "QWC/Audio/German/fat.ccd",
+     "taille": 4671,
+     "sha256": "01bef38576956059df7aa6f242408d9c771d506a58b870967f78f41890e2fe77"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/AV.ccd",
+     "taille": 6478,
+     "sha256": "c2818d233fad61b0ae13395e6c536aead235ea636df60a1403ae169b1577e149"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/Chal.ccd",
+     "taille": 3054,
+     "sha256": "04689bf30f50e804a923e0082e66661a472c5ea5bf9f69e3f1b3ea5bf13119c6"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/JL.ccd",
+     "taille": 6338,
+     "sha256": "ac2c1bb4b282575df0054e72f963ab414c69535ae1fadee5c6753cd2096431fa"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/LB.ccd",
+     "taille": 10948,
+     "sha256": "7fb542b7ca01e91d4d9101ae86e06bc2148143dae9e8f8c186d3be58aa598775"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/LJ.ccd",
+     "taille": 7952,
+     "sha256": "e51b1c4a4ccb16a1b4be505c115d47f3a0d5a0d71463c3005ec0c9ae1b9be16b"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/MG.ccd",
+     "taille": 6025,
+     "sha256": "39f99389db32fbfb3579634df95bd6dac0034e7ca1cc835caff6d3968ce0feca"
+    },
+    {
+     "chemin": "QWC/Audio/German/hdr/SF.ccd",
+     "taille": 3240,
+     "sha256": "aa611ee16fa10e3462d159ac6a4285c98a592ca3f2e1af2654959afdb1169141"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/dat.dat",
+     "taille": 84174848,
+     "sha256": "20be5b5efddf7cf3161ac8d10551676597d18801743392c6b84831a3ef2e8af5"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/fat.ccd",
+     "taille": 4650,
+     "sha256": "c9be6eade647761b773ca8b9069e90198c52aa5ffa04778e47d50d74e4c70ab9"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/AV.ccd",
+     "taille": 6521,
+     "sha256": "4a99ecd754b2316f8ea305b79df8e3aefed29f68dac0d93accac8bf956dffade"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/Chal.ccd",
+     "taille": 3041,
+     "sha256": "fa16d671b54c5778c4af37732199fd09b153d7174d90d4ffbaaae126bf3d6c76"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/JL.ccd",
+     "taille": 6366,
+     "sha256": "46662206d3f6aa17cbb19adf863ab79e26ed4196a432e6ea69da6f96d4ba33f7"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/LB.ccd",
+     "taille": 10911,
+     "sha256": "4fbb362f91b28316086fada8cdaf563691414ed35ee5fcc25d890d185c18a2f8"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/LJ.ccd",
+     "taille": 7982,
+     "sha256": "4725ecb93c18a892f942e3a9748ca29c255549c6aa5af4a06098ee43c2c78e4f"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/MG.ccd",
+     "taille": 6024,
+     "sha256": "11d79517c7a71b704f1f2e752941a3afa55faae95731166beef6b437bedd73a1"
+    },
+    {
+     "chemin": "QWC/Audio/Italian/hdr/SF.ccd",
+     "taille": 3249,
+     "sha256": "44af43f1d74b60c524c136b65a64d798403e3a444d5b3d499716b2e57e7e01f0"
+    },
+    {
+     "chemin": "QWC/Audio/Music/chal.ccd",
+     "taille": 309,
+     "sha256": "551daa66fa025ad60335cf2f659854074fea34e9c14e4aa10113e8860aebe114"
+    },
+    {
+     "chemin": "QWC/Audio/Music/chal.mus",
+     "taille": 9237120,
+     "sha256": "89bad1f87964914a16bb0e15d668e0acfbccd40b0cd580c7992724ce513c94e0"
+    },
+    {
+     "chemin": "QWC/Audio/Music/FE.ccd",
+     "taille": 410,
+     "sha256": "88de2c57e7825cf570a8acdcc5ad34a78cb479ee517c05999554ee9a3bca0648"
+    },
+    {
+     "chemin": "QWC/Audio/Music/HW.ccd",
+     "taille": 1175,
+     "sha256": "80d38ac6261618673a03578036cca4f97f621c7d843ae9b9647f8539b8b1c7b6"
+    },
+    {
+     "chemin": "QWC/Audio/Music/Intl.ccd",
+     "taille": 1628,
+     "sha256": "b26c8722cc13ac84a02c461b4f2f170693fffdce61621d01c5463464fde0ab0d"
+    },
+    {
+     "chemin": "QWC/Audio/Music/QD.ccd",
+     "taille": 417,
+     "sha256": "44610075ee5fe28b1dc8bff2f1ef22ddd6f862e42729cb00150c64ddca63bf33"
+    },
+    {
+     "chemin": "QWC/Audio/Music/qwcfe.mus",
+     "taille": 10944000,
+     "sha256": "f984774db7d9b56f7c14b3351b5a05561102943738fe9affa01f5ada6d3533e0"
+    },
+    {
+     "chemin": "QWC/Audio/Music/qwchw.mus",
+     "taille": 25620992,
+     "sha256": "f30b755331183c9cf689691241137f99774839d0ec950b7be5455da31fd87686"
+    },
+    {
+     "chemin": "QWC/Audio/Music/qwcint.mus",
+     "taille": 25068928,
+     "sha256": "9db06648f14832123a2ea446e469f5cdb29a2ca7c81ebb3e8c3eab5066df9c3b"
+    },
+    {
+     "chemin": "QWC/Audio/Music/qwcqd.mus",
+     "taille": 11808000,
+     "sha256": "4af7c3a2a7ab02859e0cbdc4d82ea69237c49f0fe26aa46db2c6456a1a110285"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/dat.dat",
+     "taille": 76256512,
+     "sha256": "dc7d86971ba28b557e9877bbbad7f7eb3cfa4a8641bf941a9a335f5f1cf1210b"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/fat.ccd",
+     "taille": 4630,
+     "sha256": "13ada2e5f0df2bf0f11dcea814a9961032855532981a8460dad3704681ac5912"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/AV.ccd",
+     "taille": 6509,
+     "sha256": "817a829c0a8ae561dc06ad05a75ad15561569b7dc7433dfb10adb87bd5d0bd90"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/Chal.ccd",
+     "taille": 2984,
+     "sha256": "1fa204da2fc12d3a5b73ab8f2829a861b4801f541c4fa94ba8c145e3e0521018"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/JL.ccd",
+     "taille": 6361,
+     "sha256": "9fe1545972b38a6a0851ba1ea3ad3752612d31378be420f5ae6f436e5362c4ab"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/LB.ccd",
+     "taille": 10940,
+     "sha256": "fcdd220a510076224e7ea7df9f1ffcfb784fa1159e574f674ea05bd22cfb11bf"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/LJ.ccd",
+     "taille": 7896,
+     "sha256": "5af67af1c863e4ad69719e1c426157c0ad013819377e0575c3da5c18424c9675"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/MG.ccd",
+     "taille": 5999,
+     "sha256": "052174e46749d988a194565e73492b0b87e61f1f2d139f4b8579c74432207a0c"
+    },
+    {
+     "chemin": "QWC/Audio/Norway/hdr/SF.ccd",
+     "taille": 3247,
+     "sha256": "abab56ffa9416317bbd0fc89175ecffeed5badcbc561611f0ef6f0535b0fae2b"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/dat.dat",
+     "taille": 76709120,
+     "sha256": "161a0007835607ffb574aca16acddfb8726f648475f776ed9021eec440d28c90"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/fat.ccd",
+     "taille": 4697,
+     "sha256": "b44669e5bb427e5753a6e1003c16e83f0ffa11aa08b53c449292074f72831e65"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/AV.ccd",
+     "taille": 6507,
+     "sha256": "e9ab29b255878fd883ebba563e678143e8ff243d7231ab924c3b93e6f4237511"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/Chal.ccd",
+     "taille": 3367,
+     "sha256": "e05b015610306d238fb4abbe1645619bd60c2990aa37ae0c9a28817d60137af7"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/JL.ccd",
+     "taille": 6369,
+     "sha256": "31398c6f48c1920827fb9caff72fec11aa69fcd54ef6d06713e7126f1ade5c4c"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/LB.ccd",
+     "taille": 10912,
+     "sha256": "24819dc6bc28a81ac3133e4e4bdb271dcf1a6dbf6462483a51a4e369ed13160e"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/LJ.ccd",
+     "taille": 8031,
+     "sha256": "d1041fd7949de1df6275449b682ad4e112b4ef8c51bebf90185cc48300939df0"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/MG.ccd",
+     "taille": 5988,
+     "sha256": "05d6142affd3c54aa842ea072530931cf00495f1f96bc11dbafab81d566f3fd5"
+    },
+    {
+     "chemin": "QWC/Audio/Polish/hdr/SF.ccd",
+     "taille": 3238,
+     "sha256": "acaab4584ed37dd75648ca54e59d289e7cf2bf298789d54be9ae92ea371d7765"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/dat.dat",
+     "taille": 78317056,
+     "sha256": "98a228dbfbb6038922490532f1bb0bfec442a041a2b3e977b5570dc4d79e0efc"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/fat.ccd",
+     "taille": 4729,
+     "sha256": "0fc57d5537b17a65d96b967b98db28deed635b3c4a1e1b117dd92e7e935bdc63"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/AV.ccd",
+     "taille": 6519,
+     "sha256": "e214df3bc09f30b71bc2b0e33e8b73d30a576313d40675ad3474fa3b53b8ac59"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/Chal.ccd",
+     "taille": 3075,
+     "sha256": "962e99dd5edf771fa54d6e0a8f6b632546583e9fb1910d4dfae4bb443d6fa8c6"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/JL.ccd",
+     "taille": 6358,
+     "sha256": "fa78c8a7fd7814d3e31701013225e3fcbbf0ea2f4ccdcbb96803b736e7725196"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/LB.ccd",
+     "taille": 10887,
+     "sha256": "449d8c54c53378c2099890aab1ea6cbc0090d25e32f6e19b6ab89330c0a872af"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/LJ.ccd",
+     "taille": 7974,
+     "sha256": "8d6027aad51513c296151bc564933008096055b183b25357bbe348ee2920b76f"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/MG.ccd",
+     "taille": 5988,
+     "sha256": "209c77736a059dbfa0f9aa7ccc030d59292fe880492a5fe8bacbcf2d1541adb7"
+    },
+    {
+     "chemin": "QWC/Audio/Spanish/hdr/SF.ccd",
+     "taille": 3235,
+     "sha256": "45cf0b41c670310d8bfebbb23b83afe5a95db5537af0f2526a96c0ba1ede6754"
+    },
+    {
+     "chemin": "QWC/Audio/SpchCmn/FE.ccd",
+     "taille": 492,
+     "sha256": "7645ffedc92fdcc6e1a8bbf402d79dcbde23330c258e8a3ef339bd74e9717272"
+    },
+    {
+     "chemin": "QWC/Audio/SpchCmn/Game.ccd",
+     "taille": 3004,
+     "sha256": "89287fe79cf33dd588b84393c3ebb07635f5da8d44970660efcb8f31b05bf1a0"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/aus.ccd",
+     "taille": 750,
+     "sha256": "23ef8a166f485fe943e63b08ac30a394e9cb5df9212a0b576546f85614a4b4d1"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/Bulgaria.ccd",
+     "taille": 753,
+     "sha256": "8579293051ef2c99a407f12294b4952e60b91526007d0023fc4bd95919554b79"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/chal_01.ccd",
+     "taille": 849,
+     "sha256": "dffad585a089202797f98585fd5fb6aa8700fb03a000d01db825e1287193ee7c"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/england.ccd",
+     "taille": 743,
+     "sha256": "47d88f5a15d84781a42dd15ee2cc3d3c1b7fa1bf17a83c0671f70d9c89de6c1e"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/france.ccd",
+     "taille": 768,
+     "sha256": "abe3adb21298aaba0c34718bd63b53bde1b14f5ad102d77c27fa7137a6a2afa7"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/germany.ccd",
+     "taille": 740,
+     "sha256": "015dc7cfd21ac9a64523c1063299aa459a759d687d7327e4e02111cb4dc50150"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/Hog_Sum.ccd",
+     "taille": 794,
+     "sha256": "f94bda8aa051cab13b1c7bbade47c1baabb0ae8b6cb93312f50cf65ba0545968"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/Hog_Win.ccd",
+     "taille": 121,
+     "sha256": "bf6edd589c644743b188811f276705d0b3f2fab1587a2617e669cf9b38ad351e"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/japan.ccd",
+     "taille": 757,
+     "sha256": "bbc6e4f97e4f60c36bf1a92d12ffa2cc8eb05e2f1197efc20f241ac9e754699e"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/nordic.ccd",
+     "taille": 741,
+     "sha256": "b1c69ed52382c4249f46c0f1e125a78ad2d88d2dfcd6fe4746e242b381314468"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/QDitch.ccd",
+     "taille": 715,
+     "sha256": "7111edeec900c2746b76c2cfa2e49f6ca1acb43393b8277707420ef716620eef"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/spain.ccd",
+     "taille": 726,
+     "sha256": "164f9d6557a314eddbd3a990dbefe0a64ae0a28e36b08b16612e6d805f7e4489"
+    },
+    {
+     "chemin": "QWC/Audio/Stadium/usa.ccd",
+     "taille": 732,
+     "sha256": "481558ae56586e090c1ff6889105e555fbb7c3a89becbc940b5ab6f88c778051"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/dat.dat",
+     "taille": 73251328,
+     "sha256": "b484f791e5aebaff32e993f6c4d0bf103cae0af67f302199f796bfd9b607c6be"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/fat.ccd",
+     "taille": 4626,
+     "sha256": "06b4a3c4b52c1d9c9dbfe1b3812a3b3969a6bcf55041eb26de784f9805742a06"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/AV.ccd",
+     "taille": 6504,
+     "sha256": "d92ecb62ee2409ba265ccfe987b9a8af1397f13691e85405bbb6ecc7784a9e5c"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/Chal.ccd",
+     "taille": 2996,
+     "sha256": "46289cc7294d8a6cffabcc16d04673d9205f4b376294658465b7ba197634b985"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/JL.ccd",
+     "taille": 6359,
+     "sha256": "89c190a3e4a55ea7e09adb11c02ef6dcecb2cfbc1851747cf489be51df62677c"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/LB.ccd",
+     "taille": 10877,
+     "sha256": "a3e581ed6f62ca9001aea431234fcd25b55648b02baf232159f191e556aebd2f"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/LJ.ccd",
+     "taille": 7907,
+     "sha256": "592dbf5f8e9914887c12b5836690558033d365690f1a6e12c286ef4949be9225"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/MG.ccd",
+     "taille": 5970,
+     "sha256": "4e7b1ed6b69965ce7883c92dccd2aa14eb0fb46fd4ce11ea5f10be1e05f0d7df"
+    },
+    {
+     "chemin": "QWC/Audio/Swedish/hdr/SF.ccd",
+     "taille": 3227,
+     "sha256": "8a98896bfecb50008b55e98888f96d6d094216be8aa92b0b6bc6331ac60c7a31"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/aus.ccd",
+     "taille": 1616,
+     "sha256": "26f9c8846789518d7bab88f498a2184820f1ab77621c47b00a2d4153304b4476"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/Bulgaria.ccd",
+     "taille": 1564,
+     "sha256": "3e515b29eaef71ab61c70f97f656260b68e54e6bfed767f81df5eb688d7dfb44"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/edgarclo.ccd",
+     "taille": 395,
+     "sha256": "37281faa581907c7e5f1a34bde8d3f32a6fdec0c16083cf830c7b06af811614f"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/england.ccd",
+     "taille": 1570,
+     "sha256": "ba291c66d3bde0b15db55f9298145983230233db2911aa9fd0b503889f8e1693"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/france.ccd",
+     "taille": 1397,
+     "sha256": "1afa956508112467790462b0cd39f7ace87a0f4a465ee0a2282df1797d5d044c"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/germany.ccd",
+     "taille": 1558,
+     "sha256": "7d1c7aa47b26b861bf570e95764b26a56a6f58732fb0b2ef450264f74452dbb1"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/gryff.ccd",
+     "taille": 1606,
+     "sha256": "6379c3b3c3cb27a15e48715a52621c5d2a04c4eeb52119eff998ccf9f272180c"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/huffle.ccd",
+     "taille": 1621,
+     "sha256": "ca5e4164a660529a7aa891f61338f402f0c473dd8789c843cfc51f66014c016e"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/japan.ccd",
+     "taille": 1808,
+     "sha256": "f35cf59b439c213e7ae3d3bccb2fe53357c69168098928dbf55365bb1f36a49b"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/nordic.ccd",
+     "taille": 1740,
+     "sha256": "c757f6c7725f37e22e7e9041bf0c7f4dbea9a72725e095b753358e7d9bcdde98"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/raven.ccd",
+     "taille": 1574,
+     "sha256": "9498f111cf3ab4046351bc2acec21669633e62794086a1fbe48b032e89dbca45"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/slyth.ccd",
+     "taille": 1312,
+     "sha256": "2fed338dce7324415d843b0cf4aae2a0c115e57cea8829fd5fdf4739be7dd468"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/spain.ccd",
+     "taille": 1622,
+     "sha256": "da06b1aebc12bb6aa298edd1a38c800b16236fbb6d1ce73873e103d74748e9e2"
+    },
+    {
+     "chemin": "QWC/Audio/Teams/usa.ccd",
+     "taille": 1860,
+     "sha256": "0a93357cea9b7978ee2ee436d2925f63d5387d766eb90c95048ff3b59a8ee95d"
+    },
+    {
+     "chemin": "QWC/d3d8.ini",
+     "taille": 1734,
+     "sha256": "1f224fa1c9d6c9803c347562cf40fc9063374fc4147bed92513f4d25dc6c18cc"
+    },
+    {
+     "chemin": "QWC/datastr.ccd",
+     "taille": 10784,
+     "sha256": "ca57cccf4c16044813947a53a50eef8bade86fc6711e7fcad3a6888dfe265db9"
+    },
+    {
+     "chemin": "QWC/frontend/Autosave/Autosave.ccd",
+     "taille": 445608,
+     "sha256": "ebc9028dc0e72a4a69dfa02d1207bbbb8e546de89101dc9d7035294c9d93eda9"
+    },
+    {
+     "chemin": "QWC/frontend/Chall/CardIntr.ccd",
+     "taille": 180055,
+     "sha256": "f207c53b686be0db7fab0cb7eb6e8f5c21b4af35b450dbfabd8eb019540e3baf"
+    },
+    {
+     "chemin": "QWC/frontend/Chall/Demo.ccd",
+     "taille": 8521,
+     "sha256": "fdd3beabb9f1ea90cec74b7204d2a63322dc0a708ce4a92ee23bbe72a88ef305"
+    },
+    {
+     "chemin": "QWC/frontend/Chall/Intro.ccd",
+     "taille": 8904,
+     "sha256": "671c886977aae7c5c0005b4474b66141f4168c14f6ca8f8d8ebc56d39a774091"
+    },
+    {
+     "chemin": "QWC/frontend/Chall/Results.ccd",
+     "taille": 19341,
+     "sha256": "734623ad12ad52306a18d7ade954467382acc8e893dafda50c39b08eed596c38"
+    },
+    {
+     "chemin": "QWC/frontend/Common/AControl.ccd",
+     "taille": 16730,
+     "sha256": "cb83613579e52299d9643cc2a7d360e3973b487bc4db2e157ae1e01cf45bbb89"
+    },
+    {
+     "chemin": "QWC/frontend/Common/analog_l.ccd",
+     "taille": 3185,
+     "sha256": "e2bd5c5cb057f51326f54159d2d68b35d9420b69765378118f26b063ee067c1f"
+    },
+    {
+     "chemin": "QWC/frontend/Common/BorderL.ccd",
+     "taille": 125324,
+     "sha256": "78519de698e2235191dbe040e4bbf372675fe5132097c4900f26b2757d0ddd9b"
+    },
+    {
+     "chemin": "QWC/frontend/Common/BorderL5.ccd",
+     "taille": 144571,
+     "sha256": "336462a10c47eb5df97928598b2b2eebf55a29c9e2a835f7a4112816014107f8"
+    },
+    {
+     "chemin": "QWC/frontend/Common/BorderTB.ccd",
+     "taille": 122113,
+     "sha256": "a6a59e416b7b636d1e2a861a44fa37ba989226f9f74c2dd442abc84094951607"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Controls.ccd",
+     "taille": 16456,
+     "sha256": "c2842dcc3ca20960d0f0c7f2dd2cc55e63947e43e765aed868d447b2e44b4456"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Oval/Footer.ccd",
+     "taille": 8426,
+     "sha256": "3db01eddcf727259ded3a0e2094699800279af99c8d2c06a3ab734d09e2bd9cf"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Oval/Plain.ccd",
+     "taille": 23087,
+     "sha256": "83c15f99dfa9606873fddabfcc4a17c09231744f1c9d7bb313d326edcd819bd8"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Oval/PlainSel.ccd",
+     "taille": 11604,
+     "sha256": "4cda99859620298d57da057e86d74db023237216d535d94f6d3cbefb1dd10fea"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Overlay.ccd",
+     "taille": 951,
+     "sha256": "89304cc396a3c92dc9fd465d80ae16403f8b0ffdb12dea8714ee16d4b3c09517"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Tall.ccd",
+     "taille": 803,
+     "sha256": "b0134432c2195eadb526915b392cf4018122ec45ef510b4fd938f5647085786a"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Dialogs/Wide.ccd",
+     "taille": 532,
+     "sha256": "0fe9218243e7b7a394b50a43ec069bf00c00aabadab132b38e57d290aebcd22d"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/Japan.ccd",
+     "taille": 538295,
+     "sha256": "cfb5d28e8bf64384b1b3d2af0eb9e360e28724b0c7744aea7192b8e21c0ea4b1"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/Korean.ccd",
+     "taille": 587386,
+     "sha256": "382adbcea931efb872950c13485bb9d08991704051aec640d92c7fcce07e0fe6"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/Latin.ccd",
+     "taille": 158130,
+     "sha256": "6363b7cf87a6c6a3b3654d66ad75ee92d9d0408b0ef9d3b6768e229c895ef4e5"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/PolCzech.ccd",
+     "taille": 117934,
+     "sha256": "85d535ec1f060ff73a3945829aeb3049a049ef57c3c605c824d81d22e5bd5583"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/SimChina.ccd",
+     "taille": 1034556,
+     "sha256": "b25338ff753dc4a210fb866027e8ca7290b32149dbbb17d26fac4028e3456282"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/Thai.ccd",
+     "taille": 50330,
+     "sha256": "4ed391f7b3dfab32b318d6cbf2471ca9338321dab87161af82118fe6e05a5252"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Fonts/TraChina.ccd",
+     "taille": 1152441,
+     "sha256": "185d2253dfd90f607a52a8917ee2079f5fbfeb3ef42ace76a36a58a2a28825d8"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Icons.ccd",
+     "taille": 53792,
+     "sha256": "a1e799fa50d1aac50f16a0a1257d36e644e660c3be3430c5dd409a2766c5f94c"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/BRAZIL.ccd",
+     "taille": 29763,
+     "sha256": "c9ace8d01a67b4064b78ca0a0c2a55be9ec3d9ef4414682c30efd644cc8580f3"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/CZECH.ccd",
+     "taille": 29550,
+     "sha256": "995a67649aac714404ded4310a45a339b26c2d944cac27e0e4994b9afc0622ef"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/Danish.ccd",
+     "taille": 30316,
+     "sha256": "99c56e963d51f6b49cad79dd1b0cb5673c7e630cc4c8431ef94a94306b8d43cb"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/DUTCH.ccd",
+     "taille": 28698,
+     "sha256": "4008c803a8aa392fcaaafa5bc6c952ee064b3e0cc2561f62b50251941e1ccfb1"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/ENGLISH.ccd",
+     "taille": 30121,
+     "sha256": "944bf1ec816c1ff6364f18dc86055502ea5234f6e52ffdb52cd92135bdb4a0cd"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/FRENCH.ccd",
+     "taille": 30171,
+     "sha256": "f1ce9ac1e5d404aeae3cbcca3aad7652195ccdcb8af7cde879641defa8903e21"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/GERMAN.ccd",
+     "taille": 30423,
+     "sha256": "7e82ca5c81e8856fbf5b06de0747244343ec95419a3259fe03feeb50f2c5fb34"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/ITALIAN.ccd",
+     "taille": 30384,
+     "sha256": "9e95bb8de6670dac9b52b9e89cfb6c0fd0f439553ab1454c42b36de023e24810"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/JAPANESE.ccd",
+     "taille": 27244,
+     "sha256": "c2e335403dc7835a38a0c0c729564527ffbf96ac312418d18a0771476f82f697"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/Korean.ccd",
+     "taille": 30121,
+     "sha256": "944bf1ec816c1ff6364f18dc86055502ea5234f6e52ffdb52cd92135bdb4a0cd"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/NORWAY.ccd",
+     "taille": 29491,
+     "sha256": "dacdfbadf04ea0efa8dc639e340ff08f97d48da4105e8872407c0237907a92c6"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/POLISH.ccd",
+     "taille": 29749,
+     "sha256": "928b72104465ffbfe6f594ab5a31643da0f7cf92c78243b3eb00ac450f558983"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/PORTUGAL.ccd",
+     "taille": 29411,
+     "sha256": "fd390eb3e1bc8567fc644ce03c629a95b5195dd18a88e7ec55659c4005a1b901"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/SIMCHINA.ccd",
+     "taille": 28008,
+     "sha256": "259da91edd5cac9d8ec78695afcde524706163a5651356b77a1aa0f51a2bf037"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/SPANISH.ccd",
+     "taille": 29118,
+     "sha256": "74e3ddef0f1155b61fb646a6e018ff1c83c2f673e7dc86efbeefdfacb22eefe7"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/SWEDISH.ccd",
+     "taille": 29901,
+     "sha256": "1bb3b8bda9433e46ea4fef71da5e162fb1f142da0c19bb5686ec36483d311fb7"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/THAI.ccd",
+     "taille": 27822,
+     "sha256": "67701235f8dee451924c367329c408f0ba5d586f05e264931629a443034a74dd"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/TRACHINA.ccd",
+     "taille": 28101,
+     "sha256": "549abb7bf4adaa8ef37d5a91b3b8ce5dc1f589bc6900aa295a55f4b9f21b014f"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Logos/US.ccd",
+     "taille": 30121,
+     "sha256": "944bf1ec816c1ff6364f18dc86055502ea5234f6e52ffdb52cd92135bdb4a0cd"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Menus.ccd",
+     "taille": 26337,
+     "sha256": "131aa49c02d611f03860f1ded7a6ca1859fc3230637b59baad6a01d7fbe4758e"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Misc.ccd",
+     "taille": 2516,
+     "sha256": "29a5606c98cc41ebce4fb7d40d17e2fd1678622e1204091cbb0ef0289cfc58ee"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Numbers.ccd",
+     "taille": 73220,
+     "sha256": "9adedf508dfe2cce6c9cbf6ddc9fc872f5e60127febda7a85c27f874b84e04f3"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Scripts.ccd",
+     "taille": 38228,
+     "sha256": "c5c712ce2dbef3eb31e94ce14527b6a00cc0eb83e81f0f66aa23d6b8b0e87eb3"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/Fixtures.ccd",
+     "taille": 20276,
+     "sha256": "95d03c2b03d1937848baad62782505971814de5f383ca3a6322a892da3d75deb"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/House.ccd",
+     "taille": 37806,
+     "sha256": "025b64596bd1a4494d17cb089505cdca580e4b3cad87ad2c096d91316e3ad4e3"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/Intntl/Full.ccd",
+     "taille": 144192,
+     "sha256": "c0304c369ab4d6999f4bc1e2c73475e13ddb9a8966e278eaf0d352e755d48a4b"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/Intntl/Partial.ccd",
+     "taille": 129784,
+     "sha256": "174c29b700d8aaa24a7e71a758239e50d5b37b6889c6b75fa410658e6d52b6fb"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/League.ccd",
+     "taille": 227653,
+     "sha256": "3a35f5027d0fc0e52d2301c1850c19f183daa193a6ad5935fbc40e9ad6a4796f"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/Partial.ccd",
+     "taille": 120841,
+     "sha256": "f45cea844ccbbe4892172eaff8b50b51b818771a2d1d10c12421977b98a9ca90"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Shields/Player.ccd",
+     "taille": 10443,
+     "sha256": "fcc07490924fc418963fb6a7d6abd006f5a0d5700132844c0dfe3bd31e91fb76"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Sliders.ccd",
+     "taille": 22889,
+     "sha256": "be2facc4d3d655c1a75452a30f762674c4a409503727930d1b83c102cf953ffd"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/Common.ccd",
+     "taille": 6274,
+     "sha256": "96ab92c98914bbaa3aa33059207d78724e264beb727fb6b5938e9e19fdff60b9"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/gry.ccd",
+     "taille": 1163990,
+     "sha256": "7746664e8865befe03c7080c39a6d1b21e208056f6522e3ae7b53f04b4ff319d"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/huf.ccd",
+     "taille": 1142335,
+     "sha256": "679fde2fbb26eb940e04c1e82779293ba46424e18cbb2426ef0358291b3fbe7d"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/rav.ccd",
+     "taille": 1277708,
+     "sha256": "2ba292044735e89fe71a845e33120a3f7e93bedc8a48851e5c99f2e78481b9e8"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/seekers.ccd",
+     "taille": 2591344,
+     "sha256": "cdb9280ea3239c0e85162539acc326c5a3dcf065b6046c8b3823e427cfe78817"
+    },
+    {
+     "chemin": "QWC/frontend/Common/teams/sly.ccd",
+     "taille": 1112494,
+     "sha256": "f7340af1d0d5cb772604838d1eb8ffa13296f273eec5dc3d39d604380a6333ba"
+    },
+    {
+     "chemin": "QWC/frontend/Common/TextFX.ccd",
+     "taille": 4788,
+     "sha256": "35379374b2c1890d1de3470668a0ae219a226a684a3bb3e8e7e0e30778774cbb"
+    },
+    {
+     "chemin": "QWC/frontend/Common/Wipes.ccd",
+     "taille": 4257,
+     "sha256": "d64892f71274dd198adb8145af76423103cd70e520eb3d42ac9e1de19b06d44f"
+    },
+    {
+     "chemin": "QWC/frontend/Exhib/Player.ccd",
+     "taille": 24334,
+     "sha256": "8305d075507aee5d5a39c88ca4c1c91d38e6a3cbb21cefac22a33c4f52b5c106"
+    },
+    {
+     "chemin": "QWC/frontend/Exhib/Results.ccd",
+     "taille": 14989,
+     "sha256": "bc005abf3a990ac7207a8df65144ca079cb510e8f95c9b1b2d07e1a0e6467d96"
+    },
+    {
+     "chemin": "QWC/frontend/Exhib/Skill.ccd",
+     "taille": 13884,
+     "sha256": "f6bbf00f62e1b6f570d2491dadf70e59530e1a5287665b14fd146170346b9579"
+    },
+    {
+     "chemin": "QWC/frontend/Exhib/Stadium.ccd",
+     "taille": 245439,
+     "sha256": "1ffcfc71a8e15286dd214868b194c5d7af365e3e068e267ade10ad157fbc78b1"
+    },
+    {
+     "chemin": "QWC/frontend/Exhib/Team.ccd",
+     "taille": 112927,
+     "sha256": "b2d154e0eb5d474f4e20f4c940ea80fd561875031aabe2fe263b2a181e0828a8"
+    },
+    {
+     "chemin": "QWC/frontend/FX.ccd",
+     "taille": 249,
+     "sha256": "a0ecf065e6eaa278b264ff4d476f288dda9e2ce5612a102f2243303e4a1712c8"
+    },
+    {
+     "chemin": "QWC/frontend/hogwarts/chalsel.ccd",
+     "taille": 555854,
+     "sha256": "e72b3c6709235dcb8f97565958f7041505717d9c45ae2c55a3f639e89b3010f0"
+    },
+    {
+     "chemin": "QWC/frontend/hogwarts/Common.ccd",
+     "taille": 9562,
+     "sha256": "9712bc65e4c7a08f40d331c809e7a32ec246a62b4c46b2773065ef5c267ca0a2"
+    },
+    {
+     "chemin": "QWC/frontend/hogwarts/shield.ccd",
+     "taille": 1524253,
+     "sha256": "a6c74297a0502f7d512ef04f75aa801b24f0611cb553db68ff1cc1bb135828d7"
+    },
+    {
+     "chemin": "QWC/frontend/hogwarts/teamsel.ccd",
+     "taille": 1220529,
+     "sha256": "501363ccb2a0bd5dcf3956ba12ba1a74a86132cd9b6a12337a52dfc1ea3681f2"
+    },
+    {
+     "chemin": "QWC/frontend/hogwarts/welcome.ccd",
+     "taille": 38950,
+     "sha256": "740de0e1259c209fe6e8f32291065853e46f22f9c1acf1eccf90f72cc34aa32a"
+    },
+    {
+     "chemin": "QWC/frontend/HouseCup/ATrophy.ccd",
+     "taille": 10917,
+     "sha256": "111ec99deea57c2d382f2144a21a3b69f67ed47b204411104b4b32feb9f358d9"
+    },
+    {
+     "chemin": "QWC/frontend/HouseCup/Intro.ccd",
+     "taille": 10306,
+     "sha256": "e6338bb498d07ebddf79d23c6b0a7514f72c3a5509fda39a8a6981852a4c619d"
+    },
+    {
+     "chemin": "QWC/frontend/HouseCup/League.ccd",
+     "taille": 15106,
+     "sha256": "2453f9f13035585c58e6e1c9be2de9acab07832ec2bc2550a637d3976a5934ce"
+    },
+    {
+     "chemin": "QWC/frontend/HouseCup/Results.ccd",
+     "taille": 20088,
+     "sha256": "db86c3a4807af483497316edbf16fcdc23ef0901705a88952e6385b8a44e3d3b"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal.ccd",
+     "taille": 160625,
+     "sha256": "08f718e9b1080baa53181a93a01ba0b75a56179a63730a8d95686096dc04e85c"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal2.ccd",
+     "taille": 9410,
+     "sha256": "4561ec343d6a440f5a00ade238ce939422d612c1bd66d1a3478dfbf64f314b4f"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal3.ccd",
+     "taille": 12102,
+     "sha256": "3c34e0cb4e1a11fa8a17b4b01e27cb82025499297656b48130a5c1a08d3a600b"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal4.ccd",
+     "taille": 14349,
+     "sha256": "011724513e1194deb3d33a75510b731e70533fcb29d530244fd5568e98115a67"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal5.ccd",
+     "taille": 8883,
+     "sha256": "82ed33ffe2a18a2a36cc58bc39d134838523821706c6eb80831da44b932113a6"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Chal6.ccd",
+     "taille": 12181,
+     "sha256": "c63c911ce11b0fa562a0cab28b0fb2f727eeee4537832e4438e18e912eee42b4"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Common.ccd",
+     "taille": 13862,
+     "sha256": "08532a4111ee9ff9a2676f9a81923b99553b73b824eb281c7f942296b067da8d"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Exhib.ccd",
+     "taille": 130118,
+     "sha256": "2352a93be1ecbbad478b3b3a412ad21c4df3a12ec5ea4f61c35d95457bf2a6e0"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/FE.ccd",
+     "taille": 121954,
+     "sha256": "d8e97bfbb08f75db1ae2803d2a7ab597b33a4385b63c204f171c4174f5ff1d10"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/HogCup.ccd",
+     "taille": 140956,
+     "sha256": "01435e43004ddb7aac8b3e182accb74aa27fdb846317e3489e15e536330f63fd"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/HogLogos.ccd",
+     "taille": 10594,
+     "sha256": "1cc3e51ceebb9eaeaf16bb1facf7f18a276b89a8413f71d7b917e8ee2fd9a677"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/Icons.ccd",
+     "taille": 29425,
+     "sha256": "fe3caf16fc5e56df6854e3d95e87e8d0c6153bb8dfbef750d9427fe1e065cd1f"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/WCLogos.ccd",
+     "taille": 28290,
+     "sha256": "bd03ed32dd68b35f487f7b85bd8330819b2e5a6da3c24db03d823ed05647f9f7"
+    },
+    {
+     "chemin": "QWC/frontend/LoadScrn/WorldCup.ccd",
+     "taille": 131095,
+     "sha256": "b600679c2c5ef2808aa18938006e5e247216421dc5291ca63a5b5ff637b7ee99"
+    },
+    {
+     "chemin": "QWC/frontend/Match/Scripts.ccd",
+     "taille": 124515,
+     "sha256": "1450ec0b229a3f3762be2ae6580cd42a00461f65561fd79a4d3d56cd31b6c9cb"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Brazil.ccd",
+     "taille": 67126,
+     "sha256": "6fa5803abf5d98fb6cfe9cfcd166a06edf02c8ea3e1c2c797445a2e063a38614"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Czech.ccd",
+     "taille": 67125,
+     "sha256": "73d577559f002e32716a33cb7c2a9823d06482cbaee8f12cf62894281f57e77c"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Danish.ccd",
+     "taille": 68014,
+     "sha256": "82b18579b6efe471d2bc7f0eec4a76dc13912a492641f5b2b973dfef4f70c5fb"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Dutch.ccd",
+     "taille": 68267,
+     "sha256": "9c421f96b2f91ac6fd250bb7c9406f716c73564df9748d4832cb97d6e4f4ee06"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/English.ccd",
+     "taille": 67127,
+     "sha256": "a543095bc802de77fa9d1355bbd5ae268f27704b4e68b92ad33cae8cb3f2e43c"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/French.ccd",
+     "taille": 68320,
+     "sha256": "84d028b933a3f410ad5426d3d8270059c079e12df5d3d348c83104a58a0faa79"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/German.ccd",
+     "taille": 68251,
+     "sha256": "76f69d049567e36f35de146581b7053746c5ec13e8b4848431aecb50e10d58c8"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Italian.ccd",
+     "taille": 68159,
+     "sha256": "508b2156d2087a90e7b0f7b8b03185da9edc93d994c2147987ec7b6ee6392576"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Japanese.ccd",
+     "taille": 63412,
+     "sha256": "d4b0cf408a000cb734177d9b508ae709bec999500e0094a2469ef59c533af015"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Korean.ccd",
+     "taille": 67126,
+     "sha256": "50ea0e5d073140b0d810f2080bad7f3422d419348e61466ef2777c0fbd186d9b"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Norway.ccd",
+     "taille": 68315,
+     "sha256": "1b5136c36e56c675663d78ff64467cc52c2e076230c993402bb36db0c7687019"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Polish.ccd",
+     "taille": 67126,
+     "sha256": "5d051f348e838d01fbfcf0dc1be549cca0a07682ddc8e6d802d50426b1d9cf22"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Portugal.ccd",
+     "taille": 68010,
+     "sha256": "fa1a54f22d4958e376679f60d46a7218c8b24de3d4aee54b98836bec540eee9e"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/SimChina.ccd",
+     "taille": 67128,
+     "sha256": "fd60c4f3d5daf20b778e4c08675c7a6f7143944e799a4a32485043e4c1885986"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Spanish.ccd",
+     "taille": 68259,
+     "sha256": "57f7daa2c186cfe04b00195e9699ced028053e54a3711fb805436d7c483cda9d"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Swedish.ccd",
+     "taille": 68015,
+     "sha256": "8196cb04f3cd7aa99042a2fa106a14f472464efdd50fe1796c0c56696dda225b"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/Thai.ccd",
+     "taille": 67124,
+     "sha256": "5ff710c837a874c07fb30c8070a5bbf8aafb6c9888d9dc67b02cb962a9c4cfd3"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/TraChina.ccd",
+     "taille": 67128,
+     "sha256": "9edd060873b6cd4e6f74df2324e98b408a5cd88e23563ee68bb7a2163552cf8d"
+    },
+    {
+     "chemin": "QWC/frontend/Movies/US.ccd",
+     "taille": 68348,
+     "sha256": "41abc33b982eea4f691a49b295d99829ed0c714a8f93d65f35e734241b3aa5e8"
+    },
+    {
+     "chemin": "QWC/frontend/Opening/Autosave.ccd",
+     "taille": 14192,
+     "sha256": "33405d8c4d15ff2d1477a0f552acb43176e83ce21d9f9f9b2d5f690f881e61ad"
+    },
+    {
+     "chemin": "QWC/frontend/Opening/LangSel.ccd",
+     "taille": 9247,
+     "sha256": "c2fa56c7b0f03005720b9f45d7bdb3e910a85b0a6da2ce8e482a844994b753fe"
+    },
+    {
+     "chemin": "QWC/frontend/Opening/MainMenu.ccd",
+     "taille": 54304,
+     "sha256": "fa28795df524f7f43b09943ee5227a771dbbf9ed568ebea5780ef86edb97402f"
+    },
+    {
+     "chemin": "QWC/frontend/Opening/Rememb.ccd",
+     "taille": 183263,
+     "sha256": "e013f9e52148ddfb1582cd7bc4036f1895c86a089becb5bc33888ee64ccf022a"
+    },
+    {
+     "chemin": "QWC/frontend/Opening/Title.ccd",
+     "taille": 42563,
+     "sha256": "f0e80f38bc8272bb00c2d6afc48e3002ddbea4b4c7e52b345d119ff2b2e84215"
+    },
+    {
+     "chemin": "QWC/frontend/Practice/Intro.ccd",
+     "taille": 8653,
+     "sha256": "d4454e060bb13c56d3c958085381427a1e6256f5170a3f09234573ce99a2fe9d"
+    },
+    {
+     "chemin": "QWC/frontend/Practice/Results.ccd",
+     "taille": 15331,
+     "sha256": "3fffacc32a7e19ea3f46b17694a6e76c89a580885572a811929f5df4a23c2cee"
+    },
+    {
+     "chemin": "QWC/frontend/PreFlow/Language.ccd",
+     "taille": 129762,
+     "sha256": "bf77c5dd886d3484b4c61dbd6ffa4bd10dc3f078173b8fceb5643541f62cc05f"
+    },
+    {
+     "chemin": "QWC/frontend/PreFlow/LicenceC.ccd",
+     "taille": 45867,
+     "sha256": "520b534a6fcb0b2242a1d2c8e376a00c98ea20294c59378b0b4818b6fdc0975f"
+    },
+    {
+     "chemin": "QWC/frontend/PreFlow/LicenceE.ccd",
+     "taille": 47594,
+     "sha256": "c1a9cc30a9048c72e17e26fe40323e7848d16677f894f81616d54d73dded915b"
+    },
+    {
+     "chemin": "QWC/frontend/PreFlow/LicenceF.ccd",
+     "taille": 46348,
+     "sha256": "bb7ef2aef3ae53a0353746495429b0ed153db5a7b983c0072c2e893c639974ab"
+    },
+    {
+     "chemin": "QWC/frontend/PreFlow/Memcard.ccd",
+     "taille": 139501,
+     "sha256": "ff616fbfe79f3ca999e178c45b76a534009b2b35073b31ac7ad536f382906702"
+    },
+    {
+     "chemin": "QWC/frontend/quidcard/ch1card.ccd",
+     "taille": 3328098,
+     "sha256": "8b7cda3995979e638ce78928a29ba30be5e60cfec17a2185e2d162ee070f3d8e"
+    },
+    {
+     "chemin": "QWC/frontend/quidcard/ch1PC.ccd",
+     "taille": 274996,
+     "sha256": "d067032dcb782f10d825f5393274821451430ae4cf6c4b6987912ea2132e99b2"
+    },
+    {
+     "chemin": "QWC/frontend/quidcard/Common.ccd",
+     "taille": 8663,
+     "sha256": "03ec72acedcef25cb51bd9939046d627a877932c5e0c8c89765cf873d7eba61f"
+    },
+    {
+     "chemin": "QWC/frontend/quidcard/quidcard.ccd",
+     "taille": 361451,
+     "sha256": "017c6378fe8e10fd544e0f3ac1765d72e81d804c2cac45aa02b819e7eca6c776"
+    },
+    {
+     "chemin": "QWC/frontend/ScrnLst.ccd",
+     "taille": 8183,
+     "sha256": "63548cb3634da4f5fe7e761b6c8eb78d0f0b7df69c9304cde44b368042d4a156"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Audio.ccd",
+     "taille": 11842,
+     "sha256": "2584ae222c8b3d24dfd2ba2ef1a55ea3e6481890b6ef8921069219cc296171d7"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/CntrScrn.ccd",
+     "taille": 18808,
+     "sha256": "8594885a355fd3cccdb094bf8bd6ec5d6e23a575a236f990930e9c068598a372"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Control.ccd",
+     "taille": 16553,
+     "sha256": "71cea63ac1c8ce5c2d1414c2c5e035b9986c1cedfd371be42bf1cfc2ff5e6dc0"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/LangSel.ccd",
+     "taille": 18334,
+     "sha256": "3aca5049bdd958763965cc98575ed4dd1934fe44e45417c223f46846c87510a0"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Main.ccd",
+     "taille": 221975,
+     "sha256": "9f7cd3ee8140a4524600f674b7ccd6f5dc1b8eea0529ae217ea52631d1bfae48"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Options.ccd",
+     "taille": 176674,
+     "sha256": "b3ec356b43c3c1329d57560a5de48f551b7b218b0b2367f58337319ef7221fb4"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/SaveGame.ccd",
+     "taille": 170071,
+     "sha256": "1c890f4c74a4e98474f1e391117a09723db187ed33769db2104fff550d04b310"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/SMoves.ccd",
+     "taille": 448546,
+     "sha256": "556166b668e279422407c73ed7a2a08d60432fc8ab0450f0101d15e009f2118f"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Status.ccd",
+     "taille": 173279,
+     "sha256": "e12c8a155f223ea616b8ef0700086bcd2c6d96e74cce542f31abb5c4732efd1d"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Trade.ccd",
+     "taille": 256678,
+     "sha256": "790dd81efcbf03188b8fbc0cdc10b97f0719c24aefca190526069ab99ab1f6df"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcaus.ccd",
+     "taille": 490412,
+     "sha256": "e291f574f2503e7f1c7d729736efc2600fafe88b9daad70350a87624362a453d"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcbul.ccd",
+     "taille": 503004,
+     "sha256": "e49657c6b2ca8ff5f8f2fa55c5bd3244cfbe4a4c4e5679fa8f5ce22042b14a34"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vceng.ccd",
+     "taille": 496663,
+     "sha256": "127de32f80c4410b2177307221c2aa89976414c3c5585a2d9a4007f05ad1d06b"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcfra.ccd",
+     "taille": 490255,
+     "sha256": "5fad5b805c0be0e4a0636448827fda9f49fa0fe97fd7812fed4f1c6d7c9edd2e"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcger.ccd",
+     "taille": 491989,
+     "sha256": "abb42ef3eaefc9b8e3055c81b3aba437947fb973d0062187b6bf49bb6cf0943a"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCHog.ccd",
+     "taille": 172939,
+     "sha256": "bdba38f51188688812d2496cb9733aa0aafdf9cfb8b9eb8763d8ecaa73a268d3"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcjap.ccd",
+     "taille": 505034,
+     "sha256": "564734a8b3b47df5933c577ddca908acc7a60ce0e46cee2b750f1624084a6a74"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcnor.ccd",
+     "taille": 494115,
+     "sha256": "8e424aabe7ef028583a5425a72d11c731c1b49c933da80de3fb45e42a7698ee7"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC.ccd",
+     "taille": 620590,
+     "sha256": "0552b7c32bf515a0d518489e06f1f1b488fb8502344ef75d0792ec15e8b9206d"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC00.ccd",
+     "taille": 869620,
+     "sha256": "c616283fdb61e9df5de68a253141a65049167c42451ae8104c9efc42e67771f7"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC01.ccd",
+     "taille": 855146,
+     "sha256": "31a88e4f0bfe5fde9062c4feefba21f1e2ac791abbfc6ed3e55e282999f33558"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC02.ccd",
+     "taille": 850291,
+     "sha256": "e655c1a7eb920de3fc50a1ecf45fb6aeb802d716803c3e10393b3b9f279f7bf6"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC03.ccd",
+     "taille": 848445,
+     "sha256": "0582322ac715d19a134093365906d11b6b6b8a7e7769b158e4486c6d5ef4929c"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC04.ccd",
+     "taille": 509427,
+     "sha256": "f5db0e54bef9655a192852e0e62067822721780e026eae1d87ebbe58f52b1970"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC05.ccd",
+     "taille": 471773,
+     "sha256": "7159b8cbd9c74a0604cd1c1805786befb472d73f8c7e4550a753f29391a71879"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC06.ccd",
+     "taille": 508949,
+     "sha256": "7bfd81bbede476529b798242f20cbf9d67a4ac59520ca3c5735ac64da5172b0b"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC07.ccd",
+     "taille": 509211,
+     "sha256": "b5501ae84a0b07e3ef5e084f96d09eeae0e921dd06f8347d1c9897e3d152ba3c"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC08.ccd",
+     "taille": 500700,
+     "sha256": "56858498dcab1869bb0615bf214bab2f16d0a553d1efccb2cdd64a692bc88a8c"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC09.ccd",
+     "taille": 443819,
+     "sha256": "8cf5f62e8e95c56364ea5654354f052b9a6a3f5375d8f9d8bc2fe45aaa34dfce"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC10.ccd",
+     "taille": 527327,
+     "sha256": "79671195c4d9ade997456052f4a3d77be5ea6dbd843e68037eda86524374f1cc"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC11.ccd",
+     "taille": 472809,
+     "sha256": "058be0ff0be0dc25d2d2540473295b9c136f2307065184f18dacb49e0b041958"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC12.ccd",
+     "taille": 464749,
+     "sha256": "10e36b5f8342d33ef529fa6d0c1d24ac7c33acbd9356a431246a231e251a51bc"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC13.ccd",
+     "taille": 511724,
+     "sha256": "20a2b00063adb0cd964ec0310a6ee5beae7bc639013078d984152b483c228dd9"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCPC14.ccd",
+     "taille": 686318,
+     "sha256": "b32d1eb1a13bd3ba26717a1e340372521973c4de43773855a0dcd3195eeed0dd"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcspa.ccd",
+     "taille": 504219,
+     "sha256": "117d892cd232430c7ef9ba7ceafce63f5a3e8892dc9e580a4bd478ed6e3d482b"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier1.ccd",
+     "taille": 503867,
+     "sha256": "bc5c47dd18adfc72e27d74652626c45ddee31a563d08a38e983c3380346059ee"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier2.ccd",
+     "taille": 1232159,
+     "sha256": "dacb258101f047b05be97246fd026bc43ec63d517c07d3806544f00dff56638c"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier3.ccd",
+     "taille": 1079875,
+     "sha256": "783e42c4374f00acc9e22cf2dacf3cc662bb5bc700bcbefd00d2e4c6ac01b378"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier4.ccd",
+     "taille": 697353,
+     "sha256": "026321723af73724776311ef74b9da3846ce615c22f64c67691575f0f0f1f84e"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier5.ccd",
+     "taille": 305054,
+     "sha256": "c415d0a3d6255f5309483d15b25d2178d00dd4f83eb0738ba68effa22a24a731"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCTier6.ccd",
+     "taille": 1079661,
+     "sha256": "caab0a3a48c287c9f913267ad3ceaebf8de85d3bc0a02166021e7a5b289f7ad8"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/vcusa.ccd",
+     "taille": 498125,
+     "sha256": "cdd03651ab702503fa4aad09f8afbfe573a0c38437b1ef3311fb2fef0ee40a42"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/VCWorld.ccd",
+     "taille": 173140,
+     "sha256": "908978226c9c52e54c7f3218df739ba9ee82ca3e46ee162027ee5ab5dc9ad691"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/Video.ccd",
+     "taille": 13730,
+     "sha256": "3fe99690771b03af01a8aa33a55fd93d1ae4890ca28916c14558a39ffb80458f"
+    },
+    {
+     "chemin": "QWC/frontend/TeamTent/ViewCard.ccd",
+     "taille": 403263,
+     "sha256": "73f63335852be164e76f02334be7ad19f31dfe013ac70a7810277f137c202a36"
+    },
+    {
+     "chemin": "QWC/frontend/temp/Dummy.ccd",
+     "taille": 27144,
+     "sha256": "42033472894e4b7a75993aff99306c45fa245f7a281086720485ff02a74eaac7"
+    },
+    {
+     "chemin": "QWC/frontend/temp/Results.ccd",
+     "taille": 9252,
+     "sha256": "e4c8a8a7c72e6701d1f20244edb454ce26cf3bae6f015d7026074ffc54b262f6"
+    },
+    {
+     "chemin": "QWC/frontend/temp/temp.ccd",
+     "taille": 614491,
+     "sha256": "37b9b123f8550b783b93006cf76e8cb55b8bab333c0031fd3407b676e194341b"
+    },
+    {
+     "chemin": "QWC/frontend/WCMatch/Award.ccd",
+     "taille": 11251,
+     "sha256": "4d66e95018c0b01b4deaff3e63e8c476f76c73d5773a6526712970fbfbeeeab6"
+    },
+    {
+     "chemin": "QWC/frontend/WCMatch/Intro.ccd",
+     "taille": 8802,
+     "sha256": "3317523a370171f3122bd767692ed0efe43e037db1ad7deb781c433ca252873e"
+    },
+    {
+     "chemin": "QWC/frontend/WCMatch/League.ccd",
+     "taille": 16736,
+     "sha256": "df3ce50713e61014d7135d58e36734875a4fb66c2aa62b62e3f9e5b8367ba8d0"
+    },
+    {
+     "chemin": "QWC/frontend/WCMatch/Results.ccd",
+     "taille": 22962,
+     "sha256": "1458e09377507a4147b8d4e4c862374ee1990b5ec721ecd83460a743de34a38d"
+    },
+    {
+     "chemin": "QWC/frontend/WCMatch/Unlock.ccd",
+     "taille": 8941,
+     "sha256": "ca68801c446ede8211f0f697a8bbc62e642da790b821c8ec32bbfff007b38c55"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/Fixtures.ccd",
+     "taille": 17400,
+     "sha256": "fa1c46365bdefc9b1e0818e9e6d56066765abc5b345a747cb6de9f3cddef339f"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/Initial.ccd",
+     "taille": 17573,
+     "sha256": "d0e6c180adfc3377c1ffb8ed688b0bc3f0cd79ea1c82cf296ba2c041261ae4e8"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/League.ccd",
+     "taille": 14477,
+     "sha256": "77093f6068d0af103013185560bdc3a576db1780c8ebe4ae77f5ba14c4a79b34"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/NewTeam.ccd",
+     "taille": 8660,
+     "sha256": "edd2e1e4a5bdb432fba3e4a021ffc0bf5c9ecf151654e693dc9050194ee4e689"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/RoundRes.ccd",
+     "taille": 12155,
+     "sha256": "b4cbdba8aebe352acdcd2841362f457f0384e08303429d3cbe85ed8115b486be"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/SkillSel.ccd",
+     "taille": 13079,
+     "sha256": "be5d2ee4eb654fa6ef9d7bdeff923c248f90a753f92997fbe43f007fcabd920b"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/teamsel.ccd",
+     "taille": 156292,
+     "sha256": "b803da905fff42355bab6c51a6f4dd1fec7e0b3e121ce4c2dee936f30df6f588"
+    },
+    {
+     "chemin": "QWC/frontend/worldcup/Welcome.ccd",
+     "taille": 9003,
+     "sha256": "4ae386201fe1c560ae10a9a5f98c966010835377f38a142b8fa8c36d2c83298e"
+    },
+    {
+     "chemin": "QWC/language/CZECH.ccd",
+     "taille": 52805,
+     "sha256": "849f7c443b3f0fd00ab0e3eb2e2b571748a2329eb4b01908409feabec832b32b"
+    },
+    {
+     "chemin": "QWC/language/DANISH.ccd",
+     "taille": 54607,
+     "sha256": "b420b122b0ca2eacad7a928ea58e7670c7b78d308a4654033b242e67501883b6"
+    },
+    {
+     "chemin": "QWC/language/DUTCH.ccd",
+     "taille": 53368,
+     "sha256": "38b9affd851cbb500f69993b265139e5b473a7f1f66f9cbaf20665f4b515fe50"
+    },
+    {
+     "chemin": "QWC/language/ENGLISH.ccd",
+     "taille": 52186,
+     "sha256": "85686e9f15cacc490c1398e11f1ced3122a80800f8b023485f9a14a2a27e7498"
+    },
+    {
+     "chemin": "QWC/language/FRENCH.ccd",
+     "taille": 53884,
+     "sha256": "a69ac77a9a61cc9e56135a62122f696beabfc4f936f3c5975e304070c9ce3a9e"
+    },
+    {
+     "chemin": "QWC/language/GERMAN.ccd",
+     "taille": 53616,
+     "sha256": "99382a9eadb3e7cabcf18c985d49ae3505817c8a8f5cd9089951da3bc4557a9e"
+    },
+    {
+     "chemin": "QWC/language/ITALIAN.ccd",
+     "taille": 53902,
+     "sha256": "7830043a60cb4341d988482e0b2841043587e19c325383ab8dad7669649cfedb"
+    },
+    {
+     "chemin": "QWC/language/NORWAY.ccd",
+     "taille": 53566,
+     "sha256": "fe64e9b239056cd1571413595e02b1782b13f1e8483ef1bd8c7535fc59a1f1e2"
+    },
+    {
+     "chemin": "QWC/language/POLISH.ccd",
+     "taille": 54771,
+     "sha256": "2dd8b9e413650717e0f3d95fd3005de7042c9c9e78c2d6a2555e0f4d478174ed"
+    },
+    {
+     "chemin": "QWC/language/SPANISH.ccd",
+     "taille": 54131,
+     "sha256": "785309ae2ad358771af1c2564c503ae1415e7b1b799d99f0164d17f247985f20"
+    },
+    {
+     "chemin": "QWC/language/SWEDISH.ccd",
+     "taille": 52867,
+     "sha256": "9af84fadd95bd471e578ef2fd6c1c7270c0284076818aff07797f4f9614e1f40"
+    },
+    {
+     "chemin": "QWC/language.ccd",
+     "taille": 19199,
+     "sha256": "1ab641de8a4920959fdb3850a6e55ebda16fb3e7080c372c50b256c12c36fc3b"
+    },
+    {
+     "chemin": "QWC/match/cbnb.ccd",
+     "taille": 6831,
+     "sha256": "1e0f796cff5c1adfcb7fc7d3a626186d566b9ae2e6a641861a72a1ccf857cac4"
+    },
+    {
+     "chemin": "QWC/match/ccombo.ccd",
+     "taille": 6187,
+     "sha256": "86e1075e59c4fa2ac380f3200abe17f372dc244f91b442dbbb6e60982aa02b22"
+    },
+    {
+     "chemin": "QWC/match/cpass.ccd",
+     "taille": 1486,
+     "sha256": "aa5eb6659d0f0bdbfafcfaa5222eeeeb741ff42bf5f216d7d5446795ca42f69d"
+    },
+    {
+     "chemin": "QWC/match/cseek.ccd",
+     "taille": 255,
+     "sha256": "dec18d26a136da44bec727b75e9321b27c8730d7c4510d4ced003ada17bcf94d"
+    },
+    {
+     "chemin": "QWC/match/csmt.ccd",
+     "taille": 4882,
+     "sha256": "b9bb3e5dd6746500609d4e31b8e3505caa0cb02df979435f007d8b7de1ed2b94"
+    },
+    {
+     "chemin": "QWC/match/ctns.ccd",
+     "taille": 4880,
+     "sha256": "e913dfd8e8098c2ec204a53cb04d2c4ec9ca0eecc92a8304d257e4c8b5763374"
+    },
+    {
+     "chemin": "QWC/match/edgsteal.ccd",
+     "taille": 236,
+     "sha256": "c06e41076a98085e65ff22ca2f49886365d40cf3ec0924b5a329a79b4a88fea3"
+    },
+    {
+     "chemin": "QWC/match/quidd.ccd",
+     "taille": 6370,
+     "sha256": "6400f04af6d49a009e0c3514146e2062a85891dc94c15572a5933c6dda11dfc0"
+    },
+    {
+     "chemin": "QWC/movies/Dutch/eag.tgq",
+     "taille": 1473772,
+     "sha256": "3407a9632417c2d3e76b9ebf431136ed52142142ce57a20dc8aef6e2a4e28bc3"
+    },
+    {
+     "chemin": "QWC/movies/eag.tgq",
+     "taille": 1408508,
+     "sha256": "d485107f2b632739afdde3c1af29b07e31bd76854e74a51ea5c50faec74105ad"
+    },
+    {
+     "chemin": "QWC/movies/English/eag.tgq",
+     "taille": 1408508,
+     "sha256": "d485107f2b632739afdde3c1af29b07e31bd76854e74a51ea5c50faec74105ad"
+    },
+    {
+     "chemin": "QWC/movies/French/eag.tgq",
+     "taille": 1665420,
+     "sha256": "0a437320a5abdeb7a7d8a6b218dae6db2bf00e28dcf03d032bb9543f30319099"
+    },
+    {
+     "chemin": "QWC/movies/German/eag.tgq",
+     "taille": 1465816,
+     "sha256": "75b3097b71835cd6924e0795acfefa392060f4819f69662bca668523d2c15133"
+    },
+    {
+     "chemin": "QWC/movies/Italian/eag.tgq",
+     "taille": 1468272,
+     "sha256": "55081a4db08b5866a8ed02c6274015c2f6de3514776c35ce9d3691af3ee5165e"
+    },
+    {
+     "chemin": "QWC/movies/Japanese/eag.tgq",
+     "taille": 1408508,
+     "sha256": "d485107f2b632739afdde3c1af29b07e31bd76854e74a51ea5c50faec74105ad"
+    },
+    {
+     "chemin": "QWC/movies/Qintro.tgq",
+     "taille": 31498760,
+     "sha256": "740e1a13bf367a43b6a36fc8f456f224bdc1c015df0e6687549e9ef9c43bee7d"
+    },
+    {
+     "chemin": "QWC/movies/Spanish/eag.tgq",
+     "taille": 1472228,
+     "sha256": "50e7e08b1156aab0722dbcfaaf3580605b2f087bb5fd9907d81748aadd2d9034"
+    },
+    {
+     "chemin": "QWC/movies/Swedish/eag.tgq",
+     "taille": 1490864,
+     "sha256": "fbb70301f3d67525e1ce33d488c44dcff5a0373f901b6788894dbbe6ee641e8a"
+    },
+    {
+     "chemin": "QWC/movies/wb.tgq",
+     "taille": 3873592,
+     "sha256": "3a0a4d1dcc1d29bb18f1badef936f5c66c9a6d53c17f6ce845483a88fbb32c9c"
+    },
+    {
+     "chemin": "QWC/qwc.ico",
+     "taille": 25214,
+     "sha256": "0d3bd1aed883f9987b950905db64c55b94a2a44c0c2e7023c35ad91e71c47818"
+    },
+    {
+     "chemin": "QWC/root/Anims.ccd",
+     "taille": 536142,
+     "sha256": "2df39938a322f8f79b4970ee5bf82c0c94dbfd57ed06f702b8bd96f51f80710d"
+    },
+    {
+     "chemin": "QWC/root/Audio/CLI.ccd",
+     "taille": 948,
+     "sha256": "1e8d5c1b48f5472520d65ca33f1f7c7d26906540e406a8f977fbe4da8aab043c"
+    },
+    {
+     "chemin": "QWC/root/Balls.ccd",
+     "taille": 94140,
+     "sha256": "755d5354e934e9eabca39ba9c45d29e5c7f855d163570981f21c0051d4c90748"
+    },
+    {
+     "chemin": "QWC/root/CCSCLI.ccd",
+     "taille": 4871,
+     "sha256": "9c32c7f8ff547c1f5ec1d51c45603ce5923351fdb2224a9be1728788976f17b6"
+    },
+    {
+     "chemin": "QWC/root/CLI.ccd",
+     "taille": 4282,
+     "sha256": "51b5394f1ec2db15f1036c04fd585939097810cb468f19de0eac7e7e8e9c6c9b"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsn2/fx.ccd",
+     "taille": 49354,
+     "sha256": "1d8e5a3aae7dfbb45e5f9a0cf04614476a09ad9a78671168fe946b3de8f26e7c"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsn2.ccd",
+     "taille": 3577,
+     "sha256": "e24e81085452e915f9a5146f767c3f9f999f928af115a9de31f219145ffe5137"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsn3/fx.ccd",
+     "taille": 49334,
+     "sha256": "da3c1098a2d685b93d64f04d3c4641cd1303518332ab19280eb0c280c18cb7ed"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsn3.ccd",
+     "taille": 3260,
+     "sha256": "dd3101649bd1ab6a89e8491808be0de0946dd9d4b763c68f59570fe6742513a4"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsnh/fx.ccd",
+     "taille": 64312,
+     "sha256": "a1b28ab15e4f02eef62b21ffaa9d659ba9c45d25ddfdcb5720ff79d5507091b0"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsnh.ccd",
+     "taille": 3895,
+     "sha256": "1e5569a2f69df71105f08467e8048e8f763c667e6681961b477e242421f7d205"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsni/fx.ccd",
+     "taille": 48746,
+     "sha256": "7c978baed74f31697354dce7de5613a46f00db655af5aeced7247a0f448bc2ef"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsni.ccd",
+     "taille": 3421,
+     "sha256": "d09d4a8b5464e9135a2d17f182b5199446d9fc40a406a2e6e72e2d893969b89e"
+    },
+    {
+     "chemin": "QWC/root/cs/chbeat.ccd",
+     "taille": 3588,
+     "sha256": "e0da79cf4d64d9d13d391cc93f6da98745857985038a9973a63136c5ae7b5b7e"
+    },
+    {
+     "chemin": "QWC/root/cs/chcomb.ccd",
+     "taille": 4696,
+     "sha256": "acb700ebb9a6dbbcffa2d817892237d338daa28c9669905419b11fef31fab917"
+    },
+    {
+     "chemin": "QWC/root/cs/chedgar.ccd",
+     "taille": 2662,
+     "sha256": "10f421f3168877934d944d84003f4298d2be6b305be38fb7f41ff07cb8494939"
+    },
+    {
+     "chemin": "QWC/root/cs/chpass.ccd",
+     "taille": 3701,
+     "sha256": "d6684eb3a1aea5eb1a9e2750ff618d9b86d1d696fb38e2f7a0f5b7308e7e17db"
+    },
+    {
+     "chemin": "QWC/root/cs/chseek/fx.ccd",
+     "taille": 15008,
+     "sha256": "bb4f1eee81cb590e90a7e4feafe8e3a61ae97133288533c012261f7cbc43ddd3"
+    },
+    {
+     "chemin": "QWC/root/cs/chseek.ccd",
+     "taille": 3137,
+     "sha256": "e72557b0332c1bc30285393d0849654570a24b13b0483fd8a7385b0ba0acee11"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd1.ccd",
+     "taille": 2732,
+     "sha256": "af2fe037f8b42f52f30dc41a5d3db3e7c834c19a2afadb38c248ac6780e1191a"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd11.ccd",
+     "taille": 2776,
+     "sha256": "79d6b868e26c4f3a35a8570e0f6baf1445b6fbf00f1d671ecd1584bfb250b6e8"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd14.ccd",
+     "taille": 3019,
+     "sha256": "b1156f99ea8ab1a48b309e8f29c25cbefb9df3ca0ac2922be4460ae57c00ad18"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd15.ccd",
+     "taille": 3160,
+     "sha256": "772d33a269218c6e23c1eb2fe822dd52f44464bcdbea5f5dee64aaacd30e3ff0"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd2.ccd",
+     "taille": 2827,
+     "sha256": "18cc99beece8c5c362c92e4f935f3f92e40ebc289d448f8851f5759311cb7b07"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd3.ccd",
+     "taille": 2783,
+     "sha256": "f3dc42871d5f40f811e4a1d9843a77c015571262202f4a92c14d50b2d8b6c8b3"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd4.ccd",
+     "taille": 2865,
+     "sha256": "28c752d4b215e6e62499cbfed7b6d560fad027aac16c99314664a421822d936c"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd5.ccd",
+     "taille": 3459,
+     "sha256": "8fe255b1e7f39de094d9abb7813f0965ace1b0b14b526f0a56fdaac791a266fc"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd6.ccd",
+     "taille": 3319,
+     "sha256": "496fa492fd925cea898714ecc2dad7ff76f316175aa97a69701eb185f56dbe6c"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd7.ccd",
+     "taille": 3084,
+     "sha256": "abe878b5914ad88bd3538061e7a8c4000136c3b04d8afe29779c2ce69b451f63"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd8.ccd",
+     "taille": 3100,
+     "sha256": "c9e107227b439002dd90b94a2641898ca7c38a2eb2850f3833ae72750a78479a"
+    },
+    {
+     "chemin": "QWC/root/cs/crowd9.ccd",
+     "taille": 3118,
+     "sha256": "1daa4272a03bc54f331127e683b26ae2dd562c057e4be139e49d56da46e8a649"
+    },
+    {
+     "chemin": "QWC/root/cs/feintro/fx.ccd",
+     "taille": 106254,
+     "sha256": "e2232d3114809e1273a8e2d6189050109a5dba7c73da9315b417697e97739160"
+    },
+    {
+     "chemin": "QWC/root/cs/feintro.ccd",
+     "taille": 7727,
+     "sha256": "9e94a8efb091ebd70a7080ad4ddc4014a70ec1ba8ea0f3e1c7db6d76afbf7da6"
+    },
+    {
+     "chemin": "QWC/root/cs/fetest.ccd",
+     "taille": 3463,
+     "sha256": "720a0a48fbfa252d5658c941ff3468afdf0902c9aee2b14a40e505cc197cda44"
+    },
+    {
+     "chemin": "QWC/root/cs/hitblud.ccd",
+     "taille": 3270,
+     "sha256": "60fb85453b7b2b32391ad0faa333468b9366a711925f7d1b0802d4c02c3db8e5"
+    },
+    {
+     "chemin": "QWC/root/cs/intintv1.ccd",
+     "taille": 10162,
+     "sha256": "9a527159ed150f4f3c8a3af7406737d46e8c99684bdbf17dce81796a5564444d"
+    },
+    {
+     "chemin": "QWC/root/cs/intintv2.ccd",
+     "taille": 10010,
+     "sha256": "5304bfe0d7bacd9a1dcb2a27c1f2e14ebf2b0f453261afaa4248ca1e0465dc39"
+    },
+    {
+     "chemin": "QWC/root/cs/intintv3.ccd",
+     "taille": 11699,
+     "sha256": "41e78ec6229cd647e7dffa55233e025d379bcda25564780cfb57ce1fd1fed2af"
+    },
+    {
+     "chemin": "QWC/root/cs/intintv4.ccd",
+     "taille": 11345,
+     "sha256": "6d4970fbfdc4674cf7bda82355e6c693c78f95cbb6639b50315874ad03d73ed2"
+    },
+    {
+     "chemin": "QWC/root/cs/outroint.ccd",
+     "taille": 8248,
+     "sha256": "e86b71e87bffd3604675985ed5f762889ebd2bcab40f687b934b04554672e6b1"
+    },
+    {
+     "chemin": "QWC/root/cs/outrosc2.ccd",
+     "taille": 8865,
+     "sha256": "9932bd9c195e4b5f21102911f14a505d1ddfe5e4f95857adb6836a72fff8398c"
+    },
+    {
+     "chemin": "QWC/root/cs/outrosc3.ccd",
+     "taille": 7276,
+     "sha256": "c51b866d9bfb2f32bddb9ba199662a08df4651a730c809d7a4d4ecfcf8a01ec7"
+    },
+    {
+     "chemin": "QWC/root/cs/outrosch.ccd",
+     "taille": 8405,
+     "sha256": "071385b311a90d755700dece40028651bfaa5c0daf39ea82dc6a84210b83ca21"
+    },
+    {
+     "chemin": "QWC/root/cs/schintv1.ccd",
+     "taille": 10242,
+     "sha256": "2ba273c5fd9edb2b67fca0b0b99b8f66f2a0a90fbca5115d2b079a1dab1db28e"
+    },
+    {
+     "chemin": "QWC/root/cs/schintv2.ccd",
+     "taille": 10017,
+     "sha256": "874b8e4ac39355d4d8e73dcabc3c5a61f4a7a0b26afc05835519a54a0d2b63c4"
+    },
+    {
+     "chemin": "QWC/root/cs/schintv3.ccd",
+     "taille": 12007,
+     "sha256": "543f2ab61b16d4847a65207552674535a1daada46c5fdac57f078ff792658ed6"
+    },
+    {
+     "chemin": "QWC/root/cs/score2.ccd",
+     "taille": 7388,
+     "sha256": "40e26f4490dd798d5f07735af2fcb7f456b2a3a806325451e3dba120f4034da4"
+    },
+    {
+     "chemin": "QWC/root/cs/shoot30/fx.ccd",
+     "taille": 17452,
+     "sha256": "bd3225d31951dcc5310ee5ed332a8d82ad4fda30ec1bf09bd1924c80ad8edb57"
+    },
+    {
+     "chemin": "QWC/root/cs/shoot30.ccd",
+     "taille": 3513,
+     "sha256": "6dafd1b8476725b7029b0fb9e8cb45b51a3cefd00deb45b48e9eca14c2818971"
+    },
+    {
+     "chemin": "QWC/root/cs/shrol/fx.ccd",
+     "taille": 17261,
+     "sha256": "830feda847c8519054a6d5c5d7d3548cd5fbf1db563e0f06e87ad38248e17306"
+    },
+    {
+     "chemin": "QWC/root/cs/shrol.ccd",
+     "taille": 3047,
+     "sha256": "2c7263b271197ba6782ded76a035f0581c655b09934e7cb94050624c5e84aa69"
+    },
+    {
+     "chemin": "QWC/root/cs/shvol/fx.ccd",
+     "taille": 17259,
+     "sha256": "ba7cec7504369991fda6d3f8105aaf444b87dab2d57cee8c84e0e90d914e3cd3"
+    },
+    {
+     "chemin": "QWC/root/cs/shvol.ccd",
+     "taille": 3204,
+     "sha256": "fa9814a746dd0475979d70fc59e981aaeb19b6ac5714431d7ae073c6f7c7cfdd"
+    },
+    {
+     "chemin": "QWC/root/cs/tacar/fx.ccd",
+     "taille": 7483,
+     "sha256": "752aa7475c65ef390abfd1327bce7bc9acffae6655614b182abecb7b718b92cb"
+    },
+    {
+     "chemin": "QWC/root/cs/tacar.ccd",
+     "taille": 3496,
+     "sha256": "316abe6c611467c5d525f4a3ca4f6de72a2d3c6ae933d709dcb72449042738b6"
+    },
+    {
+     "chemin": "QWC/root/cs/takick/fx.ccd",
+     "taille": 7485,
+     "sha256": "3f44df9d981590a2d4ce9c365c06d19dc1f4a042ba32f7712ff245c3b5cde418"
+    },
+    {
+     "chemin": "QWC/root/cs/takick.ccd",
+     "taille": 3532,
+     "sha256": "237c60278d095118765adc1710690de570b042938d196bacac7220c37c37698c"
+    },
+    {
+     "chemin": "QWC/root/cs/tasum/fx.ccd",
+     "taille": 7459,
+     "sha256": "8884925d010b25b9b82c27916fd795a1d543b864980dc30d4692112f6d0622ed"
+    },
+    {
+     "chemin": "QWC/root/cs/tasum.ccd",
+     "taille": 3531,
+     "sha256": "7f5295f3b0a01cd5630fb9f1c6a95467f4ddebabc1d38830c8c7a9efc04f5602"
+    },
+    {
+     "chemin": "QWC/root/cs/uberaus/fx.ccd",
+     "taille": 61380,
+     "sha256": "13a9696f724c972b506cd61109fc095bf99e93e034ed8bc2681fae5355d4415a"
+    },
+    {
+     "chemin": "QWC/root/cs/uberaus.ccd",
+     "taille": 7701,
+     "sha256": "2636a3a3018b981ebb550a0275b04a8cb0904490708ab3473005026b8c1d46e2"
+    },
+    {
+     "chemin": "QWC/root/cs/uberbul/fx.ccd",
+     "taille": 31827,
+     "sha256": "8b00b112d289ef41c86bdce97d5a5f8eb3886344e910d6a087719ef3790f6e2c"
+    },
+    {
+     "chemin": "QWC/root/cs/uberbul.ccd",
+     "taille": 7719,
+     "sha256": "bedc5e12f010dcaa77021e34049ac03ce668b8ad7abe23c5fb5c4a33d0b54af7"
+    },
+    {
+     "chemin": "QWC/root/cs/ubereng/fx.ccd",
+     "taille": 33525,
+     "sha256": "4ea4cfd358e606e88ff9fe8cfd1b94963b1c7f5221013d144b79990a9870a440"
+    },
+    {
+     "chemin": "QWC/root/cs/ubereng.ccd",
+     "taille": 6449,
+     "sha256": "63824801cc05c842f1b861047cd9b62606c31849f46721b1f2d385680b45e030"
+    },
+    {
+     "chemin": "QWC/root/cs/uberfra/fx.ccd",
+     "taille": 40285,
+     "sha256": "0522e2c9c1c46142021900f57375db7a86623a3239d98998eb6bf3f46482ff90"
+    },
+    {
+     "chemin": "QWC/root/cs/uberfra.ccd",
+     "taille": 6998,
+     "sha256": "f44184aeff5c37483d2ccc3987a38621e13515867db7b40b5ffbb7866db0b56b"
+    },
+    {
+     "chemin": "QWC/root/cs/uberger/fx.ccd",
+     "taille": 17497,
+     "sha256": "db4a3d52a1b0da4b3cc0e9008eea5af03bd51136511f24c96cbf90c4dad99042"
+    },
+    {
+     "chemin": "QWC/root/cs/uberger.ccd",
+     "taille": 7261,
+     "sha256": "5929913ef0acd71cbc8f2a438612610bb35c2b9819e26e27c9855316fd9d6d56"
+    },
+    {
+     "chemin": "QWC/root/cs/ubergry/fx.ccd",
+     "taille": 7686,
+     "sha256": "3c152ce5204fcc79450c85f212645908282b9b72d2c7eb857c53b361ce1c1066"
+    },
+    {
+     "chemin": "QWC/root/cs/ubergry.ccd",
+     "taille": 6681,
+     "sha256": "b025643babb534ed7aa3c5174ccccf285b557d616d399404e2c22e0ed7a1f913"
+    },
+    {
+     "chemin": "QWC/root/cs/uberhuf/fx.ccd",
+     "taille": 21825,
+     "sha256": "22552b18c80ecff3ea301548ed92ca26b02df65cc26a52bc26a1f3f3e2558a7d"
+    },
+    {
+     "chemin": "QWC/root/cs/uberhuf.ccd",
+     "taille": 5909,
+     "sha256": "0ca4fd1ccc9fcfe8734878c7b292e11670026756d57df3bc75bcb227514d9b7f"
+    },
+    {
+     "chemin": "QWC/root/cs/uberjpn/fx.ccd",
+     "taille": 20627,
+     "sha256": "8ca5a19e2890c961ec2969180f00cda0cb3655dd0ffa3e5fb91ae28fc4d4e2fe"
+    },
+    {
+     "chemin": "QWC/root/cs/uberjpn.ccd",
+     "taille": 7988,
+     "sha256": "eb7d53345063a9fa0d467d7701387a90e4b29ffbf9754ac641245de8c1cf3aee"
+    },
+    {
+     "chemin": "QWC/root/cs/uberndk/fx.ccd",
+     "taille": 75555,
+     "sha256": "5fc4de79fd1b325e4d03071d5dd54ef3ae2bb63cd4ed99b8e893e926b78811c6"
+    },
+    {
+     "chemin": "QWC/root/cs/uberndk.ccd",
+     "taille": 6615,
+     "sha256": "1449b0a5198388bb884f6df84b64351b32f664f701516326c0c5c9e6f06ac954"
+    },
+    {
+     "chemin": "QWC/root/cs/uberrav/fx.ccd",
+     "taille": 33507,
+     "sha256": "20fdd1093f6f203927c12e993063ef2e6b29fbf4d2588c2924cca40eb4366958"
+    },
+    {
+     "chemin": "QWC/root/cs/uberrav.ccd",
+     "taille": 7072,
+     "sha256": "7b6a1801bf07e9673aa41f849ffb1e51c9e115d350a51249c8b211c6771859bf"
+    },
+    {
+     "chemin": "QWC/root/cs/ubersly/fx.ccd",
+     "taille": 19207,
+     "sha256": "3e8978c595718090a13ccd4d8e67c390df69d30a2a41db7dac8bb834f8466f78"
+    },
+    {
+     "chemin": "QWC/root/cs/ubersly.ccd",
+     "taille": 7850,
+     "sha256": "d846ada3fc04eed5ec1dbe65151112eac422461a23dd274a02ebbab6850ea4ae"
+    },
+    {
+     "chemin": "QWC/root/cs/uberspa/fx.ccd",
+     "taille": 45624,
+     "sha256": "db22ba8147d891f83577ecd37a9fb6478c5e08d944c44da4cb506fee9ba90ae1"
+    },
+    {
+     "chemin": "QWC/root/cs/uberspa.ccd",
+     "taille": 6346,
+     "sha256": "69260cc51e2ae485e71a851113c072aec7889448299161bf1575e256387d57b3"
+    },
+    {
+     "chemin": "QWC/root/cs/uberusa/fx.ccd",
+     "taille": 15452,
+     "sha256": "1dbf929ea00ffdb16f8a852a701c56e3a36ca97888fcba9d4c7a4cd2a6c5b867"
+    },
+    {
+     "chemin": "QWC/root/cs/uberusa.ccd",
+     "taille": 7549,
+     "sha256": "209f6eba040dc3897e307210606f57c8a6ff25bdc0c5f82c0aff389a524d5eb0"
+    },
+    {
+     "chemin": "QWC/root/cs/winhog/fx.ccd",
+     "taille": 13531,
+     "sha256": "4476d1550b4365f4494bc550e7f3dc7d8ac8a35b57aaf86f723bead9a613c3b0"
+    },
+    {
+     "chemin": "QWC/root/cs/winhog.ccd",
+     "taille": 13633,
+     "sha256": "ed56ebe9c66d5260a7d554df0a19f6c9b00a99cb3e9b05ec11eb771aba745173"
+    },
+    {
+     "chemin": "QWC/root/cs/winworld/fx.ccd",
+     "taille": 33414,
+     "sha256": "b01f882ef6f0b8881c79b6772b77bede1507a65614bf4f1bf997fa0f14a286bf"
+    },
+    {
+     "chemin": "QWC/root/cs/winworld.ccd",
+     "taille": 10411,
+     "sha256": "e3406fc2a4c1c5e2735b161422216df4ee230c6b27e12211370b482d80e8d1b8"
+    },
+    {
+     "chemin": "QWC/root/csmodels/ballbox.ccd",
+     "taille": 151420,
+     "sha256": "4860632581e358c25a0bb84e73289788833376697fe4bd26ee238301e418d428"
+    },
+    {
+     "chemin": "QWC/root/csmodels/beatbat.ccd",
+     "taille": 4409,
+     "sha256": "47474fe55424fd5dd901e42202ac12bc7d32fca670824ce1dd7ec1a8577c4e59"
+    },
+    {
+     "chemin": "QWC/root/csmodels/bludger.ccd",
+     "taille": 8085,
+     "sha256": "61f41b3b699982df61b0d9b05ce3d9c6fda7aae4047c7b0c0a9b4b49588f9a6d"
+    },
+    {
+     "chemin": "QWC/root/csmodels/chang.ccd",
+     "taille": 225821,
+     "sha256": "9de4548d98d84127f6d070f698acee67fffcae38b0fe9805b8bd93c6388533dc"
+    },
+    {
+     "chemin": "QWC/root/csmodels/clearwat.ccd",
+     "taille": 162404,
+     "sha256": "0fec90b804a0972e887582465e88368208a7240c607eb0943650bf8105565112"
+    },
+    {
+     "chemin": "QWC/root/csmodels/crabbe.ccd",
+     "taille": 162056,
+     "sha256": "738997b4aad27680a455c1bd07e0a427046db44c828b0ef6ada5f1e5aa389c15"
+    },
+    {
+     "chemin": "QWC/root/csmodels/davies.ccd",
+     "taille": 224718,
+     "sha256": "38305ae72336b43ef59dff8cc23393550564e5a40b169f3a16c0f70d74aea800"
+    },
+    {
+     "chemin": "QWC/root/csmodels/diggory.ccd",
+     "taille": 221886,
+     "sha256": "f47f1e38ced15e84812acd20108decf67e89dfe1d3ab82f7e2f3e25c59662a1f"
+    },
+    {
+     "chemin": "QWC/root/csmodels/dum_tch.ccd",
+     "taille": 152929,
+     "sha256": "cfd0586b0945edfdd73f14254cd57191458aa9c9fc01102f5b987407c045ace6"
+    },
+    {
+     "chemin": "QWC/root/csmodels/firework.ccd",
+     "taille": 1202,
+     "sha256": "0f4c64c1b3276ea39aad08fd954961f4360409253201582d6049da26d7c2a115"
+    },
+    {
+     "chemin": "QWC/root/csmodels/fletchle.ccd",
+     "taille": 163518,
+     "sha256": "2e405af2a67a6fa8759dd279f15dbe7578438b78f8c2bd9ccbe8be86b1d72c37"
+    },
+    {
+     "chemin": "QWC/root/csmodels/flint.ccd",
+     "taille": 260136,
+     "sha256": "2cb1da5fff91c65d8bf4f7756e9df115db44986a63b8830ede2853025553e5d7"
+    },
+    {
+     "chemin": "QWC/root/csmodels/flitwick.ccd",
+     "taille": 165604,
+     "sha256": "27fd3a2dc33af61584227a97eea0b5cf6d90fe31b99b5c2eaeaa1c61135986f1"
+    },
+    {
+     "chemin": "QWC/root/csmodels/freref.ccd",
+     "taille": 220519,
+     "sha256": "4f513c83ac6a9b4800cc28e8aab30ee57e27ebb05a32de6992ab95050051def3"
+    },
+    {
+     "chemin": "QWC/root/csmodels/gerref.ccd",
+     "taille": 356457,
+     "sha256": "285f4dbbd3ea12526e0f11d41a34f582cade256b163464bcb65eeaf7a825b32a"
+    },
+    {
+     "chemin": "QWC/root/csmodels/goyle.ccd",
+     "taille": 145304,
+     "sha256": "d7d471f7dbbf8f7bfec81078a9f822576aedaf6505b59a5179dff8d0eb6ae907"
+    },
+    {
+     "chemin": "QWC/root/csmodels/gudabi.ccd",
+     "taille": 156792,
+     "sha256": "4c70137016f857c03953150cb8e4ff4a44b8e0d5917d144fe273a1e24c5a125b"
+    },
+    {
+     "chemin": "QWC/root/csmodels/hermione.ccd",
+     "taille": 181859,
+     "sha256": "572be0e2e11f2907c067a0d9dc60d9f943de17a11f6e9b97b4bdc95200cebe72"
+    },
+    {
+     "chemin": "QWC/root/csmodels/hogcup.ccd",
+     "taille": 94128,
+     "sha256": "d01afbe21b9c51dd377cf6c9830f4638c0a7b989ea07cfc8443d7470f906d9ca"
+    },
+    {
+     "chemin": "QWC/root/csmodels/jeune.ccd",
+     "taille": 245908,
+     "sha256": "cf7fa235a0af2bb89531f0c9cc7dcf7e9ef36a75faf42a512293e46c1fb86767"
+    },
+    {
+     "chemin": "QWC/root/csmodels/lee.ccd",
+     "taille": 233084,
+     "sha256": "a750d4e87acff237ecafe4a2854d9493401bbeaf85436526ce7ae610fcd54cde"
+    },
+    {
+     "chemin": "QWC/root/csmodels/lud_com.ccd",
+     "taille": 227079,
+     "sha256": "12dd896e5c2aa1c4fced3b5a560d3fe268f7b7ed8425db22e0f6f0e82a4d6478"
+    },
+    {
+     "chemin": "QWC/root/csmodels/malfoy.ccd",
+     "taille": 214334,
+     "sha256": "27ea2c06038f0d488d59fe9bf163ef85da7691e11b9634873c89f42307fcbfc3"
+    },
+    {
+     "chemin": "QWC/root/csmodels/mcgonna.ccd",
+     "taille": 150915,
+     "sha256": "8bb3aa29eba8ece3fd8309c53a7f34d67ecbaf5e34bdda3d8e2144efda07422d"
+    },
+    {
+     "chemin": "QWC/root/csmodels/mcmillan.ccd",
+     "taille": 179337,
+     "sha256": "f706f940731f2c9a623f3f0bba1e750b1cce135a2ea74922707ecff93ab39465"
+    },
+    {
+     "chemin": "QWC/root/csmodels/micropho.ccd",
+     "taille": 286295,
+     "sha256": "c420b03eecb1e40b89fbd759746fe2b11c603ec56b85c8cfe8d7a63b08f0dd11"
+    },
+    {
+     "chemin": "QWC/root/csmodels/norref.ccd",
+     "taille": 429990,
+     "sha256": "6109264fb392d75c61396e44a058ad99ad9263d68c8df98d9f4c2560eb612f40"
+    },
+    {
+     "chemin": "QWC/root/csmodels/patil.ccd",
+     "taille": 177970,
+     "sha256": "c46ff632d1f5592b531f3f9d6c779d0aaa32613be3ffba04f128b28fbf6904ba"
+    },
+    {
+     "chemin": "QWC/root/csmodels/potter.ccd",
+     "taille": 263082,
+     "sha256": "33cddbc6ef3b71002db72f780ff6378233983c7a2ba01e056eecacd1c47cabd3"
+    },
+    {
+     "chemin": "QWC/root/csmodels/potterfe.ccd",
+     "taille": 319869,
+     "sha256": "cdc9129a9409ffa117ef07e2c7a364484d7a6fd11b6b1edcb6c926cdf0cb14fb"
+    },
+    {
+     "chemin": "QWC/root/csmodels/preece.ccd",
+     "taille": 225216,
+     "sha256": "edb15341b1ad06387f4074404418957ee4867c1414405bf5763c1440d956e4e2"
+    },
+    {
+     "chemin": "QWC/root/csmodels/quaffle.ccd",
+     "taille": 21297,
+     "sha256": "f6064bd3fb2060687174b5f2dc523b3aaba192bff2d145579ac7e2a48833e06f"
+    },
+    {
+     "chemin": "QWC/root/csmodels/referee.ccd",
+     "taille": 264815,
+     "sha256": "614b26512168e026d6d090856475eb181e11ea7f19f120a0494b7803825b51df"
+    },
+    {
+     "chemin": "QWC/root/csmodels/ron.ccd",
+     "taille": 195466,
+     "sha256": "f262f733c8e94238278dbdb3f424396b3bab0b8c20521ad1ff2f98a088b76544"
+    },
+    {
+     "chemin": "QWC/root/csmodels/seamus.ccd",
+     "taille": 239645,
+     "sha256": "365d6d0bde80a9533628e1b2353a6007f931578e9da9ff4b7325da4c676595ed"
+    },
+    {
+     "chemin": "QWC/root/csmodels/snape.ccd",
+     "taille": 151699,
+     "sha256": "412f97dcb130adfbd2d9806c59105cf579cb7f183d9bcfd5a3fba06e11764e61"
+    },
+    {
+     "chemin": "QWC/root/csmodels/snitch.ccd",
+     "taille": 16467,
+     "sha256": "a1ab4fc1fe53f87f1adcb32c533b85816e90593a6ee0fca41d58270b5497253d"
+    },
+    {
+     "chemin": "QWC/root/csmodels/sprout.ccd",
+     "taille": 136311,
+     "sha256": "1fcf7b6944b4f3940ad20acc10426a5b4000548358a80b9cd8d2fa3d49a3637f"
+    },
+    {
+     "chemin": "QWC/root/csmodels/ticket.ccd",
+     "taille": 78634,
+     "sha256": "074bdbf18a9c96b0970e18fbe244ee446211ef4840759c4d89dd31b735b0984a"
+    },
+    {
+     "chemin": "QWC/root/csmodels/vogleur.ccd",
+     "taille": 164550,
+     "sha256": "71b2da5196b1412898a6308b0a12983382c7fbd9ea8eb1b233f04f1d10d260e8"
+    },
+    {
+     "chemin": "QWC/root/csmodels/wall.ccd",
+     "taille": 93922,
+     "sha256": "acf4b2cba7b5e8c726744142c38ae4ba2d7a1a6e31d81e7b5dfe6d8e775b0da9"
+    },
+    {
+     "chemin": "QWC/root/csmodels/whistle.ccd",
+     "taille": 1991,
+     "sha256": "23bd085bc1f1c4de3666a23e6ce8a296969178168dc79bc389bbbd7957a09731"
+    },
+    {
+     "chemin": "QWC/root/csmodels/wood.ccd",
+     "taille": 221450,
+     "sha256": "7c94c8d1bb694e1a0ca779838640c1720e1b2f13330bb9944f79c558e1f86d74"
+    },
+    {
+     "chemin": "QWC/root/csmodels/worldcup.ccd",
+     "taille": 225391,
+     "sha256": "db7ad1ee9588415229f26373a22c8d3ab78700fc88350190432aadbe01ac5bf2"
+    },
+    {
+     "chemin": "QWC/root/csstream/catchsn2.sfa",
+     "taille": 123412,
+     "sha256": "a571d8dd7361428839e8353e0306572ff7d85daa61a913d35a12a91c92a80f90"
+    },
+    {
+     "chemin": "QWC/root/csstream/catchsn3.sfa",
+     "taille": 85798,
+     "sha256": "027563d3389fcf0afeba02ceb736dfc741a747232fda157980a97048d1346b54"
+    },
+    {
+     "chemin": "QWC/root/csstream/catchsnh.sfa",
+     "taille": 183770,
+     "sha256": "44fd4a2c6f50b91dbdfe4602061a8091affaf4b18b0a8fde2b850916fef6e956"
+    },
+    {
+     "chemin": "QWC/root/csstream/catchsni.sfa",
+     "taille": 73088,
+     "sha256": "1e5c7f6a2d2a0a81dc5d0306a6e57f53d65bc2cd00f7520b0ae457da19875a73"
+    },
+    {
+     "chemin": "QWC/root/csstream/chbeat.sfa",
+     "taille": 450904,
+     "sha256": "8a9b001921a96e336876c7faec28e4790184e83ac466f874df6e1b93fd9e9a21"
+    },
+    {
+     "chemin": "QWC/root/csstream/chcomb.sfa",
+     "taille": 638752,
+     "sha256": "461e912bd34294862d76bdb4711d5b5bbfae7aaf6563b2048814774fb20302d0"
+    },
+    {
+     "chemin": "QWC/root/csstream/chedgar.sfa",
+     "taille": 152394,
+     "sha256": "06b5ff36a4dd0781004b17ea7a1b557944a98f7232869c30d73498216dc5d9db"
+    },
+    {
+     "chemin": "QWC/root/csstream/chpass.sfa",
+     "taille": 455238,
+     "sha256": "56b05400363627197a2d3cacb261c908aa203e6765064609aea20ba2c0cfe0b2"
+    },
+    {
+     "chemin": "QWC/root/csstream/chseek.sfa",
+     "taille": 139804,
+     "sha256": "382b135178f3fbf41ed7ecc005dc332c399d40f7166e1d9b619ca9651d278882"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd1.sfa",
+     "taille": 55150,
+     "sha256": "3627955107df653905b3338dbcf27654ce957e24aedc428d55721cbfd02b33cc"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd11.sfa",
+     "taille": 93650,
+     "sha256": "625a9b19b2cf8d9e6efffa420ed20d39d19e456e38f319977080754f95b75c45"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd14.sfa",
+     "taille": 46356,
+     "sha256": "86f7e9dad0cd63d9d1653a65e744c0ade9620f4997f54f9ad81fa60e8e43e7b0"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd15.sfa",
+     "taille": 85890,
+     "sha256": "229d07bc289ff8d5ecaa51db8f5b4e571c561eeb6640f2a4fc3e53cf91e357b8"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd2.sfa",
+     "taille": 63902,
+     "sha256": "25d2658e8a549eadc33ee919bf6ba9e545f3617e5f015352f9f8d535b39e38e3"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd3.sfa",
+     "taille": 82966,
+     "sha256": "e75b18b0a25cae8a268b81d1ed27878197646157552ebea914af49d11ccc95a2"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd4.sfa",
+     "taille": 69396,
+     "sha256": "59f1f28e60c2f7042df5d80541ead11b3ddcc626cf61335ed8f7dd2bcf95fad5"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd5.sfa",
+     "taille": 81442,
+     "sha256": "b88e1c3b4f9e6e6160100bc34e9305817dc9c3545e280722831fac898fb7889e"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd6.sfa",
+     "taille": 67932,
+     "sha256": "11bfb07cf9082ae45355f75ea5c3c54d90dbb86aabb209299643966e281e5a34"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd7.sfa",
+     "taille": 66098,
+     "sha256": "01cab3161a05343497f19a0d4cc53b647181203a77d11757d7c56d3b7d4cda13"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd8.sfa",
+     "taille": 66098,
+     "sha256": "a4bb30cb07bd9a8529a515e898c4076911c1bca3eadb632f2b07d8b4ea06b49b"
+    },
+    {
+     "chemin": "QWC/root/csstream/crowd9.sfa",
+     "taille": 63910,
+     "sha256": "b5c2828c962b76513a0bcd36145910a03cd57e1ea2427b7c39afa0d5699aeabe"
+    },
+    {
+     "chemin": "QWC/root/csstream/feintro.sfa",
+     "taille": 7455224,
+     "sha256": "598261e92295f87c132f4c1176677062839a153b5ba1dbffa56cf0967ac5dd73"
+    },
+    {
+     "chemin": "QWC/root/csstream/fetest.sfa",
+     "taille": 114488,
+     "sha256": "6d6d5bf51821056fb31863f58e08eda82a76806144bba67d9cc7d6a5bb8273b6"
+    },
+    {
+     "chemin": "QWC/root/csstream/hitblud.sfa",
+     "taille": 62782,
+     "sha256": "b2aa04f7da2faca088a9033df8f5df051941d44bda9077453f1995b6d486d9be"
+    },
+    {
+     "chemin": "QWC/root/csstream/intintv1.sfa",
+     "taille": 5307490,
+     "sha256": "d00f488b470b3a5610b8df61012d1b70e618f6f224fe6a066e8fbe0f2d264ab5"
+    },
+    {
+     "chemin": "QWC/root/csstream/intintv2.sfa",
+     "taille": 5140250,
+     "sha256": "d8d4f2cca975a45ff01aa1715e81b303170da08c65e268ebef9a0a8003601c28"
+    },
+    {
+     "chemin": "QWC/root/csstream/intintv3.sfa",
+     "taille": 6586916,
+     "sha256": "32c4f0ceca1c2a5c87157afa9b0da42d9715783f64875ab3a5bae00005c5022e"
+    },
+    {
+     "chemin": "QWC/root/csstream/intintv4.sfa",
+     "taille": 6593816,
+     "sha256": "078b087ef8e9c73b7b6e4753ef08a39f8cb72a6778c851944d1586b60040d40f"
+    },
+    {
+     "chemin": "QWC/root/csstream/outroint.sfa",
+     "taille": 1076092,
+     "sha256": "604f12e8c2ba235293d08d24fc53d5f88629b0f00eb7363eba1603b1138b4689"
+    },
+    {
+     "chemin": "QWC/root/csstream/outrosc2.sfa",
+     "taille": 1584568,
+     "sha256": "8fd05fdabdb4254ae6abd7d1f599971b32fc0a97174781debc736a28299eb70d"
+    },
+    {
+     "chemin": "QWC/root/csstream/outrosc3.sfa",
+     "taille": 615080,
+     "sha256": "0a482b98f11073ab6f219b8c59a241c7722da0cae556ddfdde8e382f6c802158"
+    },
+    {
+     "chemin": "QWC/root/csstream/outrosch.sfa",
+     "taille": 1596490,
+     "sha256": "a3b5010f4637869666142f7cc5e1593b5d82fef7b8a7584ec552455c632b5b8a"
+    },
+    {
+     "chemin": "QWC/root/csstream/schintv1.sfa",
+     "taille": 5265884,
+     "sha256": "40e2bcc3f840db39327df97f47dd316c45af74c2a91a8e5ea0425befb77f9f77"
+    },
+    {
+     "chemin": "QWC/root/csstream/schintv2.sfa",
+     "taille": 5809738,
+     "sha256": "7d60dc7281cf2131fab73ee25b12c1d14e103dbe75a08364a1af230acf2e1f6d"
+    },
+    {
+     "chemin": "QWC/root/csstream/schintv3.sfa",
+     "taille": 6822192,
+     "sha256": "3c5fc7e7544a3544e8857ab9134138950eb97b0a3a16cd2639e124593526e817"
+    },
+    {
+     "chemin": "QWC/root/csstream/score2.sfa",
+     "taille": 550110,
+     "sha256": "5f0ee454b1a8eaa15a03ac0d4cca2e92a07ed7012304693c0472b3218a90bae4"
+    },
+    {
+     "chemin": "QWC/root/csstream/shoot30.sfa",
+     "taille": 151502,
+     "sha256": "357fcb3bbb7ba3063aa28f948aa3f510a7ad869dd907cf81c51b362b8a8c894e"
+    },
+    {
+     "chemin": "QWC/root/csstream/shrol.sfa",
+     "taille": 79274,
+     "sha256": "28254b8a25b4a3f0209a2062e9bc7627188f66fc44153945fe0ded9755ec69c0"
+    },
+    {
+     "chemin": "QWC/root/csstream/shvol.sfa",
+     "taille": 62100,
+     "sha256": "6e9b71851f2064d013d13cf85e29f5829691855049a662693c88ef04123ce8d9"
+    },
+    {
+     "chemin": "QWC/root/csstream/tacar.sfa",
+     "taille": 110608,
+     "sha256": "06e8c4281b7307cc6a86f54b1bb21feab38c2989dd5b839c7c26af5b7f640f16"
+    },
+    {
+     "chemin": "QWC/root/csstream/takick.sfa",
+     "taille": 103338,
+     "sha256": "8a978df36189ce8e3f44cc23d3620b697801469f9a7f6f510e39a02166663225"
+    },
+    {
+     "chemin": "QWC/root/csstream/tasum.sfa",
+     "taille": 104792,
+     "sha256": "98bab6287f61c9e754d3f576cc710489b545de39db09d0552cb06eb7c81a50fe"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberaus.sfa",
+     "taille": 1586312,
+     "sha256": "4ffe444f4b094120568bb6e4d8c12bb244f324b3db91f3d0012f6a7876d922bd"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberbul.sfa",
+     "taille": 1865468,
+     "sha256": "71d2c9488731f1d5599aa4a37dac8cfdb757444b453a8779e6d8412eb74965e8"
+    },
+    {
+     "chemin": "QWC/root/csstream/ubereng.sfa",
+     "taille": 1391832,
+     "sha256": "e4a1c67ff02cf3aafdd2112b81be906144167ba658e00d804fd177fa8b66a924"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberfra.sfa",
+     "taille": 854070,
+     "sha256": "2baa9f5bff6e8303f6f2555011c79baf903abeb2d36765bb046d58f80aa0cd24"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberger.sfa",
+     "taille": 1357984,
+     "sha256": "559cd711012024ad1e76fc8d572e603ea24552dcb0c92f5f0da4a806c8ad9ae2"
+    },
+    {
+     "chemin": "QWC/root/csstream/ubergry.sfa",
+     "taille": 1237742,
+     "sha256": "e7a7db37264cad664143570fe252e00e46e2556d0020edc15853fe257bdcca33"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberhuf.sfa",
+     "taille": 948874,
+     "sha256": "5af32255c6ba050b20cbbc33f0e6bdc279fc38a9b50aed706d67cdf8a5ccdd6d"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberjpn.sfa",
+     "taille": 1946806,
+     "sha256": "cdfca269ac53320ca4ac0a07a2a21baa48b82d2a2c7aa018a40067c6fb8c42f6"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberndk.sfa",
+     "taille": 628016,
+     "sha256": "64d045a233649926e11e9a1c5e8bcc0a1206442aba8fb0035da1f4ebd073d1b2"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberrav.sfa",
+     "taille": 1670942,
+     "sha256": "495a9d2ae8b6d5f687915703b01677dfca04c68940e00fa2dfa9c4aaea518827"
+    },
+    {
+     "chemin": "QWC/root/csstream/ubersly.sfa",
+     "taille": 1682646,
+     "sha256": "cb40b93e3b43a30e48fb00e59b1c3df1011cde4295c94011ec11c060a54baac5"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberspa.sfa",
+     "taille": 833738,
+     "sha256": "53e9904fd8a8ab53124337715adbe61d5da60bf4ca288b22f929fc826f89052b"
+    },
+    {
+     "chemin": "QWC/root/csstream/uberusa.sfa",
+     "taille": 1597714,
+     "sha256": "2e8f067f9af17611658ca9e66c13479b35f5d21c7180fafc03359c14fd0aabd0"
+    },
+    {
+     "chemin": "QWC/root/csstream/winhog.sfa",
+     "taille": 3748432,
+     "sha256": "400867ebe57ec79bfdd86286be156a0acbf02aae94e705a57d9bbaeee859f11b"
+    },
+    {
+     "chemin": "QWC/root/csstream/winworld.sfa",
+     "taille": 4175912,
+     "sha256": "c75d11be830eb1e891d7778070c211c0676365101a3bb7b90249088a702404fe"
+    },
+    {
+     "chemin": "QWC/root/HUD.ccd",
+     "taille": 528217,
+     "sha256": "96eb48dfbb438012831226ec74f2e8405b687a1ee50d4c340b0e14ac2292058b"
+    },
+    {
+     "chemin": "QWC/root/loadscrn/loading.ssh",
+     "taille": 5320,
+     "sha256": "bd3163a4d7416f7b905195be694b96e0edc39d5dd79b6220fafbe3354d8589b8"
+    },
+    {
+     "chemin": "QWC/root/loadscrn/WB_legal.ssh",
+     "taille": 27576,
+     "sha256": "600edcd1ee8ed9f545eafcccfeac5c46b9b3bc7d5c94d92a8f64697d386115a1"
+    },
+    {
+     "chemin": "QWC/root/screen.cli",
+     "taille": 5126,
+     "sha256": "0e38ca85a66cd26406e7f2b4170392129dc36a54903be7d0196d1d7865dba080"
+    },
+    {
+     "chemin": "QWC/root/System.ccd",
+     "taille": 6603,
+     "sha256": "3d206801930bef21bd5fdb418a29d315770ea832ce719b68f92149657c9708d5"
+    },
+    {
+     "chemin": "QWC/stadium/Aus/fx.ccd",
+     "taille": 65,
+     "sha256": "134f92af3e037c916d1f0c9513c3f70652a0faa92f8c4af75717724d23ca82ce"
+    },
+    {
+     "chemin": "QWC/stadium/Aus/game.ccd",
+     "taille": 255,
+     "sha256": "f4360f7df69bcb5803a37db5da14adfb82c3834cc76b1691e7cc924bf272fb49"
+    },
+    {
+     "chemin": "QWC/stadium/Aus/gfx.ccd",
+     "taille": 2410854,
+     "sha256": "4ed0bc2f311ee2bdf382369e0c8112963b9a63f8776a6551d370002ba1386320"
+    },
+    {
+     "chemin": "QWC/stadium/Bulgaria/fx.ccd",
+     "taille": 68026,
+     "sha256": "3d96e01a9808b636624369b496a472f0d0036205cd58ca03abe7532a585d8e82"
+    },
+    {
+     "chemin": "QWC/stadium/Bulgaria/game.ccd",
+     "taille": 257,
+     "sha256": "3e50a8d570026218be600b5c5bacaf3384a15030fc59e10c9ddf62b2ea9aef96"
+    },
+    {
+     "chemin": "QWC/stadium/Bulgaria/gfx.ccd",
+     "taille": 2370397,
+     "sha256": "33940d06238086287065e52be5cedea2fe84798009e5a89b2e949af8194c2cfb"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/fx.ccd",
+     "taille": 118463,
+     "sha256": "3534c796420fe81c969b70a7eea8bae168918d077d04f881f44e2bcfb7e7f5a6"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/game.ccd",
+     "taille": 65,
+     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/gfx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/chal_01/fx.ccd",
+     "taille": 80866,
+     "sha256": "79dc6d9495f14bcb8b0a17502b99f11fb134ff7eb33993d523f2592c432327b7"
+    },
+    {
+     "chemin": "QWC/stadium/chal_01/game.ccd",
+     "taille": 225,
+     "sha256": "339552e402236f6191353b7ca7f993409c63f847ca128eca9275659e40a14fc7"
+    },
+    {
+     "chemin": "QWC/stadium/chal_01/gfx.ccd",
+     "taille": 2189913,
+     "sha256": "6515c9bd6041d8ea98bd84bd3c2b5889627f6b167ce86b20d05e3104ce17020d"
+    },
+    {
+     "chemin": "QWC/stadium/chal_02/fx.ccd",
+     "taille": 255,
+     "sha256": "cb3f1963b1cb3a7944cb62e277a9a77213efa628bfdb944f6164bc990f179989"
+    },
+    {
+     "chemin": "QWC/stadium/chal_02/game.ccd",
+     "taille": 379,
+     "sha256": "e4c83800c0c22dfbe0180bc53af1376af8aa0ba3755042a9e06347e2d20340ed"
+    },
+    {
+     "chemin": "QWC/stadium/chal_02/gfx.ccd",
+     "taille": 3067474,
+     "sha256": "573c8f48995ce226f163fcf5960767ab4ca842087fcddf415e8afd679bd7d0af"
+    },
+    {
+     "chemin": "QWC/stadium/Common/fx.ccd",
+     "taille": 53980,
+     "sha256": "0e40cfa98b931623d542d108b2116897796383cfa4549d1b61f874201a769931"
+    },
+    {
+     "chemin": "QWC/stadium/Common/game.ccd",
+     "taille": 65,
+     "sha256": "d15fb9123ccbe7bceaa71c361f7495c4f03ab8182ce5d0e5b8c717436b35f883"
+    },
+    {
+     "chemin": "QWC/stadium/Common/gfx.ccd",
+     "taille": 73560,
+     "sha256": "f1f24e00fa7fbb731fc6aca8866e4f4fa4fa0634758ffb5a125a463888bc781b"
+    },
+    {
+     "chemin": "QWC/stadium/england/fx.ccd",
+     "taille": 17559,
+     "sha256": "71c735d41632b626e8ed0e1d82f5e6718e43958e61505ab86b95f24a9118f685"
+    },
+    {
+     "chemin": "QWC/stadium/england/game.ccd",
+     "taille": 253,
+     "sha256": "48f10a6be31c92b39305befebee4fe1c89a7fc13b9b6f8db266554d36006029e"
+    },
+    {
+     "chemin": "QWC/stadium/england/gfx.ccd",
+     "taille": 2067542,
+     "sha256": "812ce1c5081fb9b7df97ab5cb413ca4396fd8b48ee8f9dddd3566e61e957310a"
+    },
+    {
+     "chemin": "QWC/stadium/france/fx.ccd",
+     "taille": 43784,
+     "sha256": "bf09c27b59a4eaf8898606e796b91b3860a09f4767cd10bf99ded513908dbef6"
+    },
+    {
+     "chemin": "QWC/stadium/france/game.ccd",
+     "taille": 254,
+     "sha256": "c386da0f6da3e989d33f56c940198c955316347c72424d55a4ab2cf1257785df"
+    },
+    {
+     "chemin": "QWC/stadium/france/gfx.ccd",
+     "taille": 2375696,
+     "sha256": "0a1f59ee12a4504736174880cd8842550cc458d12ac5dada1eeee532c39d5eb8"
+    },
+    {
+     "chemin": "QWC/stadium/gamecom/fx.ccd",
+     "taille": 118551,
+     "sha256": "ed425a892184593b8d9ea1b7d80ea64679e7e549624012f810954866af8748ae"
+    },
+    {
+     "chemin": "QWC/stadium/gamecom/game.ccd",
+     "taille": 65,
+     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
+    },
+    {
+     "chemin": "QWC/stadium/gamecom/gfx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/germany/fx.ccd",
+     "taille": 39605,
+     "sha256": "1b0da102b020a4ea2d05850d59758acc3bfff5f730fd7981a0ae0ac71bcf2d6a"
+    },
+    {
+     "chemin": "QWC/stadium/germany/game.ccd",
+     "taille": 255,
+     "sha256": "0f879db2ad184840baf1a60f8e686e99055d1e4700864b5c086ee99ccd9a7bff"
+    },
+    {
+     "chemin": "QWC/stadium/germany/gfx.ccd",
+     "taille": 2384142,
+     "sha256": "2e2dad891a7c87100c60a84462b4a0c7f211ca75c1d055003c00f88c3f2f322a"
+    },
+    {
+     "chemin": "QWC/stadium/hog_sum/fx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/hog_sum/game.ccd",
+     "taille": 251,
+     "sha256": "ffc4b33dd6c0deb062ac86c7545d789743c25e6f6e9525818979f5b2ccb7f228"
+    },
+    {
+     "chemin": "QWC/stadium/hog_sum/gfx.ccd",
+     "taille": 2380259,
+     "sha256": "08dca9d4932163225f3fb5349511f7b3da8d64fb4be2d2f43097c38a858a65df"
+    },
+    {
+     "chemin": "QWC/stadium/hog_win/fx.ccd",
+     "taille": 41258,
+     "sha256": "d1b128bf45f872759da70dc90f31b888ea244a503f6848c8de2522211a1719a1"
+    },
+    {
+     "chemin": "QWC/stadium/hog_win/game.ccd",
+     "taille": 251,
+     "sha256": "99afca0ac5b31371d18d3194a0073b922ccda4644819d3d701ad581142f86508"
+    },
+    {
+     "chemin": "QWC/stadium/hog_win/gfx.ccd",
+     "taille": 1915864,
+     "sha256": "f2aaf5a5ccfd0e45094484034ee5e7b26ba04565201662ae7f0a4c8108107c0f"
+    },
+    {
+     "chemin": "QWC/stadium/hoopchal/fx.ccd",
+     "taille": 65,
+     "sha256": "fd85d3f9a8f3852deb375fa2b0c9dc5b0efe65b2a1eb5dbedc068854d02e96c1"
+    },
+    {
+     "chemin": "QWC/stadium/hoopchal/game.ccd",
+     "taille": 65,
+     "sha256": "51728643c76ccce58f764a31804c9a50387fe283788afa48583c71e22ecb5bbc"
+    },
+    {
+     "chemin": "QWC/stadium/hoopchal/gfx.ccd",
+     "taille": 11766,
+     "sha256": "530318eeb43c1889f278beed2b9bd98eca001ac00fa428dc14e961611f986361"
+    },
+    {
+     "chemin": "QWC/stadium/hoopjpn/fx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/hoopjpn/game.ccd",
+     "taille": 65,
+     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
+    },
+    {
+     "chemin": "QWC/stadium/hoopjpn/gfx.ccd",
+     "taille": 217171,
+     "sha256": "6d213bd4ae029c0f27387c8278043c91dabac5c1a5cc82939422e75af747ad5f"
+    },
+    {
+     "chemin": "QWC/stadium/hoopnorm/fx.ccd",
+     "taille": 552,
+     "sha256": "5012391ef3ffc00ccbb0cb07820ef0ecf649ca209a7ad039da2cca947c818747"
+    },
+    {
+     "chemin": "QWC/stadium/hoopnorm/game.ccd",
+     "taille": 65,
+     "sha256": "51728643c76ccce58f764a31804c9a50387fe283788afa48583c71e22ecb5bbc"
+    },
+    {
+     "chemin": "QWC/stadium/hoopnorm/gfx.ccd",
+     "taille": 231726,
+     "sha256": "dd0b6bbe1ef1b1089b6c3f060c9689ca2fc81a5149ed5b78d8885f9edc271302"
+    },
+    {
+     "chemin": "QWC/stadium/hoopqrd/fx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/hoopqrd/game.ccd",
+     "taille": 65,
+     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
+    },
+    {
+     "chemin": "QWC/stadium/hoopqrd/gfx.ccd",
+     "taille": 89932,
+     "sha256": "a1368e348967e9429ff28b025e6a0e0b7bb3cd663566cf64ac5e2d2dfd2e75ac"
+    },
+    {
+     "chemin": "QWC/stadium/hooptarg/fx.ccd",
+     "taille": 34349,
+     "sha256": "8a773d94e4e15a0ba1a18df538173871e3fcc3e870dad0f721585b62594c86a7"
+    },
+    {
+     "chemin": "QWC/stadium/hooptarg/game.ccd",
+     "taille": 65,
+     "sha256": "51728643c76ccce58f764a31804c9a50387fe283788afa48583c71e22ecb5bbc"
+    },
+    {
+     "chemin": "QWC/stadium/hooptarg/gfx.ccd",
+     "taille": 97348,
+     "sha256": "a45d7fbec532fb8498e48d389e66de53ac41477f11ce5df4a40e3e5284964887"
+    },
+    {
+     "chemin": "QWC/stadium/japan/fx.ccd",
+     "taille": 3102,
+     "sha256": "8331d0a8dfaf6b5ba3558c97e258178642fb0dea802aa2576e3e6f2f6e3021bb"
+    },
+    {
+     "chemin": "QWC/stadium/japan/game.ccd",
+     "taille": 256,
+     "sha256": "908db266fae2d9dbad3b95e55a4291c8d768da2c12510144a70ec4351a616ec5"
+    },
+    {
+     "chemin": "QWC/stadium/japan/gfx.ccd",
+     "taille": 1927098,
+     "sha256": "755d24658e0c17bd6d17900d41777e6e9b4492bbe071589980ef070e22cf1982"
+    },
+    {
+     "chemin": "QWC/stadium/MatchCom/fx.ccd",
+     "taille": 810040,
+     "sha256": "4c0e8c6cc99572263e4fa07c96632502c7f3e04ec6e6335f7b1119bb208cad9b"
+    },
+    {
+     "chemin": "QWC/stadium/MatchCom/game.ccd",
+     "taille": 65,
+     "sha256": "51728643c76ccce58f764a31804c9a50387fe283788afa48583c71e22ecb5bbc"
+    },
+    {
+     "chemin": "QWC/stadium/MatchCom/gfx.ccd",
+     "taille": 65,
+     "sha256": "fd85d3f9a8f3852deb375fa2b0c9dc5b0efe65b2a1eb5dbedc068854d02e96c1"
+    },
+    {
+     "chemin": "QWC/stadium/nordic/fx.ccd",
+     "taille": 136618,
+     "sha256": "37fc95c1dcdd77eac989722a2aca40b09b3043f42f23b5c836fd644b4d541cfd"
+    },
+    {
+     "chemin": "QWC/stadium/nordic/game.ccd",
+     "taille": 257,
+     "sha256": "8b1804d882f590326e976009396b8fbba628473461b53752df491b6eb89bb46f"
+    },
+    {
+     "chemin": "QWC/stadium/nordic/gfx.ccd",
+     "taille": 2455434,
+     "sha256": "3af1f0218d0e76d397d5aeae5841534818efee05f2e31f46be4aa423aedb5d56"
+    },
+    {
+     "chemin": "QWC/stadium/qditch/fx.ccd",
+     "taille": 10468,
+     "sha256": "61c378ab4e2e0fd6e97d48ec6fe2011408d5094207b61b96f6a94d1197dff866"
+    },
+    {
+     "chemin": "QWC/stadium/qditch/game.ccd",
+     "taille": 257,
+     "sha256": "bbfe2fbb6155c67436df3b67d7f6f6bbb03287ffcc438605375026e9ff4e2839"
+    },
+    {
+     "chemin": "QWC/stadium/qditch/gfx.ccd",
+     "taille": 3203670,
+     "sha256": "7ab50f65d9192e7c6990ccde1c9a4bb3b5bba7e5b3df968ae82b3f47e90ee620"
+    },
+    {
+     "chemin": "QWC/stadium/spain/fx.ccd",
+     "taille": 65,
+     "sha256": "600a5d5f88077d51b11bfa4c97227306ce90b271d0f270834c27f786d1e9aa52"
+    },
+    {
+     "chemin": "QWC/stadium/spain/game.ccd",
+     "taille": 256,
+     "sha256": "7f3fb84ab18298249df41678693b1632ca9af4ba5d35cb0ae38d2c6be3684ae3"
+    },
+    {
+     "chemin": "QWC/stadium/spain/gfx.ccd",
+     "taille": 4276172,
+     "sha256": "13c5363604436d4bb29849cbe238706fbf990b1bd76a6061745c023c0d6ef2b4"
+    },
+    {
+     "chemin": "QWC/stadium/sum_cha/fx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
+    },
+    {
+     "chemin": "QWC/stadium/sum_cha/game.ccd",
+     "taille": 223,
+     "sha256": "de2b40fab4af1c18d8a0cf7e84462a2f0e2e109b8d6b7316c880b48016b1da72"
+    },
+    {
+     "chemin": "QWC/stadium/sum_cha/gfx.ccd",
+     "taille": 2549823,
+     "sha256": "1a55b685dd7f187275c3e78e973183841003e1c688f133a84166189baa953fa8"
+    },
+    {
+     "chemin": "QWC/stadium/sum_fe/fx.ccd",
+     "taille": 65,
+     "sha256": "8cc51a500203b57e3d71fb1e904c7b2bc2d985b20fe44ca3c2f8f868d856b63a"
+    },
+    {
+     "chemin": "QWC/stadium/sum_fe/game.ccd",
+     "taille": 251,
+     "sha256": "ffc4b33dd6c0deb062ac86c7545d789743c25e6f6e9525818979f5b2ccb7f228"
+    },
+    {
+     "chemin": "QWC/stadium/sum_fe/gfx.ccd",
+     "taille": 2309061,
+     "sha256": "2d51725764f7efc4c0dd87db2dfd9c7abc61935343d2a555eefae2223ffefc9c"
+    },
+    {
+     "chemin": "QWC/stadium/usa/fx.ccd",
+     "taille": 9787,
+     "sha256": "8e65cc51533095ab216908a531c06f7e5ec2f92e078333627dc08d31b77d84da"
+    },
+    {
+     "chemin": "QWC/stadium/usa/game.ccd",
+     "taille": 257,
+     "sha256": "ec3b1b3d98ebaacff3970d78bd1003ebe7df75b8ba2e575d3dfe607ddc388cae"
+    },
+    {
+     "chemin": "QWC/stadium/usa/gfx.ccd",
+     "taille": 3052005,
+     "sha256": "43bca639a7c477ef1b529c08404ca0263d2dcff701ea52b07cc944add7d9d9da"
+    },
+    {
+     "chemin": "QWC/teams/Aus/flags.ccd",
+     "taille": 44696,
+     "sha256": "d0ca68aafc095345cfb002b00be2ff3cffa34c44a8fc0b4f95f03c12e0511452"
+    },
+    {
+     "chemin": "QWC/teams/Aus.ccd",
+     "taille": 1654614,
+     "sha256": "10927a335acb9cc18a11c744f322cd3d5ab9be1ce04ab099bb5a57c1cbcf2b4e"
+    },
+    {
+     "chemin": "QWC/teams/Bulgaria/flags.ccd",
+     "taille": 47611,
+     "sha256": "8f27594cbcc4cd96a0c81aba0f4e7ca53f9d7b44b0428ca4183e02222356abfc"
+    },
+    {
+     "chemin": "QWC/teams/Bulgaria.ccd",
+     "taille": 1469672,
+     "sha256": "5c746879e8ed7e4aff3829adf4f79480a0207dfa68255309d44a6e41e5bf0622"
+    },
+    {
+     "chemin": "QWC/teams/edgarclo/fx.ccd",
+     "taille": 16284,
+     "sha256": "bbb7e050341f9383f891c5faaa7e54f2ad2f91f7477e135b8985123b83118bda"
+    },
+    {
+     "chemin": "QWC/teams/edgarclo.ccd",
+     "taille": 240697,
+     "sha256": "284af510dbbddea7d2fce82e5e8e789bb4dba6487b61fb6434cff9776aef10a3"
+    },
+    {
+     "chemin": "QWC/teams/England/flags.ccd",
+     "taille": 50724,
+     "sha256": "da34becbe423a8998a880960a44b2313d1b5585b6e3bf97c680f8719e420ff2a"
+    },
+    {
+     "chemin": "QWC/teams/England.ccd",
+     "taille": 1290758,
+     "sha256": "7cd130065caab5675bb2046afb0a0d099d56ec8f2bd485dd3680141cbd4b4b13"
+    },
+    {
+     "chemin": "QWC/teams/France/flags.ccd",
+     "taille": 47625,
+     "sha256": "b34853ef659158d1d857cf058d7b0b36efa43e2d078bb71f1113860e81139402"
+    },
+    {
+     "chemin": "QWC/teams/France.ccd",
+     "taille": 1371554,
+     "sha256": "e2a1c526695b4111c22550816d3d3740e2bacb65e15031322791868a5c1147a9"
+    },
+    {
+     "chemin": "QWC/teams/Germany/flags.ccd",
+     "taille": 47394,
+     "sha256": "03899aa86aa47ab760ba2f8ae7f471d7b1facd88ac13a0796f8a5254277c762b"
+    },
+    {
+     "chemin": "QWC/teams/Germany.ccd",
+     "taille": 1480026,
+     "sha256": "e3feb4fd90e735444a478562bcd6f2947763486b11911949047bbeb43e74d5f9"
+    },
+    {
+     "chemin": "QWC/teams/Gryff/flags.ccd",
+     "taille": 48416,
+     "sha256": "c7ed415284811b0e67888c879a7b3670b77da85022a260d0b2b708aed564352e"
+    },
+    {
+     "chemin": "QWC/teams/Gryff.ccd",
+     "taille": 1624906,
+     "sha256": "60b49b9b9cb0f6ab3650c724d81bd7ded89a59e14c07f412da9b488618149646"
+    },
+    {
+     "chemin": "QWC/teams/Hooch.ccd",
+     "taille": 218788,
+     "sha256": "0c1175a17792a8072e09a3171a23fcd7d6edbfd4540f17aa6af71c54e7771c0e"
+    },
+    {
+     "chemin": "QWC/teams/Huffle/flags.ccd",
+     "taille": 47290,
+     "sha256": "85b1f80e29851fec57412782360f299f8316a058dea26c6a41678792f7ac1125"
+    },
+    {
+     "chemin": "QWC/teams/Huffle.ccd",
+     "taille": 1498160,
+     "sha256": "0873469c8843fbb561552806875cd6be42362dd994a13f6448a5a4bce934fc68"
+    },
+    {
+     "chemin": "QWC/teams/Japan/flags.ccd",
+     "taille": 52966,
+     "sha256": "ed5c2f35491e0c8b904aca7406d8f9f0f73271eb9060127d2e8d9842cf55ca73"
+    },
+    {
+     "chemin": "QWC/teams/Japan.ccd",
+     "taille": 1238181,
+     "sha256": "deec8a6f8416b92c2b90cae2cd334fcafcb4ef3932d17ca0e3e04bd523f39b2c"
+    },
+    {
+     "chemin": "QWC/teams/Nordic/flags.ccd",
+     "taille": 48517,
+     "sha256": "cc798de9b0e12b7fcbd73afffb6040309994b425496ced7ec38df5a994bb3d1b"
+    },
+    {
+     "chemin": "QWC/teams/Nordic.ccd",
+     "taille": 1533999,
+     "sha256": "6c4321ba86a18d7d1308f9d8879a13246cda1b01add75975ed490771401c7f92"
+    },
+    {
+     "chemin": "QWC/teams/Raven/flags.ccd",
+     "taille": 48567,
+     "sha256": "4544beef6ff57381ff8001e567f608e7cba2a8d5e54a6c94c57e27bf869d2109"
+    },
+    {
+     "chemin": "QWC/teams/Raven.ccd",
+     "taille": 1616284,
+     "sha256": "a15e2e6c28c68d18070b6b637ce2e08ad534dd84b975f16cde60554d50e362ac"
+    },
+    {
+     "chemin": "QWC/teams/Slyth/flags.ccd",
+     "taille": 48544,
+     "sha256": "859e0c668c62ca4bdc9e4c2428c282066cf9bd4c4617f8414fee73588c6437fe"
+    },
+    {
+     "chemin": "QWC/teams/Slyth.ccd",
+     "taille": 1426034,
+     "sha256": "b0b966aa5f145d071d507b389df1fa281819d751cf8eaa682ee878b34adc9133"
+    },
+    {
+     "chemin": "QWC/teams/spain/flags.ccd",
+     "taille": 49578,
+     "sha256": "36b3f2bab9713c3a7e2d4d63a53931dd8391214da4d1b2fe65403c4fcf7b106b"
+    },
+    {
+     "chemin": "QWC/teams/spain.ccd",
+     "taille": 1590565,
+     "sha256": "ccb698099e5a8080acc345239ec1073b3977b2625beea46f3eebc2d1aa005089"
+    },
+    {
+     "chemin": "QWC/teams/USA/flags.ccd",
+     "taille": 44550,
+     "sha256": "04c08c6c1774140d7379c2acac34544b4008d7ffe5c6861cc78168e8ac5a60f7"
+    },
+    {
+     "chemin": "QWC/teams/USA.ccd",
+     "taille": 1483855,
+     "sha256": "84449bb2ba092409b50fe0c96a18ba69394e9e157cc6a9212484a1a4bbe9addc"
+    },
+    {
+     "chemin": "QWC/d3d8.dll",
+     "taille": 156160,
+     "sha256": "a62e24cf916268899e8b0a747622b58ba5496dcbfdca10b7ac0cc4bffb2a9b0d"
+    },
+    {
+     "chemin": "QWC/QWC.exe",
+     "taille": 2588672,
+     "sha256": "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934"
+    }
+   ],
+   "paquets": [
+    {
+     "nom": "voix-danish",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-danish-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-danish-1.0.7z",
+       "taille": 66717996,
+       "sha256": "f5180c8eaed86f0808e26028ac08366ac3b570d153445851109bfba8baeb8730"
+      }
+     ],
+     "fichiers": [
+      "0c2aeb0affed4ca336381b0d152f67e4957ce6591e3ced7ff8ce3e5197103863",
+      "405a3af66f164f3cf84e4a58627c07cc284069a7e8026b93ac10b94f44d81869",
+      "511662617cb64edcb3f1ced437cbb0a92308cb54aaf0f11bfedb83d7c3a40115",
+      "7d29aa343dbdc0137d2ee055d004696cb2629bff2839efe6653e04e064dd2992",
+      "947906b18770ee2f51b995cb0761181a784e7293c2389fad398ea2fc13cca022",
+      "9529f84b12931bc25b62312a05e7739200decd0dfad738f1c266a9728943a33f",
+      "9568d42603947174ad805c50cb02f1e3347cd0d64d565f189c428471192714f6",
+      "aab8eda86410a91fc9a0802daa5811f1c8bd390ddf1037ca7df51b7fc4d2dc7e",
+      "cac4fb8b6dc4870658ade06a7aeb401c8749fddf8d4d061b6e4ec7dfc1b5a2f7"
+     ]
+    },
+    {
+     "nom": "voix-dutch",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-dutch-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-dutch-1.0.7z",
+       "taille": 70422598,
+       "sha256": "6383b3ccd302478aa5d0f8679f3497773bf66fc816b11710439b92445c94bf88"
+      }
+     ],
+     "fichiers": [
+      "041175414754548496dbeb523ff08123713e5bb00aebee45211281df11fee23d",
+      "05f8e760920a077a0c5c87e4fce1a098a328537d650ec9335c0032e3d6b0c31a",
+      "4f013473047f53a343201f672b7e48057b8f1ed0d7bcc1a19c5257516753f53d",
+      "597f6bde5cbe38d13cf3ca76bc0107212956429363ae2c865c9a0f91c1526f78",
+      "7995c8deedb1c12a9e4b56c20d4ee6093d35c7dc0e136c6591ca140d9bc3e2ce",
+      "9fce0ae2d239f61b87454f4058cea65b7d01908dbd7a998e64973fddeb30ac67",
+      "b7b3905dbd9cc7b909157c3de0c0e1f032bef5bca6893f69668e4681bcb67b68",
+      "d10790cdbccb9472ca5332bb0b3a5dabe8fbeb4e4425fa720f2d3a7ddca452d1",
+      "f1039dbaa0a89dc272609222f387e8bb2b073ab9b9cc2e40588a3c10c2d46f4e"
+     ]
+    },
+    {
+     "nom": "voix-english",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-english-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-english-1.0.7z",
+       "taille": 66752200,
+       "sha256": "a40641f4573c2e2f19b9265ce0746a79d68fe4a3181772ac4b8c367c39c9c0f1"
+      }
+     ],
+     "fichiers": [
+      "0c26b4533161983fa41d4f01d50b2c55a216fd49bfcc55bece6cb4e3f5425778",
+      "13c58e944d1a7f0819f1d6110519872e930c3d2bb2b00ca1b4f3ecc85aa6ece0",
+      "1db39784634e0e36e188273f155455d7d4656bffcdbde1a1009ae4c4307f8081",
+      "2944214e6d7227386e1d05bbb6ddc8618205e169ea64e4c699613b10392c128b",
+      "683dab6ad18fe8d3aac31d5bd1ff876dbd72602aca17e5bca15fca947b7e904a",
+      "99bf7f1d97db7cab5235fe48ce8055857493397c56e72dabbe00ed08aa10dc47",
+      "b2448f8815fe438ce68c5b81debd74655c77ca002ab99f5fec84d479a5f0de33",
+      "dbc590d7e3fe4f5fc162ace0c1aa1163397be1c66bad333e6856ae7103fb42f4",
+      "f7fe4079dc04083d3114911bda07de4c942155920b52de2247931f57957ad639"
+     ]
+    },
+    {
+     "nom": "voix-french",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-french-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-french-1.0.7z",
+       "taille": 60057596,
+       "sha256": "3e830009524452b6572907a430b4d535937cffe77353683ec08fb7e894d7728d"
+      }
+     ],
+     "fichiers": [
+      "0c4e80a67186da51ba3d430f20946c8a1dc1d95b697dafde6371a25c1d088c37",
+      "2ae7c9eba2af8d20ff267af4d8518f5737e7d63b2d797ec5d5c857e57d50103d",
+      "499d110da9e972233f3e1a4e25cbd22ffcc2cf19eb4d0cda1d8fc1837b746c9b",
+      "81cc05c37a74a294a748db81a0348f96bff3b4bb67995f6bad44659590e617da",
+      "a0106aacb2041177f260e2463d0bdd0f412adb516c2c3c9764cb69a8397e8bef",
+      "b971e30041c8ee14c2384c92a3577745be65e3e766680a76a4adfb956f8237a6",
+      "c3ade6093106739948a019396a4974dc483c1ca230b13b807b7f0aa5d9d27ecb",
+      "c82cea529adb2472b77f87ceade2e32bdf14ee9bacd1e1829e439d83cb4b49c5",
+      "fe03c92064a1a3f6d9adc6ef1e7cc8549e2faecb66cc82f5a1dc1e146cfc39f1"
+     ]
+    },
+    {
+     "nom": "voix-german",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-german-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-german-1.0.7z",
+       "taille": 66858648,
+       "sha256": "f3af40bec2038c6dc8d52a3ee7770b45dd198c1b3561ab647569cb81982be2ef"
+      }
+     ],
+     "fichiers": [
+      "01bef38576956059df7aa6f242408d9c771d506a58b870967f78f41890e2fe77",
+      "04689bf30f50e804a923e0082e66661a472c5ea5bf9f69e3f1b3ea5bf13119c6",
+      "0b2bcb814bb9bf6fef0729e8db28fd123309b01c2a1df88be5e769206306c1c0",
+      "39f99389db32fbfb3579634df95bd6dac0034e7ca1cc835caff6d3968ce0feca",
+      "7fb542b7ca01e91d4d9101ae86e06bc2148143dae9e8f8c186d3be58aa598775",
+      "aa611ee16fa10e3462d159ac6a4285c98a592ca3f2e1af2654959afdb1169141",
+      "ac2c1bb4b282575df0054e72f963ab414c69535ae1fadee5c6753cd2096431fa",
+      "c2818d233fad61b0ae13395e6c536aead235ea636df60a1403ae169b1577e149",
+      "e51b1c4a4ccb16a1b4be505c115d47f3a0d5a0d71463c3005ec0c9ae1b9be16b"
+     ]
+    },
+    {
+     "nom": "voix-italian",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-italian-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-italian-1.0.7z",
+       "taille": 72606310,
+       "sha256": "d752102d097dd59b4d11d9cd516f82ff0aa9854a6a826376269bd8ed222f21dd"
+      }
+     ],
+     "fichiers": [
+      "11d79517c7a71b704f1f2e752941a3afa55faae95731166beef6b437bedd73a1",
+      "20be5b5efddf7cf3161ac8d10551676597d18801743392c6b84831a3ef2e8af5",
+      "44af43f1d74b60c524c136b65a64d798403e3a444d5b3d499716b2e57e7e01f0",
+      "46662206d3f6aa17cbb19adf863ab79e26ed4196a432e6ea69da6f96d4ba33f7",
+      "4725ecb93c18a892f942e3a9748ca29c255549c6aa5af4a06098ee43c2c78e4f",
+      "4a99ecd754b2316f8ea305b79df8e3aefed29f68dac0d93accac8bf956dffade",
+      "4fbb362f91b28316086fada8cdaf563691414ed35ee5fcc25d890d185c18a2f8",
+      "c9be6eade647761b773ca8b9069e90198c52aa5ffa04778e47d50d74e4c70ab9",
+      "fa16d671b54c5778c4af37732199fd09b153d7174d90d4ffbaaae126bf3d6c76"
+     ]
+    },
+    {
+     "nom": "voix-norway",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-norway-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-norway-1.0.7z",
+       "taille": 66099972,
+       "sha256": "b7ad2bb02410ad6475b5400854d98181d5bfbe02ed4be73506c4632cd860eb70"
+      }
+     ],
+     "fichiers": [
+      "052174e46749d988a194565e73492b0b87e61f1f2d139f4b8579c74432207a0c",
+      "13ada2e5f0df2bf0f11dcea814a9961032855532981a8460dad3704681ac5912",
+      "1fa204da2fc12d3a5b73ab8f2829a861b4801f541c4fa94ba8c145e3e0521018",
+      "5af67af1c863e4ad69719e1c426157c0ad013819377e0575c3da5c18424c9675",
+      "817a829c0a8ae561dc06ad05a75ad15561569b7dc7433dfb10adb87bd5d0bd90",
+      "9fe1545972b38a6a0851ba1ea3ad3752612d31378be420f5ae6f436e5362c4ab",
+      "abab56ffa9416317bbd0fc89175ecffeed5badcbc561611f0ef6f0535b0fae2b",
+      "dc7d86971ba28b557e9877bbbad7f7eb3cfa4a8641bf941a9a335f5f1cf1210b",
+      "fcdd220a510076224e7ea7df9f1ffcfb784fa1159e574f674ea05bd22cfb11bf"
+     ]
+    },
+    {
+     "nom": "voix-polish",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-polish-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-polish-1.0.7z",
+       "taille": 66073399,
+       "sha256": "8f2d3ff439f88bf10b2b6a8aae4d18fd746912641fba1859b3c55fa557e1f83e"
+      }
+     ],
+     "fichiers": [
+      "05d6142affd3c54aa842ea072530931cf00495f1f96bc11dbafab81d566f3fd5",
+      "161a0007835607ffb574aca16acddfb8726f648475f776ed9021eec440d28c90",
+      "24819dc6bc28a81ac3133e4e4bdb271dcf1a6dbf6462483a51a4e369ed13160e",
+      "31398c6f48c1920827fb9caff72fec11aa69fcd54ef6d06713e7126f1ade5c4c",
+      "acaab4584ed37dd75648ca54e59d289e7cf2bf298789d54be9ae92ea371d7765",
+      "b44669e5bb427e5753a6e1003c16e83f0ffa11aa08b53c449292074f72831e65",
+      "d1041fd7949de1df6275449b682ad4e112b4ef8c51bebf90185cc48300939df0",
+      "e05b015610306d238fb4abbe1645619bd60c2990aa37ae0c9a28817d60137af7",
+      "e9ab29b255878fd883ebba563e678143e8ff243d7231ab924c3b93e6f4237511"
+     ]
+    },
+    {
+     "nom": "voix-spanish",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-spanish-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-spanish-1.0.7z",
+       "taille": 70770434,
+       "sha256": "8cd2777d1be6c54fd8e44f5d3db0bdf00ddf01ed81d695df23cade2cffd015dc"
+      }
+     ],
+     "fichiers": [
+      "0fc57d5537b17a65d96b967b98db28deed635b3c4a1e1b117dd92e7e935bdc63",
+      "209c77736a059dbfa0f9aa7ccc030d59292fe880492a5fe8bacbcf2d1541adb7",
+      "449d8c54c53378c2099890aab1ea6cbc0090d25e32f6e19b6ab89330c0a872af",
+      "45cf0b41c670310d8bfebbb23b83afe5a95db5537af0f2526a96c0ba1ede6754",
+      "8d6027aad51513c296151bc564933008096055b183b25357bbe348ee2920b76f",
+      "962e99dd5edf771fa54d6e0a8f6b632546583e9fb1910d4dfae4bb443d6fa8c6",
+      "98a228dbfbb6038922490532f1bb0bfec442a041a2b3e977b5570dc4d79e0efc",
+      "e214df3bc09f30b71bc2b0e33e8b73d30a576313d40675ad3474fa3b53b8ac59",
+      "fa78c8a7fd7814d3e31701013225e3fcbbf0ea2f4ccdcbb96803b736e7725196"
+     ]
+    },
+    {
+     "nom": "voix-swedish",
+     "parts": [
+      {
+       "nom": "ilmenite-voix-swedish-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-voix-swedish-1.0.7z",
+       "taille": 63594344,
+       "sha256": "f68a747c58692927e6d9174203aaad1b5f1e6924145dd643c49db8b93542a0ff"
+      }
+     ],
+     "fichiers": [
+      "06b4a3c4b52c1d9c9dbfe1b3812a3b3969a6bcf55041eb26de784f9805742a06",
+      "46289cc7294d8a6cffabcc16d04673d9205f4b376294658465b7ba197634b985",
+      "4e7b1ed6b69965ce7883c92dccd2aa14eb0fb46fd4ce11ea5f10be1e05f0d7df",
+      "592dbf5f8e9914887c12b5836690558033d365690f1a6e12c286ef4949be9225",
+      "89c190a3e4a55ea7e09adb11c02ef6dcecb2cfbc1851747cf489be51df62677c",
+      "8a98896bfecb50008b55e98888f96d6d094216be8aa92b0b6bc6331ac60c7a31",
+      "a3e581ed6f62ca9001aea431234fcd25b55648b02baf232159f191e556aebd2f",
+      "b484f791e5aebaff32e993f6c4d0bf103cae0af67f302199f796bfd9b607c6be",
+      "d92ecb62ee2409ba265ccfe987b9a8af1397f13691e85405bbb6ecc7784a9e5c"
+     ]
+    },
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "ilmenite-complement-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-complement-1.0.7z",
+       "taille": 1039571,
+       "sha256": "f80bca4505ca4899d374ab3b29a3b1e247c7e891101399d3f575810480156c97"
+      }
+     ],
+     "fichiers": [
+      "1f224fa1c9d6c9803c347562cf40fc9063374fc4147bed92513f4d25dc6c18cc",
+      "2dd8b9e413650717e0f3d95fd3005de7042c9c9e78c2d6a2555e0f4d478174ed",
+      "38b9affd851cbb500f69993b265139e5b473a7f1f66f9cbaf20665f4b515fe50",
+      "3d206801930bef21bd5fdb418a29d315770ea832ce719b68f92149657c9708d5",
+      "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934",
+      "785309ae2ad358771af1c2564c503ae1415e7b1b799d99f0164d17f247985f20",
+      "849f7c443b3f0fd00ab0e3eb2e2b571748a2329eb4b01908409feabec832b32b",
+      "85686e9f15cacc490c1398e11f1ced3122a80800f8b023485f9a14a2a27e7498",
+      "9af84fadd95bd471e578ef2fd6c1c7270c0284076818aff07797f4f9614e1f40",
+      "a62e24cf916268899e8b0a747622b58ba5496dcbfdca10b7ac0cc4bffb2a9b0d",
+      "b420b122b0ca2eacad7a928ea58e7670c7b78d308a4654033b242e67501883b6",
+      "fe64e9b239056cd1571413595e02b1782b13f1e8483ef1bd8c7535fc59a1f1e2"
+     ]
+    },
+    {
+     "nom": "noyau",
+     "parts": [
+      {
+       "nom": "ilmenite-noyau-1.0.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.0/ilmenite-noyau-1.0.7z",
+       "taille": 816382,
+       "sha256": "bed9acb1c7f2d0e75172a12eb7a478765d991cad1d688265159ad1fed83a385f"
+      }
+     ],
+     "fichiers": [
+      "1f224fa1c9d6c9803c347562cf40fc9063374fc4147bed92513f4d25dc6c18cc",
+      "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934",
+      "a62e24cf916268899e8b0a747622b58ba5496dcbfdca10b7ac0cc4bffb2a9b0d"
+     ]
+    }
+   ]
+  }
+ }
+}
