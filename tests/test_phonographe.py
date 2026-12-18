@@ -167,3 +167,38 @@ class TestExporter:
     def test_source_disparue(self, tmp_path):
         assert phonographe.exporter(tmp_path / "absente.ogg", "Titre", tmp_path / "M") is None
         assert not list((tmp_path / "M").glob("*.accio-tmp")) if (tmp_path / "M").exists() else True
+
+
+class TestQuidditch:
+    """Quidditch : des `.mus` à nu dans `Audio/Music/`, un flux SCHl dès le premier octet (2026-12-18)."""
+
+    @staticmethod
+    def _bloc(etiquette: bytes, donnees: bytes) -> bytes:
+        return etiquette + (8 + len(donnees)).to_bytes(4, "little") + donnees
+
+    def _flux(self, octets: int) -> bytes:
+        return (self._bloc(b"SCHl", b"PT\0\0") + self._bloc(b"SCDl", b"\x55" * octets) + self._bloc(b"SCEl", b""))
+
+    def test_les_morceaux_longs_seulement_et_leurs_cles(self, tmp_path):
+        dossier = tmp_path / "Audio" / "Music"
+        dossier.mkdir(parents=True)
+        long = phonographe.SEUIL_MORCEAU
+        (dossier / "QWCINT.mus").write_bytes(self._flux(long) + self._flux(64) + self._flux(long))
+        (dossier / "chal.mus").write_bytes(self._flux(long))
+        (dossier / "Intl.ccd").write_bytes(b"FKNL")
+        trouvees = pistes("qwc", tmp_path)
+        assert [p.cle for p in trouvees] == ["chal-1", "qwcint-1", "qwcint-2"]
+        assert all(p.empaquetee and p.taille > long for p in trouvees)
+        assert trouvees[0].debut == 0
+
+    def test_lu_sans_vgmstream(self, tmp_path, monkeypatch):
+        dossier = tmp_path / "jeu" / "audio" / "music"
+        dossier.mkdir(parents=True)
+        (dossier / "qwcfe.mus").write_bytes(self._flux(phonographe.SEUIL_MORCEAU))
+        monkeypatch.setattr(phonographe.vgmstream, "disponible", lambda: False)
+        piste = pistes("qwc", tmp_path / "jeu")[0]
+        lu = fichier_lisible(piste, tmp_path / "cache")
+        assert lu is not None and lu.suffix == ".asf" and lu.read_bytes()[:4] == b"SCHl"
+
+    def test_sans_dossier_de_musique(self, tmp_path):
+        assert pistes("qwc", tmp_path) == []
