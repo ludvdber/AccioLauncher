@@ -20,6 +20,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from src.core import reglages_correctif, reglages_graphiques
 from src.core.config import LAUNCHER_DATA_PATH, Config
 from src.core.game_data import GameData
 
@@ -29,10 +30,6 @@ DOSSIER = LAUNCHER_DATA_PATH / "journaux_jeux"
 LANCEMENTS = 4
 OCTETS_MAX = 1_000_000
 PARAMETRES = "parametres.txt"
-# L'ini du correctif de chaque jeu (`Harry-Potter-PC-Fix/data/HPx/`), à côté de l'exe.
-INI_CORRECTIF = ("d3d9.ini", "winmm.ini", "dinput8.ini", "d3d8.ini")
-# HP3 : le fichier de ses réglages graphiques, à côté de l'exe ; jamais nommé dans le rapport.
-_REGLAGES_GRAPHIQUES = "dgVoodoo.conf"
 _FORMAT = "%Y-%m-%d_%H-%M-%S"
 _NOM = re.compile(r"^\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(?:_\d+)?$")
 
@@ -93,8 +90,8 @@ def parametres(game: GameData, config: Config, taille: tuple[int, int] | None = 
     choix = config.resolution_jeu.get(game.id, "")
     lignes.append(f"Résolution choisie : {choix or 'automatique (écran)'}")
     blocs: list[tuple[str, Path, set[str] | None]] = [
-        (f"Correctif · {nom}", exe / nom, None) for nom in INI_CORRECTIF]
-    blocs.append(("Réglages graphiques", exe / _REGLAGES_GRAPHIQUES, None))
+        (f"Correctif · {nom}", exe / nom, None) for nom in reglages_correctif.NOMS_INI]
+    blocs.append(("Réglages graphiques", reglages_graphiques.chemin(exe), None))
     # Les sections des fichiers que le catalogue patche (HP1-HP3 : rendu, fenêtre), elles seules.
     voulues: dict[Path, set[str]] = {}
     patches = list(game.pre_launch.ini_patches) if game.pre_launch is not None else []
