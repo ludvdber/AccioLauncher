@@ -40,6 +40,11 @@
    "compositeur": "James Hannigan",
    "annee": 2011,
    "editeur": "Electronic Arts Inc."
+  },
+  "qwc": {
+   "compositeur": "Jeremy Soule",
+   "annee": 2003,
+   "editeur": "Electronic Arts Inc."
   }
  },
  "jeux": {
@@ -4455,6 +4460,377 @@
      "fr": "Le Prince de Sang-Mêlé, 114",
      "en": "Half-Blood Prince, 114",
      "es": "El misterio del príncipe, 114"
+    },
+    "s": 0
+   }
+  ],
+  "qwc": [
+   {
+    "f": "chal-1",
+    "t": {
+     "fr": "Les défis, 1",
+     "en": "Challenges, 1",
+     "es": "Los desafíos, 1"
+    },
+    "s": 0
+   },
+   {
+    "f": "chal-2",
+    "t": {
+     "fr": "Les défis, 2",
+     "en": "Challenges, 2",
+     "es": "Los desafíos, 2"
+    },
+    "s": 0
+   },
+   {
+    "f": "chal-3",
+    "t": {
+     "fr": "Les défis, 3",
+     "en": "Challenges, 3",
+     "es": "Los desafíos, 3"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcfe-1",
+    "t": {
+     "fr": "Les menus, 1",
+     "en": "Menus, 1",
+     "es": "Los menús, 1"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcfe-2",
+    "t": {
+     "fr": "Les menus, 2",
+     "en": "Menus, 2",
+     "es": "Los menús, 2"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcfe-3",
+    "t": {
+     "fr": "Les menus, 3",
+     "en": "Menus, 3",
+     "es": "Los menús, 3"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcfe-4",
+    "t": {
+     "fr": "Les menus, 4",
+     "en": "Menus, 4",
+     "es": "Los menús, 4"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-1",
+    "t": {
+     "fr": "Poudlard, 1",
+     "en": "Hogwarts, 1",
+     "es": "Hogwarts, 1"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-2",
+    "t": {
+     "fr": "Poudlard, 2",
+     "en": "Hogwarts, 2",
+     "es": "Hogwarts, 2"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-3",
+    "t": {
+     "fr": "Poudlard, 3",
+     "en": "Hogwarts, 3",
+     "es": "Hogwarts, 3"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-4",
+    "t": {
+     "fr": "Poudlard, 4",
+     "en": "Hogwarts, 4",
+     "es": "Hogwarts, 4"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-5",
+    "t": {
+     "fr": "Poudlard, 5",
+     "en": "Hogwarts, 5",
+     "es": "Hogwarts, 5"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-6",
+    "t": {
+     "fr": "Poudlard, 6",
+     "en": "Hogwarts, 6",
+     "es": "Hogwarts, 6"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-7",
+    "t": {
+     "fr": "Poudlard, 7",
+     "en": "Hogwarts, 7",
+     "es": "Hogwarts, 7"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-8",
+    "t": {
+     "fr": "Poudlard, 8",
+     "en": "Hogwarts, 8",
+     "es": "Hogwarts, 8"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-9",
+    "t": {
+     "fr": "Poudlard, 9",
+     "en": "Hogwarts, 9",
+     "es": "Hogwarts, 9"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-10",
+    "t": {
+     "fr": "Poudlard, 10",
+     "en": "Hogwarts, 10",
+     "es": "Hogwarts, 10"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-11",
+    "t": {
+     "fr": "Poudlard, 11",
+     "en": "Hogwarts, 11",
+     "es": "Hogwarts, 11"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-12",
+    "t": {
+     "fr": "Poudlard, 12",
+     "en": "Hogwarts, 12",
+     "es": "Hogwarts, 12"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-13",
+    "t": {
+     "fr": "Poudlard, 13",
+     "en": "Hogwarts, 13",
+     "es": "Hogwarts, 13"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-14",
+    "t": {
+     "fr": "Poudlard, 14",
+     "en": "Hogwarts, 14",
+     "es": "Hogwarts, 14"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-15",
+    "t": {
+     "fr": "Poudlard, 15",
+     "en": "Hogwarts, 15",
+     "es": "Hogwarts, 15"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-16",
+    "t": {
+     "fr": "Poudlard, 16",
+     "en": "Hogwarts, 16",
+     "es": "Hogwarts, 16"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-17",
+    "t": {
+     "fr": "Poudlard, 17",
+     "en": "Hogwarts, 17",
+     "es": "Hogwarts, 17"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-18",
+    "t": {
+     "fr": "Poudlard, 18",
+     "en": "Hogwarts, 18",
+     "es": "Hogwarts, 18"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-19",
+    "t": {
+     "fr": "Poudlard, 19",
+     "en": "Hogwarts, 19",
+     "es": "Hogwarts, 19"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwchw-20",
+    "t": {
+     "fr": "Poudlard, 20",
+     "en": "Hogwarts, 20",
+     "es": "Hogwarts, 20"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-1",
+    "t": {
+     "fr": "La Coupe du Monde, 1",
+     "en": "The World Cup, 1",
+     "es": "La Copa del Mundo, 1"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-2",
+    "t": {
+     "fr": "La Coupe du Monde, 2",
+     "en": "The World Cup, 2",
+     "es": "La Copa del Mundo, 2"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-3",
+    "t": {
+     "fr": "La Coupe du Monde, 3",
+     "en": "The World Cup, 3",
+     "es": "La Copa del Mundo, 3"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-4",
+    "t": {
+     "fr": "La Coupe du Monde, 4",
+     "en": "The World Cup, 4",
+     "es": "La Copa del Mundo, 4"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-5",
+    "t": {
+     "fr": "La Coupe du Monde, 5",
+     "en": "The World Cup, 5",
+     "es": "La Copa del Mundo, 5"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-6",
+    "t": {
+     "fr": "La Coupe du Monde, 6",
+     "en": "The World Cup, 6",
+     "es": "La Copa del Mundo, 6"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-7",
+    "t": {
+     "fr": "La Coupe du Monde, 7",
+     "en": "The World Cup, 7",
+     "es": "La Copa del Mundo, 7"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-8",
+    "t": {
+     "fr": "La Coupe du Monde, 8",
+     "en": "The World Cup, 8",
+     "es": "La Copa del Mundo, 8"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-9",
+    "t": {
+     "fr": "La Coupe du Monde, 9",
+     "en": "The World Cup, 9",
+     "es": "La Copa del Mundo, 9"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-10",
+    "t": {
+     "fr": "La Coupe du Monde, 10",
+     "en": "The World Cup, 10",
+     "es": "La Copa del Mundo, 10"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-11",
+    "t": {
+     "fr": "La Coupe du Monde, 11",
+     "en": "The World Cup, 11",
+     "es": "La Copa del Mundo, 11"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcint-12",
+    "t": {
+     "fr": "La Coupe du Monde, 12",
+     "en": "The World Cup, 12",
+     "es": "La Copa del Mundo, 12"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcqd-1",
+    "t": {
+     "fr": "La finale, 1",
+     "en": "The Final, 1",
+     "es": "La final, 1"
+    },
+    "s": 0
+   },
+   {
+    "f": "qwcqd-2",
+    "t": {
+     "fr": "La finale, 2",
+     "en": "The Final, 2",
+     "es": "La final, 2"
     },
     "s": 0
    }

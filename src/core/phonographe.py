@@ -22,6 +22,10 @@ Relevé sur les jeux (atelier, `notes/PHONOGRAPHE_PROJECTION_TRADUCTIONS.md`) :
   recopié est converti en WAV par `vgmstream`. Sans vgmstream, ces jeux
   n'ont pas de morceaux. Les WAV du cache d'un jeu ne dépassent pas
   `_PLAFOND_WAV` : les plus anciens écoutés partent d'abord.
+- **Quidditch** : les mêmes flux SCHl (ADPCM d'EA, 44,1 kHz, qu'FFmpeg lit),
+  dans cinq `.mus` posés tels quels dans `Audio/Music/`, sans en-tête ni
+  archive (relevé le 2026-12-18 : 41 morceaux, menus, défis, Poudlard,
+  Coupe du Monde, finale).
 
 Aucune fonction ne lève : un paquet abîmé ou d'un autre format est sauté.
 """
@@ -45,6 +49,8 @@ _SOURCES: dict[str, tuple[str, str]] = {
 }
 # Les jeux dont la musique vit dans une archive EA (`archives_ea`).
 _ARCHIVES: dict[str, str] = {"hp4": "music.big", "hp5": "music.big", "hp6": "music.big"}
+# Les jeux dont les `.mus` sont des fichiers à nu : (dossier, sous-dossier), casse ignorée.
+_MUS_A_NU: dict[str, tuple[str, str]] = {"qwc": ("audio", "music")}
 # Ceux dont le flux doit passer par vgmstream avant d'être lu.
 _A_CONVERTIR = frozenset({"hp5", "hp6"})
 _PLAFOND_WAV = 400 << 20
@@ -115,6 +121,19 @@ def pistes(jeu: str, dossier_jeu: Path | None) -> list[Piste]:
         except OSError:
             return []
         return list(_pistes_archive(jeu, archive, st.st_size, st.st_mtime))
+    if dossier_jeu is not None and jeu in _MUS_A_NU:
+        dossier_audio = _dossier_musique(dossier_jeu, _MUS_A_NU[jeu][0])
+        dossier_mus = _dossier_musique(dossier_audio, _MUS_A_NU[jeu][1]) if dossier_audio else None
+        if dossier_mus is None:
+            return []
+        try:
+            # Trié sans casse : même ordre sous Windows et sous Linux.
+            mus = tuple(sorted(((p, p.stat().st_size, p.stat().st_mtime)
+                                for p in dossier_mus.glob("*.mus") if p.is_file()),
+                               key=lambda f: f[0].name.lower()))
+        except OSError:
+            return []
+        return list(_pistes_mus_a_nu(jeu, mus))
     source = _SOURCES.get(jeu)
     if source is None or dossier_jeu is None:
         return []
@@ -143,6 +162,21 @@ def _pistes_archive(jeu: str, archive: Path, _taille: int, _modifie: float) -> t
         for n, (debut, taille) in enumerate(longs, 1):
             cle = f"{base}-{n}"
             trouvees.append(Piste(jeu, cle, archive, True, cle, debut, taille))
+    return tuple(trouvees)
+
+
+@lru_cache(maxsize=4)
+def _pistes_mus_a_nu(jeu: str, fichiers: tuple[tuple[Path, int, float], ...]) -> tuple[Piste, ...]:
+    """Les morceaux de `.mus` posés à nu (Quidditch : un flux SCHl dès le premier octet), gardés tant qu'aucun
+    fichier ne change (taille et date dans la clé du cache)."""
+    trouvees: list[Piste] = []
+    for chemin, taille, _modifie in fichiers:
+        base = chemin.stem.lower()
+        entree = archives_ea.Entree(chemin.name, 0, taille)
+        longs = [f for f in archives_ea.flux_schl(chemin, entree, en_tete=0) if f[1] >= SEUIL_MORCEAU]
+        for n, (debut, longueur) in enumerate(longs, 1):
+            cle = f"{base}-{n}"
+            trouvees.append(Piste(jeu, cle, chemin, True, cle, debut, longueur))
     return tuple(trouvees)
 
 

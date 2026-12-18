@@ -68,7 +68,8 @@ class TestCredits:
             "hp1": ("Jeremy Soule", 2001), "hp2": ("Jeremy Soule", 2002),
             "hp3": ("Jeremy Soule", 2004), "hp4": ("Jeremy Soule", 2005),
             "hp5": ("James Hannigan", 2007), "hp6": ("James Hannigan", 2009),
-            "hp7a": ("James Hannigan", 2010), "hp7b": ("James Hannigan", 2011)}
+            "hp7a": ("James Hannigan", 2010), "hp7b": ("James Hannigan", 2011),
+            "qwc": ("Jeremy Soule", 2003)}
 
     def test_illisible_rend_vide(self, tmp_path):
         assert discographie.charger_credits(tmp_path / "absent.json") == {}
