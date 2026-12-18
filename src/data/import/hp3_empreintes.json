@@ -173,28 +173,8 @@
   }
  },
  "archives": {
-  "hp3-v1.10": {
+  "hp3-v1.11": {
    "fichiers": [
-    {
-     "chemin": "HP3/system/Cutscenes/0696Ch1FinalStar.int",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/6096Ch1FinalStar.int",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/6620ReplayDracLevel.int",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/RoughOLD_PixieMiniGameInto.int",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     {
      "chemin": "HP3/Animations/HPCharacters.ukx",
      "taille": 15783072,
@@ -516,14 +496,14 @@
      "sha256": "bc67de08f5471b098e6ac1cd1421c9709555e97bbfce6669f95670671fe30acf"
     },
     {
-     "chemin": "HP3/music/carpe_SM_2001_DevilsSnareIntro_01.ogg",
-     "taille": 265482,
-     "sha256": "b931517387f68aa82afa45c0ea6b2d91adf8eec08ee5c437ef6e67cfa9f5d5a1"
-    },
-    {
      "chemin": "HP3/music/carpe_SM_2001_DevilsSnare_01.ogg",
      "taille": 927710,
      "sha256": "0513a38b73e5845e9e893d45e81c31cae67aa0c7f605e3d25a2776b9db82d12b"
+    },
+    {
+     "chemin": "HP3/music/carpe_SM_2001_DevilsSnareIntro_01.ogg",
+     "taille": 265482,
+     "sha256": "b931517387f68aa82afa45c0ea6b2d91adf8eec08ee5c437ef6e67cfa9f5d5a1"
     },
     {
      "chemin": "HP3/music/carpe_temp.ogg",
@@ -651,9 +631,19 @@
      "sha256": "9d6df6cf23017b6f0dbf8fac13ba2b7c6b69a27cdc3036d3a7fe1e6c309596d7"
     },
     {
-     "chemin": "HP3/music/dementorbattle.ogg",
-     "taille": 1025029,
-     "sha256": "a53593a00be75dcbbde3ccadc9169a9ece5154d75342d1fc3bf75fb93172411a"
+     "chemin": "HP3/music/dem_Cue10_Patronus_at_the_Shack.ogg",
+     "taille": 885599,
+     "sha256": "382e20aebd114b19108093d9d0589d9be28f1f577b58b4e6c12cf112b24eac9b"
+    },
+    {
+     "chemin": "HP3/music/dem_Cue3_SM_PoA_DementorAmbS_01.ogg",
+     "taille": 417819,
+     "sha256": "263c987ec35071bd3d52ce4b4e73e9412a8591195003197f797b186f2cc8f198"
+    },
+    {
+     "chemin": "HP3/music/dem_Cue54_Patronus_on_the_Boggart.ogg",
+     "taille": 1195519,
+     "sha256": "c3ddec7fcd24c51de5cb0c9512944d965fa67a53c6633c86e20a76cebd5d5dbf"
     },
     {
      "chemin": "HP3/music/Dementor_Action.ogg",
@@ -676,19 +666,9 @@
      "sha256": "6c2f09fe0be7101a225c2bbb8915b349d6f1be3aebc6bf5a20821890b5b397f4"
     },
     {
-     "chemin": "HP3/music/dem_Cue10_Patronus_at_the_Shack.ogg",
-     "taille": 885599,
-     "sha256": "382e20aebd114b19108093d9d0589d9be28f1f577b58b4e6c12cf112b24eac9b"
-    },
-    {
-     "chemin": "HP3/music/dem_Cue3_SM_PoA_DementorAmbS_01.ogg",
-     "taille": 417819,
-     "sha256": "263c987ec35071bd3d52ce4b4e73e9412a8591195003197f797b186f2cc8f198"
-    },
-    {
-     "chemin": "HP3/music/dem_Cue54_Patronus_on_the_Boggart.ogg",
-     "taille": 1195519,
-     "sha256": "c3ddec7fcd24c51de5cb0c9512944d965fa67a53c6633c86e20a76cebd5d5dbf"
+     "chemin": "HP3/music/dementorbattle.ogg",
+     "taille": 1025029,
+     "sha256": "a53593a00be75dcbbde3ccadc9169a9ece5154d75342d1fc3bf75fb93172411a"
     },
     {
      "chemin": "HP3/music/drac_cue_27.ogg",
@@ -906,11 +886,6 @@
      "sha256": "ebb7b2036c9fae4530022e209e491c6e267cd9908ce7fa1976860a6e33c7c272"
     },
     {
-     "chemin": "HP3/music/library_intro.ogg",
-     "taille": 351419,
-     "sha256": "5e85c51c0879cb1c64fad90d02fdb5bc7172b93faa8cfaf9915114980ffe7f96"
-    },
-    {
      "chemin": "HP3/music/lib_imp_surprise.ogg",
      "taille": 124439,
      "sha256": "ad5c3487bce7bcc2bf51a9b77cc40e92dec8f277aef6ce253c3a9ea1a82148ca"
@@ -939,6 +914,11 @@
      "chemin": "HP3/music/lib_SM_SPB_SpellBookCollect_01.ogg",
      "taille": 141366,
      "sha256": "24709f810711ce056e54d11d399ea23cc0e033eddcaea655a4ccab153fa775a7"
+    },
+    {
+     "chemin": "HP3/music/library_intro.ogg",
+     "taille": 351419,
+     "sha256": "5e85c51c0879cb1c64fad90d02fdb5bc7172b93faa8cfaf9915114980ffe7f96"
     },
     {
      "chemin": "HP3/music/lumos_cabinet_discovery.ogg",
@@ -996,14 +976,14 @@
      "sha256": "077298fc86214ecd1d15054e5a573c3b1304ca1c632aaebb6406d4e412e71914"
     },
     {
-     "chemin": "HP3/music/peeves_SM_2001_PeevesChaseEnd_01.ogg",
-     "taille": 55869,
-     "sha256": "1efc6a3e150167ca4c3d0c622eedfa782ae853b97d275919a468be59a23f8acf"
-    },
-    {
      "chemin": "HP3/music/peeves_SM_2001_PeevesChase_01.ogg",
      "taille": 1037037,
      "sha256": "86459078adacacf768f904b6a1a57bf07897d6b8ceaa426de207bbac0b3cfcbb"
+    },
+    {
+     "chemin": "HP3/music/peeves_SM_2001_PeevesChaseEnd_01.ogg",
+     "taille": 55869,
+     "sha256": "1efc6a3e150167ca4c3d0c622eedfa782ae853b97d275919a468be59a23f8acf"
     },
     {
      "chemin": "HP3/music/peeves_SM_BUR_PlayfulFailedOrch_01.ogg",
@@ -1081,14 +1061,14 @@
      "sha256": "0505868c36f2edff730652d5d228212c88b72ade7edbab6dfbe3f4a422561238"
     },
     {
-     "chemin": "HP3/music/shack_Cue_35a_SM_PoA_CarpeKnightEnd_01.ogg",
-     "taille": 128108,
-     "sha256": "14fe0582c35ffdd8191861ce8057b73dc54860bce24b94c169eac56dd13e5182"
-    },
-    {
      "chemin": "HP3/music/Shack_Cue_35_SM_PoA_CarpeKnightBoss_01.ogg",
      "taille": 704725,
      "sha256": "dd4fb8eefb570839566f34ab4394b812634ed0eda5da20919e263aeb31e033b0"
+    },
+    {
+     "chemin": "HP3/music/shack_Cue_35a_SM_PoA_CarpeKnightEnd_01.ogg",
+     "taille": 128108,
+     "sha256": "14fe0582c35ffdd8191861ce8057b73dc54860bce24b94c169eac56dd13e5182"
     },
     {
      "chemin": "HP3/music/shack_Cue_36_SM_PoA_CarpeLiftShock_01.ogg",
@@ -1381,6 +1361,11 @@
      "sha256": "c76dff6bc4d652fc58ef0ddbf3474432ee30ade309bf0bd6c8ed34b3eb0ac8f5"
     },
     {
+     "chemin": "HP3/system/ALAudio.dll",
+     "taille": 122880,
+     "sha256": "0d2202c37d3dc227845e4baf4cbb86d1bf6ee344ed96fe1155d1808f8327f037"
+    },
+    {
      "chemin": "HP3/system/ALAudio.int",
      "taille": 261,
      "sha256": "c9e6e4cbfeab3487594f239dfe913dad11bc224bd757526268a86c60ff1d1cd7"
@@ -1389,6 +1374,16 @@
      "chemin": "HP3/system/AmbientCreatures.u",
      "taille": 342062,
      "sha256": "301d6bf08659ce5381dfa40d8d56b43c9e0e141c4940cb252883db3ccbb57f8f"
+    },
+    {
+     "chemin": "HP3/system/binkmake.dll",
+     "taille": 108544,
+     "sha256": "78982066cb6207c80dfb5475f1014582f9c2c37e2bf3ff55282d627c567b4f39"
+    },
+    {
+     "chemin": "HP3/system/binkw32.dll",
+     "taille": 377856,
+     "sha256": "e78ef7e8ed68067c0ecd813f6114f5a9e45541411f104496b4cdcfab234d0a0b"
     },
     {
      "chemin": "HP3/system/BumpDialog.Bra",
@@ -1449,6 +1444,11 @@
      "chemin": "HP3/system/BumpSet.int",
      "taille": 33324,
      "sha256": "b3ea1be8d1bd667d1d83129f5d879b20f40756fb019d1342b99f0e605bf7f386"
+    },
+    {
+     "chemin": "HP3/system/Core.dll",
+     "taille": 720896,
+     "sha256": "b22cc27f6454eff97909ec0aa1b54a0c7aecdef2c5202e762a245ef431f92bbc"
     },
     {
      "chemin": "HP3/system/Core.int",
@@ -1616,6 +1616,11 @@
      "sha256": "df964580906d9983c060b1d779879a7f07fcd4b43a6079013685344e031f74a2"
     },
     {
+     "chemin": "HP3/system/Cutscenes/0696Ch1FinalStar.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
      "chemin": "HP3/system/Cutscenes/0696Ch1FinalStar_Pickup.int",
      "taille": 573,
      "sha256": "f993c5342e075f87ecc02a510e5fe95a04b225204e9136dd5519f6b57ff6b97d"
@@ -1636,19 +1641,14 @@
      "sha256": "fd759354c3f189e90f7a6a93434282162d19361a4d43a794e9bf2af8a5757b3e"
     },
     {
-     "chemin": "HP3/system/Cutscenes/0698BeanBonusRonEXIT.int",
-     "taille": 259,
-     "sha256": "05059d1a33efcfe6474763f6917e881fc19c8fbfb33830df20f911f56cebe23d"
-    },
-    {
      "chemin": "HP3/system/Cutscenes/0698BeanBonusRon_Start.int",
      "taille": 277,
      "sha256": "ae9d8618bb8d109ddc1737fa722ad4816ae29abcf8efd575112ddf94e549adc9"
     },
     {
-     "chemin": "HP3/system/Cutscenes/0700Ch1ChalChReplay.int",
-     "taille": 2156,
-     "sha256": "c28a1fc42e7775152249933f22a5ae6a3f7f0c755cc6a708d9f367e1f2b96e18"
+     "chemin": "HP3/system/Cutscenes/0698BeanBonusRonEXIT.int",
+     "taille": 259,
+     "sha256": "05059d1a33efcfe6474763f6917e881fc19c8fbfb33830df20f911f56cebe23d"
     },
     {
      "chemin": "HP3/system/Cutscenes/0700Ch1Chal_BuckyEx.int",
@@ -1684,6 +1684,11 @@
      "chemin": "HP3/system/Cutscenes/0700Ch1Chal_QuidDem_070.int",
      "taille": 123,
      "sha256": "9a5f8d18ceb280b57b8ddcaf6801ebc5e13b491a0c432c279a20394aa16d973f"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/0700Ch1ChalChReplay.int",
+     "taille": 2156,
+     "sha256": "c28a1fc42e7775152249933f22a5ae6a3f7f0c755cc6a708d9f367e1f2b96e18"
     },
     {
      "chemin": "HP3/system/Cutscenes/0710Ch1ChalChamber.int",
@@ -2206,6 +2211,11 @@
      "sha256": "09c96a1db70066dd858686377a52ea69b60dceec6486775784b7fd4dc23ea526"
     },
     {
+     "chemin": "HP3/system/Cutscenes/6096Ch1FinalStar.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
      "chemin": "HP3/system/Cutscenes/6120BeanBonusRon.int",
      "taille": 1211,
      "sha256": "d3313e1c43389320f46329ac0bb98ed7f05974efb495775c1a208d412a099298"
@@ -2364,6 +2374,11 @@
      "chemin": "HP3/system/Cutscenes/6620ChChmber2replay.int",
      "taille": 1712,
      "sha256": "2af876ea67e88f661116ef847231a092866f35e9a36fcffca03cf7e23ff09679"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/6620ReplayDracLevel.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
      "chemin": "HP3/system/Cutscenes/7010QuidDem.int",
@@ -2766,14 +2781,14 @@
      "sha256": "6b49787def284bf3f1742bcd2f55eaf8786d3adb60fc4fab2f9412dc95f0b383"
     },
     {
-     "chemin": "HP3/system/Cutscenes/8730DemEncAExitPARTONE.int",
-     "taille": 2861,
-     "sha256": "a0d6dd02a4b707782e3c3638e99ac71e971cf95aaa74727f9a01ecfa16a7ca7d"
-    },
-    {
      "chemin": "HP3/system/Cutscenes/8730DemEncAExit_Infirmary.int",
      "taille": 7280,
      "sha256": "1ae52dbbd9d4dd6159314f505581197f86c1ebe8117daafba84276a29d93175b"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/8730DemEncAExitPARTONE.int",
+     "taille": 2861,
+     "sha256": "a0d6dd02a4b707782e3c3638e99ac71e971cf95aaa74727f9a01ecfa16a7ca7d"
     },
     {
      "chemin": "HP3/system/Cutscenes/9010Adv6IntroBuckbk.int",
@@ -2921,14 +2936,14 @@
      "sha256": "6a8ca615efc8fc842277620f3693816601a8085f7d2dfc05e2c03a04253dd269"
     },
     {
-     "chemin": "HP3/system/Cutscenes/ChangeLevelCOMC.int",
-     "taille": 1109,
-     "sha256": "1ec3e06fe7e74370dc76ff3291c085cfae53dafb906f7ba85a0b379e5428df65"
-    },
-    {
      "chemin": "HP3/system/Cutscenes/ChangeLevel_COMC_MINIGAME.int",
      "taille": 869,
      "sha256": "de485ddf529f036fe1e898ffefecc2950bc7d38f4191d201221c67e0614b15b9"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/ChangeLevelCOMC.int",
+     "taille": 1109,
+     "sha256": "1ec3e06fe7e74370dc76ff3291c085cfae53dafb906f7ba85a0b379e5428df65"
     },
     {
      "chemin": "HP3/system/Cutscenes/COMCendcreaturepossess.int",
@@ -3016,6 +3031,11 @@
      "sha256": "dce9421b680e0f2a93420eec5a58df6abf2c45f8ccf1b56fe808ab389a9efd2e"
     },
     {
+     "chemin": "HP3/system/Cutscenes/Glacius_AlreadyWon.int",
+     "taille": 763,
+     "sha256": "dc28e785f64dd16f44ec6097126f304bab481edf622a300dcca9b3a76cfe78aa"
+    },
+    {
      "chemin": "HP3/system/Cutscenes/GlaciusBeanBonusHarry.int",
      "taille": 1171,
      "sha256": "82560e9837dc10b55655be88b1d54619f207420d33992866cb1ebd169e599527"
@@ -3039,11 +3059,6 @@
      "chemin": "HP3/system/Cutscenes/GlaciustoQuidditch.int",
      "taille": 141,
      "sha256": "092cab39ecd8d5454c2ec0c6d74164fa65cb855df97d9d453d60852361f11248"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/Glacius_AlreadyWon.int",
-     "taille": 763,
-     "sha256": "dc28e785f64dd16f44ec6097126f304bab481edf622a300dcca9b3a76cfe78aa"
     },
     {
      "chemin": "HP3/system/Cutscenes/GlaPlatform1.int",
@@ -3086,19 +3101,29 @@
      "sha256": "0b205565bf74a5ed81a844c97011e329bedf9117056dd88ad7eaea822971957e"
     },
     {
+     "chemin": "HP3/system/Cutscenes/HE_FlyingbookQC.int",
+     "taille": 1397,
+     "sha256": "16460234b382947299a105666c4721d5c29fba80fd4c24df0bc13a5dc5b5a7a4"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HE_Secret1.int",
+     "taille": 405,
+     "sha256": "27a7ded5a76624461a3d634d9ffbf9329294d01fd84f6b483611a9087d07a54a"
+    },
+    {
      "chemin": "HP3/system/Cutscenes/HermFinal1stPort.int",
      "taille": 274,
      "sha256": "2c17920456b31be1a0abaf3f1e2b6196cac2a5354aec327b7c897ffadf190b31"
     },
     {
-     "chemin": "HP3/system/Cutscenes/HermFinalExamStart.int",
-     "taille": 198,
-     "sha256": "523dc89bba7d48fa1eb68ace5ae7964ddc29cd74cac5719e108e7bf69d798c3c"
-    },
-    {
      "chemin": "HP3/system/Cutscenes/HermFinalExam_revertfromrabbit.int",
      "taille": 192,
      "sha256": "40e87c24ec2f958d8f26f1440de5c7b941b3c9cceed8913de47d901041f89bf1"
+    },
+    {
+     "chemin": "HP3/system/Cutscenes/HermFinalExamStart.int",
+     "taille": 198,
+     "sha256": "523dc89bba7d48fa1eb68ace5ae7964ddc29cd74cac5719e108e7bf69d798c3c"
     },
     {
      "chemin": "HP3/system/Cutscenes/HermFinalGenTimer.int",
@@ -3109,16 +3134,6 @@
      "chemin": "HP3/system/Cutscenes/hermfinalrevertCS.int",
      "taille": 448,
      "sha256": "6d5cc044a4cbc6ab7ef911aa06181ad0a5b8c39f0568262df0f2caf1f29acad1"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/HE_FlyingbookQC.int",
-     "taille": 1397,
-     "sha256": "16460234b382947299a105666c4721d5c29fba80fd4c24df0bc13a5dc5b5a7a4"
-    },
-    {
-     "chemin": "HP3/system/Cutscenes/HE_Secret1.int",
-     "taille": 405,
-     "sha256": "27a7ded5a76624461a3d634d9ffbf9329294d01fd84f6b483611a9087d07a54a"
     },
     {
      "chemin": "HP3/system/Cutscenes/HippoMiniIntroAbbr.int",
@@ -3421,6 +3436,11 @@
      "sha256": "f2084fe78017de74ebc4105e144911e1b1a0fb92b2b2feb40a9c596cd0414dcd"
     },
     {
+     "chemin": "HP3/system/Cutscenes/RoughOLD_PixieMiniGameInto.int",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
      "chemin": "HP3/system/Cutscenes/ScabbersBoxFall.int",
      "taille": 443,
      "sha256": "b677c898dc95d2d8f79108bb75d3318c9e5cc9fc31babf361827bb41675f7c1e"
@@ -3436,9 +3456,34 @@
      "sha256": "ea2da242e76f4e8af30eae42ee8a172034017bd643433d05829ff724e5e2da5d"
     },
     {
+     "chemin": "HP3/system/D3D8.dll",
+     "taille": 414208,
+     "sha256": "d03e2562178db1fcf3493fc0a0b23a465e35c55d73adb3ec095be866cd662704"
+    },
+    {
+     "chemin": "HP3/system/D3D9.dll",
+     "taille": 482304,
+     "sha256": "6a0ca214784be04b7c8b547105aa9d79acf4dc26c0b6f8702b437ddca54058b2"
+    },
+    {
+     "chemin": "HP3/system/D3DDrv.dll",
+     "taille": 651264,
+     "sha256": "fd0ef7c6950493ac8e2a8362e0968ae14fcf6463a4fa844e4365ae49d24e6c4e"
+    },
+    {
      "chemin": "HP3/system/D3DDrv.int",
      "taille": 374,
      "sha256": "f1472e84479d5fc86ad3efe2d7f9e822494da193d0706172626e482cabeecbb6"
+    },
+    {
+     "chemin": "HP3/system/D3DImm.dll",
+     "taille": 208384,
+     "sha256": "93c534f2d17419ea78f15551f7e0aac78b3c503733a840914fa063708a5afe8e"
+    },
+    {
+     "chemin": "HP3/system/DDraw.dll",
+     "taille": 255488,
+     "sha256": "612a24408a090a3c6f3886557fa18034ee742e94ad0a40ebdf854d2816176c2e"
     },
     {
      "chemin": "HP3/system/Decorations.u",
@@ -3451,14 +3496,29 @@
      "sha256": "fd121312b80cd49df368c14d291c3e00a1fc3900ecb7ccb831a9c2f6305d1505"
     },
     {
+     "chemin": "HP3/system/DefOpenAL32.dll",
+     "taille": 159744,
+     "sha256": "ea082c313447e31f291425e7ec3e24a14bee72b3396d59b5d7ede259893a2d49"
+    },
+    {
      "chemin": "HP3/system/defuser.ini",
      "taille": 4403,
      "sha256": "abe0a9f3b799b6e91dd7bf17a1020e32ee99e64626fe4c0be5aef7cece05bcfb"
     },
     {
+     "chemin": "HP3/system/dinput8.dll",
+     "taille": 266240,
+     "sha256": "7c4285e60f2b7f3413aadd9ce3e6ddb14c7aec2128cb0430fb4f2ff0be71f738"
+    },
+    {
      "chemin": "HP3/system/dinput8.ini",
      "taille": 6774,
      "sha256": "d6cd55238c1a47d30ffd8ee660f23f76b0ff66ec7aaacf287fd5b90bd5d76ca9"
+    },
+    {
+     "chemin": "HP3/system/Editor.dll",
+     "taille": 1163264,
+     "sha256": "2ef70841c6d4d880b8a3bcb7da3fa5d15d8149a0df9e1e0fe5f79649c0a07566"
     },
     {
      "chemin": "HP3/system/Editor.int",
@@ -3471,6 +3531,11 @@
      "sha256": "af15f16c12eff12f405d700335ce9d24ad6d434ba5ed2c1edfffab2d415e3170"
     },
     {
+     "chemin": "HP3/system/Engine.dll",
+     "taille": 4980736,
+     "sha256": "e4b17d38f0860951385a0e8023477a0daa827c46648fe1d26c464ab383a1c826"
+    },
+    {
      "chemin": "HP3/system/Engine.int",
      "taille": 5519,
      "sha256": "2f7a573ae1441bb95e4d9ef2d424bf17b66518c7ad9222319115f671c751b6c7"
@@ -3479,6 +3544,11 @@
      "chemin": "HP3/system/Engine.u",
      "taille": 2518546,
      "sha256": "3b5c2b2002dbc8522e8a932e2733228f7f60711d55a9ccb1a033621b3a12f1ef"
+    },
+    {
+     "chemin": "HP3/system/Fire.dll",
+     "taille": 135168,
+     "sha256": "905d6e511e5c0e5da1184e0f10ea27b0ce8310fb19e5adeeea70c42478680550"
     },
     {
      "chemin": "HP3/system/Fire.u",
@@ -3504,6 +3574,11 @@
      "chemin": "HP3/system/GCNConvert.int",
      "taille": 215,
      "sha256": "50703be314b259981e0c2bfac34cbe3033a14f52197eacf6292fb3bf9d12dddb"
+    },
+    {
+     "chemin": "HP3/system/GUI.dll",
+     "taille": 339968,
+     "sha256": "f23540ac83e1172e920fa47be25e40509a2b7c8cad13b52202dda6a668af44b5"
     },
     {
      "chemin": "HP3/system/GUI.u",
@@ -3626,9 +3701,24 @@
      "sha256": "d03a0f776d4ba3ad4674cbd8738bd7c55e94ca0545205bbc8827acb6f2ac665c"
     },
     {
+     "chemin": "HP3/system/hppoa.exe",
+     "taille": 262144,
+     "sha256": "0a62c7ed2858597888978a5a3750fbda0cb38f3df7e530a116e9cf8babc08b78"
+    },
+    {
      "chemin": "HP3/system/hppoa.int",
      "taille": 119,
      "sha256": "e10090812b33ef0c1ec7cd3db6133e0fdb319ecb1acf2da571e26fe20177bd80"
+    },
+    {
+     "chemin": "HP3/system/IFC23.DLL",
+     "taille": 237568,
+     "sha256": "25927b0415e856237859c9cb54bc3ac6c19637382741f2234d3cbeae1a06ac70"
+    },
+    {
+     "chemin": "HP3/system/IpDrv.dll",
+     "taille": 270336,
+     "sha256": "17b58cc06ec4475588043bfea4141cd3800d1c170ac35509611110e05d1fb3cf"
     },
     {
      "chemin": "HP3/system/IpDrv.int",
@@ -3636,14 +3726,39 @@
      "sha256": "fb3387b5a1eba8f0af61f23b3aee40549b5169e4a933f766c87e1bdc64d601b0"
     },
     {
+     "chemin": "HP3/system/KWGame.dll",
+     "taille": 147456,
+     "sha256": "7d562d30876d9ad157d43d29c3e0d9baa5b07a59c04bda524cf0b0fabf58f8d6"
+    },
+    {
      "chemin": "HP3/system/kwGame.u",
      "taille": 1589327,
      "sha256": "91215feb6a262958e61204d001cee894946db410547aeb812e31abbe7595987f"
     },
     {
+     "chemin": "HP3/system/msvcr70.dll",
+     "taille": 344064,
+     "sha256": "f68e4cdbc879423ea47d763a6768567f5f8063924f13a74239750c13fa8d168a"
+    },
+    {
+     "chemin": "HP3/system/ogg.dll",
+     "taille": 11264,
+     "sha256": "f9595ac4df7dae7408e4b69abf40a9c8bf4c941f30da4ca5361f4360e845f81b"
+    },
+    {
      "chemin": "HP3/system/Packages.md5",
      "taille": 2612,
      "sha256": "63027ec14adfccf41e2fdab65d4943b86a6c86c1d1d84063275419340f45e7b8"
+    },
+    {
+     "chemin": "HP3/system/radutil.dll",
+     "taille": 223232,
+     "sha256": "639b590081ec93ddf069531ac4ef3f660fb802ba97cb169e93571c78d2652dff"
+    },
+    {
+     "chemin": "HP3/system/reglages_graphiques.conf",
+     "taille": 21679,
+     "sha256": "4e831758d586a4554aecbd02220f6d85d549d69fd4e86b491e1efc8a47d7dfe1"
     },
     {
      "chemin": "HP3/system/SAPFont.bra",
@@ -3816,6 +3931,11 @@
      "sha256": "f66d4b07234fe597a014808bbccf3b4a6efec9edeb0d7a3e01750591b3054205"
     },
     {
+     "chemin": "HP3/system/UWeb.dll",
+     "taille": 56832,
+     "sha256": "b276df899ce9abe5ea4c79e6a1cb3fa47576e26966ed0c04e0f3976cd0c09e59"
+    },
+    {
      "chemin": "HP3/system/UWeb.int",
      "taille": 131,
      "sha256": "7bac44475f6e958be83d66872e415038ee329a4d2299cc882ca6ee568d366b1d"
@@ -3824,6 +3944,11 @@
      "chemin": "HP3/system/UWindow.u",
      "taille": 377056,
      "sha256": "02b27f429b2f4271d098bb3adf3c06d32933b468ea7c2a6fa0325f2f58ab531f"
+    },
+    {
+     "chemin": "HP3/system/Vehicles.dll",
+     "taille": 86016,
+     "sha256": "3afe8554cc9358038104b208a5b096963e2428c8fad3bbf265f80bad3d5a2357"
     },
     {
      "chemin": "HP3/system/Vendor.Int",
@@ -3841,9 +3966,29 @@
      "sha256": "4471dccd5646b49debcb65141ac2bc10ea901e7839b7c49db8927ad95ec6ad05"
     },
     {
+     "chemin": "HP3/system/vorbis.dll",
+     "taille": 126976,
+     "sha256": "591f14cc128999ad3dc1d2daeddfd333d7589563d638e44cfa2696050c99a8b4"
+    },
+    {
+     "chemin": "HP3/system/vorbisfile.dll",
+     "taille": 16896,
+     "sha256": "092a74de60b5148293ccd80b5f65fc5be2e8ead45909f91a5f4b60f3af71d633"
+    },
+    {
+     "chemin": "HP3/system/Window.dll",
+     "taille": 512000,
+     "sha256": "bf391dd1ea30efbea6c25bcb2bb81b17d1d9605dfbc29d18b8f5958b16a8a0b5"
+    },
+    {
      "chemin": "HP3/system/Window.int",
      "taille": 2280,
      "sha256": "26518ffe6327edbcf1078db28dde32173b4b1325880af900a1a621413747a827"
+    },
+    {
+     "chemin": "HP3/system/WinDrv.dll",
+     "taille": 405504,
+     "sha256": "12307a3f166d134f5599efede5e4a69f8ad0945e247daedf54cc9a1d0ab65216"
     },
     {
      "chemin": "HP3/system/WinDrv.int",
@@ -3856,6 +4001,11 @@
      "sha256": "01ca3fedecffffab97e3b6ba433e9557b0a77517a9ea54abf2d4ac04a3fea746"
     },
     {
+     "chemin": "HP3/textures/EM_CubeMaps_T.utx",
+     "taille": 45845,
+     "sha256": "24b08dbf486aeea4ac0b68d0a6b049a8e30f7ee079ceb4606232d51e2f10e872"
+    },
+    {
      "chemin": "HP3/textures/EmitterTextures.utx",
      "taille": 2709767,
      "sha256": "6d359aa3caa8fc59d4e78420dbcec8a4f3107d445dc858e90baced7adc1dbf6d"
@@ -3864,11 +4014,6 @@
      "chemin": "HP3/textures/EmitterTextures2.utx",
      "taille": 721770,
      "sha256": "d12e47f28df9a1e68f3798c97a90f9dea298b96193b2a067833875ba5599cdfc"
-    },
-    {
-     "chemin": "HP3/textures/EM_CubeMaps_T.utx",
-     "taille": 45845,
-     "sha256": "24b08dbf486aeea4ac0b68d0a6b049a8e30f7ee079ceb4606232d51e2f10e872"
     },
     {
      "chemin": "HP3/textures/EpicParticles.utx",
@@ -3991,6 +4136,11 @@
      "sha256": "1a1f148c2ec8bcea1e6b8da39d5405fc7850728c99fca4087b0149d0813533fc"
     },
     {
+     "chemin": "HP3/textures/HP_FX.utx",
+     "taille": 1879565,
+     "sha256": "b39fb883600a43ed642beaee93d9f77d2172290c5515882abb8276e1b52aa651"
+    },
+    {
      "chemin": "HP3/textures/HPCharTextures.utx",
      "taille": 18027883,
      "sha256": "3ac72f11e9861ac7bf615d57e151e9eb2d575474479dd2e0275d4c465f7f70f7"
@@ -3999,11 +4149,6 @@
      "chemin": "HP3/textures/HPSkybox.utx",
      "taille": 39766132,
      "sha256": "7c58b2093f5b8f257076e82965372e366e1304454ea85e1aee78d2fa161d66fa"
-    },
-    {
-     "chemin": "HP3/textures/HP_FX.utx",
-     "taille": 1879565,
-     "sha256": "b39fb883600a43ed642beaee93d9f77d2172290c5515882abb8276e1b52aa651"
     },
     {
      "chemin": "HP3/textures/Ice2.utx",
@@ -4059,151 +4204,6 @@
      "chemin": "HP3/textures/WarfareFonts.utx",
      "taille": 6000306,
      "sha256": "27a3af277c1d8d500ce93316dbaafe421df23679b582b671cbf1db880c00b246"
-    },
-    {
-     "chemin": "HP3/system/ALAudio.dll",
-     "taille": 122880,
-     "sha256": "0d2202c37d3dc227845e4baf4cbb86d1bf6ee344ed96fe1155d1808f8327f037"
-    },
-    {
-     "chemin": "HP3/system/binkmake.dll",
-     "taille": 108544,
-     "sha256": "78982066cb6207c80dfb5475f1014582f9c2c37e2bf3ff55282d627c567b4f39"
-    },
-    {
-     "chemin": "HP3/system/binkw32.dll",
-     "taille": 377856,
-     "sha256": "e78ef7e8ed68067c0ecd813f6114f5a9e45541411f104496b4cdcfab234d0a0b"
-    },
-    {
-     "chemin": "HP3/system/Core.dll",
-     "taille": 720896,
-     "sha256": "b22cc27f6454eff97909ec0aa1b54a0c7aecdef2c5202e762a245ef431f92bbc"
-    },
-    {
-     "chemin": "HP3/system/D3D8.dll",
-     "taille": 414208,
-     "sha256": "d03e2562178db1fcf3493fc0a0b23a465e35c55d73adb3ec095be866cd662704"
-    },
-    {
-     "chemin": "HP3/system/D3D9.dll",
-     "taille": 482304,
-     "sha256": "6a0ca214784be04b7c8b547105aa9d79acf4dc26c0b6f8702b437ddca54058b2"
-    },
-    {
-     "chemin": "HP3/system/D3DDrv.dll",
-     "taille": 651264,
-     "sha256": "fd0ef7c6950493ac8e2a8362e0968ae14fcf6463a4fa844e4365ae49d24e6c4e"
-    },
-    {
-     "chemin": "HP3/system/D3DImm.dll",
-     "taille": 208384,
-     "sha256": "93c534f2d17419ea78f15551f7e0aac78b3c503733a840914fa063708a5afe8e"
-    },
-    {
-     "chemin": "HP3/system/DDraw.dll",
-     "taille": 255488,
-     "sha256": "612a24408a090a3c6f3886557fa18034ee742e94ad0a40ebdf854d2816176c2e"
-    },
-    {
-     "chemin": "HP3/system/DefOpenAL32.dll",
-     "taille": 159744,
-     "sha256": "ea082c313447e31f291425e7ec3e24a14bee72b3396d59b5d7ede259893a2d49"
-    },
-    {
-     "chemin": "HP3/system/dinput8.dll",
-     "taille": 263680,
-     "sha256": "366e6c4e4708339e40a20fc4ec079e3fe4bc476f5aebc4566ac6c72ac0fd6dbe"
-    },
-    {
-     "chemin": "HP3/system/Editor.dll",
-     "taille": 1163264,
-     "sha256": "2ef70841c6d4d880b8a3bcb7da3fa5d15d8149a0df9e1e0fe5f79649c0a07566"
-    },
-    {
-     "chemin": "HP3/system/Engine.dll",
-     "taille": 4980736,
-     "sha256": "e4b17d38f0860951385a0e8023477a0daa827c46648fe1d26c464ab383a1c826"
-    },
-    {
-     "chemin": "HP3/system/Fire.dll",
-     "taille": 135168,
-     "sha256": "905d6e511e5c0e5da1184e0f10ea27b0ce8310fb19e5adeeea70c42478680550"
-    },
-    {
-     "chemin": "HP3/system/GUI.dll",
-     "taille": 339968,
-     "sha256": "f23540ac83e1172e920fa47be25e40509a2b7c8cad13b52202dda6a668af44b5"
-    },
-    {
-     "chemin": "HP3/system/hppoa.exe",
-     "taille": 262144,
-     "sha256": "0a62c7ed2858597888978a5a3750fbda0cb38f3df7e530a116e9cf8babc08b78"
-    },
-    {
-     "chemin": "HP3/system/IFC23.DLL",
-     "taille": 237568,
-     "sha256": "25927b0415e856237859c9cb54bc3ac6c19637382741f2234d3cbeae1a06ac70"
-    },
-    {
-     "chemin": "HP3/system/IpDrv.dll",
-     "taille": 270336,
-     "sha256": "17b58cc06ec4475588043bfea4141cd3800d1c170ac35509611110e05d1fb3cf"
-    },
-    {
-     "chemin": "HP3/system/KWGame.dll",
-     "taille": 147456,
-     "sha256": "7d562d30876d9ad157d43d29c3e0d9baa5b07a59c04bda524cf0b0fabf58f8d6"
-    },
-    {
-     "chemin": "HP3/system/msvcr70.dll",
-     "taille": 344064,
-     "sha256": "f68e4cdbc879423ea47d763a6768567f5f8063924f13a74239750c13fa8d168a"
-    },
-    {
-     "chemin": "HP3/system/ogg.dll",
-     "taille": 11264,
-     "sha256": "f9595ac4df7dae7408e4b69abf40a9c8bf4c941f30da4ca5361f4360e845f81b"
-    },
-    {
-     "chemin": "HP3/system/radutil.dll",
-     "taille": 223232,
-     "sha256": "639b590081ec93ddf069531ac4ef3f660fb802ba97cb169e93571c78d2652dff"
-    },
-    {
-     "chemin": "HP3/system/UWeb.dll",
-     "taille": 56832,
-     "sha256": "b276df899ce9abe5ea4c79e6a1cb3fa47576e26966ed0c04e0f3976cd0c09e59"
-    },
-    {
-     "chemin": "HP3/system/Vehicles.dll",
-     "taille": 86016,
-     "sha256": "3afe8554cc9358038104b208a5b096963e2428c8fad3bbf265f80bad3d5a2357"
-    },
-    {
-     "chemin": "HP3/system/vorbis.dll",
-     "taille": 126976,
-     "sha256": "591f14cc128999ad3dc1d2daeddfd333d7589563d638e44cfa2696050c99a8b4"
-    },
-    {
-     "chemin": "HP3/system/vorbisfile.dll",
-     "taille": 16896,
-     "sha256": "092a74de60b5148293ccd80b5f65fc5be2e8ead45909f91a5f4b60f3af71d633"
-    },
-    {
-     "chemin": "HP3/system/Window.dll",
-     "taille": 512000,
-     "sha256": "bf391dd1ea30efbea6c25bcb2bb81b17d1d9605dfbc29d18b8f5958b16a8a0b5"
-    },
-    {
-     "chemin": "HP3/system/WinDrv.dll",
-     "taille": 405504,
-     "sha256": "12307a3f166d134f5599efede5e4a69f8ad0945e247daedf54cc9a1d0ab65216"
-    },
-    {
-     "chemin": "HP3/system/reglages_graphiques.conf",
-     "taille": 21679,
-     "sha256": "4e831758d586a4554aecbd02220f6d85d549d69fd4e86b491e1efc8a47d7dfe1"
     }
    ],
    "paquets": [
@@ -4406,6 +4406,20 @@
      ],
      "fichiers": [
       "4e831758d586a4554aecbd02220f6d85d549d69fd4e86b491e1efc8a47d7dfe1"
+     ]
+    },
+    {
+     "nom": "correctif-1.11",
+     "parts": [
+      {
+       "nom": "cobalt-correctif-1.11.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.11/cobalt-correctif-1.11.7z",
+       "taille": 111764,
+       "sha256": "f2aa2a49ca7464c067a8384f1795f5d2f5eae1e0fc0f3902347c02ac6d37535b"
+      }
+     ],
+     "fichiers": [
+      "7c4285e60f2b7f3413aadd9ce3e6ddb14c7aec2128cb0430fb4f2ff0be71f738"
      ]
     }
    ]
