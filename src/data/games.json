@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.72",
+  "catalog_version": "0.73",
   "contributors": [
     {
       "name": "ASTeam",
@@ -769,13 +769,38 @@
       "latest_version": "1.10",
       "recommended_version": "1.10",
       "import": {
-        "version": "1.10",
-        "cible": "hp2-v1.10",
+        "version": "1.11",
+        "cible": "hp2-v1.11",
         "code": "basalte",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.10.json",
-        "table_sha256": "5731fa034106564a3a18973fa13018b7ecb4d28e937e8c69e26b9c39f0a85f2f"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.11.json",
+        "table_sha256": "de98b61538dceb5198fe63c4e7c5dea344957066dc26c1c4a9874e405d35edfa"
       },
       "versions": [
+        {
+          "version": "1.11",
+          "date": "2026-12-18",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Le bouton « Options graphiques » du menu est retiré : il remettait l'ancien rendu en 640×480 et écrasait les réglages du launcher",
+            "Correctif PC 2.6.10"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "The menu's \"Graphics options\" button is removed: it brought back the old renderer at 640×480 and overwrote the launcher's settings",
+                "PC fix 2.6.10"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Se retira el botón «Opciones gráficas» del menú: volvía al antiguo renderizado en 640×480 y sobrescribía los ajustes del launcher",
+                "Parche de PC 2.6.10"
+              ]
+            }
+          }
+        },
         {
           "version": "1.10",
           "date": "2026-12-03",
@@ -1505,13 +1530,38 @@
       "latest_version": "1.10",
       "recommended_version": "1.10",
       "import": {
-        "version": "1.10",
-        "cible": "hp3-v1.10",
+        "version": "1.11",
+        "cible": "hp3-v1.11",
         "code": "cobalt",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.10.json",
-        "table_sha256": "3496c418af9bbf0f619f83c10e097e5c835af86578dbf1f50c05be5a6deaf793"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.11.json",
+        "table_sha256": "2c6a9674647ab9953cd3b314bdb545d92913e753ba724794609bcdc0049a87a1"
       },
       "versions": [
+        {
+          "version": "1.11",
+          "date": "2026-12-18",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "La capture F12 et la fermeture propre du jeu marchent même quand le correctif rate le démarrage de l'affichage",
+            "Correctif PC 2.6.10"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "The F12 screenshot and the clean game exit work even when the fix misses the start of the display",
+                "PC fix 2.6.10"
+              ]
+            },
+            "es": {
+              "changes": [
+                "La captura F12 y el cierre limpio del juego funcionan aunque el parche no detecte el inicio de la imagen",
+                "Parche de PC 2.6.10"
+              ]
+            }
+          }
+        },
         {
           "version": "1.10",
           "date": "2026-12-03",
