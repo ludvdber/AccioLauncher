@@ -441,3 +441,89 @@ def test_le_vrai_catalogue_donne_un_code_a_chaque_jeu():
     # Quidditch n'a encore que son archive : ni paquets, ni table d'import.
     codes = [j["import"]["code"] for j in jeux if j["id"] != "qwc"]
     assert len(set(codes)) == len(jeux) - 1 == 8
+
+
+# ── Chaque jeu du vrai catalogue (audit des tests du 2026-12-18) ──
+# Le jeu fabriqué plus haut a tout à plat, un `d3d9.ini` et aucun fichier de configuration : la forme d'aucun des
+# vrais jeux. Ici, la même mise à jour sur la forme de chacun : son exe, sa DLL et l'ini qu'elle lit, le
+# sous-dossier de HP7, les configurations que HP1 à HP3 rangent dans Documents.
+
+from src.core import reglages_correctif  # noqa: E402
+from src.core.game_data import load_catalog  # noqa: E402
+
+_IMPORTABLES = [g for g in load_catalog().games if g.import_ is not None]
+
+
+def _forme(game: GameData) -> tuple[dict[str, bytes], dict[str, bytes], str]:
+    """(version installée, version publiée, chemin de l'ini du correctif), chemins depuis le dossier des jeux."""
+    dossier_exe = Path(game.executable).parent
+    dll = next(f for f in game.fichiers_essentiels if Path(f).parent == dossier_exe
+               and Path(f).stem.lower() + ".ini" in reglages_correctif.NOMS_INI)
+    ini = (dossier_exe / (Path(dll).stem.lower() + ".ini")).as_posix()
+    racine = Path(game.executable).parts[0]
+    communs = {game.executable: EXE, (dossier_exe / "data" / "carte.dat").as_posix(): CARTE}
+    for source, _dest in ((cf.source, cf.destination) for cf in game.post_install.config_files):
+        communs[f"{racine}/{source}"] = b"[Engine]\nX=1\n"
+    v1 = {**communs, dll: DLL_1, ini: b"[Accio.Window]\nFPSLimit=60\nLog=0\n"}
+    v2 = {**communs, dll: DLL_2, ini: b"[Accio.Window]\nFPSLimit=60\nLog=1\nNeuf=1\n"}
+    return v1, v2, ini
+
+
+@pytest.mark.parametrize("game", _IMPORTABLES, ids=[g.id for g in _IMPORTABLES])
+def test_chaque_jeu_se_met_a_jour_par_les_paquets(game, tmp_path, monkeypatch, qtbot):
+    assert game.import_ is not None
+    v1, v2, ini = _forme(game)
+    dll = next(c for c in v2 if v2[c] == DLL_2)
+    paquets = {"noyau": {c: v for c, v in v1.items() if c != dll and c != ini},
+               "correctif": {dll: DLL_2, ini: v2[ini]}}
+    racine = Path(game.executable).parts[0]
+    pose = Path(racine, game.post_install.sous_dossier)     # où la cible est posée (`racine_du_jeu`)
+
+    def _dans_la_table(c: str) -> str:
+        return f"{racine}/{Path(c).relative_to(pose).as_posix()}"
+
+    table = {"schema": 1, "jeu": game.id, "commun": [], "editions": {}, "archives": {game.import_.cible: {
+        "fichiers": [{"chemin": _dans_la_table(c), "taille": len(v), "sha256": sha(v)} for c, v in v2.items()],
+        "paquets": [{"nom": nom, "parts": [{"nom": f"{nom}.7z", "url": f"{ADRESSE}/{nom}.7z", "taille": 1000,
+                                            "sha256": "a" * 64}],
+                     "fichiers": [sha(v) for v in contenu.values()]} for nom, contenu in paquets.items()]}}}
+
+    def _extraire_ici(archive: Path, dossier: Path, progression, _annule) -> None:
+        for chemin, contenu in paquets[archive.read_text(encoding="utf-8")].items():
+            cible = dossier / Path(chemin).relative_to(pose)
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_bytes(contenu)
+        progression(100)
+
+    class _RemiseIci(import_remise.RemiseAuPropre):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, fabrique=FauxTelechargeur, extraire=_extraire_ici, **kwargs)
+
+    FauxTelechargeur.recus, FauxTelechargeur.echec, FauxTelechargeur.bloquer = [], "", False
+    monkeypatch.setattr("src.core.game_manager.load_catalog", lambda *a, **k: Catalog("1.0", "", (game,)))
+    monkeypatch.setattr(ip, "table_du_jeu", lambda g: table)
+    monkeypatch.setattr(import_maj, "DOSSIER_RELEVES", tmp_path / "poses")
+    monkeypatch.setattr(import_remise, "RemiseAuPropre", _RemiseIci)
+    monkeypatch.setattr(GameOperations, "download", lambda *_a, **_k: pytest.fail("archive complète demandée"))
+    monkeypatch.setattr(GameOperations, "install", lambda *_a, **_k: pytest.fail("archive complète demandée"))
+    monkeypatch.setattr(Config, "save", lambda self: None)
+    jeux = _ecrire(tmp_path / "jeux", v1)
+    (jeux / ini).write_bytes(v1[ini].replace(b"FPSLimit=60", b"FPSLimit=144"))     # réglé par le joueur
+    (jeux / (ini + ".origine")).write_bytes(v1[ini])
+    import_maj.garder_le_releve(game.id, "1.0", [FichierCible(Path(c).relative_to(pose).as_posix(), len(v), sha(v))
+                                                 for c, v in v1.items()])
+    config = Config(install_path=jeux, cache_path=tmp_path / "cache", installed_versions={game.id: "1.0"})
+    manager = GameManager(config)
+    operations = GameOperations(manager)
+    try:
+        _reussir(qtbot, operations, lambda: operations.mettre_a_jour(game))
+        assert FauxTelechargeur.recus == ["correctif"]
+        assert (jeux / dll).read_bytes() == DLL_2
+        texte = (jeux / ini).read_text(encoding="utf-8")
+        assert "FPSLimit=144" in texte and "Log=1" in texte and "Neuf=1" in texte, texte
+        assert (jeux / game.executable).read_bytes() == EXE
+        assert manager.installed_version(game.id) == game.import_.version
+        assert manager.get_state(game.id) == GameState.INSTALLED
+        assert not operations.is_busy
+    finally:
+        operations.cancel_all()
