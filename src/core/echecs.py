@@ -15,6 +15,8 @@ niveau du module, cf. `tests/test_imports_qt.py` et l'en-tête du téléchargeur
 """
 
 import errno
+import os
+import sys
 from dataclasses import dataclass
 
 from src.core.formatting import format_bytes
@@ -35,6 +37,29 @@ _ANTIVIRUS = {225, 226}             # ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
 _ACCES = {5, 32, 33}                # ACCESS_DENIED, SHARING_VIOLATION, LOCK_VIOLATION
 
 
+def code_windows(exc: OSError) -> int | None:
+    """Le code Windows d'un échec. `open()` passe par la bibliothèque C, qui range sous EINVAL les codes qu'elle ne
+    connaît pas, dont ERROR_VIRUS_INFECTED (un fichier que l'antivirus bloque), sans garder le code : on rouvre alors
+    le fichier par l'API de Windows pour le retrouver."""
+    winerror: int | None = getattr(exc, "winerror", None)
+    if winerror is not None or exc.errno != errno.EINVAL or not exc.filename or sys.platform != "win32":
+        return winerror
+    import ctypes
+    from ctypes import wintypes
+
+    noyau = ctypes.WinDLL("kernel32", use_last_error=True)
+    ouvrir = noyau.CreateFileW
+    ouvrir.restype = wintypes.HANDLE
+    ouvrir.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                       wintypes.DWORD, wintypes.HANDLE)
+    # GENERIC_READ, partage lecture-écriture-suppression, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL
+    poignee = ouvrir(os.fsdecode(exc.filename), 0x80000000, 7, None, 3, 0x80, None)
+    if poignee is None or poignee == ctypes.c_void_p(-1).value:
+        return ctypes.get_last_error()
+    noyau.CloseHandle(poignee)
+    return None
+
+
 @dataclass(frozen=True)
 class Echec:
     """Ce que la fenêtre a besoin de savoir d'un téléchargement raté."""
@@ -53,7 +78,7 @@ def cause_de(exc: BaseException | None) -> tuple[str, int]:
     if isinstance(exc, TailleDepassee):
         return "inattendu", 0
     if isinstance(exc, OSError):
-        winerror = getattr(exc, "winerror", None)
+        winerror = code_windows(exc)
         if winerror in _DISQUE_PLEIN or exc.errno == errno.ENOSPC:
             return "disque_plein", 0
         if winerror in _ANTIVIRUS:
@@ -144,7 +169,7 @@ _CHEMIN_TROP_LONG = 206             # ERROR_FILENAME_EXCED_RANGE
 
 
 def cause_installation(exc: BaseException | None, octets_libres: int | None = None) -> str:
-    """Pourquoi une installation a échoué. Pure.
+    """Pourquoi une installation a échoué (sous Windows, rouvre le fichier en cause : `code_windows`).
 
     `octets_libres` : l'espace restant sur le volume de destination, mesuré
     APRÈS l'échec — seul moyen de reconnaître un disque plein derrière un
@@ -173,7 +198,7 @@ def cause_installation(exc: BaseException | None, octets_libres: int | None = No
             return "acces_refuse"
         return "inconnu"
     if isinstance(exc, OSError):
-        winerror = getattr(exc, "winerror", None)
+        winerror = code_windows(exc)
         if winerror in _DISQUE_PLEIN or exc.errno == errno.ENOSPC:
             return "disque_plein"
         if winerror in _ANTIVIRUS:
