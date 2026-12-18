@@ -229,8 +229,9 @@ def _manager_avec_jeu(tmp_path, game_id: str):
 
 
 class TestDossierDocumentsInutilisable:
-    """Trois jeux sur huit écrivent dans Documents ; si Windows n'y donne pas
-    accès, ils plantent à l'initialisation avec un message à eux.
+    """HP1, HP2 et HP3 écrivent dans Documents ; si Windows n'y donne pas
+    accès, ils plantent à l'initialisation avec un message à eux. Quidditch
+    y range sa partie (`EA Games Saves`, catalogue 0.75).
 
     Cas réel du 2026-09-20 : HP1, HP2 et HP3 en échec (« General protection
     fault! History: appInit ») pendant que les cinq autres tournaient, et le
@@ -241,7 +242,7 @@ class TestDossierDocumentsInutilisable:
         from src.core.game_data import load_catalog
         from src.core.pre_launch import besoin_de_documents
         besoin = {g.id: besoin_de_documents(g) for g in load_catalog().games}
-        assert [gid for gid, b in besoin.items() if b] == ["hp1", "hp2", "hp3"]
+        assert [gid for gid, b in besoin.items() if b] == ["hp1", "hp2", "hp3", "qwc"]
 
     def test_un_documents_normal_ne_gene_personne(self, tmp_path, monkeypatch):
         from src.core import pre_launch

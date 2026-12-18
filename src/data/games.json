@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.74",
+  "catalog_version": "0.75",
   "contributors": [
     {
       "name": "ASTeam",
@@ -4949,6 +4949,13 @@
         "d3d8"
       ],
       "dpi_aware": true,
+      "saves": {
+        "root": "documents",
+        "folders": [
+          "EA Games Saves/Harry Potter - *"
+        ],
+        "files": "Harry Potter - *"
+      },
       "cover_image": "qwc_cover.jpg",
       "latest_version": "1.0",
       "recommended_version": "1.0",
