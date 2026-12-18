@@ -325,25 +325,42 @@ class TestDeblocageSurReparation:
         assert inst._extracted_dirs == [dest / "HP1"], (
             "le dossier du jeu doit être débloqué même s'il préexistait")
 
-    def test_annuler_une_reparation_ne_supprime_que_ce_que_l_extraction_a_cree(self, tmp_path):
-        """M-01 : vraie archive, annulation posée depuis la progression. Le jeu
-        déjà installé reste intact, le dossier neuf de l'archive disparaît."""
+    @staticmethod
+    def _annulee_des_la_premiere_entree(inst):
+        """Lance `inst`, annulé dès la première entrée extraite ; rend (fins, erreurs)."""
+        inst.progress.connect(lambda _pct: inst.cancel())
+        fins, erreurs = [], []
+        inst.install_finished.connect(fins.append)
+        inst.error.connect(lambda *e: erreurs.append(e))
+        inst.run()
+        return fins, erreurs
+
+    def test_annuler_une_reparation_garde_le_jeu_installe(self, tmp_path):
+        """M-01 : vraie archive, annulation posée depuis la progression ; le jeu déjà installé reste intact.
+
+        L'ancienne version de ce test mettait un dossier `Extras/` dans l'archive : depuis que l'extraction
+        est confinée au dossier du jeu, l'archive était REFUSÉE avant d'être lue, et le test passait sans
+        jamais annuler (audit des tests du 2026-12-18). Aucune erreur ne doit donc sortir ici.
+        """
         dest = tmp_path / "jeux"
         jeu = dest / "HP1" / "System"
         jeu.mkdir(parents=True)
         (jeu / "Game.exe").write_text("precieux")
-        # « Extras » en tête : l'annulation tombe après la première entrée.
-        archive = _zip(tmp_path, ["Extras/lisez-moi.txt", "HP1/System/Core.dll"])
-        inst = self._installer(archive, dest)
-        inst.progress.connect(lambda _pct: inst.cancel())
-        fins = []
-        inst.install_finished.connect(fins.append)
-
-        inst.run()
-
-        assert (jeu / "Game.exe").read_text() == "precieux"
-        assert not (dest / "Extras").exists(), "le dossier créé par l'extraction devait partir"
+        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
+        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
+        assert erreurs == [], erreurs
         assert fins == [], "une installation annulée ne doit pas s'annoncer finie"
+        assert (jeu / "Game.exe").read_text() == "precieux"
+        assert not (jeu / "Engine.dll").exists(), "l'extraction devait s'arrêter à l'annulation"
+
+    def test_annuler_une_premiere_installation_retire_le_dossier_cree(self, tmp_path):
+        dest = tmp_path / "jeux"
+        (dest / "HP2").mkdir(parents=True)
+        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
+        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
+        assert erreurs == [] and fins == []
+        assert not (dest / "HP1").exists(), "le dossier créé par l'extraction devait partir"
+        assert (dest / "HP2").is_dir(), "un autre jeu ne bouge pas"
 
     def test_le_nettoyage_refuse_le_dossier_racine_d_installation(self, tmp_path, caplog):
         """M-02 : même si la liste des dossiers créés venait à contenir la racine."""
