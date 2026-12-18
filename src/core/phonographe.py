@@ -127,8 +127,10 @@ def pistes(jeu: str, dossier_jeu: Path | None) -> list[Piste]:
         if dossier_mus is None:
             return []
         try:
-            mus = tuple(sorted((p, p.stat().st_size, p.stat().st_mtime)
-                               for p in dossier_mus.glob("*.mus") if p.is_file()))
+            # Trié sans casse : même ordre sous Windows et sous Linux.
+            mus = tuple(sorted(((p, p.stat().st_size, p.stat().st_mtime)
+                                for p in dossier_mus.glob("*.mus") if p.is_file()),
+                               key=lambda f: f[0].name.lower()))
         except OSError:
             return []
         return list(_pistes_mus_a_nu(jeu, mus))
