@@ -6,17 +6,17 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont
+from PyQt6.QtCore import QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QIcon
 from PyQt6.QtWidgets import (
-    QHBoxLayout, QLabel, QScrollArea, QSpacerItem, QVBoxLayout, QWidget,
+    QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QSpacerItem, QVBoxLayout, QWidget,
 )
 
 from src.core import folio, sauvegardes
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager
 from src.core.i18n import get_language, tr
-from src.ui.composants import html_lien, transparent, lien_au_clavier
+from src.ui.composants import ECART_PICTO, feuille_de_style, filtre, picto_espace, transparent
 from src.ui.clickable_label import ClickableLabel
 from src.ui.fonts import cinzel, body_font
 from src.ui.icon_button import pixmap_icone
@@ -39,6 +39,8 @@ _SCROLLBAR_W = 6
 _HAUTEUR_SLACK = 8
 # Écart entre le bouton principal et la ligne « JOUABLE À LA MANETTE · VERSION 1.3 ».
 _ECART_INDICES = 12
+# Le pictogramme de la pastille sous le bouton, celui des rubriques de réglages (`bandeau_jeu._TAILLE_PICTO`).
+_PICTO_PASTILLE = 16
 _HAUTEUR_ECART_PLEIN = 760
 # Mots sur lesquels une description ne s'arrête pas (« …de potions et le… ») :
 # articles, conjonctions et prépositions des langues de l'interface. Une liste,
@@ -287,7 +289,9 @@ class InfoPanel(QWidget):
             if widget.hasHeightForWidth():
                 total += widget.heightForWidth(largeur)
             else:
-                total += widget.sizeHint().height()
+                # Le minimum l'emporte, comme dans le layout : la pastille sous le bouton annonce 18 px et en
+                # occupe 28 (`setFixedHeight`).
+                total += max(widget.sizeHint().height(), widget.minimumHeight())
         return total
 
     def overflow(self) -> int:
@@ -407,25 +411,17 @@ class InfoPanel(QWidget):
         hote.addStretch()
         self._bloc_hote.hide()
 
-        # Ligne d'indices, épinglée sous le bouton (add_bottom_widget) :
-        # « Jouable à la manette · Version 1.3 · Nouveautés ». La manette
-        # était une pastille parmi les genres, la version un lien dans la
-        # ligne méta ; ici, ce sont des faits sur CE qu'on lance.
-        self._indices = QLabel()
-        self._indices.setObjectName("indicesJeu")
+        # Sous le bouton (add_bottom_widget), une pastille : « À propos du jeu » quand le bloc du folio cache la
+        # description (cochée tant qu'elle est montrée), sinon « Folio ». C'était un lien souligné en petites
+        # capitales, « dégueu » (Ludo, 2026-12-18) : la pastille des rubriques de réglages, avec son pictogramme.
+        self._indices = filtre("")
+        self._indices.setObjectName("filtre")
+        self._indices.setStyleSheet(feuille_de_style())     # le panneau n'a pas la feuille des pages
+        self._indices.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self._indices.hide()
+        self._indice_cible = ""
+        self._indices.clicked.connect(lambda: self._on_meta_link(self._indice_cible))
         self._ecart_indices = QSpacerItem(0, _ECART_INDICES)
-        # En petites capitales espacées, comme « TEMPS DE JEU » à côté du
-        # bouton d'un jeu installé : des faits sur le jeu, pas une phrase.
-        police_indices = cinzel(8, bold=True)
-        police_indices.setPixelSize(12)
-        police_indices.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.6)
-        self._indices.setFont(police_indices)
-        self._indices.setWordWrap(True)
-        self._indices.setTextFormat(Qt.TextFormat.RichText)
-        lien_au_clavier(self._indices)
-        self._indices.setStyleSheet(
-            "QLabel { color: #8f8db0; background: transparent; }")
-        self._indices.linkActivated.connect(self._on_meta_link)
 
         # Description
         self._desc = QLabel()
@@ -478,13 +474,11 @@ class InfoPanel(QWidget):
         self._apply_title_size(avail)
         self._title.setMaximumWidth(min(_TITLE_MAX_W, avail))
         self._desc.setMaximumWidth(min(_DESC_MAX_W, avail))
-        self._indices.setMaximumWidth(avail)
         self._meta.setMaximumWidth(avail)
         self._derniere.setMaximumWidth(min(_DESC_MAX_W, avail))
         self._fit_height(self._title)
         self._fit_height(self._desc)
         self._fit_height(self._derniere)
-        self._fit_height(self._indices)
         self._fit_height(self._meta)
 
     def _apply_margins(self) -> None:
@@ -651,7 +645,7 @@ class InfoPanel(QWidget):
         # De l'air sous le bouton : collée à lui, la ligne avait l'air d'en
         # faire partie (Ludo, 2026-10-14).
         self._action_slot.addSpacerItem(self._ecart_indices)
-        self._action_slot.addWidget(self._indices)
+        self._action_slot.addWidget(self._indices, 0, Qt.AlignmentFlag.AlignLeft)
 
     def add_stretch(self) -> None:
         self._layout.addStretch()
@@ -758,6 +752,15 @@ class InfoPanel(QWidget):
     def description_montree(self) -> bool:
         return self._resume is None or self._a_propos
 
+    def indice(self) -> str:
+        """Ce qu'ouvre la pastille sous le bouton (« a-propos », « folio »), vide quand elle est cachée."""
+        return "" if self._indices.isHidden() else self._indice_cible
+
+    def deplie(self) -> bool:
+        """La description est dépliée (« Lire la suite ») ou ressortie (« À propos du jeu ») : le parent garde le
+        titre à sa place et laisse le panneau grandir vers le bas."""
+        return self._desc_expanded or self._a_propos
+
     def _appliquer_partie(self) -> None:
         resume, game = self._resume, self._game
         description = self.description_montree()
@@ -830,7 +833,7 @@ class InfoPanel(QWidget):
         return _image_en_ligne("#b4b4d0", self.devicePixelRatioF())
 
     def _refresh_indices(self, game: GameData) -> None:
-        """Sous le bouton, le seul lien vers la partie : « À propos du jeu »
+        """Sous le bouton, la seule pastille vers la partie : « À propos du jeu »
         quand le bloc du folio cache la description, sinon « Folio ».
 
         Maquette « Plan du launcher v2 » (Ludo, 2026-10-26) : la manette est
@@ -838,15 +841,25 @@ class InfoPanel(QWidget):
         (le journal des changements) ; une ligne qui mêlait une information, une
         action de dépannage et un lien ne se lisait pas.
         """
-        morceaux = []
         if self._resume is not None:
-            # Le bloc porte déjà « Folio › » : ici, la description rangée.
-            libelle = tr("Ma partie") if self._a_propos else tr("À propos du jeu")
-            morceaux.append(html_lien("a-propos", _insecable(escape(libelle.upper(), quote=False))))
+            # Le bloc porte déjà « Folio › » : ici, la description rangée, cochée tant qu'elle est montrée.
+            cible, libelle, icone, cochable = "a-propos", tr("À propos du jeu"), "infos", True
         elif game.id in folio.JEUX and self._manager.is_installed(game.id):
-            morceaux.append(html_lien("folio", _insecable(escape(tr("Folio").upper(), quote=False))))
-        point ='<span style="color:#4c4a68;">&nbsp;&nbsp;·&nbsp;&nbsp;</span>'
-        self._indices.setText(point.join(morceaux))
-        lien_au_clavier(self._indices)   # le lien vient de changer : un arrêt de Tab s'il y en a un
-        self._indices.setVisible(bool(morceaux))
+            cible, libelle, icone, cochable = "folio", tr("Folio"), "folio", False
+        else:
+            self._indice_cible = ""
+            self._indices.hide()
+            return
+        self._indice_cible = cible
+        self._indices.setText(libelle)
+        self._indices.setAccessibleName(libelle)
+        self._indices.setCheckable(cochable)
+        self._indices.setChecked(cochable and self._a_propos)
+        picto = QIcon()
+        for etat, encre in ((QIcon.State.Off, "#c9c7da"), (QIcon.State.On, current_theme().accent_light)):
+            picto.addPixmap(picto_espace(pixmap_icone(icone, _PICTO_PASTILLE, QColor(encre))),
+                            QIcon.Mode.Normal, etat)
+        self._indices.setIcon(picto)
+        self._indices.setIconSize(QSize(_PICTO_PASTILLE + ECART_PICTO, _PICTO_PASTILLE))
+        self._indices.setVisible(True)
 
