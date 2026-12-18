@@ -119,12 +119,12 @@ def test_chaque_langue_se_pose_et_se_relit(tmp_path, jeu):
             src = tmp_path / source.replace("\\", "/")
             src.parent.mkdir(parents=True, exist_ok=True)
             src.write_bytes(b"x")
-        for patch in jeu.language_files.get(langue.code).ini:
-            chemin = resolve_safe_path(patch.file, jeu, config)
-            assert chemin is not None, (jeu.id, patch.file)
+        for reglage in jeu.language_files.get(langue.code).ini:
+            chemin = resolve_safe_path(reglage.file, jeu, config)
+            assert chemin is not None, (jeu.id, reglage.file)
             if not chemin.exists():
                 chemin.parent.mkdir(parents=True, exist_ok=True)
-                chemin.write_text(f"[{patch.section}]\n", encoding="utf-8")
+                chemin.write_text(f"[{reglage.section}]\n", encoding="utf-8")
     assert [lg.code for lg in game_language.langues_disponibles(jeu, config)] == [lg.code for lg in langues]
     for langue in langues:
         assert game_language.appliquer(jeu, config, langue.code), (jeu.id, langue.code)
