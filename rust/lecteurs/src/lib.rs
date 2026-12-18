@@ -1,6 +1,6 @@
 //! Les lecteurs des formats des jeux, pour le launcher : modèles et textures d'EA (HP4 à HP6),
 //! tables, modèles, animations et images à palette des paquets Unreal (HP1 à HP3), et la pose des
-//! modèles à chaque image.
+//! modèles à chaque image, et la partie de Coupe du Monde de Quidditch.
 //!
 //! Ils lisent des fichiers venus du disque de l'utilisateur : aucune lecture ne sort du tampon (toute
 //! position passe par [`Octets`]) et un fichier mal formé donne une [`Erreur`], jamais une panique.
@@ -13,6 +13,7 @@ pub mod fpm;
 pub mod maillages_ue;
 pub mod paquet_ue;
 pub mod palette;
+pub mod partie_qwc;
 pub mod peau;
 pub mod ue;
 

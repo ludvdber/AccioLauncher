@@ -12,6 +12,7 @@ use lecteurs_ea::dxt;
 use lecteurs_ea::empreintes;
 use lecteurs_ea::fpm::Modele;
 use lecteurs_ea::maillages_ue;
+use lecteurs_ea::partie_qwc::Partie as PartieQwc;
 use lecteurs_ea::{palette, paquet_ue};
 use lecteurs_ea::peau::{self, Influence};
 use lecteurs_ea::ue::{self, AnimationUe1, AnimationUe2};
@@ -464,6 +465,23 @@ impl Empreintes {
     }
 }
 
+/// Ce qu'on sait lire d'une partie de Coupe du Monde de Quidditch : les cartes possédées `(groupe,
+/// rang)`, le nombre de cartes gagnées et de records battus (None si la partie n'en a pas), et les
+/// défis `(maison, rang, état, temps du joueur, (trois temps à battre))`.
+#[pyfunction]
+#[allow(clippy::type_complexity)]
+fn partie_qwc(
+    donnees: &[u8],
+) -> PyResult<(Vec<(u8, u8)>, Option<u32>, Option<u32>, Vec<(u8, u8, u32, f32, (f32, f32, f32))>)> {
+    let p = PartieQwc::lire(donnees).map_err(|e| PyValueError::new_err(e.0))?;
+    let defis = p
+        .defis()
+        .into_iter()
+        .map(|d| (d.maison, d.rang, d.etat, d.resultat, (d.temps[0], d.temps[1], d.temps[2])))
+        .collect();
+    Ok((p.cartes(), p.cartes_gagnees(), p.records_battus(), defis))
+}
+
 #[pymodule]
 fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(lire_fpm, m)?)?;
@@ -478,6 +496,7 @@ fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(cles_ue2, m)?)?;
     m.add_function(wrap_pyfunction!(tables_ue, m)?)?;
     m.add_function(wrap_pyfunction!(bgra_de_palette, m)?)?;
+    m.add_function(wrap_pyfunction!(partie_qwc, m)?)?;
     m.add_class::<Peau>()?;
     m.add_class::<Empreintes>()?;
     Ok(())
