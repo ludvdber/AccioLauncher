@@ -216,6 +216,17 @@ class TestCatalogue:
         assert jeux["hp3"].sauvegardes.exclure == ("Save1??.usa",)
         assert jeux["hp2"].sauvegardes.compagnons == ("*_pa.usa", "Save0.bmp")
 
+    @pytest.mark.parametrize("titre", [
+        "CM Quidditch", "Quidditch-WM", "Quidditch WC", "Quidditch CM", "WK Zwerkbal", "MS ve famfrpálu"])
+    def test_quidditch_trouve_sa_partie_dans_chaque_langue(self, docs, titre):
+        # Noms relevés en jeu (fr, de, en, es, nl, cs) : le fichier porte le nom de son dossier,
+        # à côté de `screen.cli` (les réglages d'affichage), qui n'est pas une partie.
+        dossier = f"EA Games Saves/Harry Potter - {titre}"
+        _poser(docs, f"{dossier}/screen.cli", datetime(2026, 12, 18, 15, 14))
+        partie = _poser(docs, f"{dossier}/Harry Potter - {titre}", datetime(2026, 12, 18, 15, 21))
+        spec = {g.id: g for g in load_catalog().games}["qwc"].sauvegardes
+        assert sauvegardes.fichiers(spec) == {f"Harry Potter - {titre}": partie}
+
     @pytest.mark.parametrize("bloc", [
         {"root": "C:/", "folders": ["x"], "files": "a"},
         {"root": "documents", "folders": ["../x"], "files": "a"},

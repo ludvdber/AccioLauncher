@@ -123,11 +123,11 @@ class TestEngrenageReglagesDuJeu:
         autre = win.manager.get_games()[1].game
         monkeypatch.setattr(folio, "JEUX", (jeu.id,))
         self._poser(win, autre, GameState.INSTALLED)
-        assert 'href="folio"' not in win._detail._info._indices.text(),             "seulement là où le folio sait lire"
+        assert win._detail._info.indice() != "folio",             "seulement là où le folio sait lire"
         panneau = self._poser(win, jeu, GameState.INSTALLED)
         win._detail._info.rafraichir_indices(jeu)
         assert panneau.findChild(IconButton, "btnFolio") is None, "plus de bouton dans la rangée"
-        assert 'href="folio"' in win._detail._info._indices.text()
+        assert win._detail._info.indice() == "folio"
         win._detail._info._on_meta_link("folio")
         assert isinstance(win._pages.page, CarnetPage) and win._pages.page.jeu == jeu.id
         assert isinstance(win._pages.page._folio, FolioPage)
@@ -139,7 +139,7 @@ class TestEngrenageReglagesDuJeu:
         monkeypatch.setattr(folio, "JEUX", (jeu.id,))
         self._poser(win, jeu, GameState.NOT_INSTALLED)
         win._detail._info.rafraichir_indices(jeu)
-        assert 'href="folio"' not in win._detail._info._indices.text()
+        assert win._detail._info.indice() != "folio"
 
     def test_absent_quand_le_jeu_n_est_pas_installe(self, make_window_multilingue):
         """Rien à régler sur un jeu qu'on n'a pas encore."""
