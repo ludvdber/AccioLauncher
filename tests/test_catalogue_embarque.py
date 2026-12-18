@@ -347,7 +347,8 @@ VSync=0
     def test_la_langue_et_la_taille_vont_dans_d3d8_ini(self, installe, monkeypatch):
         jeu, config, ini = installe
         monkeypatch.setattr(resolution_jeu, "modes_ecran", lambda _numero=0: [(2560, 1440), (1920, 1080)])
-        assert [lg.code for lg in game_language.langues_disponibles(jeu, config)] == ["fr", "de", "it"]
+        assert [lg.code for lg in game_language.langues_disponibles(jeu, config)] == [
+            "fr", "de", "it", "en", "es", "nl", "da", "sv", "no", "pl", "cs"]
         assert game_language.appliquer(jeu, config, "de")
         assert resolution_jeu.appliquer(jeu, config, (2560, 1440)) == (2560, 1440)
         texte = ini.read_text(encoding="utf-8")

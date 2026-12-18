@@ -4787,6 +4787,102 @@
                 "value": "it"
               }
             ]
+          },
+          "en": {
+            "label": "English",
+            "requires_file": "QWC/Audio/English/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "en"
+              }
+            ]
+          },
+          "es": {
+            "label": "Español",
+            "requires_file": "QWC/Audio/Spanish/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "es"
+              }
+            ]
+          },
+          "nl": {
+            "label": "Nederlands",
+            "requires_file": "QWC/Audio/Dutch/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "nl"
+              }
+            ]
+          },
+          "da": {
+            "label": "Dansk",
+            "requires_file": "QWC/Audio/Danish/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "da"
+              }
+            ]
+          },
+          "sv": {
+            "label": "Svenska",
+            "requires_file": "QWC/Audio/Swedish/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "sv"
+              }
+            ]
+          },
+          "no": {
+            "label": "Norsk",
+            "requires_file": "QWC/Audio/Norway/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "no"
+              }
+            ]
+          },
+          "pl": {
+            "label": "Polski",
+            "requires_file": "QWC/Audio/Polish/dat.dat",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "pl"
+              }
+            ]
+          },
+          "cs": {
+            "label": "Čeština",
+            "requires_file": "QWC/Locale/E5C",
+            "ini": [
+              {
+                "file": "%INSTALL_DIR%\\d3d8.ini",
+                "section": "Accio.Game",
+                "key": "Language",
+                "value": "cs"
+              }
+            ]
           }
         }
       },
@@ -4809,27 +4905,27 @@
       "versions": [
         {
           "version": "1.0",
-          "date": "2026-12-17",
+          "date": "2026-12-18",
           "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/qwc-v1.0/qwc.7z",
-          "size_mb": 412,
+          "size_mb": 861,
           "changes": [
             "Première version : le jeu démarre sur un Windows récent, à la taille et au format de votre écran",
-            "En français, en allemand et en italien",
-            "Correctif PC 2.6.7"
+            "En onze langues : français, anglais, espagnol, allemand, italien, néerlandais, danois, suédois, norvégien, polonais et tchèque (textes seulement)",
+            "Correctif PC 2.6.8"
           ],
           "i18n": {
             "en": {
               "changes": [
                 "First version: the game starts on a recent Windows, at the size and shape of your screen",
-                "In French, German and Italian",
-                "PC fix 2.6.7"
+                "In eleven languages: French, English, Spanish, German, Italian, Dutch, Danish, Swedish, Norwegian, Polish and Czech (texts only)",
+                "PC fix 2.6.8"
               ]
             },
             "es": {
               "changes": [
                 "Primera versión: el juego arranca en un Windows reciente, con el tamaño y el formato de tu pantalla",
-                "En francés, alemán e italiano",
-                "Parche de PC 2.6.7"
+                "En once idiomas: francés, inglés, español, alemán, italiano, neerlandés, danés, sueco, noruego, polaco y checo (solo textos)",
+                "Parche de PC 2.6.8"
               ]
             }
           }
