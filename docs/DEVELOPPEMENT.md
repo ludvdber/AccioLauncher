@@ -7,10 +7,10 @@ Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la 
 | Dépôt ou dossier | Rôle et liens |
 |---|---|
 | [AccioLauncher](https://github.com/ludvdber/AccioLauncher) | Application PyQt6. La logique métier est dans `src/core`, l’interface dans `src/ui`, les données embarquées dans `src/data`. `rust/` produit le module Python natif `accio_lecteurs` pour les formats de jeu. |
-| `AccioLauncher-import` | Worktree du launcher, branche `feat/import-1.6-page` lors de l’audit du 4 décembre 2026. Vérifier l’état courant et les fichiers non suivis avant d’y travailler. |
 | [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games) | Catalogue distant, fichiers de configuration et assets des releases de jeux. Le launcher compare le catalogue distant à sa copie embarquée. L’envoi sur `main` modifie le catalogue que les clients peuvent récupérer. |
 | `Harry-Potter-PC-Fix` | Correctif natif C++ et configuration. Identifier la DLL livrée par jeu et par archive. Le numéro de version des sources, le dernier tag du correctif et la version livrée sont trois informations qui peuvent diverger. |
-| `accio-moteur` | Espace de travail Rust pour les moteurs réécrits, lecteurs de formats et outils. Pour les intégrations effectives du launcher, vérifier les dépendances dans son propre `rust/`. |
+| `accio-moteur` | Espace de travail Rust privé pour les moteurs réécrits, lecteurs de formats et outils. Pour les intégrations effectives du launcher, vérifier les dépendances dans son propre `rust/`. |
+| [accio-lecteurs](https://github.com/ludvdber/accio-lecteurs) | Dépôt public des lecteurs de formats des jeux, en Rust, utilisables hors du launcher. |
 | [accio-launcher-site](https://github.com/ludvdber/accio-launcher-site) | Site statique déployé via GitHub Pages. Ses boutons pointent vers les assets de la dernière release stable du launcher. |
 | `Atelier-acciolauncher` | Atelier privé de construction des archives, d’inventaire et d’essais. La copie du poste audité se trouve dans `Tools/accio_fix_atelier`. Voir `LISEZMOI.md`, `REGLES_ATELIER.md`, `etat/` et `notes/`. |
 | `Documents/Accio` | Notes de publication et documents de travail du propriétaire. |
@@ -64,12 +64,11 @@ La [procédure avant release](AVANT_RELEASE.md) couvre les essais en jeu. Pour W
 
 | Lot | Périmètre et validation |
 |---|---|
-| 1.5.1 | Stabilisation. Contrôler les assets du catalogue, les binaires de correctif intégrés et les essais ciblés de la release. |
-| 1.6, « Apportez votre copie » | Import depuis copie, disque ou image. Réutiliser les fichiers vérifiés, télécharger les éléments manquants prévus, préserver la source du joueur et ses sauvegardes. La page d’import et le cas de la copie Accio existante sont cadrés dans l’atelier. Vérifier la matrice jeu × édition × système et la distribution des langues. |
-| 1.6.1 | Quidditch Coupe du Monde et son import, dans un lot distinct. |
+| 1.5.1, 1.6.0, 1.6.1 | Publiées en décembre 2026 : stabilisation, import depuis la copie du joueur (« Apportez votre copie »), Coupe du Monde de Quidditch et son import. |
+| Prochaine version | Contenu choisi par le propriétaire. Liste de départ : section 0 de `notes/RESTE_A_FAIRE.md` de l’atelier. |
 | Bazzite | Migration après les imports, Quidditch compris. Valider séparément la restauration et la compatibilité sur une machine réelle. |
-| Après | Utiliser la feuille de route interne de l’atelier pour les lots ultérieurs. Le contenu détaillé et son ordre restent en discussion avec le propriétaire. |
+| Après | Feuille de route interne de l’atelier. Le contenu détaillé et son ordre restent en discussion avec le propriétaire. |
 
-Pour la 1.5.1, utiliser la section 1 de `notes/RESTE_A_FAIRE.md` de l’atelier comme liste de départ et vérifier chaque étape sur les révisions et les releases réelles. Préparer les essais des nouveaux correctifs et vérifier l’archive HP2 1.10 avant qu’un catalogue la recommande. Après les essais autorisés, mettre les assets en ligne avant le catalogue qui les référence, puis valider le brouillon Windows et Linux et ses artefacts. Garder la refonte de l’import et ses données dans le lot 1.6.
+Pour une version, vérifier chaque étape de la liste de départ sur les révisions et les releases réelles. Préparer les essais des nouveaux correctifs et vérifier chaque archive ou paquet avant qu’un catalogue le recommande. Après les essais autorisés, mettre les assets en ligne avant le catalogue qui les référence, puis valider le brouillon Windows et Linux et ses artefacts.
 
-Le travail d’import s’appuie sur `notes/IMPORT_1.6.md` et ses données par jeu dans l’atelier. La décision du propriétaire du 4 décembre 2026 prévoit que l’import peut fournir l’exécutable de compatibilité autorisé correspondant au jeu et au build cible. La section 0 donne la décision produit et la section 10 décrit l’état du prototype. Avant de livrer, vérifier la référence et l’empreinte de chaque exécutable, la couverture des éditions et le flux de réparation. La mise en ligne de chaque release reste soumise au feu vert du propriétaire.
+L’import s’appuie sur `notes/IMPORT_1.6.md` (section 0 : décision produit) et sur ses données par jeu dans l’atelier ; son état est dans `notes/IMPORT_1.6_SUITE.md`. La décision du propriétaire du 4 décembre 2026 prévoit que l’import peut fournir l’exécutable de compatibilité autorisé correspondant au jeu et au build cible. Avant de livrer un changement d’import, vérifier la référence et l’empreinte de chaque exécutable, la couverture des éditions et le flux de réparation. La mise en ligne de chaque release reste soumise au feu vert du propriétaire.
