@@ -72,7 +72,7 @@
   }
  },
  "archives": {
-  "hp2-v1.11": {
+  "hp2-v1.12": {
    "fichiers": [
     {
      "chemin": "HP2/config/Game.ini",
@@ -2971,8 +2971,8 @@
     },
     {
      "chemin": "HP2/system/winmm.dll",
-     "taille": 353280,
-     "sha256": "522201b26f0a374c0223a55c2ff317c640307d57a1e2bdf347b1bbdcb56b748d"
+     "taille": 353792,
+     "sha256": "8a5ed5dbf21d919e1372844086fa2c3a0e7055d0e6bdf71efdcb3dd291c61b9a"
     },
     {
      "chemin": "HP2/system/winmm.ini",
@@ -3366,17 +3366,17 @@
      ]
     },
     {
-     "nom": "correctif-1.11",
+     "nom": "correctif-1.12",
      "parts": [
       {
-       "nom": "basalte-correctif-1.11.7z",
-       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/basalte-1.11/basalte-correctif-1.11.7z",
-       "taille": 128623,
-       "sha256": "e9a3e753571f43dbb8b28e8e70296e94f28c3a8932fd5c727c9cc7cc050ae351"
+       "nom": "basalte-correctif-1.12.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/basalte-1.12/basalte-correctif-1.12.7z",
+       "taille": 129023,
+       "sha256": "f63dd239ba5a78a5c5935e25b258b06324e887cbc6762be53d798bf2ddce9fa5"
       }
      ],
      "fichiers": [
-      "522201b26f0a374c0223a55c2ff317c640307d57a1e2bdf347b1bbdcb56b748d"
+      "8a5ed5dbf21d919e1372844086fa2c3a0e7055d0e6bdf71efdcb3dd291c61b9a"
      ]
     }
    ]

@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.75",
+  "catalog_version": "0.76",
   "contributors": [
     {
       "name": "ASTeam",
@@ -769,13 +769,38 @@
       "latest_version": "1.10",
       "recommended_version": "1.10",
       "import": {
-        "version": "1.11",
-        "cible": "hp2-v1.11",
+        "version": "1.12",
+        "cible": "hp2-v1.12",
         "code": "basalte",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.11.json",
-        "table_sha256": "de98b61538dceb5198fe63c4e7c5dea344957066dc26c1c4a9874e405d35edfa"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp2-1.12.json",
+        "table_sha256": "54c84b1284345aae64a1484dc384c2ece380d0028c3192a60e147631e90c3d27"
       },
       "versions": [
+        {
+          "version": "1.12",
+          "date": "2026-12-19",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Le menu Échap ne peut plus changer la résolution ni la profondeur de couleur : la page Affichage garde celles du launcher",
+            "Correctif PC 2.6.12"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "The Esc menu can no longer change the resolution or colour depth: the Display page keeps the launcher's",
+                "PC fix 2.6.12"
+              ]
+            },
+            "es": {
+              "changes": [
+                "El menú Esc ya no puede cambiar la resolución ni la profundidad de color: la página Pantalla conserva las del launcher",
+                "Parche de PC 2.6.12"
+              ]
+            }
+          }
+        },
         {
           "version": "1.11",
           "date": "2026-12-18",
@@ -1530,13 +1555,35 @@
       "latest_version": "1.10",
       "recommended_version": "1.10",
       "import": {
-        "version": "1.11",
-        "cible": "hp3-v1.11",
+        "version": "1.12",
+        "cible": "hp3-v1.12",
         "code": "cobalt",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.11.json",
-        "table_sha256": "2c6a9674647ab9953cd3b314bdb545d92913e753ba724794609bcdc0049a87a1"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp3-1.12.json",
+        "table_sha256": "001d7b02396e6740efa2c8dd0c7ef746dece55a32b517acbddcb44b5155f96a9"
       },
       "versions": [
+        {
+          "version": "1.12",
+          "date": "2026-12-19",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Correctif PC 2.6.12"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "PC fix 2.6.12"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Parche de PC 2.6.12"
+              ]
+            }
+          }
+        },
         {
           "version": "1.11",
           "date": "2026-12-18",
@@ -4960,13 +5007,38 @@
       "latest_version": "1.0",
       "recommended_version": "1.0",
       "import": {
-        "version": "1.0",
-        "cible": "qwc-v1.0",
+        "version": "1.1",
+        "cible": "qwc-v1.1",
         "code": "ilmenite",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/qwc-1.0.json",
-        "table_sha256": "94d4ac9b7649cf540df8a2b696618d010da300042ba16cf7550b93168d69a38d"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/qwc-1.1.json",
+        "table_sha256": "16e3ca9767357665c916a9cc925d4d22aa2f39b718c8ebe5a2519c64b328c2bd"
       },
       "versions": [
+        {
+          "version": "1.1",
+          "date": "2026-12-19",
+          "download_url": null,
+          "download_parts": null,
+          "size_mb": 1,
+          "changes": [
+            "Capture d'écran par F12 : l'image est enregistrée en PNG dans le dossier des captures du launcher",
+            "Correctif PC 2.6.12"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "F12 screenshot: the picture is saved as a PNG in the launcher's screenshots folder",
+                "PC fix 2.6.12"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Captura de pantalla con F12: la imagen se guarda en PNG en la carpeta de capturas del launcher",
+                "Parche de PC 2.6.12"
+              ]
+            }
+          }
+        },
         {
           "version": "1.0",
           "date": "2026-12-18",

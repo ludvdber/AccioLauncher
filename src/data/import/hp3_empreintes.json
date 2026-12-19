@@ -173,7 +173,7 @@
   }
  },
  "archives": {
-  "hp3-v1.11": {
+  "hp3-v1.12": {
    "fichiers": [
     {
      "chemin": "HP3/Animations/HPCharacters.ukx",
@@ -3508,7 +3508,7 @@
     {
      "chemin": "HP3/system/dinput8.dll",
      "taille": 266240,
-     "sha256": "7c4285e60f2b7f3413aadd9ce3e6ddb14c7aec2128cb0430fb4f2ff0be71f738"
+     "sha256": "bc7477913e962aa44fe14612ed5622f42fcdf8083d78bf779daf7418d77b7c04"
     },
     {
      "chemin": "HP3/system/dinput8.ini",
@@ -4409,17 +4409,17 @@
      ]
     },
     {
-     "nom": "correctif-1.11",
+     "nom": "correctif-1.12",
      "parts": [
       {
-       "nom": "cobalt-correctif-1.11.7z",
-       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.11/cobalt-correctif-1.11.7z",
-       "taille": 111764,
-       "sha256": "f2aa2a49ca7464c067a8384f1795f5d2f5eae1e0fc0f3902347c02ac6d37535b"
+       "nom": "cobalt-correctif-1.12.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/cobalt-1.12/cobalt-correctif-1.12.7z",
+       "taille": 111679,
+       "sha256": "9c05e6366350833afcb8664ba54aad67b696ef5b98094b0ec610ef8fa0d5cfa3"
       }
      ],
      "fichiers": [
-      "7c4285e60f2b7f3413aadd9ce3e6ddb14c7aec2128cb0430fb4f2ff0be71f738"
+      "bc7477913e962aa44fe14612ed5622f42fcdf8083d78bf779daf7418d77b7c04"
      ]
     }
    ]
