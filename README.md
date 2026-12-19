@@ -30,11 +30,13 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 ## Ce que fait le launcher
 
 - **Les huit jeux de la saga**, de *l'École des Sorciers* (2001) aux deux parties des *Reliques de la Mort* (2011), prêts à jouer sur un PC récent.
-- **La *Coupe du Monde de Quidditch*** (2003), à la taille et au format de votre écran, en français, en allemand et en italien.
+- **La *Coupe du Monde de Quidditch*** (2003), à la taille et au format de votre écran, en onze langues.
 - **Un clic pour télécharger et installer.** Une connexion qui coupe ? Le téléchargement reprend là où il s'est arrêté, et chaque fichier est vérifié à l'arrivée.
+- **Apportez votre copie** : CD, DVD, image de disque, archive ou dossier déjà installé, le launcher reconnaît votre jeu, reprend tout ce qui est bon et ne télécharge que ce qui manque. Votre copie n'est jamais modifiée, et le jeu arrive prêt à jouer, avec ses correctifs et ses langues.
 - **Tout se gère au même endroit**, depuis une barre en haut (Bibliothèque, Carnet, Collections, Paramètres) : mises à jour des jeux, réparation d'une installation abîmée, journal des changements de chaque version. Un jeu qui ne démarre plus après un changement dans ses options graphiques est reconnu à son retour, et retrouve sa configuration en un clic, sans rien retélécharger.
 - **Un plantage expliqué** : quand un jeu s'arrête brutalement, le launcher lit ce que Windows a noté et dit où chercher (pilote graphique, programme qui s'incruste, fichier du jeu, fichier retiré par l'antivirus), avec un détail à copier pour demander de l'aide.
 - **La difficulté à votre mesure**, de *l'École des Sorciers* au *Prince de Sang-Mêlé* : Détendu, Normal, Difficile ou Hardcore, Récit dans *l'Ordre du Phénix*, et « Sur mesure » pour régler chaque modificateur à part. Pour les plus courageux, **une seule vie** : la première mort termine la partie, jouée dans son propre dossier sans jamais toucher à vos sauvegardes. Encore en test : vos retours sont attendus sur Discord.
+- **Le mode course** (en bêta) : chronométrez vos parties en Any%, 100 % ou Glitchless, temps sans les chargements, carnet de vos courses et export LiveSplit. Un fantôme vous donne l'écart à votre record à chaque niveau.
 - **L'image réglée jeu par jeu**, dans l'onglet Image de l'engrenage : chaque effet se règle et s'explique, avec trois préréglages de Légère à Maximale, sans ouvrir un fichier au Bloc-notes. Sur un PC à deux cartes graphiques, chaque jeu peut se lancer sur la plus puissante, et le launcher prévient si l'écran est branché sur la carte mère au lieu de la carte graphique.
 - **Vos sauvegardes à l'abri** : avant chaque partie, le launcher garde une copie de chaque sauvegarde qui a changé. Une partie abîmée par un plantage revient à sa version de la veille en deux clics. Une sauvegarde s'exporte aussi en .zip, pour la garder ou la reprendre sur un autre PC.
 - **Plus que le jeu d'origine**, réglable dans l'engrenage de chaque jeu : le texte de *l'École des Sorciers* et de *la Chambre des Secrets* redessiné à la taille de l'image, un ciel bleu ou à l'heure de votre ordinateur dans *le Prince de Sang-Mêlé*, et un Quidditch plus difficile pour les deux premiers jeux.
@@ -49,7 +51,7 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 - **Les réglages lisibles** : chaque réglage d'un jeu dit ce qu'il change et ce qu'il demande à la machine, et survit à une mise à jour ou à une réparation.
 - **Vos jeux déjà installés sont repris** : au premier lancement, le launcher retrouve ceux qui sont déjà sur le disque.
 - **Une ambiance soignée** : le Choixpeau vous répartit au premier lancement et propose le thème de votre maison ; l'**Almanach de Poudlard** habille le launcher au fil des mois — les lettres de Poudlard en septembre, les braises en octobre, la neige en décembre, les bougies en juillet — et glisse chaque jour un fait dans un coin. Bandes-annonces en fond et musique des jeux, facultatives. Tout est désactivable.
-- **En français, en anglais et en espagnol**, et la langue des *Reliques de la Mort* se choisit jeu par jeu.
+- **En français, en anglais et en espagnol** pour le launcher. Les jeux parlent jusqu'à douze langues, voix comprises, et la langue se choisit dans les réglages de chaque jeu.
 - **Le launcher se met à jour tout seul**, en un clic, sans rien réinstaller.
 
 ## Les jeux
@@ -58,7 +60,7 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 |-----|:-----:|:--------------:|:---------------:|
 | Harry Potter à l'École des Sorciers | 2001 | 274 Mo | 466 Mo |
 | Harry Potter et la Chambre des Secrets | 2002 | 403 Mo | 664 Mo |
-| Harry Potter : Coupe du Monde de Quidditch | 2003 | 412 Mo | 595 Mo |
+| Harry Potter : Coupe du Monde de Quidditch | 2003 | 861 Mo | 861 Mo |
 | Harry Potter et le Prisonnier d'Azkaban | 2004 | 977 Mo | 1,8 Go |
 | Harry Potter et la Coupe de Feu | 2005 | 1,1 Go | 2,5 Go |
 | Harry Potter et l'Ordre du Phénix | 2007 | 3,3 Go | 5,8 Go |
