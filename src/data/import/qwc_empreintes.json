@@ -208,63 +208,8 @@
   }
  },
  "archives": {
-  "qwc-v1.0": {
+  "qwc-v1.1": {
    "fichiers": [
-    {
-     "chemin": "QWC/Locale/E1F",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E1G",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E1I",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E2E",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E2S",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E3N",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E3S",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E4D",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E4N",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E5C",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-     "chemin": "QWC/Locale/E5P",
-     "taille": 0,
-     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     {
      "chemin": "QWC/Audio/banks.dat",
      "taille": 57291776,
@@ -921,9 +866,14 @@
      "sha256": "0a93357cea9b7978ee2ee436d2925f63d5387d766eb90c95048ff3b59a8ee95d"
     },
     {
+     "chemin": "QWC/d3d8.dll",
+     "taille": 171008,
+     "sha256": "9b166609bec0d413db8d91ce892500ed94f560f661aa7b991a14791b58e0cfcd"
+    },
+    {
      "chemin": "QWC/d3d8.ini",
-     "taille": 1734,
-     "sha256": "1f224fa1c9d6c9803c347562cf40fc9063374fc4147bed92513f4d25dc6c18cc"
+     "taille": 1965,
+     "sha256": "0328ee45870b57c204e6d56910ca0911f6d19abb53db37c8be7f49d57f2606e5"
     },
     {
      "chemin": "QWC/datastr.ccd",
@@ -1886,6 +1836,11 @@
      "sha256": "4ae386201fe1c560ae10a9a5f98c966010835377f38a142b8fa8c36d2c83298e"
     },
     {
+     "chemin": "QWC/language.ccd",
+     "taille": 19199,
+     "sha256": "1ab641de8a4920959fdb3850a6e55ebda16fb3e7080c372c50b256c12c36fc3b"
+    },
+    {
      "chemin": "QWC/language/CZECH.ccd",
      "taille": 52805,
      "sha256": "849f7c443b3f0fd00ab0e3eb2e2b571748a2329eb4b01908409feabec832b32b"
@@ -1941,9 +1896,59 @@
      "sha256": "9af84fadd95bd471e578ef2fd6c1c7270c0284076818aff07797f4f9614e1f40"
     },
     {
-     "chemin": "QWC/language.ccd",
-     "taille": 19199,
-     "sha256": "1ab641de8a4920959fdb3850a6e55ebda16fb3e7080c372c50b256c12c36fc3b"
+     "chemin": "QWC/Locale/E1F",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E1G",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E1I",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E2E",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E2S",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E3N",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E3S",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E4D",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E4N",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E5C",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "chemin": "QWC/Locale/E5P",
+     "taille": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
      "chemin": "QWC/match/cbnb.ccd",
@@ -2041,6 +2046,11 @@
      "sha256": "3a0a4d1dcc1d29bb18f1badef936f5c66c9a6d53c17f6ce845483a88fbb32c9c"
     },
     {
+     "chemin": "QWC/QWC.exe",
+     "taille": 2588672,
+     "sha256": "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934"
+    },
+    {
      "chemin": "QWC/qwc.ico",
      "taille": 25214,
      "sha256": "0d3bd1aed883f9987b950905db64c55b94a2a44c0c2e7023c35ad91e71c47818"
@@ -2071,19 +2081,14 @@
      "sha256": "51b5394f1ec2db15f1036c04fd585939097810cb468f19de0eac7e7e8e9c6c9b"
     },
     {
-     "chemin": "QWC/root/cs/catchsn2/fx.ccd",
-     "taille": 49354,
-     "sha256": "1d8e5a3aae7dfbb45e5f9a0cf04614476a09ad9a78671168fe946b3de8f26e7c"
-    },
-    {
      "chemin": "QWC/root/cs/catchsn2.ccd",
      "taille": 3577,
      "sha256": "e24e81085452e915f9a5146f767c3f9f999f928af115a9de31f219145ffe5137"
     },
     {
-     "chemin": "QWC/root/cs/catchsn3/fx.ccd",
-     "taille": 49334,
-     "sha256": "da3c1098a2d685b93d64f04d3c4641cd1303518332ab19280eb0c280c18cb7ed"
+     "chemin": "QWC/root/cs/catchsn2/fx.ccd",
+     "taille": 49354,
+     "sha256": "1d8e5a3aae7dfbb45e5f9a0cf04614476a09ad9a78671168fe946b3de8f26e7c"
     },
     {
      "chemin": "QWC/root/cs/catchsn3.ccd",
@@ -2091,9 +2096,9 @@
      "sha256": "dd3101649bd1ab6a89e8491808be0de0946dd9d4b763c68f59570fe6742513a4"
     },
     {
-     "chemin": "QWC/root/cs/catchsnh/fx.ccd",
-     "taille": 64312,
-     "sha256": "a1b28ab15e4f02eef62b21ffaa9d659ba9c45d25ddfdcb5720ff79d5507091b0"
+     "chemin": "QWC/root/cs/catchsn3/fx.ccd",
+     "taille": 49334,
+     "sha256": "da3c1098a2d685b93d64f04d3c4641cd1303518332ab19280eb0c280c18cb7ed"
     },
     {
      "chemin": "QWC/root/cs/catchsnh.ccd",
@@ -2101,14 +2106,19 @@
      "sha256": "1e5569a2f69df71105f08467e8048e8f763c667e6681961b477e242421f7d205"
     },
     {
-     "chemin": "QWC/root/cs/catchsni/fx.ccd",
-     "taille": 48746,
-     "sha256": "7c978baed74f31697354dce7de5613a46f00db655af5aeced7247a0f448bc2ef"
+     "chemin": "QWC/root/cs/catchsnh/fx.ccd",
+     "taille": 64312,
+     "sha256": "a1b28ab15e4f02eef62b21ffaa9d659ba9c45d25ddfdcb5720ff79d5507091b0"
     },
     {
      "chemin": "QWC/root/cs/catchsni.ccd",
      "taille": 3421,
      "sha256": "d09d4a8b5464e9135a2d17f182b5199446d9fc40a406a2e6e72e2d893969b89e"
+    },
+    {
+     "chemin": "QWC/root/cs/catchsni/fx.ccd",
+     "taille": 48746,
+     "sha256": "7c978baed74f31697354dce7de5613a46f00db655af5aeced7247a0f448bc2ef"
     },
     {
      "chemin": "QWC/root/cs/chbeat.ccd",
@@ -2131,14 +2141,14 @@
      "sha256": "d6684eb3a1aea5eb1a9e2750ff618d9b86d1d696fb38e2f7a0f5b7308e7e17db"
     },
     {
-     "chemin": "QWC/root/cs/chseek/fx.ccd",
-     "taille": 15008,
-     "sha256": "bb4f1eee81cb590e90a7e4feafe8e3a61ae97133288533c012261f7cbc43ddd3"
-    },
-    {
      "chemin": "QWC/root/cs/chseek.ccd",
      "taille": 3137,
      "sha256": "e72557b0332c1bc30285393d0849654570a24b13b0483fd8a7385b0ba0acee11"
+    },
+    {
+     "chemin": "QWC/root/cs/chseek/fx.ccd",
+     "taille": 15008,
+     "sha256": "bb4f1eee81cb590e90a7e4feafe8e3a61ae97133288533c012261f7cbc43ddd3"
     },
     {
      "chemin": "QWC/root/cs/crowd1.ccd",
@@ -2201,14 +2211,14 @@
      "sha256": "1daa4272a03bc54f331127e683b26ae2dd562c057e4be139e49d56da46e8a649"
     },
     {
-     "chemin": "QWC/root/cs/feintro/fx.ccd",
-     "taille": 106254,
-     "sha256": "e2232d3114809e1273a8e2d6189050109a5dba7c73da9315b417697e97739160"
-    },
-    {
      "chemin": "QWC/root/cs/feintro.ccd",
      "taille": 7727,
      "sha256": "9e94a8efb091ebd70a7080ad4ddc4014a70ec1ba8ea0f3e1c7db6d76afbf7da6"
+    },
+    {
+     "chemin": "QWC/root/cs/feintro/fx.ccd",
+     "taille": 106254,
+     "sha256": "e2232d3114809e1273a8e2d6189050109a5dba7c73da9315b417697e97739160"
     },
     {
      "chemin": "QWC/root/cs/fetest.ccd",
@@ -2281,19 +2291,14 @@
      "sha256": "40e26f4490dd798d5f07735af2fcb7f456b2a3a806325451e3dba120f4034da4"
     },
     {
-     "chemin": "QWC/root/cs/shoot30/fx.ccd",
-     "taille": 17452,
-     "sha256": "bd3225d31951dcc5310ee5ed332a8d82ad4fda30ec1bf09bd1924c80ad8edb57"
-    },
-    {
      "chemin": "QWC/root/cs/shoot30.ccd",
      "taille": 3513,
      "sha256": "6dafd1b8476725b7029b0fb9e8cb45b51a3cefd00deb45b48e9eca14c2818971"
     },
     {
-     "chemin": "QWC/root/cs/shrol/fx.ccd",
-     "taille": 17261,
-     "sha256": "830feda847c8519054a6d5c5d7d3548cd5fbf1db563e0f06e87ad38248e17306"
+     "chemin": "QWC/root/cs/shoot30/fx.ccd",
+     "taille": 17452,
+     "sha256": "bd3225d31951dcc5310ee5ed332a8d82ad4fda30ec1bf09bd1924c80ad8edb57"
     },
     {
      "chemin": "QWC/root/cs/shrol.ccd",
@@ -2301,9 +2306,9 @@
      "sha256": "2c7263b271197ba6782ded76a035f0581c655b09934e7cb94050624c5e84aa69"
     },
     {
-     "chemin": "QWC/root/cs/shvol/fx.ccd",
-     "taille": 17259,
-     "sha256": "ba7cec7504369991fda6d3f8105aaf444b87dab2d57cee8c84e0e90d914e3cd3"
+     "chemin": "QWC/root/cs/shrol/fx.ccd",
+     "taille": 17261,
+     "sha256": "830feda847c8519054a6d5c5d7d3548cd5fbf1db563e0f06e87ad38248e17306"
     },
     {
      "chemin": "QWC/root/cs/shvol.ccd",
@@ -2311,9 +2316,9 @@
      "sha256": "fa9814a746dd0475979d70fc59e981aaeb19b6ac5714431d7ae073c6f7c7cfdd"
     },
     {
-     "chemin": "QWC/root/cs/tacar/fx.ccd",
-     "taille": 7483,
-     "sha256": "752aa7475c65ef390abfd1327bce7bc9acffae6655614b182abecb7b718b92cb"
+     "chemin": "QWC/root/cs/shvol/fx.ccd",
+     "taille": 17259,
+     "sha256": "ba7cec7504369991fda6d3f8105aaf444b87dab2d57cee8c84e0e90d914e3cd3"
     },
     {
      "chemin": "QWC/root/cs/tacar.ccd",
@@ -2321,9 +2326,9 @@
      "sha256": "316abe6c611467c5d525f4a3ca4f6de72a2d3c6ae933d709dcb72449042738b6"
     },
     {
-     "chemin": "QWC/root/cs/takick/fx.ccd",
-     "taille": 7485,
-     "sha256": "3f44df9d981590a2d4ce9c365c06d19dc1f4a042ba32f7712ff245c3b5cde418"
+     "chemin": "QWC/root/cs/tacar/fx.ccd",
+     "taille": 7483,
+     "sha256": "752aa7475c65ef390abfd1327bce7bc9acffae6655614b182abecb7b718b92cb"
     },
     {
      "chemin": "QWC/root/cs/takick.ccd",
@@ -2331,9 +2336,9 @@
      "sha256": "237c60278d095118765adc1710690de570b042938d196bacac7220c37c37698c"
     },
     {
-     "chemin": "QWC/root/cs/tasum/fx.ccd",
-     "taille": 7459,
-     "sha256": "8884925d010b25b9b82c27916fd795a1d543b864980dc30d4692112f6d0622ed"
+     "chemin": "QWC/root/cs/takick/fx.ccd",
+     "taille": 7485,
+     "sha256": "3f44df9d981590a2d4ce9c365c06d19dc1f4a042ba32f7712ff245c3b5cde418"
     },
     {
      "chemin": "QWC/root/cs/tasum.ccd",
@@ -2341,9 +2346,9 @@
      "sha256": "7f5295f3b0a01cd5630fb9f1c6a95467f4ddebabc1d38830c8c7a9efc04f5602"
     },
     {
-     "chemin": "QWC/root/cs/uberaus/fx.ccd",
-     "taille": 61380,
-     "sha256": "13a9696f724c972b506cd61109fc095bf99e93e034ed8bc2681fae5355d4415a"
+     "chemin": "QWC/root/cs/tasum/fx.ccd",
+     "taille": 7459,
+     "sha256": "8884925d010b25b9b82c27916fd795a1d543b864980dc30d4692112f6d0622ed"
     },
     {
      "chemin": "QWC/root/cs/uberaus.ccd",
@@ -2351,9 +2356,9 @@
      "sha256": "2636a3a3018b981ebb550a0275b04a8cb0904490708ab3473005026b8c1d46e2"
     },
     {
-     "chemin": "QWC/root/cs/uberbul/fx.ccd",
-     "taille": 31827,
-     "sha256": "8b00b112d289ef41c86bdce97d5a5f8eb3886344e910d6a087719ef3790f6e2c"
+     "chemin": "QWC/root/cs/uberaus/fx.ccd",
+     "taille": 61380,
+     "sha256": "13a9696f724c972b506cd61109fc095bf99e93e034ed8bc2681fae5355d4415a"
     },
     {
      "chemin": "QWC/root/cs/uberbul.ccd",
@@ -2361,9 +2366,9 @@
      "sha256": "bedc5e12f010dcaa77021e34049ac03ce668b8ad7abe23c5fb5c4a33d0b54af7"
     },
     {
-     "chemin": "QWC/root/cs/ubereng/fx.ccd",
-     "taille": 33525,
-     "sha256": "4ea4cfd358e606e88ff9fe8cfd1b94963b1c7f5221013d144b79990a9870a440"
+     "chemin": "QWC/root/cs/uberbul/fx.ccd",
+     "taille": 31827,
+     "sha256": "8b00b112d289ef41c86bdce97d5a5f8eb3886344e910d6a087719ef3790f6e2c"
     },
     {
      "chemin": "QWC/root/cs/ubereng.ccd",
@@ -2371,9 +2376,9 @@
      "sha256": "63824801cc05c842f1b861047cd9b62606c31849f46721b1f2d385680b45e030"
     },
     {
-     "chemin": "QWC/root/cs/uberfra/fx.ccd",
-     "taille": 40285,
-     "sha256": "0522e2c9c1c46142021900f57375db7a86623a3239d98998eb6bf3f46482ff90"
+     "chemin": "QWC/root/cs/ubereng/fx.ccd",
+     "taille": 33525,
+     "sha256": "4ea4cfd358e606e88ff9fe8cfd1b94963b1c7f5221013d144b79990a9870a440"
     },
     {
      "chemin": "QWC/root/cs/uberfra.ccd",
@@ -2381,9 +2386,9 @@
      "sha256": "f44184aeff5c37483d2ccc3987a38621e13515867db7b40b5ffbb7866db0b56b"
     },
     {
-     "chemin": "QWC/root/cs/uberger/fx.ccd",
-     "taille": 17497,
-     "sha256": "db4a3d52a1b0da4b3cc0e9008eea5af03bd51136511f24c96cbf90c4dad99042"
+     "chemin": "QWC/root/cs/uberfra/fx.ccd",
+     "taille": 40285,
+     "sha256": "0522e2c9c1c46142021900f57375db7a86623a3239d98998eb6bf3f46482ff90"
     },
     {
      "chemin": "QWC/root/cs/uberger.ccd",
@@ -2391,9 +2396,9 @@
      "sha256": "5929913ef0acd71cbc8f2a438612610bb35c2b9819e26e27c9855316fd9d6d56"
     },
     {
-     "chemin": "QWC/root/cs/ubergry/fx.ccd",
-     "taille": 7686,
-     "sha256": "3c152ce5204fcc79450c85f212645908282b9b72d2c7eb857c53b361ce1c1066"
+     "chemin": "QWC/root/cs/uberger/fx.ccd",
+     "taille": 17497,
+     "sha256": "db4a3d52a1b0da4b3cc0e9008eea5af03bd51136511f24c96cbf90c4dad99042"
     },
     {
      "chemin": "QWC/root/cs/ubergry.ccd",
@@ -2401,9 +2406,9 @@
      "sha256": "b025643babb534ed7aa3c5174ccccf285b557d616d399404e2c22e0ed7a1f913"
     },
     {
-     "chemin": "QWC/root/cs/uberhuf/fx.ccd",
-     "taille": 21825,
-     "sha256": "22552b18c80ecff3ea301548ed92ca26b02df65cc26a52bc26a1f3f3e2558a7d"
+     "chemin": "QWC/root/cs/ubergry/fx.ccd",
+     "taille": 7686,
+     "sha256": "3c152ce5204fcc79450c85f212645908282b9b72d2c7eb857c53b361ce1c1066"
     },
     {
      "chemin": "QWC/root/cs/uberhuf.ccd",
@@ -2411,9 +2416,9 @@
      "sha256": "0ca4fd1ccc9fcfe8734878c7b292e11670026756d57df3bc75bcb227514d9b7f"
     },
     {
-     "chemin": "QWC/root/cs/uberjpn/fx.ccd",
-     "taille": 20627,
-     "sha256": "8ca5a19e2890c961ec2969180f00cda0cb3655dd0ffa3e5fb91ae28fc4d4e2fe"
+     "chemin": "QWC/root/cs/uberhuf/fx.ccd",
+     "taille": 21825,
+     "sha256": "22552b18c80ecff3ea301548ed92ca26b02df65cc26a52bc26a1f3f3e2558a7d"
     },
     {
      "chemin": "QWC/root/cs/uberjpn.ccd",
@@ -2421,9 +2426,9 @@
      "sha256": "eb7d53345063a9fa0d467d7701387a90e4b29ffbf9754ac641245de8c1cf3aee"
     },
     {
-     "chemin": "QWC/root/cs/uberndk/fx.ccd",
-     "taille": 75555,
-     "sha256": "5fc4de79fd1b325e4d03071d5dd54ef3ae2bb63cd4ed99b8e893e926b78811c6"
+     "chemin": "QWC/root/cs/uberjpn/fx.ccd",
+     "taille": 20627,
+     "sha256": "8ca5a19e2890c961ec2969180f00cda0cb3655dd0ffa3e5fb91ae28fc4d4e2fe"
     },
     {
      "chemin": "QWC/root/cs/uberndk.ccd",
@@ -2431,9 +2436,9 @@
      "sha256": "1449b0a5198388bb884f6df84b64351b32f664f701516326c0c5c9e6f06ac954"
     },
     {
-     "chemin": "QWC/root/cs/uberrav/fx.ccd",
-     "taille": 33507,
-     "sha256": "20fdd1093f6f203927c12e993063ef2e6b29fbf4d2588c2924cca40eb4366958"
+     "chemin": "QWC/root/cs/uberndk/fx.ccd",
+     "taille": 75555,
+     "sha256": "5fc4de79fd1b325e4d03071d5dd54ef3ae2bb63cd4ed99b8e893e926b78811c6"
     },
     {
      "chemin": "QWC/root/cs/uberrav.ccd",
@@ -2441,9 +2446,9 @@
      "sha256": "7b6a1801bf07e9673aa41f849ffb1e51c9e115d350a51249c8b211c6771859bf"
     },
     {
-     "chemin": "QWC/root/cs/ubersly/fx.ccd",
-     "taille": 19207,
-     "sha256": "3e8978c595718090a13ccd4d8e67c390df69d30a2a41db7dac8bb834f8466f78"
+     "chemin": "QWC/root/cs/uberrav/fx.ccd",
+     "taille": 33507,
+     "sha256": "20fdd1093f6f203927c12e993063ef2e6b29fbf4d2588c2924cca40eb4366958"
     },
     {
      "chemin": "QWC/root/cs/ubersly.ccd",
@@ -2451,9 +2456,9 @@
      "sha256": "d846ada3fc04eed5ec1dbe65151112eac422461a23dd274a02ebbab6850ea4ae"
     },
     {
-     "chemin": "QWC/root/cs/uberspa/fx.ccd",
-     "taille": 45624,
-     "sha256": "db22ba8147d891f83577ecd37a9fb6478c5e08d944c44da4cb506fee9ba90ae1"
+     "chemin": "QWC/root/cs/ubersly/fx.ccd",
+     "taille": 19207,
+     "sha256": "3e8978c595718090a13ccd4d8e67c390df69d30a2a41db7dac8bb834f8466f78"
     },
     {
      "chemin": "QWC/root/cs/uberspa.ccd",
@@ -2461,9 +2466,9 @@
      "sha256": "69260cc51e2ae485e71a851113c072aec7889448299161bf1575e256387d57b3"
     },
     {
-     "chemin": "QWC/root/cs/uberusa/fx.ccd",
-     "taille": 15452,
-     "sha256": "1dbf929ea00ffdb16f8a852a701c56e3a36ca97888fcba9d4c7a4cd2a6c5b867"
+     "chemin": "QWC/root/cs/uberspa/fx.ccd",
+     "taille": 45624,
+     "sha256": "db22ba8147d891f83577ecd37a9fb6478c5e08d944c44da4cb506fee9ba90ae1"
     },
     {
      "chemin": "QWC/root/cs/uberusa.ccd",
@@ -2471,9 +2476,9 @@
      "sha256": "209f6eba040dc3897e307210606f57c8a6ff25bdc0c5f82c0aff389a524d5eb0"
     },
     {
-     "chemin": "QWC/root/cs/winhog/fx.ccd",
-     "taille": 13531,
-     "sha256": "4476d1550b4365f4494bc550e7f3dc7d8ac8a35b57aaf86f723bead9a613c3b0"
+     "chemin": "QWC/root/cs/uberusa/fx.ccd",
+     "taille": 15452,
+     "sha256": "1dbf929ea00ffdb16f8a852a701c56e3a36ca97888fcba9d4c7a4cd2a6c5b867"
     },
     {
      "chemin": "QWC/root/cs/winhog.ccd",
@@ -2481,14 +2486,19 @@
      "sha256": "ed56ebe9c66d5260a7d554df0a19f6c9b00a99cb3e9b05ec11eb771aba745173"
     },
     {
-     "chemin": "QWC/root/cs/winworld/fx.ccd",
-     "taille": 33414,
-     "sha256": "b01f882ef6f0b8881c79b6772b77bede1507a65614bf4f1bf997fa0f14a286bf"
+     "chemin": "QWC/root/cs/winhog/fx.ccd",
+     "taille": 13531,
+     "sha256": "4476d1550b4365f4494bc550e7f3dc7d8ac8a35b57aaf86f723bead9a613c3b0"
     },
     {
      "chemin": "QWC/root/cs/winworld.ccd",
      "taille": 10411,
      "sha256": "e3406fc2a4c1c5e2735b161422216df4ee230c6b27e12211370b482d80e8d1b8"
+    },
+    {
+     "chemin": "QWC/root/cs/winworld/fx.ccd",
+     "taille": 33414,
+     "sha256": "b01f882ef6f0b8881c79b6772b77bede1507a65614bf4f1bf997fa0f14a286bf"
     },
     {
      "chemin": "QWC/root/csmodels/ballbox.ccd",
@@ -3051,21 +3061,6 @@
      "sha256": "33940d06238086287065e52be5cedea2fe84798009e5a89b2e949af8194c2cfb"
     },
     {
-     "chemin": "QWC/stadium/chalcom/fx.ccd",
-     "taille": 118463,
-     "sha256": "3534c796420fe81c969b70a7eea8bae168918d077d04f881f44e2bcfb7e7f5a6"
-    },
-    {
-     "chemin": "QWC/stadium/chalcom/game.ccd",
-     "taille": 65,
-     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
-    },
-    {
-     "chemin": "QWC/stadium/chalcom/gfx.ccd",
-     "taille": 65,
-     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
-    },
-    {
      "chemin": "QWC/stadium/chal_01/fx.ccd",
      "taille": 80866,
      "sha256": "79dc6d9495f14bcb8b0a17502b99f11fb134ff7eb33993d523f2592c432327b7"
@@ -3094,6 +3089,21 @@
      "chemin": "QWC/stadium/chal_02/gfx.ccd",
      "taille": 3067474,
      "sha256": "573c8f48995ce226f163fcf5960767ab4ca842087fcddf415e8afd679bd7d0af"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/fx.ccd",
+     "taille": 118463,
+     "sha256": "3534c796420fe81c969b70a7eea8bae168918d077d04f881f44e2bcfb7e7f5a6"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/game.ccd",
+     "taille": 65,
+     "sha256": "78910d3adee751e82992a74a2631f816062a7304cddb722cd74698ab5dc4cb05"
+    },
+    {
+     "chemin": "QWC/stadium/chalcom/gfx.ccd",
+     "taille": 65,
+     "sha256": "5e4d161162f3bfd5fbcf87dc2a7a9868a7b195da4d57acf75070898cc050d1cf"
     },
     {
      "chemin": "QWC/stadium/Common/fx.ccd",
@@ -3396,19 +3406,14 @@
      "sha256": "43bca639a7c477ef1b529c08404ca0263d2dcff701ea52b07cc944add7d9d9da"
     },
     {
-     "chemin": "QWC/teams/Aus/flags.ccd",
-     "taille": 44696,
-     "sha256": "d0ca68aafc095345cfb002b00be2ff3cffa34c44a8fc0b4f95f03c12e0511452"
-    },
-    {
      "chemin": "QWC/teams/Aus.ccd",
      "taille": 1654614,
      "sha256": "10927a335acb9cc18a11c744f322cd3d5ab9be1ce04ab099bb5a57c1cbcf2b4e"
     },
     {
-     "chemin": "QWC/teams/Bulgaria/flags.ccd",
-     "taille": 47611,
-     "sha256": "8f27594cbcc4cd96a0c81aba0f4e7ca53f9d7b44b0428ca4183e02222356abfc"
+     "chemin": "QWC/teams/Aus/flags.ccd",
+     "taille": 44696,
+     "sha256": "d0ca68aafc095345cfb002b00be2ff3cffa34c44a8fc0b4f95f03c12e0511452"
     },
     {
      "chemin": "QWC/teams/Bulgaria.ccd",
@@ -3416,9 +3421,9 @@
      "sha256": "5c746879e8ed7e4aff3829adf4f79480a0207dfa68255309d44a6e41e5bf0622"
     },
     {
-     "chemin": "QWC/teams/edgarclo/fx.ccd",
-     "taille": 16284,
-     "sha256": "bbb7e050341f9383f891c5faaa7e54f2ad2f91f7477e135b8985123b83118bda"
+     "chemin": "QWC/teams/Bulgaria/flags.ccd",
+     "taille": 47611,
+     "sha256": "8f27594cbcc4cd96a0c81aba0f4e7ca53f9d7b44b0428ca4183e02222356abfc"
     },
     {
      "chemin": "QWC/teams/edgarclo.ccd",
@@ -3426,9 +3431,9 @@
      "sha256": "284af510dbbddea7d2fce82e5e8e789bb4dba6487b61fb6434cff9776aef10a3"
     },
     {
-     "chemin": "QWC/teams/England/flags.ccd",
-     "taille": 50724,
-     "sha256": "da34becbe423a8998a880960a44b2313d1b5585b6e3bf97c680f8719e420ff2a"
+     "chemin": "QWC/teams/edgarclo/fx.ccd",
+     "taille": 16284,
+     "sha256": "bbb7e050341f9383f891c5faaa7e54f2ad2f91f7477e135b8985123b83118bda"
     },
     {
      "chemin": "QWC/teams/England.ccd",
@@ -3436,9 +3441,9 @@
      "sha256": "7cd130065caab5675bb2046afb0a0d099d56ec8f2bd485dd3680141cbd4b4b13"
     },
     {
-     "chemin": "QWC/teams/France/flags.ccd",
-     "taille": 47625,
-     "sha256": "b34853ef659158d1d857cf058d7b0b36efa43e2d078bb71f1113860e81139402"
+     "chemin": "QWC/teams/England/flags.ccd",
+     "taille": 50724,
+     "sha256": "da34becbe423a8998a880960a44b2313d1b5585b6e3bf97c680f8719e420ff2a"
     },
     {
      "chemin": "QWC/teams/France.ccd",
@@ -3446,9 +3451,9 @@
      "sha256": "e2a1c526695b4111c22550816d3d3740e2bacb65e15031322791868a5c1147a9"
     },
     {
-     "chemin": "QWC/teams/Germany/flags.ccd",
-     "taille": 47394,
-     "sha256": "03899aa86aa47ab760ba2f8ae7f471d7b1facd88ac13a0796f8a5254277c762b"
+     "chemin": "QWC/teams/France/flags.ccd",
+     "taille": 47625,
+     "sha256": "b34853ef659158d1d857cf058d7b0b36efa43e2d078bb71f1113860e81139402"
     },
     {
      "chemin": "QWC/teams/Germany.ccd",
@@ -3456,9 +3461,9 @@
      "sha256": "e3feb4fd90e735444a478562bcd6f2947763486b11911949047bbeb43e74d5f9"
     },
     {
-     "chemin": "QWC/teams/Gryff/flags.ccd",
-     "taille": 48416,
-     "sha256": "c7ed415284811b0e67888c879a7b3670b77da85022a260d0b2b708aed564352e"
+     "chemin": "QWC/teams/Germany/flags.ccd",
+     "taille": 47394,
+     "sha256": "03899aa86aa47ab760ba2f8ae7f471d7b1facd88ac13a0796f8a5254277c762b"
     },
     {
      "chemin": "QWC/teams/Gryff.ccd",
@@ -3466,14 +3471,14 @@
      "sha256": "60b49b9b9cb0f6ab3650c724d81bd7ded89a59e14c07f412da9b488618149646"
     },
     {
+     "chemin": "QWC/teams/Gryff/flags.ccd",
+     "taille": 48416,
+     "sha256": "c7ed415284811b0e67888c879a7b3670b77da85022a260d0b2b708aed564352e"
+    },
+    {
      "chemin": "QWC/teams/Hooch.ccd",
      "taille": 218788,
      "sha256": "0c1175a17792a8072e09a3171a23fcd7d6edbfd4540f17aa6af71c54e7771c0e"
-    },
-    {
-     "chemin": "QWC/teams/Huffle/flags.ccd",
-     "taille": 47290,
-     "sha256": "85b1f80e29851fec57412782360f299f8316a058dea26c6a41678792f7ac1125"
     },
     {
      "chemin": "QWC/teams/Huffle.ccd",
@@ -3481,9 +3486,9 @@
      "sha256": "0873469c8843fbb561552806875cd6be42362dd994a13f6448a5a4bce934fc68"
     },
     {
-     "chemin": "QWC/teams/Japan/flags.ccd",
-     "taille": 52966,
-     "sha256": "ed5c2f35491e0c8b904aca7406d8f9f0f73271eb9060127d2e8d9842cf55ca73"
+     "chemin": "QWC/teams/Huffle/flags.ccd",
+     "taille": 47290,
+     "sha256": "85b1f80e29851fec57412782360f299f8316a058dea26c6a41678792f7ac1125"
     },
     {
      "chemin": "QWC/teams/Japan.ccd",
@@ -3491,9 +3496,9 @@
      "sha256": "deec8a6f8416b92c2b90cae2cd334fcafcb4ef3932d17ca0e3e04bd523f39b2c"
     },
     {
-     "chemin": "QWC/teams/Nordic/flags.ccd",
-     "taille": 48517,
-     "sha256": "cc798de9b0e12b7fcbd73afffb6040309994b425496ced7ec38df5a994bb3d1b"
+     "chemin": "QWC/teams/Japan/flags.ccd",
+     "taille": 52966,
+     "sha256": "ed5c2f35491e0c8b904aca7406d8f9f0f73271eb9060127d2e8d9842cf55ca73"
     },
     {
      "chemin": "QWC/teams/Nordic.ccd",
@@ -3501,9 +3506,9 @@
      "sha256": "6c4321ba86a18d7d1308f9d8879a13246cda1b01add75975ed490771401c7f92"
     },
     {
-     "chemin": "QWC/teams/Raven/flags.ccd",
-     "taille": 48567,
-     "sha256": "4544beef6ff57381ff8001e567f608e7cba2a8d5e54a6c94c57e27bf869d2109"
+     "chemin": "QWC/teams/Nordic/flags.ccd",
+     "taille": 48517,
+     "sha256": "cc798de9b0e12b7fcbd73afffb6040309994b425496ced7ec38df5a994bb3d1b"
     },
     {
      "chemin": "QWC/teams/Raven.ccd",
@@ -3511,9 +3516,9 @@
      "sha256": "a15e2e6c28c68d18070b6b637ce2e08ad534dd84b975f16cde60554d50e362ac"
     },
     {
-     "chemin": "QWC/teams/Slyth/flags.ccd",
-     "taille": 48544,
-     "sha256": "859e0c668c62ca4bdc9e4c2428c282066cf9bd4c4617f8414fee73588c6437fe"
+     "chemin": "QWC/teams/Raven/flags.ccd",
+     "taille": 48567,
+     "sha256": "4544beef6ff57381ff8001e567f608e7cba2a8d5e54a6c94c57e27bf869d2109"
     },
     {
      "chemin": "QWC/teams/Slyth.ccd",
@@ -3521,9 +3526,9 @@
      "sha256": "b0b966aa5f145d071d507b389df1fa281819d751cf8eaa682ee878b34adc9133"
     },
     {
-     "chemin": "QWC/teams/spain/flags.ccd",
-     "taille": 49578,
-     "sha256": "36b3f2bab9713c3a7e2d4d63a53931dd8391214da4d1b2fe65403c4fcf7b106b"
+     "chemin": "QWC/teams/Slyth/flags.ccd",
+     "taille": 48544,
+     "sha256": "859e0c668c62ca4bdc9e4c2428c282066cf9bd4c4617f8414fee73588c6437fe"
     },
     {
      "chemin": "QWC/teams/spain.ccd",
@@ -3531,9 +3536,9 @@
      "sha256": "ccb698099e5a8080acc345239ec1073b3977b2625beea46f3eebc2d1aa005089"
     },
     {
-     "chemin": "QWC/teams/USA/flags.ccd",
-     "taille": 44550,
-     "sha256": "04c08c6c1774140d7379c2acac34544b4008d7ffe5c6861cc78168e8ac5a60f7"
+     "chemin": "QWC/teams/spain/flags.ccd",
+     "taille": 49578,
+     "sha256": "36b3f2bab9713c3a7e2d4d63a53931dd8391214da4d1b2fe65403c4fcf7b106b"
     },
     {
      "chemin": "QWC/teams/USA.ccd",
@@ -3541,14 +3546,9 @@
      "sha256": "84449bb2ba092409b50fe0c96a18ba69394e9e157cc6a9212484a1a4bbe9addc"
     },
     {
-     "chemin": "QWC/d3d8.dll",
-     "taille": 156160,
-     "sha256": "a62e24cf916268899e8b0a747622b58ba5496dcbfdca10b7ac0cc4bffb2a9b0d"
-    },
-    {
-     "chemin": "QWC/QWC.exe",
-     "taille": 2588672,
-     "sha256": "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934"
+     "chemin": "QWC/teams/USA/flags.ccd",
+     "taille": 44550,
+     "sha256": "04c08c6c1774140d7379c2acac34544b4008d7ffe5c6861cc78168e8ac5a60f7"
     }
    ],
    "paquets": [
@@ -3811,6 +3811,21 @@
       "1f224fa1c9d6c9803c347562cf40fc9063374fc4147bed92513f4d25dc6c18cc",
       "570fde28bf71788b3fbbbcfd736be5b35806036239e59dc8b9541f07f6a82934",
       "a62e24cf916268899e8b0a747622b58ba5496dcbfdca10b7ac0cc4bffb2a9b0d"
+     ]
+    },
+    {
+     "nom": "correctif-1.1",
+     "parts": [
+      {
+       "nom": "ilmenite-correctif-1.1.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/ilmenite-1.1/ilmenite-correctif-1.1.7z",
+       "taille": 77382,
+       "sha256": "6e0edb5933af679e93b1f1d576f7526a1e7290139326aaf5996570d387452085"
+      }
+     ],
+     "fichiers": [
+      "0328ee45870b57c204e6d56910ca0911f6d19abb53db37c8be7f49d57f2606e5",
+      "9b166609bec0d413db8d91ce892500ed94f560f661aa7b991a14791b58e0cfcd"
      ]
     }
    ]
