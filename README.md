@@ -24,7 +24,7 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 </div>
 
 <p align="center">
-  <img src="docs/screenshot.jpg" width="860" alt="Accio Launcher : la fiche d'un jeu et le carrousel des huit jeux">
+  <img src="docs/screenshot.jpg" width="860" alt="Accio Launcher : la fiche d'un jeu et le carrousel des neuf jeux">
 </p>
 
 ## Ce que fait le launcher
@@ -177,6 +177,14 @@ environnement virtuel) produit `dist/AccioLauncher-x86_64.AppImage`.
   <tr>
     <td align="center"><sub>Personnages et Bestiaire, en 3D pour les deux premiers jeux</sub></td>
     <td align="center"><sub>Défis : vos succès en médailles</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screen_import.jpg" alt="Apporter votre copie : disque, image du disque, archive ou jeu déjà installé"></td>
+    <td width="50%"><img src="docs/screen_course.jpg" alt="Le mode course de l'École des Sorciers : catégories, règles du chrono et classement"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Apportez votre copie : disque, image, archive ou dossier</sub></td>
+    <td align="center"><sub>Le mode course (bêta), avec ses catégories et son chrono</sub></td>
   </tr>
 </table>
 

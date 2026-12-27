@@ -16,6 +16,11 @@ fichiers (`fichiers_essentiels`) : l'exe modifié n'y passe pas pour abîmé.
 
 Seulement pour les jeux de `JEUX`, chacun lancé avec le drapeau et vu
 démarrer : un exe qui vérifierait sa propre intégrité refuserait de partir.
+
+Le même passage marque l'exe des jeux de `FIXES` « à ne pas déplacer » : quand
+Windows force la randomisation des images (Exploit Protection, désactivé par
+défaut), il déplace HP.exe, qui meurt en 0xC0000005 pendant son chargement,
+avant toute ligne de journal (rapport d'un joueur, reproduit le 2026-12-27).
 """
 
 import logging
@@ -31,7 +36,12 @@ log = logging.getLogger(__name__)
 # module de sécurité requis (13000) »).
 JEUX: frozenset[str] = frozenset({"hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a"})
 
+# L'exe a une table de relocation et ne supporte pas d'être déplacé. HP1 seul : les autres
+# n'ont pas de table (relevé du 2026-12-27), Windows ne peut pas les déplacer.
+FIXES: frozenset[str] = frozenset({"hp1"})
+
 _LAA = 0x0020
+_SANS_RELOCATION = 0x0001          # IMAGE_FILE_RELOCS_STRIPPED
 _I386 = 0x014C
 _TAILLE_MAX = 64 * 1024 * 1024     # les huit exes font moins de 20 Mo
 
@@ -50,6 +60,15 @@ def _entete(donnees: bytes) -> tuple[int, int] | None:
     return pe + 22, pe + 24 + 64
 
 
+def _marque_fixe(donnees: bytes, caract: int) -> bool:
+    """Le launcher a-t-il marqué cet exe « à ne pas déplacer » ? Un éditeur qui retire la table de
+    relocation vide aussi son entrée du répertoire de données : les deux ensemble viennent d'ici."""
+    entree = struct.unpack_from("<I", donnees, 0x3C)[0] + 24 + 96 + 5 * 8
+    if not caract & _SANS_RELOCATION or entree + 8 > len(donnees):
+        return False
+    return bool(struct.unpack_from("<I", donnees, entree + 4)[0])
+
+
 def somme_de_controle(donnees: bytes, position: int) -> int:
     """La somme de l'en-tête optionnel, champ lui-même compté à zéro
     (algorithme de `CheckSumMappedFile`).
@@ -66,8 +85,8 @@ def somme_de_controle(donnees: bytes, position: int) -> int:
     return (plie + len(donnees)) & 0xFFFFFFFF
 
 
-def a_le_drapeau(exe: Path) -> bool | None:
-    """Vrai/faux, ou None si le fichier n'est pas un exe 32 bits lisible."""
+def _caracteristiques(exe: Path) -> int | None:
+    """Les caractéristiques COFF, ou None si le fichier n'est pas un exe 32 bits lisible."""
     try:
         with open(exe, "rb") as f:
             donnees = f.read(4096)
@@ -76,11 +95,17 @@ def a_le_drapeau(exe: Path) -> bool | None:
     pos = _entete(donnees)
     if pos is None:
         return None
-    return bool(struct.unpack_from("<H", donnees, pos[0])[0] & _LAA)
+    return int(struct.unpack_from("<H", donnees, pos[0])[0])
 
 
-def poser(exe: Path, oui: bool = True) -> bool:
-    """Pose (ou retire) le drapeau. Vrai si l'exe l'a désormais dans l'état
+def a_le_drapeau(exe: Path) -> bool | None:
+    """Vrai/faux, ou None si le fichier n'est pas un exe 32 bits lisible."""
+    caract = _caracteristiques(exe)
+    return None if caract is None else bool(caract & _LAA)
+
+
+def poser(exe: Path, oui: bool = True, fixe: bool = False) -> bool:
+    """Pose (ou retire) le drapeau, et la marque « à ne pas déplacer » si `fixe`. Vrai si l'exe l'a désormais dans l'état
     voulu ; faux s'il est illisible, pas 32 bits, ou pas inscriptible. Ne lève
     jamais : sans le drapeau, le jeu tourne comme avant."""
     try:
@@ -94,7 +119,7 @@ def poser(exe: Path, oui: bool = True) -> bool:
     if pos is None:
         return False
     caract = struct.unpack_from("<H", donnees, pos[0])[0]
-    voulu = (caract | _LAA) if oui else (caract & ~_LAA)
+    voulu = (caract | _LAA | (_SANS_RELOCATION if fixe else 0)) if oui else _d_origine(bytes(donnees), caract)
     if voulu == caract:
         return True
     struct.pack_into("<H", donnees, pos[0], voulu)
@@ -104,8 +129,14 @@ def poser(exe: Path, oui: bool = True) -> bool:
     except OSError:
         log.warning("4 Go : %s non inscriptible", exe, exc_info=True)
         return False
-    log.info("4 Go : drapeau %s sur %s", "posé" if oui else "retiré", exe.name)
+    log.info("4 Go : drapeau %s sur %s%s", "posé" if oui else "retiré", exe.name,
+             ", exe marqué à ne pas déplacer" if oui and fixe else "")
     return True
+
+
+def _d_origine(donnees: bytes, caract: int) -> int:
+    """Les caractéristiques sans ce que `poser` y a mis."""
+    return caract & ~(_LAA | (_SANS_RELOCATION if _marque_fixe(donnees, caract) else 0))
 
 
 def avant_le_drapeau(donnees: bytes, sommes: tuple[int, ...] = ()) -> tuple[bytes, ...]:
@@ -126,7 +157,7 @@ def avant_le_drapeau(donnees: bytes, sommes: tuple[int, ...] = ()) -> tuple[byte
     if not caract & _LAA:
         return ()
     sans = bytearray(donnees)
-    struct.pack_into("<H", sans, pos[0], caract & ~_LAA)
+    struct.pack_into("<H", sans, pos[0], _d_origine(donnees, caract))
     struct.pack_into("<I", sans, pos[1], 0)
     a_zero = bytes(sans)
     variantes = [a_zero]
@@ -140,5 +171,10 @@ def appliquer(jeu: str, exe: Path) -> None:
     """Avant un lancement : le drapeau pour les jeux vus avec."""
     # L'en-tête d'abord (4 Ko) : `poser` relit tout l'exe, 18 Mo pour rien à
     # chaque lancement une fois le drapeau en place (audit du 2026-10-29).
-    if jeu in JEUX and a_le_drapeau(exe) is False:
-        poser(exe)
+    if jeu not in JEUX:
+        return
+    fixe = jeu in FIXES
+    voulu = _LAA | (_SANS_RELOCATION if fixe else 0)
+    caract = _caracteristiques(exe)
+    if caract is not None and caract & voulu != voulu:
+        poser(exe, fixe=fixe)
