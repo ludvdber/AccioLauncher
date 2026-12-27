@@ -56,8 +56,12 @@ jobs:
       # `-r` : les dépendances DU LAUNCHER. Sans argument, pip-audit examine
       # l'environnement courant — ici ruff et pip-audit eux-mêmes — et son
       # vert ne disait rien du launcher (constaté le 2026-09-18).
+      # CVE-2026-137940 (Pillow <= 13.0.0, ImageMath) : aucune version corrigée le
+      # 2026-12-27. Pillow sert à la construction et aux tests, jamais dans le
+      # launcher livré, et ImageMath n'est appelé nulle part. À retirer dès que
+      # Pillow publie la correction.
       - name: Audit Python dependencies
-        run: pip-audit -r requirements.txt -r requirements-dev.txt
+        run: pip-audit --ignore-vuln CVE-2026-137940 -r requirements.txt -r requirements-dev.txt
 
       # Les planchers ci-dessus se résolvent au plus récent ; ce qui s'installe
       # VRAIMENT (CI et exécutables publiés) est figé dans .github/requirements.
@@ -65,7 +69,7 @@ jobs:
       # 4.2.0, vulnérables, alors que l'audit des planchers restait vert.
       - name: Audit des paquets figés
         run: |
-          pip-audit --require-hashes --disable-pip -r .github/requirements/tests.txt
+          pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r .github/requirements/tests.txt
           pip-audit --require-hashes --disable-pip -r .github/requirements/securite.txt
           pip-audit --require-hashes --disable-pip -r .github/requirements/fuzz.txt
 
