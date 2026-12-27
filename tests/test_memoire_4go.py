@@ -96,6 +96,54 @@ class TestDrapeau:
         assert m.a_le_drapeau(exe) is True
 
 
+def _exe_deplacable(caract: int = 0x010E) -> bytes:
+    """HP.exe : une table de relocation (sixième entrée du répertoire de données)."""
+    d = bytearray(_exe(caract=caract))
+    struct.pack_into("<2I", d, 0x80 + 24 + 96 + 5 * 8, 0x65000, 0x2E54)
+    return bytes(d)
+
+
+class TestExeANePasDeplacer:
+    """HP1 meurt en 0xC0000005 quand Windows force la randomisation des images : son exe est marqué
+    sans relocation, Windows le laisse à son adresse (reproduit et mesuré le 2026-12-27)."""
+
+    def _caract(self, exe: Path) -> int:
+        return struct.unpack_from("<H", exe.read_bytes(), 0x80 + 22)[0]
+
+    def test_hp1_est_marque_les_autres_non(self, tmp_path):
+        for jeu, attendu in (("hp1", 0x012F), ("hp2", 0x012E)):
+            exe = tmp_path / f"{jeu}.exe"
+            exe.write_bytes(_exe_deplacable())
+            m.appliquer(jeu, exe)
+            assert self._caract(exe) == attendu
+
+    def test_un_exe_qui_avait_deja_le_drapeau_recoit_la_marque(self, tmp_path):
+        """Les joueurs d'avant : le drapeau 4 Go est posé depuis longtemps, la marque manque."""
+        exe = tmp_path / "HP.exe"
+        exe.write_bytes(_exe_deplacable())
+        m.poser(exe)
+        m.appliquer("hp1", exe)
+        assert self._caract(exe) == 0x012F
+        date = exe.stat().st_mtime_ns
+        m.appliquer("hp1", exe)
+        assert exe.stat().st_mtime_ns == date
+
+    def test_l_exe_d_origine_se_retrouve_a_l_octet(self, tmp_path):
+        """Sinon « Réparer » et l'import croiraient HP.exe abîmé."""
+        exe = tmp_path / "HP.exe"
+        exe.write_bytes(_exe_deplacable())
+        m.appliquer("hp1", exe)
+        assert m.avant_le_drapeau(exe.read_bytes())[0] == _exe_deplacable()
+        assert m.poser(exe, oui=False) and self._caract(exe) == 0x010E
+
+    def test_un_exe_sans_table_d_origine_garde_son_bit(self, tmp_path):
+        """Game.exe et les autres : le bit est celui de l'éditeur, il reste."""
+        exe = tmp_path / "Game.exe"
+        exe.write_bytes(_exe())
+        m.poser(exe)
+        assert m.avant_le_drapeau(exe.read_bytes())[0] == _exe()
+
+
 class TestPasDeRelectureInutile:
     def test_un_exe_qui_a_deja_le_drapeau_n_est_pas_relu(self, tmp_path, monkeypatch):
         """Audit du 2026-10-29 : `poser` lisait l'exe entier à chaque lancement,
