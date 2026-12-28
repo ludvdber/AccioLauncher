@@ -43,7 +43,6 @@ assets/vgmstream/*.dll
 assets/vgmstream/*.exe
 
 # Fichiers générés
-docs/social_preview.png
 # NOTE : assets/accio_launcher.ico n'est PLUS généré — c'est un asset DESSINÉ
 # (7 tailles ajustées une par une), que build/create_icon.py se contente de
 # vérifier. L'ignorer laissait un dépôt fraîchement cloné sans icône, donc un
