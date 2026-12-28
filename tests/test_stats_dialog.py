@@ -494,6 +494,24 @@ class TestReleveSeDessine:
                     if QColor.fromRgba(img.pixel(x, y)).alpha() > 0)
         assert poses > 2000, f"releve quasi vide : {poses} pixels"
 
+    @pytest.mark.parametrize("langue, premier, dernier", [
+        ("fr", "À l'École des Sorciers", "Coupe du Monde de Quidditch"),
+        ("en", "The Philosopher's Stone", "Quidditch World Cup"),
+        ("es", "La piedra filosofal", "Quidditch, Copa del Mundo"),
+    ])
+    def test_chaque_titre_du_catalogue_perd_harry_potter(self, qtbot, tmp_path, langue, premier, dernier):
+        """Depuis Coupe du Monde de Quidditch (« Harry Potter: … »), le préfixe commun aux titres s'arrêtait à
+        « Harry » : tout le relevé disait « Potter and the Goblet of Fire » en anglais comme en espagnol."""
+        from src.core.i18n import set_language
+        set_language(langue)
+        jeux = GameManager(Config(install_path=tmp_path / "g", cache_path=tmp_path / "c")).get_games()
+        w = _Releve(jeux, {}, {}, {}, {}, set())
+        qtbot.addWidget(w)
+        noms = [n._nom for n in w.findChildren(_Nom)]
+        assert len(noms) == len(jeux)
+        assert (noms[0], noms[-1]) == (premier, dernier)
+        assert not [n for n in noms if "Potter" in n or not n[0].isalpha()]
+
     def test_l_annee_sept_a_deux_lignes_et_un_seul_chiffre(self, qtbot, manager):
         w = _Releve(manager.get_games(), {}, {}, {}, {}, set())
         qtbot.addWidget(w)
