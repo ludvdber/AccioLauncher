@@ -33,6 +33,7 @@ from src.core.scolarite import ANNEES
 from src.ui.composants import ENCRE_DISCRETE
 from src.ui.focus_visible import PROPRIETE as _FOCUS_CLAVIER, marquer
 from src.ui.fonts import body_font, cinzel
+from src.ui.galerie_page import nom_court
 from src.ui.theme import accent_qcolor, current as theme_courant
 
 _ROMAINS = ("I", "II", "III", "IV", "V", "VI", "VII")
@@ -167,31 +168,6 @@ def _cellule(texte: str, largeur: int, *, droite: bool = False,
     return lbl
 
 
-def noms_courts(noms: list[str]) -> list[str]:
-    """« La Chambre des Secrets » plutôt que « Harry Potter et la Chambre… ».
-
-    Le préfixe commun à tous les titres est retiré, coupé à un mot entier,
-    puis un petit mot de liaison qui ouvre la plupart des restes (« et » en
-    français ; l'anglais et l'espagnol l'ont déjà dans le préfixe). Rien
-    d'écrit à la main par langue : un titre traduit demain suit la même règle.
-    Le nom entier reste en infobulle.
-    """
-    if len(noms) < 2:
-        return list(noms)
-    prefixe = noms[0]
-    for nom in noms[1:]:
-        while not nom.startswith(prefixe):
-            prefixe = prefixe[:-1]
-    prefixe = prefixe[:prefixe.rfind(" ") + 1]
-    restes = [nom[len(prefixe):] or nom for nom in noms]
-    premiers = [r.split(" ", 1)[0] for r in restes]
-    liaison = max(set(premiers), key=premiers.count)
-    if len(liaison) <= 3 and premiers.count(liaison) * 2 > len(restes):
-        restes = [r[len(liaison) + 1:] if r.startswith(liaison + " ") else r
-                  for r in restes]
-    return [r[:1].upper() + r[1:] for r in restes]
-
-
 def _quand(jour: date) -> str:
     """« Hier », « Il y a 5 jours », puis la date en toutes lettres, comme la fiche du jeu :
     au-delà de 30 jours, le Relevé écrivait « 29/09/2026 » (audit UI f94)."""
@@ -291,8 +267,7 @@ class _Releve(QWidget):
         couche.addWidget(self._entete(self._avec_parties))
 
         temps_max = max(temps.values(), default=0)
-        self._courts = dict(zip((e.game.id for e in self._entrees),
-                                noms_courts([e.game.name for e in self._entrees]), strict=True))
+        self._courts = {e.game.id: nom_court(e.game.name) for e in self._entrees}
         scolaires = sorted((e for e in self._entrees if 1 <= e.game.annee <= ANNEES),
                            key=lambda e: e.game.annee)
         hors = [e for e in self._entrees if not 1 <= e.game.annee <= ANNEES]
