@@ -451,3 +451,12 @@ class TestDossierPersonnelSousSilverblue:
     def test_sous_windows_rien_ne_change(self):
         formes = diagnostic.formes_du_dossier_personnel("C:\\Users\\ludo", "C:\\Users\\ludo", True)
         assert set(formes) == {"C:\\Users\\ludo", "C:/Users/ludo", "C:\\\\Users\\\\ludo"}
+
+
+def test_le_journal_ue1_ne_nomme_ni_le_pc_ni_la_session():
+    """Le `HP.log` d'une joueuse portait les deux dans son rapport (2026-12-28)."""
+    journal = ("Init: Object subsystem initialized\r\nInit: Computer: PC-DE-TEST\r\nInit: User: Prénom Nom\r\n"
+               "Init: CPU Speed=2496 MHz\r\nScriptLog: User: reste\r\n")
+    assert diagnostic.rapport_complet("Rapport", [("HP.log", journal)]).split("══\n")[1] == (
+        "Init: Object subsystem initialized\r\nInit: Computer: ~\r\nInit: User: ~\r\n"
+        "Init: CPU Speed=2496 MHz\r\nScriptLog: User: reste\n")
