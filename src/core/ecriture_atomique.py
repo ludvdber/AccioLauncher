@@ -14,6 +14,7 @@ import os
 import stat
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -32,6 +33,39 @@ def ecrire_atomique(chemin: Path, texte: str, suffixe: str = ".tmp") -> None:
         with contextlib.suppress(OSError):
             os.unlink(tmp)
         raise
+
+
+# Attentes entre deux essais de remplacement : une synchronisation ou un antivirus ne tient un fichier qu'un instant.
+_ATTENTES_S = (0.05, 0.1, 0.2)
+
+
+def _remplacer(tmp: str, chemin: Path) -> None:
+    """`os.replace`, sans s'arrêter à ce qui bloque un fichier sous Windows.
+
+    Le `User.ini` d'un joueur, dans un Documents synchronisé, refusait chaque
+    lancement (WinError 5, 2026-12-28) : Windows répond ainsi pour un fichier
+    en lecture seule comme pour un fichier qu'un autre programme tient ouvert.
+    La lecture seule est levée le temps du remplacement, puis remise ; un
+    fichier tenu est réessayé. Lève la dernière `PermissionError` sinon.
+    """
+    if sys.platform != "win32":
+        os.replace(tmp, chemin)
+        return
+    protege = chemin.exists() and not chemin.stat().st_mode & stat.S_IWRITE
+    try:
+        if protege:
+            os.chmod(chemin, stat.S_IWRITE)
+        for attente in _ATTENTES_S:
+            try:
+                os.replace(tmp, chemin)
+                return
+            except PermissionError:
+                time.sleep(attente)
+        os.replace(tmp, chemin)
+    finally:
+        if protege:
+            with contextlib.suppress(OSError):
+                os.chmod(chemin, stat.S_IREAD)
 
 
 def ecrire_octets_atomique(chemin: Path, octets: bytes, suffixe: str = ".tmp") -> None:
@@ -54,7 +88,7 @@ def ecrire_octets_atomique(chemin: Path, octets: bytes, suffixe: str = ".tmp") -
         if sys.platform != "win32":
             with contextlib.suppress(OSError):   # fichier neuf : rien à reprendre
                 os.chmod(tmp, stat.S_IMODE(os.stat(chemin).st_mode))
-        os.replace(tmp, chemin)
+        _remplacer(tmp, chemin)
     except BaseException:
         with contextlib.suppress(OSError):
             os.unlink(tmp)
