@@ -16,6 +16,7 @@ niveau du module, cf. `tests/test_imports_qt.py` et l'en-tête du téléchargeur
 
 import errno
 import os
+import re
 import sys
 from dataclasses import dataclass
 
@@ -35,6 +36,7 @@ class TailleDepassee(OSError):
 _DISQUE_PLEIN = {39, 112}           # ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL
 _ANTIVIRUS = {225, 226}             # ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
 _ACCES = {5, 32, 33}                # ACCESS_DENIED, SHARING_VIOLATION, LOCK_VIOLATION
+_CODE_RUST = re.compile(r"\(os error (\d+)\)")     # le code d'une erreur lue par `accio_lecteurs`, dans son texte
 
 
 def code_windows(exc: OSError) -> int | None:
@@ -42,6 +44,8 @@ def code_windows(exc: OSError) -> int | None:
     connaît pas, dont ERROR_VIRUS_INFECTED (un fichier que l'antivirus bloque), sans garder le code : on rouvre alors
     le fichier par l'API de Windows pour le retrouver."""
     winerror: int | None = getattr(exc, "winerror", None)
+    if winerror is None and exc.errno is None and sys.platform == "win32" and (m := _CODE_RUST.search(str(exc))):
+        return int(m[1])
     if winerror is not None or exc.errno != errno.EINVAL or not exc.filename or sys.platform != "win32":
         return winerror
     import ctypes

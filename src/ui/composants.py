@@ -483,6 +483,10 @@ class _Centrage(QObject):
         if isinstance(objet, QWidget) and event is not None and event.type() == QEvent.Type.Resize:
             retrait = retrait_de_colonne(objet.width())
             marges = objet.contentsMargins()
+            # Jamais plus que la place libre : une marge qui pousse un contenu trop large élargit le widget, donc
+            # la marge, sans fin (débordement de pile, 2026-12-29).
+            if (contenu := objet.layout()) is not None:
+                retrait = max(0, min(retrait, (objet.width() - contenu.minimumSize().width()) // 2))
             if marges.left() != retrait or marges.right() != retrait:
                 objet.setContentsMargins(retrait, marges.top(), retrait, marges.bottom())
         return False

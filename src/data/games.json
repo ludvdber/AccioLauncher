@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.76",
+  "catalog_version": "0.77",
   "contributors": [
     {
       "name": "ASTeam",
@@ -3726,7 +3726,7 @@
         "cible": "hp6-v1.9",
         "code": "feldspath",
         "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.9.json",
-        "table_sha256": "d30adc04c8d112008bf555652bb72a5b130ebc12cc1f12c17f3a7f682e3c933a"
+        "table_sha256": "4ddee60238375f0ff690c5c28f9b1d97f834bcb70a7950f11882bc3c1ab77573"
       },
       "versions": [
         {

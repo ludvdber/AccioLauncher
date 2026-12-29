@@ -376,7 +376,7 @@ class _CarteSorcier(QPushButton):
         super().__init__()
         self.numero = numero
         self.trouvee = trouvee
-        self.vignette = vignette if trouvee else None   # textures_ue1.TexturePaletee
+        self.vignette = vignette if trouvee else None   # textures_ue1.TexturePaletee, ou B V R A (Quidditch)
         self._pix: QPixmap | None = None
         case_de_folio(self)
         self.setFixedSize(_CASE_MIN, _CASE_MIN)
@@ -407,8 +407,8 @@ class _CarteSorcier(QPushButton):
         p.drawRoundedRect(cadre, 6, 6)
         if self.vignette is not None:
             if self._pix is None:
-                self._pix = pixmap_texture(self.vignette, self.width() - 6,
-                                           self.devicePixelRatioF())
+                lire = image_bgra if isinstance(self.vignette, tuple) else pixmap_texture
+                self._pix = lire(self.vignette, self.width() - 6, self.devicePixelRatioF())
             p.drawPixmap(3, 3, self._pix)
         elif self.trouvee:
             p.setPen(QColor("#f2e6c4") if choisie else QColor("#d9cfae"))

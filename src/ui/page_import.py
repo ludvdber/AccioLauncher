@@ -41,10 +41,11 @@ from src.core import import_preparation as ip
 from src.core.formatting import format_bytes, morceaux_de_progression
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn
-from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
+from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION, archive_dans
 from src.core.lecteurs import ChercheDisque, Disque
 from src.core.liens import DISCORD_URL
 from src.ui import course_visuel as visuel, rapport_import
+from src.ui.aide_antivirus import AideAntivirus
 from src.ui.bandeau_jeu import bandeau_du_jeu
 from src.ui.composants import (
     MARGES_PAGE,
@@ -57,6 +58,7 @@ from src.ui.composants import (
     transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
+from src.ui.flow_layout import FlowLayout
 from src.ui.styles import RADIO_STYLE
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
@@ -64,7 +66,7 @@ from src.ui.theme import themed
 from src.ui.utils import open_url, zone_defilable
 
 LARGEUR_COTE = 380
-FILTRE_IMAGES = "*.iso *.bin *.cue"
+FILTRE_IMAGES = "*.iso *.bin *.cue *.img"
 FILTRE_ARCHIVES = "*.7z *.7z.001 *.zip"
 DISQUE, IMAGE, ARCHIVE, DOSSIER = "disque", "image", "archive", "dossier"
 _BLEU = "#9ab8e8"
@@ -409,12 +411,25 @@ class ImportPage(QDialog):
             self._etapes.addWidget(etape)
         self._etapes.addStretch()
 
+    def _alerte(self, phrase: str) -> QWidget:
+        """L'échec ; quand il vient de l'antivirus, avec le geste qui le règle."""
+        if not self.session.antivirus:
+            return visuel.alerte(phrase)
+        geste = visuel.bouton_nomme(tr("Que faire ?"), "boutonCadreOr")
+        geste.clicked.connect(self._aide_antivirus)
+        return visuel.alerte(phrase, geste)
+
+    def _aide_antivirus(self) -> None:
+        aide = AideAntivirus(self.session.install_path, self.window())
+        aide.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        aide.exec()
+
     # ── Les écrans : chacun remplit le panneau et rend sa colonne ──
 
     def _ecran_apporter(self, lay: QVBoxLayout) -> QWidget:
         lay.addWidget(visuel.grand_titre(tr("D'où vient votre jeu ?"), 24, visuel.OR_CLAIR))
         if self.session.erreur:
-            lay.addWidget(visuel.alerte(self.session.erreur))
+            lay.addWidget(self._alerte(self.session.erreur))
         choix = QGridLayout()
         choix.setSpacing(12)
         groupe = QButtonGroup(self._corps)
@@ -423,7 +438,7 @@ class ImportPage(QDialog):
                 (DISQUE, "disque", tr("Le disque dans le lecteur"),
                  tr("Disque trouvé : {}").format(self._disques[0].nom or self._disques[0].racine) if self._disques
                  else tr("Aucun disque trouvé.")),
-                (IMAGE, "images", tr("Une image du disque"), tr("Un fichier .iso, ou un .bin avec son .cue.")),
+                (IMAGE, "images", tr("Une image du disque"), tr("Un fichier .iso ou .img, ou un .bin avec son .cue.")),
                 (ARCHIVE, "archive", tr("Une archive du jeu"),
                  tr("Un fichier .7z ou .zip, même en plusieurs parties.")),
                 (DOSSIER, "dossier", tr("Le jeu déjà installé"),
@@ -599,7 +614,7 @@ class ImportPage(QDialog):
             tete.addWidget(visuel.libelle(tr("Une copie d'Accio"), 15, visuel.CREME))
         lay.addLayout(tete)
         if self.session.erreur:
-            lay.addWidget(visuel.alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
+            lay.addWidget(self._alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
         if analyse.edition is None and not analyse.depuis_accio:
             lay.addWidget(self._edition_inconnue())
         tuiles = QGridLayout()
@@ -744,8 +759,23 @@ class ImportPage(QDialog):
         reglages.clicked.connect(self._reglages)
         lay.addSpacing(6)
         lay.addWidget(reglages, 0, Qt.AlignmentFlag.AlignLeft)
-        return self._colonne([], (tr("Jouer"), self._jouer),
+        return self._colonne(self._recapitulatif(), (tr("Jouer"), self._jouer),
                              (tr("Revenir au jeu"), self.accept))
+
+    def _recapitulatif(self) -> list[QWidget]:
+        """À droite de l'écran de fin : la copie, ce qui en vient, ce qu'Accio a ajouté, et pourquoi la garder."""
+        analyse = self.session.analyse
+        if analyse is None:
+            return []
+        n, m = len(analyse.plan.du_joueur), len(analyse.plan.a_telecharger)
+        faits = [self._ligne_copie(),
+                 ("coche", tr("Depuis votre copie"), trn(n, "{} fichier", "{} fichiers").format(n) + " · "
+                  + format_bytes(analyse.octets_du_joueur), "")]
+        if m:
+            faits.append(("telechargement", tr("D'Accio"), trn(m, "{} fichier", "{} fichiers").format(m) + " · "
+                          + poids(analyse.plan.octets_a_telecharger), ""))
+        return [self._carte(*faits), self._carte(
+            ("cadenas", tr("Gardez votre copie"), tr("Elle servira à réinstaller le jeu."), ""))]
 
     def _langues_du_jeu(self, lay: QVBoxLayout) -> None:
         """Avant de jouer : la langue dans laquelle le jeu démarrera, à changer d'un clic. Le disque n'en décide pas
@@ -760,8 +790,10 @@ class ImportPage(QDialog):
             return
         lay.addSpacing(10)
         lay.addWidget(surtitre(tr("Langue du jeu")))
-        rangee = QHBoxLayout()
-        rangee.setSpacing(22)
+        choix = QWidget()
+        transparent(choix, "languesImport")
+        rangee = FlowLayout(choix, spacing=10)     # à la ligne : Quidditch a onze langues
+        rangee.setContentsMargins(0, 0, 0, 0)
         groupe = QButtonGroup(self._corps)
         courant = manager.game_language(self.game)
         for langue in proposables:
@@ -773,8 +805,7 @@ class ImportPage(QDialog):
             groupe.addButton(radio)
             rangee.addWidget(radio)
             self._radios[langue.code] = radio
-        rangee.addStretch(1)
-        lay.addLayout(rangee)
+        lay.addWidget(choix)
         lay.addWidget(_phrase("infos", visuel.GRIS, tr("Par défaut, le jeu suit la langue du launcher quand il l'a.")))
 
     def _choisir_langue(self, code: str) -> None:
@@ -876,7 +907,11 @@ class ImportPage(QDialog):
         else:
             chemin = QFileDialog.getExistingDirectory(self, tr("Le dossier de {}").format(self.game.name), depart)
         if chemin:
-            self._chemins[self._type] = Path(chemin)
+            choisi = Path(chemin)
+            archive = archive_dans(choisi, self.session.preparation.dossier_jeu) if self._type == DOSSIER else None
+            if archive is not None:      # le dossier ne fait que ranger l'archive : c'est elle, la copie
+                self._type, choisi = ARCHIVE, archive
+            self._chemins[self._type] = choisi
         self._source = self._chemins.get(self._type)
         self._montrer()
 
