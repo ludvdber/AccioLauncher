@@ -1,10 +1,9 @@
-"""Cycle de vie de l'installation des composants Windows (ACT-054).
+"""Cycle de vie de l'installation des composants Windows.
 
-Le pendant Windows de `PreparateurWine`, avec le MÊME contrat : mêmes signaux,
-mêmes méthodes. La fiche, la barre du bas et les handlers parlent donc à « la
-préparation » sans savoir laquelle tourne. Ici, rien qui se voie : ce module
-fait tourner `InstallationComposants`, compose le texte d'état et dit quand
-c'est fini.
+Le pendant Windows de `PreparateurWine`, avec le MÊME contrat : la fiche, la barre
+du bas et les handlers parlent à « la préparation » sans savoir laquelle tourne.
+Ici, rien qui se voie : ce module fait tourner `InstallationComposants`, compose le
+texte d'état et dit quand c'est fini.
 """
 
 import logging
@@ -74,7 +73,7 @@ class InstallateurComposants(QObject):
 
         À l'étape d'installation, les installeurs de Microsoft vont au bout une
         fois l'invite acceptée : le launcher cesse seulement de les attendre, et
-        le dit, au lieu d'annoncer « annulée » (audit du 2026-11-02).
+        le dit.
         """
         if self._fil is not None:
             self._fil.annuler()

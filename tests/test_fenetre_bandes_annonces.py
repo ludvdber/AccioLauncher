@@ -86,15 +86,10 @@ class TestBandesAnnonces:
 
 
 class TestBandeAnnonceNeRepartPasTouteSeule:
-    """`_schedule_video` arme un `singleShot` de 2 s que rien ne désarmait.
+    """`_schedule_video` arme un `singleShot` de 2 s que rien ne désarmait (Ludo, 2026-08-23).
 
-    Couper la vidéo ne l'empêchait donc pas de repartir juste après. Cas réel
-    (Ludo, 2026-08-23) : un téléchargement en cours, on va lancer un AUTRE jeu
-    — donc on change de fiche puis on clique JOUER dans la foulée, en moins de
-    deux secondes. La fenêtre part dans le tray, le minuteur arrive derrière, et
-    la bande-annonce joue sans image. Sans téléchargement on s'attarde sur la
-    fiche, le minuteur a déjà tiré, et le défaut ne se reproduit pas.
-    """
+    Changer de fiche puis cliquer JOUER en moins de deux secondes : la fenêtre partait dans la zone de notification,
+    le minuteur arrivait derrière, et la bande-annonce jouait sans image."""
 
     @staticmethod
     def _espionner(vue, monkeypatch):
@@ -152,15 +147,10 @@ class TestBandeAnnonceNeRepartPasTouteSeule:
 
 
 class TestDelaiBandeAnnonceRemisAZero:
-    """Changer vite de jeu ne doit pas raccourcir le délai de la bande-annonce.
+    """Changer vite de jeu ne doit pas raccourcir le délai de la bande-annonce (Ludo, 2026-08-23).
 
-    `QTimer.singleShot` ne se réarme pas : chaque changement de jeu en ajoutait
-    un de plus, et le garde-fou de `_on_video_timer` compare le jeu AFFICHÉ au
-    jeu ATTENDU — deux valeurs qui sont toujours d'accord une fois la rafale
-    finie. Le minuteur du PREMIER jeu tirait donc sur le DERNIER, bien avant la
-    fin de son délai, puis les suivants relançaient la lecture depuis le début
-    (Ludo, 2026-08-23). Le minuteur est désormais possédé : `start()` repart de
-    zéro, `stop()` annule.
+    `QTimer.singleShot` ne se réarme pas : le minuteur du PREMIER jeu tirait sur le DERNIER, bien avant la fin de son
+    délai, puis les suivants relançaient la lecture. Le minuteur est désormais possédé : `start()` repart de zéro.
     """
 
     @staticmethod

@@ -20,9 +20,9 @@ log = logging.getLogger(__name__)
 
 def _cle_par_utilisateur() -> str:
     """Le nom du serveur, propre au compte : un nom fixe est COMMUN à tous les
-    comptes d'un poste (sous Linux, un socket de `/tmp`). Le launcher d'un
-    second compte s'y connectait, demandait l'activation… et quittait ; un
-    autre compte pouvait aussi y envoyer « jouer:<id> » (audit du 2026-11-16)."""
+    comptes d'un poste (sous Linux, un socket de `/tmp`). Le launcher d'un second
+    compte s'y connecterait et quitterait, et un autre compte pourrait y envoyer
+    « jouer:<id> »."""
     try:
         compte = getpass.getuser()
     except (OSError, KeyError):
@@ -91,9 +91,8 @@ class SingleInstance(QObject):
         self.activate_requested.emit()
         # Un « jouer:<id> » suit la connexion : lu quand il arrive, sans attendre dans
         # ce slot ; déjà là, lu tout de suite (readyRead ne repartirait pas pour lui).
-        # Accumulé jusqu'au « \n » (ou au raccroché d'un lancement plus ancien,
-        # qui n'en mettait pas) : un message arrivé en deux morceaux se perdait,
-        # le premier coupant la connexion (audit du 2026-11-16).
+        # Accumulé jusqu'au « \n » (ou au raccroché d'un lancement plus ancien, qui
+        # n'en mettait pas) : le message peut arriver en deux morceaux.
         tampon = bytearray()
         conn.readyRead.connect(lambda: self._lire(conn, tampon))
         conn.disconnected.connect(lambda: self._lire(conn, tampon, fin=True))

@@ -34,9 +34,8 @@ class DiskScanWorker(QThread):
 
     Reçoit un snapshot de chemins (préparé sur le thread principal) pour rester thread-safe.
     """
-    # « qlonglong » et non `int` : côté Qt, un `int` fait 32 bits, et le total
-    # d'une bibliothèque de jeux dépasse 4 Gio. 13,04 Go arrivaient en
-    # 154,5 Mo — le modulo 2³² exact (mesuré le 2026-09-24).
+    # « qlonglong » et non `int` : côté Qt, un `int` fait 32 bits, et une
+    # bibliothèque de jeux dépasse 4 Gio (13,04 Go arrivaient en 154,5 Mo).
     result = pyqtSignal(int, "qlonglong")  # (count, total_bytes)
 
     def __init__(self, game_paths: list[Path], parent=None) -> None:
@@ -46,14 +45,11 @@ class DiskScanWorker(QThread):
     def run(self) -> None:
         count = len(self._game_paths)
         total_bytes = 0
-        # `os.scandir` et non `rglob` + `stat` : sous Windows, la taille vient
-        # avec l'entrée de dossier, sans appel système par fichier. Mesuré le
-        # 2026-10-14 sur les 8 jeux de Ludo (2 040 fichiers, 25,9 Go) : 10 ms
-        # contre 150, à disque chaud. Ce fil tenait le verrou de Python
-        # pendant que la page des Paramètres se construisait : l'ouverture
-        # « freezait » (Ludo).
+        # `os.scandir` et non `rglob` + `stat` : sous Windows, la taille vient avec
+        # l'entrée de dossier (10 ms contre 150 pour 2 040 fichiers), et ce fil
+        # tenait le verrou de Python pendant la construction des Paramètres.
         # Sans `exists()` d'avance : un dossier absent tombe dans l'OSError, et
-        # l'interruption est lue avant chaque dossier, même un disque qui tarde (f18).
+        # l'interruption est lue avant chaque dossier.
         pile = [str(p) for p in self._game_paths]
         while pile:
             if self.isInterruptionRequested():

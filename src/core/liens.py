@@ -1,28 +1,20 @@
-"""Adresses publiques du projet — une seule définition pour tout le launcher.
+"""Adresses publiques du projet, une seule définition pour tout le launcher : des
+copies divergeraient le jour où l'invitation Discord change (règle 63).
 
-L'exe circule de main en main : le Discord se montre donc à plusieurs endroits
-(barre du haut, À propos, Atelier, Nouveautés, fenêtre de plantage, présence
-Discord), et des copies d'une même adresse divergent le jour où l'invitation
-change (règle 63).
-
-Module de `core` et non d'`ui` : la présence Discord, qui vit dans `core`,
-affiche le site dans ses boutons.
+Dans `core` : la présence Discord, qui y vit, affiche le site dans ses boutons.
 """
 
 SITE_URL = "https://acciolauncher.be/"
 DISCORD_URL = "https://discord.gg/TNwDQd7KGe"
-# Salon #accio-medias, où « Partager sur Discord » de la galerie mène tout droit
-# (Ludo, 2026-10-22) : l'invitation ne faisait qu'ouvrir le serveur, et il
-# fallait encore trouver le salon. Serveur ASTeam, identifiant lu sur l'invitation.
+# Salon #accio-medias, où « Partager sur Discord » de la galerie mène tout droit.
 DISCORD_MEDIAS_URL = "https://discord.com/channels/155745867779801090/1560367010008014991"
 KOFI_URL = "https://ko-fi.com/ludovic01"
 # Le dépôt porte le code source ET la licence : la GPL v3 et ses termes
 # additionnels exigent qu'on sache où les trouver (voir ADDITIONAL-TERMS.md).
 DEPOT_URL = "https://github.com/ludvdber/AccioLauncher"
-# Le catalogue des jeux et les bandes-annonces. Constantes
-# d'ici et JAMAIS relues du catalogue lui-même (audit du 2026-10-29) : un
-# catalogue compromis une seule fois y aurait écrit sa propre adresse, et tous
-# les launchers auraient suivi la sienne pour toujours, empreintes comprises.
+# Le catalogue des jeux et les bandes-annonces. Constantes d'ici et JAMAIS relues du
+# catalogue : compromis une seule fois, il y écrirait sa propre adresse, que tous les
+# launchers suivraient pour toujours.
 DEPOT_JEUX = "ludvdber/accio-launcher-games"
 CATALOGUE_URL = f"https://raw.githubusercontent.com/{DEPOT_JEUX}/main/games.json"
 # Le classement Accio (1.5, `classement.py`), à côté du catalogue et pour la même raison une constante.

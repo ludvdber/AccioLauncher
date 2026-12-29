@@ -24,9 +24,8 @@ from src.ui.icon_button import IconButton
 from src.ui.theme import current as palette_courante, themed
 from src.ui.utils import clear_layout, open_url
 
-# Largeur du bloc « bientôt disponible » : le bouton ET la note en dessous.
-# Une seule constante parce que la hauteur de la note se calcule à cette
-# largeur-là — deux valeurs qui divergent, et la note se fait rogner.
+# Largeur du bloc « bientôt disponible » : le bouton ET la note en dessous, dont la
+# hauteur se calcule à cette largeur-là.
 _COMING_SOON_W = 300
 # L'action principale d'un jeu, d'un état à l'autre : le focus de l'une passe à l'autre.
 _PRINCIPAUX = ("btnPlay", "btnImport")
@@ -37,8 +36,8 @@ _PRINCIPAUX = ("btnPlay", "btnImport")
 _BOUTON_MIN_W = 240
 _BOUTON_MAX_W = 460
 _MARGE_BOUTON = 34   # respiration intérieure de part et d'autre du texte
-# Bouton JOUER et engrenage à la même hauteur qu'IMPORTER (piste A,
-# 2026-10-09). À 48, l'espagnol de HP7 débordait de 2 px à 980×660.
+# Bouton JOUER et engrenage à la même hauteur qu'IMPORTER. À 48, l'espagnol de HP7
+# débordait de 2 px à 980×660.
 _HAUTEUR_JOUER = 46
 _VERT_JOUER = "#2b8c53"
 _CADRE_ICONES = "#8a8aaa"
@@ -82,13 +81,12 @@ class ActionPanel(QWidget):
     # Les Collections du jeu (musique, cinématiques, captures) : deux
     # pictogrammes à côté de l'engrenage.
     medias_clicked = pyqtSignal()
-    # L'onglet « Difficulté » (1.4, Ludo 2026-10-30), dernier de la rangée.
-    # ABSENT là où aucun preset ne change encore rien : grisé sur HP3, il
-    # passait pour un bouton cassé (Ludo, 2026-10-31 : « l'épée fonctionne pas »).
+    # L'onglet « Difficulté », dernier de la rangée. ABSENT là où aucun preset ne
+    # change rien : grisé, il passait pour un bouton cassé.
     difficulte_clicked = pyqtSignal()
     # « Importer mon jeu » : la page « Apporter votre copie ».
     import_copie_clicked = pyqtSignal()
-    # La course (1.5) : seulement là où le correctif installé la connaît (`mode_course.ini`).
+    # La course : seulement là où le correctif installé la connaît (`mode_course.ini`).
     course_clicked = pyqtSignal()
 
     def __init__(self, manager: GameManager, parent: QWidget | None = None) -> None:
@@ -117,8 +115,6 @@ class ActionPanel(QWidget):
         self._layout.setSpacing(8)
 
         # Bandeau d'avertissement, AU-DESSUS des boutons : on le lit avant d'agir.
-        # Widget à part entière (`alert_banner.py`) : c'est lui qui décide du
-        # message, qui élide le texte du catalogue et qui mesure sa hauteur.
         self._alert = AlertBanner(manager, self)
         self._alert.setFont(body_font(12))
         self._alert.settings_requested.connect(self.settings_requested)
@@ -145,9 +141,8 @@ class ActionPanel(QWidget):
         self._update_row_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._layout.addWidget(self._update_row)
 
-        # Widgets dynamiques. La carte de progression vit tant que le jeu se
-        # télécharge ou s'installe ; `phase_courante` dit où en est l'opération
-        # quand la fiche se reconstruit en route (retour sur ce jeu).
+        # La carte de progression vit tant qu'une opération sur le jeu tourne ;
+        # `phase_courante` dit où elle en est quand la fiche se reconstruit en route.
         self._carte: CarteProgression | None = None
         self.phase_courante = lambda: ""
         # Et ses derniers chiffres (`GameOperations.derniere_progression`).
@@ -170,10 +165,7 @@ class ActionPanel(QWidget):
         """Re-teste les prérequis au retour dans la fenêtre — sans rien faire
         si l'utilisateur n'est jamais parti en installer un.
 
-        Rafraîchir à chaque activation de fenêtre reconstruirait les boutons à
-        chaque alt-tab (et volerait le focus au passage) ; on ne le fait donc
-        qu'après un clic sur « Installer », le seul cas où le résultat a pu
-        changer.
+        Reconstruire à chaque activation volerait le focus à chaque alt-tab.
         """
         if not self._alert.prerequis_attendu:
             return
@@ -186,8 +178,7 @@ class ActionPanel(QWidget):
         """Place prise par le bandeau, espacement du layout compris.
 
         Lue par `GameDetailView._position_info` pour raccourcir la description
-        d'autant. L'espacement s'ajoute ICI et non dans le bandeau : c'est une
-        propriété de CE layout, que le widget n'a pas à connaître.
+        d'autant. L'espacement est une propriété de CE layout, d'où l'ajout ici.
         """
         hauteur = self._alert.hauteur_reservee()
         return hauteur + self._layout.spacing() if hauteur else 0
@@ -201,9 +192,8 @@ class ActionPanel(QWidget):
     def refresh(self) -> None:
         """Reconstruit le panneau selon l'état courant du jeu.
 
-        Le focus passe au bouton équivalent du panneau neuf, anneau compris : changer de
-        jeu avec ← / → depuis Jouer laissait le focus sur un bouton détruit, plus rien
-        n'était cerclé, et il fallait 13 Tab pour revenir à Jouer (audit UI, 2026-11-13).
+        Le focus passe au bouton équivalent du panneau neuf, anneau compris : sinon, changer
+        de jeu avec ← / → depuis Jouer laisse le focus sur un bouton détruit.
         """
         focus = QApplication.focusWidget()
         garde = focus.objectName() if focus is not None and self.isAncestorOf(focus) else ""
@@ -217,7 +207,7 @@ class ActionPanel(QWidget):
     def _ordonner(self) -> None:
         """Range les contrôles du panneau juste après `precede()` dans l'ordre de Tab. Qt met un widget neuf en fin
         de chaîne : les boutons refaits à chaque `refresh` passaient avant « Lire la suite », plus haut à l'écran, et
-        Tab remontait des boutons à la description puis aux onglets (audit de Codex, 2026-12-12)."""
+        Tab remontait des boutons à la description puis aux onglets."""
         avant = self.precede()
         if avant is None:
             return
@@ -231,7 +221,7 @@ class ActionPanel(QWidget):
     def showEvent(self, event) -> None:
         super().showEvent(event)
         # Le premier focus va à l'action du jeu : Qt le posait sur le premier contrôle de
-        # la chaîne, et Jouer n'arrivait qu'au 13e Tab (audit UI, 2026-11-13). Sans anneau.
+        # la chaîne, et Jouer n'arrivait qu'au 13e Tab. Sans anneau.
         if not event.spontaneous() and not self._focus_pose:
             self._focus_pose = True
             QTimer.singleShot(0, self.focus_principal)
@@ -300,9 +290,8 @@ class ActionPanel(QWidget):
     def _build_importer(self) -> None:
         """« Importer mon jeu » en action principale, l'aide du Discord juste dessous.
 
-        PLEIN, dans l'accent de la maison (ACT-055, 2026-10-08) : c'est l'action principale d'un jeu absent, elle pèse
-        autant que le JOUER vert d'un jeu installé. Le Discord reste toujours visible (Ludo, 2026-12-11 : conseiller son
-        aide partout).
+        PLEIN, dans l'accent de la maison : c'est l'action principale d'un jeu absent, elle pèse autant que le JOUER
+        vert d'un jeu installé. Le Discord reste toujours visible.
         """
         from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
         libelle = tr("Importer mon jeu")
@@ -332,10 +321,8 @@ class ActionPanel(QWidget):
     def _largeur_bouton(self, libelle: str, police) -> int:
         """Largeur qu'il faut au bouton pour afficher `libelle` en entier.
 
-        Bornée des deux côtés : jamais moins que la largeur historique (le
-        bouton principal doit rester imposant même avec un libellé court),
-        jamais plus que la place réellement disponible dans le panneau — sans
-        quoi on remplacerait une troncature par un débordement.
+        Jamais moins que `_BOUTON_MIN_W` (le bouton principal reste imposant),
+        jamais plus que la place disponible dans le panneau.
         """
         besoin = (QFontMetrics(police).horizontalAdvance(libelle) + _MARGE_BOUTON
                   + TAILLE_ICONE + ECART_ICONE)
@@ -345,9 +332,8 @@ class ActionPanel(QWidget):
 
     def _build_coming_soon(self) -> None:
         """Jeu annoncé au catalogue, pas encore importable : un bouton désactivé plutôt qu'un bouton qui échoue."""
-        # En colonne, et non côte à côte : à droite d'un bouton de 300 px fixes
-        # il ne restait que ~266 px pour une phrase qui en réclame 428, et elle
-        # était coupée en plein mot — à TOUTES les tailles de fenêtre.
+        # En colonne, et non côte à côte : à droite d'un bouton de 300 px il ne
+        # reste que ~266 px pour une phrase qui en réclame 428.
         self._action_layout.setDirection(QVBoxLayout.Direction.TopToBottom)
         self._action_layout.setSpacing(6)
 
@@ -367,13 +353,8 @@ class ActionPanel(QWidget):
         note.setFont(body_font(12))
         note.setWordWrap(True)   # ceinture ET bretelles : traductions plus longues
         note.setStyleSheet("color: #8a8aaa; background: transparent;")
-        # La note prend la LARGEUR RÉELLE du panneau, pas les 300 px du bouton.
-        # Contrainte à 300 px elle passait sur deux lignes, et le layout ne lui
-        # accordait que la hauteur d'une seule (32 px pour 38 nécessaires) : le
-        # bas de la seconde ligne était tranché — le jambage du « g » de
-        # « ligne », pareil en espagnol. À la largeur du panneau la phrase tient
-        # sur une ligne, ce qui supprime la troncature ET rend la zone d'action
-        # plus courte qu'avant.
+        # La note prend la LARGEUR RÉELLE du panneau, pas les 300 px du bouton : elle
+        # y tient sur une ligne, au lieu de deux dont la seconde était rognée.
         self._coming_soon_note = note
         self._action_layout.addWidget(note)
         self._fit_coming_soon_note()
@@ -382,18 +363,14 @@ class ActionPanel(QWidget):
         """Donne à la note la hauteur que son texte réclame à sa largeur réelle.
 
         Un QLabel en `wordWrap` posé dans un layout reçoit la hauteur de son
-        `sizeHint`, calculée à une largeur qui n'est pas la sienne. Il faut donc
-        la lui imposer — et remettre le minimum à zéro avant de mesurer, sinon
-        la valeur ne fait que cliqueter vers le haut à chaque redimensionnement.
+        `sizeHint`, calculée à une largeur qui n'est pas la sienne. On remet le
+        minimum à zéro avant de mesurer, sinon la valeur ne fait que monter.
         """
         note = self._coming_soon_note
         if note is None:
             return
-        # Le layout est en AlignLeft : sans largeur imposée, la note reste à la
-        # largeur du bouton (300 px) et repasse sur deux lignes. On lui donne la
-        # largeur réelle du conteneur, puis la hauteur qu'elle réclame À CETTE
-        # largeur-là. Les deux vont ensemble : mesurer à une largeur qu'on
-        # n'applique pas, c'est exactement ce qui produisait la troncature.
+        # Le layout est en AlignLeft : sans largeur imposée, la note reste à celle du
+        # bouton. On impose les deux ensemble, la hauteur se mesure À CETTE largeur.
         largeur = max(_COMING_SOON_W, self._action_container.width())
         note.setFixedWidth(largeur)
         note.setMinimumHeight(0)
@@ -434,24 +411,9 @@ class ActionPanel(QWidget):
         btn_play.clicked.connect(self.play_clicked)
         self._action_layout.addWidget(btn_play)
 
-        # Plus de DÉSINSTALLER ici (ACT-055, 2026-10-08) : deuxième bouton de la
-        # rangée, il passait avant l'engrenage qui ouvre tout le reste. Il vit
-        # dans la rubrique « Fichiers du jeu » de l'engrenage, à côté de
-        # « Réparer » ; la confirmation, elle, n'a pas bougé.
-        # Engrenage sur TOUT jeu installé. Il n'apparaissait qu'avec une langue
-        # à choisir, donc sur HP1 seul, alors que la fenêtre porte toujours les
-        # fichiers du jeu (versions, réparation, dossier) et, pour HP4-HP7b, les
-        # captures et les réglages du correctif — inatteignables autrement
-        # (Ludo, 2026-09-27). La rubrique « Langue » s'y cache quand il n'y a
-        # pas de langue à régler. Roue DESSINÉE (SVG Phosphor), plus U+2699. Ce caractère était réputé
-        # sûr parce que sa propriété Unicode est `Emoji_Presentation=No` — mais
-        # la propriété dit ce que le caractère DEMANDE, pas ce que la chaîne de
-        # repli de Windows lui DONNE. Mesuré le 2026-08-26 en le rendant en anti-crénelage
-        # niveaux de gris : 49 % de pixels colorés, contre 0 % pour une lettre
-        # et 22 % pour 🔊 pris comme témoin. Il partait donc en couleur, comme
-        # le haut-parleur de la barre audio, et plus franchement encore.
-        # Le folio n'est plus un bouton ici : il faisait passer le temps de
-        # jeu sous la rangée (Ludo, 2026-10-14). Il est dans la ligne
+        # Engrenage sur TOUT jeu installé : la fenêtre porte toujours les fichiers du
+        # jeu (versions, réparation, dossier, désinstallation). Roue DESSINÉE (SVG),
+        # pas U+2699, que Windows rend en couleur. Le folio est dans la ligne
         # d'indices, à côté de la version (`InfoPanel._refresh_indices`).
         btn_reglages = _BoutonIcone("reglages")
         btn_reglages.setObjectName("btnGameSettings")
@@ -491,7 +453,7 @@ class ActionPanel(QWidget):
         if not any(p.ident != "normal" for p in dp.proposes(game, config, idents)):
             return
         # L'épée dit le niveau quand il n'est pas Normal : une partie en Hardcore avait la même
-        # fiche qu'en Normal (audit UI acc5, 2026-11-13). Au repos, elle reste discrète.
+        # fiche qu'en Normal. Au repos, elle reste discrète.
         courant = dp.courant(dp.lire(game, config, ini, idents), idents, dp.une_vie_active(game, config))
         nom = tr("Sur mesure") if courant == dp.SUR_MESURE else tr(dp.PAR_IDENT[courant].nom)
         btn = _BoutonIcone("epee", vif=courant != "normal")
@@ -501,7 +463,6 @@ class ActionPanel(QWidget):
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
         btn.clicked.connect(self.difficulte_clicked)
         self._action_layout.addWidget(btn)
-        self._btn_difficulte = btn
 
     def _ajouter_course(self) -> None:
         # Sur tout jeu installé qui a une course, même si son correctif est trop ancien pour chronométrer :
@@ -522,7 +483,7 @@ class ActionPanel(QWidget):
         if not a_des_medias(self._game.id):
             return
         # HP7 et HP8 n'ont que des cinématiques : la pellicule, pas la note, et une bulle qui ne
-        # promet pas la musique (audit UI f48).
+        # promet pas la musique.
         musique = a_de_la_musique(self._game.id)
         btn = _BoutonIcone("musique" if musique else "film", second="images")
         btn.setObjectName("boutonMedias")

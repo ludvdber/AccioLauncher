@@ -1,22 +1,14 @@
 """Les vignettes des Personnages et du Bestiaire, gardées sur le disque.
 
-Ouvrir les Personnages relisait et redessinait tout à CHAQUE ouverture : le
-modèle 3D de chaque fiche lu dans les archives du jeu (2,2 s de travail pour
-les 23 de HP5, 2,7 s pour les 21 de HP6, 3,4 s pour les 12 de HP3), puis une
-vignette rendue par modèle, posées une à une pendant que la fenêtre peinait
-(Ludo, 2026-11-16 : « plus d'une seconde d'attente c'est trop long […] je
-préfère un démarrage long du launcher mais tout le reste fluide »).
-
-Une vignette ne dépend que des fichiers du jeu : elle se fabrique UNE fois et
-se garde. `cache/fiches/<jeu>_<rubrique>.png` est une planche, toutes les
-vignettes d'une vue dans un seul fichier (une ouverture, pas trente) ; son
-texte PNG porte l'empreinte dont elle dépend (`encyclopedie.empreinte` : les
-fiches, la date et la taille des fichiers du jeu qu'elles lisent ; plus la
-couleur de la maison, que porte le disque de sol) et la case de chaque fiche.
-Une empreinte qui a changé jette la planche.
+Lire et rendre les modèles 3D d'une vue prend 2 à 3,5 s : une vignette, qui ne
+dépend que des fichiers du jeu, se fabrique donc UNE fois et se garde.
+`cache/fiches/<jeu>_<rubrique>.png` est une planche, toutes les vignettes d'une vue
+dans un seul fichier (une ouverture, pas trente) ; son texte PNG porte l'empreinte
+dont elle dépend (`encyclopedie.empreinte` : les fiches, la date et la taille des
+fichiers du jeu qu'elles lisent ; plus la couleur de la maison, que porte le disque
+de sol) et la case de chaque fiche. Une empreinte qui a changé jette la planche.
 
 `Vignettes` (un seul objet, tenu par la Médiathèque) :
-
 - au lancement, charge en mémoire les planches de chaque jeu installé et
   fabrique ce qui manque (`preparer`), sur un fil pour la lecture et dans le fil
   de l'interface pour le rendu (la carte graphique), une vignette par tour de

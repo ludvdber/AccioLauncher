@@ -1,16 +1,8 @@
-"""La progression sur l'icône de la barre des tâches — ce module n'avait AUCUN test.
+"""La progression sur l'icône de la barre des tâches : des appels COM bruts en ctypes.
 
-Relevé par l'audit du 2026-09-23 : 121 lignes d'appels COM bruts en ctypes,
-jamais exercées. C'est précisément le genre de code qu'on ne teste pas « parce
-qu'il faut Windows et une vraie fenêtre » — alors que tout ce qui compte ici
-s'exerce sans l'un ni l'autre : les gardes (pas de HWND, hors Windows, init
-ratée, total nul) et le fait que chaque méthode publique vise la BONNE entrée
-de vtable avec les BONS arguments.
-
-Rien n'appelle le vrai COM : `_method` est remplacé par un espion. Un test qui
-créerait une vraie `ITaskbarList3` poserait une barre de progression sur
-l'icône de la personne qui lance la suite.
-"""
+On vérifie, sans Windows ni vraie fenêtre, les gardes (pas de HWND, hors Windows, init ratée, total nul) et que chaque
+méthode vise la BONNE entrée de vtable avec les BONS arguments. `_method` est remplacé par un espion : une vraie
+`ITaskbarList3` poserait une barre de progression sur l'icône de qui lance la suite."""
 
 import sys
 

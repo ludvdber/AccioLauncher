@@ -1,14 +1,7 @@
 """Ce que l'utilisateur LIT avant qu'on touche à son registre.
 
-`game_registry` décide quoi écrire ; ce fichier vérifie ce qui est ANNONCÉ.
-La distinction compte : sous HKLM, l'écriture enchaîne sur une invite UAC, et
-une autorisation Windows qui surgit sans raison connue se refuse — après quoi
-le jeu ne démarre pas et personne ne sait pourquoi.
-
-Le cas qui a motivé l'affichage du remplacement : sur une machine où HP7 a été
-installé par EA, `Locale` et `Install Dir` existent DÉJÀ et pointent ailleurs.
-Dire « le launcher va écrire Locale = fr » sans dire qu'un `fr_FR` est en place
-laisse autoriser sans savoir ce qu'on perd.
+Sous HKLM, l'écriture enchaîne sur une invite UAC : surgie sans raison connue, elle se refuse, puis le jeu ne démarre
+pas. Et là où HP7 a été installé par EA, `Locale` et `Install Dir` existent DÉJÀ : le remplacement doit s'annoncer.
 """
 
 import sys
@@ -26,11 +19,7 @@ CLE = chr(92).join(["SOFTWARE", "Electronic Arts",
 def dialogue(monkeypatch):
     """Rend (demander, textes) : le rappel réel, et ce qu'il a affiché.
 
-    `_boite` est bouchonné parce qu'il appelle `exec()`, qui BLOQUE la suite
-    de tests jusqu'à ce qu'un humain clique. Le bouchon rend l'INDEX du bouton
-    accepté (0), comme le vrai depuis que les boutons portent un libellé au
-    lieu d'un `StandardButton.Yes` — un « Yes » que Qt traduit par ses propres
-    fichiers `.qm`, que le build écarte, donc qui sortait en anglais.
+    `_boite` est bouchonné : son `exec()` BLOQUERAIT la suite. Le bouchon rend l'INDEX du bouton accepté (0), comme le vrai.
     """
     textes = []
 

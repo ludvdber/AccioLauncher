@@ -1,14 +1,8 @@
 """Les objets Qt qui vivent aussi longtemps que leur fenêtre ont un PARENT.
 
-Sans parent, un objet Qt n'appartient qu'à Python : il survit au widget qu'il
-sert et n'est détruit que lorsque le ramasse-miettes passe sur les cycles de
-références de la fenêtre, à un instant quelconque — y compris pendant qu'une
-autre fenêtre se peint. Relevé le 2026-09-19 en cherchant le plantage de la
-CI Windows : six animations (fondu de la fiche, vignettes du carrousel, toast,
-interrupteurs) et le menu de l'icône de notification, un `QMenu()` étant une
-fenêtre à part entière. Avec un parent, ils meurent avec leur widget, dans
-l'ordre de Qt.
-"""
+Sans parent, l'objet survit au widget qu'il sert et n'est détruit que par le ramasse-miettes, à un instant quelconque,
+y compris pendant qu'une autre fenêtre se peint. Relevé le 2026-09-19 : six animations et le menu de l'icône de
+notification (un `QMenu()` est une fenêtre à part entière)."""
 
 import ast
 from pathlib import Path

@@ -47,8 +47,8 @@ class DownloadBar(QWidget):
         layout.setSpacing(14)
 
         self._cover = QLabel()
-        # La jaquette tient dans les 40 px que laissent les marges de la barre (40 × 56 en débordait, audit du
-        # 2026-12-12), au rapport 5:7 des jaquettes.
+        # La jaquette tient dans les 40 px que laissent les marges de la barre (40 × 56 en débordait),
+        # au rapport 5:7 des jaquettes.
         self._cover.setFixedSize(_JAQUETTE_L, _JAQUETTE_H)
         transparent(self._cover)
         self._cover.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -58,12 +58,9 @@ class DownloadBar(QWidget):
         text_box.setSpacing(2)
         text_box.setContentsMargins(0, 0, 0, 0)
         self._title = QLabel("")
-        # PlainText : ce texte vient du CATALOGUE, qui se met à jour à
-        # distance. En `AutoText` (le défaut), Qt renifle le contenu et
-        # bascule en rich text dès qu'il ressemble à du HTML — un
-        # `<img src="http://…">` dans un nom de jeu déclenchait alors une
-        # requête réseau à l'affichage de la fiche. Posé À LA CONSTRUCTION
-        # pour qu'aucun `setText` ultérieur ne puisse l'oublier.
+        # PlainText : ce texte vient du CATALOGUE distant. En `AutoText`, un
+        # `<img src="http://…">` dans un nom de jeu déclencherait une requête réseau.
+        # Posé À LA CONSTRUCTION pour qu'aucun `setText` ne puisse l'oublier.
         self._title.setTextFormat(Qt.TextFormat.PlainText)
         self._title.setFont(cinzel(11, bold=True))
         self._title.setStyleSheet("color: #e0e0e0; background: transparent;")
@@ -103,10 +100,8 @@ class DownloadBar(QWidget):
         layout.addWidget(self._btn_cancel)
 
         self._game: GameData | None = None
-        # Préparation (Wine, composants Windows) : la barre dit l'étape, le temps écoulé et la
-        # dernière ligne de winetricks. Sans ça, plusieurs minutes passaient
-        # sous un texte figé (Ludo, Bazzite, 2026-09-30 : « on ne voit pas
-        # l'avancement, on ne sait pas où ça en est »).
+        # Préparation (Wine, composants Windows) : la barre dit l'étape, le temps écoulé
+        # et la dernière ligne de winetricks, car elle peut durer plusieurs minutes.
         self._preparation = False
         self._debut = 0.0
         self._etape = ""
@@ -131,7 +126,7 @@ class DownloadBar(QWidget):
         self._debut = time.monotonic()
         self._progress.setRange(0, 0)
         if sys.platform == "win32":
-            # Les composants de Microsoft (ACT-054), même barre que Wine.
+            # Les composants de Microsoft, même barre que Wine.
             self._etape = tr("Composants Windows…")
             self._status.setText(tr("Téléchargement depuis Microsoft."))
             self._btn_cancel.setAccessibleName(tr("Annuler l'installation des composants"))

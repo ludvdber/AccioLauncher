@@ -1,12 +1,9 @@
 """Les filtres d'événements posés sur TOUTE l'application, suspendus le temps de bâtir une page.
 
 Deux filtres voient chaque événement de chaque widget : celui de la fenêtre
-(souris, bords, touches globales : `MainWindow.eventFilter`) et celui de
-l'anneau de focus (`focus_visible`). Bâtir une page en envoie des dizaines de
-milliers (26 000 pour les réglages de HP6 : enfant ajouté, style changé,
-police, mise en page), et chacun traversait ces deux fonctions Python pour
-rien : 260 des 1 040 ms de l'ouverture des réglages de HP6, un quart de toute
-page (mesuré le 2026-11-16, avec et sans eux).
+(`MainWindow.eventFilter`) et celui de l'anneau de focus (`focus_visible`). Bâtir
+une page en envoie des dizaines de milliers (26 000 pour les réglages de HP6), qui
+traversaient ces deux fonctions Python pour rien : un quart du temps d'ouverture.
 
 `batie(fabrique)` bâtit la page filtres retirés, puis les repose dans leur
 ordre. Rien ne leur échappe : la construction est d'un seul tenant dans le fil

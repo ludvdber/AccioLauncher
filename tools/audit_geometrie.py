@@ -1,33 +1,19 @@
 """Contrôle de mise en page sur la PLATEFORME NATIVE.
 
-Pourquoi ce script existe alors qu'il y a déjà des tests de géométrie
-=====================================================================
-La suite de tests tourne sous `QT_QPA_PLATFORM=offscreen` (imposé par
-`tests/conftest.py`, pour être exécutable sans écran et en CI). Les trois
-polices du launcher sont embarquées (Gelasio pour le corps, `fonts.py`) :
-offscreen mesure donc les vraies. Ce qui reste propre à chaque plateforme,
-c'est le RENDU natif (DPI, lissage, métriques du moteur de polices).
+La suite tourne sous `QT_QPA_PLATFORM=offscreen` : elle mesure les vraies polices (embarquées), pas le RENDU natif (DPI,
+lissage, métriques du moteur de polices). Ce script rejoue les contrôles sur la plateforme native, avec
+`WA_DontShowOnScreen` : la fenêtre est mise en page et mesurable, jamais à l'écran. Lancé par `build.bat`, `build.sh` et
+le job Windows de `tests.yml`, bloquant pour chaque PR.
 
-Ce script rejoue donc les mêmes contrôles sur la plateforme native, avec
-`WA_DontShowOnScreen` : la fenêtre est construite, mise en page et mesurable,
-mais elle n'apparaît jamais à l'écran. Il tourne dans `build.bat` et
-`build.sh` juste avant PyInstaller, et dans le job Windows de `tests.yml`, où
-une régression de mise en page rougit la PR.
-
-Ce qu'il vérifie, pour 8 jeux × 4 états × 4 tailles × 3 scénarios × toutes
-les langues :
+Pour 8 jeux × 4 états × 4 tailles × 3 scénarios × toutes les langues :
   * aucun libellé tronqué horizontalement (sizeHint vs largeur accordée) ;
   * aucun libellé en `wordWrap` coupé en bas (heightForWidth vs hauteur) ;
-  * aucune barre de défilement dans le panneau d'informations,
-    fiche nominale ET fiche portant un avertissement de catalogue — c'est
-    ce second cas qui manquait, et un débordement de 20 px en espagnol y
-    a vécu sans être vu.
+  * aucune barre de défilement dans le panneau d'informations.
 
 Usage :
     python tools/audit_geometrie.py            # toutes les langues
     python tools/audit_geometrie.py fr en      # seulement celles-ci
-Sortie : code 0 si tout va bien, 1 sinon (et la liste des cas fautifs).
-"""
+Sortie : code 0 si tout va bien, 1 sinon (et la liste des cas fautifs)."""
 
 import atexit
 import logging
@@ -120,17 +106,10 @@ def _mesure(langue: str, scenario: str = "nominal") -> list[str]:
     """Contrôle une langue. Retourne la liste des anomalies (vide si tout va bien).
 
     `scenario` choisit ce qui occupe la zone d'action :
-      * "nominal"  — rien à signaler, la fiche dans son état ordinaire ;
-      * "bandeau"  — un avertissement du catalogue sur TOUS les jeux, dans sa
-        forme la plus longue (avec le lien « En savoir plus ») ;
-      * "charge"   — le pire cas cumulé : cet avertissement PLUS le sélecteur de
-        langue dans la ligne méta, avec un libellé volontairement long.
-
-    Le second n'existait pas, et c'est ce qui a laissé passer un débordement de
-    20 px en espagnol à 980×660 : la suite de tests mesure une police
-    substituée, et ce script écartait le bandeau. Or le bandeau est justement
-    ce qui mange le budget vertical du panneau.
-    """
+      * "nominal"  : la fiche dans son état ordinaire ;
+      * "bandeau"  : un avertissement du catalogue sur TOUS les jeux, dans sa forme la plus longue. Un débordement de
+        20 px en espagnol à 980×660 est passé quand ce scénario manquait ;
+      * "charge"   : cet avertissement PLUS un bloc de langues au libellé volontairement long."""
     tmp = Path(tempfile.mkdtemp(prefix="accio_geo_"))
     atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     import src.core.config as cfgmod

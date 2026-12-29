@@ -1,12 +1,5 @@
-"""Sentinelles des deux modules extraits de `main_window.py` le 2026-08-20.
-
-`NotificationBar` (le ruban doré) et `UpdateDispatcher` (les `UpdateChecker` et
-le téléchargement de l'exe de mise à jour) sont sortis de la fenêtre, qui passe
-de 1015 à 805 lignes.
-
-Le piège trouvé PENDANT la découpe est testé ici en premier : brancher un signal
-Qt directement sur une méthode liée du `GameManager` lève `SystemError`.
-"""
+"""`NotificationBar` (le ruban doré) et `UpdateDispatcher` (les `UpdateChecker` et le téléchargement de la mise à jour),
+sortis de `main_window.py` le 2026-08-20."""
 
 import pytest
 
@@ -30,14 +23,11 @@ def manager(tmp_path, monkeypatch):
 
 
 class TestReferenceFaible:
-    """`GameManager` n'est pas référençable faiblement — donc pas connectable.
+    """`GameManager` n'est pas référençable faiblement, donc pas connectable.
 
-    PyQt garde une référence FAIBLE vers le receveur d'une méthode liée. Or
-    `GameManager` déclare `__slots__` sans `__weakref__` : la connexion lève
-    `SystemError: … returned a result with an exception set`, **à la connexion
-    seulement**, jamais à l'import. Le dispatcher passe donc par ses propres
-    slots, et ce test dit pourquoi on ne « simplifiera » pas ce détour.
-    """
+    PyQt garde une référence FAIBLE vers le receveur ; `GameManager` déclare `__slots__` sans `__weakref__`, et la
+    connexion lève `SystemError`, à la connexion seulement. Le dispatcher passe donc par ses propres slots : ne pas
+    « simplifier » ce détour."""
 
     def test_le_manager_n_est_pas_referencable_faiblement(self, manager):
         import weakref
@@ -280,137 +270,17 @@ class TestFenetreAllegee:
         source = inspect.getsource(mw)
         for interdit in ("_build_notif_bar", "_launcher_dl", "_shutdown_checker",
                          "SpeedTracker",
-                         # Extraits le 2026-08-28 — cf. le plafond ci-dessous.
+                         # Extraits le 2026-08-28.
                          "_edges_at", "_update_resize_cursor",
                          "DiscordPresence", "ProcessMonitor"):
             assert interdit not in source, (
                 f"« {interdit} » est reparti dans main_window.py")
 
     def test_la_fenetre_reste_sous_le_seuil(self):
-        """Plafond de lignes — 830 → 875 puis 885, puis 895 le 2026-08-27, 937 le 2026-09-18.
+        """Plafond de lignes : il ne dit pas que la fenêtre est BIEN découpée, il rend sa croissance délibérée.
 
-        Un plafond qu'on remonte des qu'on le touche ne protege de rien, donc
-        le motif se justifie a chaque fois :
-
-        · 830 → 875 : le relais du mode cinema (le carrousel, la barre de
-          statut et l'engrenage sont enfants de la fenetre, pas de la vue),
-          Echap dans le filtre clavier applicatif, et le cap Ko-fi nomme.
-        · 875 → 885 : une DEUXIEME commande de fenetre, la page de
-          statistiques. Elle amene sa fabrique (`_commande`) et un placement
-          qui vaut desormais pour les deux boutons ; la page elle-meme vit dans
-          `src/ui/stats_dialog.py` et son calcul dans `src/core/stats.py`, donc
-          la fenetre ne gagne que le bouton, sa position et un slot de deux
-          lignes. C'est exactement ce qu'un hote de fenetre doit porter.
-        · 885 → 895 : la partie en cours est desormais NOTEE au lancement et
-          rafraichie pendant qu'on joue, pour qu'une partie longue ne soit plus
-          perdue si le launcher meurt dans la zone de notification. La fenetre
-          n'y gagne que du cablage — un slot de battement de deux lignes, un
-          appel a l'ouverture, et deux arguments de plus sur le slot de fin
-          (code de sortie et duree observee). Tout le mecanisme, son fichier et
-          sa reprise vivent dans `src/core/stats.py` ; la fenetre se contente
-          de relayer ce que `ProcessMonitor` observe, ce qui est son role.
-
-        · 895 -> 970 : confirmation avant de fermer pendant un telechargement
-          ou une installation (demande de Ludo, 2026-08-28). Ce sont les
-          semantiques de fermeture de la FENETRE, elles ne peuvent pas vivre
-          ailleurs : `closeEvent` est le point de passage unique de la croix,
-          d'Alt+F4 et du « Quitter » du tray (mesure : sous Qt 6.11,
-          `QApplication.quit()` envoie un QCloseEvent et respecte un
-          `ignore()`).
-
-        · 970 -> 910, le meme jour : la dette annoncee au cran precedent est
-          PAYEE, et le plafond redescend avec. Deux extractions, choisies
-          parce que ces blocs ne touchaient aucun widget de la fenetre et
-          n'avaient, l'un comme l'autre, AUCUN test — ce qui est noye ne
-          s'exerce pas :
-
-          - `src/ui/window_chrome.py` : bords saisissables d'une fenetre sans
-            cadre. Geometrie PURE, donc testable sans ecran (20 tests).
-          - `src/ui/game_session.py` : une partie, du lancement au retour.
-            `ProcessMonitor` et `DiscordPresence` etaient crees par la fenetre
-            et n'etaient utilises QUE par ces quatre methodes ; ils descendent
-            avec elles. Meme contrat que l'UpdateDispatcher — ici, rien qui se
-            voie : la session tient le journal, la fenetre se retire et revient
-            (9 tests, dont l'invariant d'ordre « le temps est enregistre AVANT
-            que `terminee` ne parte »).
-
-          Un plafond ne doit jamais etre qu'un compteur : on le redescend des
-          que le fichier maigrit, sinon il cesse de mordre.
-
-        · 910 -> 930, audit du 2026-08-28 : deux corrections de VÉRITÉ, qui
-          sont l'une et l'autre du ressort de la fenêtre parce qu'elles ne
-          portent que sur ce qu'elle AFFICHE.
-
-          - « Vérifier les mises à jour » hors ligne répondait « Catalogue
-            déjà à jour » : mesuré, les deux situations rendaient la MÊME
-            chaîne, donc le launcher affirmait ce qu'il n'avait pas vu.
-          - Un jeu mort en 0,5 s (signature du dossier `pc` de HP7) recevait
-            « Bon jeu ! », alors que `add_playtime` venait de le classer en
-            TENTATIVE. Le launcher savait, et se taisait.
-
-          Aucune des deux ne pouvait descendre ailleurs : le seuil est arbitré
-          dans `add_playtime` et l'état réseau dans le checker — la fenêtre ne
-          fait que dire la vérité qu'on lui remonte. Ce qui pouvait descendre
-          l'a déjà fait au cran précédent.
-
-        · 930 -> 937, le 2026-09-18 : une TROISIÈME commande de fenêtre, le
-          Discord — même cas que les statistiques au cran 875 → 885. L'exe
-          circule de main en main et le Discord n'était que dans Paramètres
-          → À propos, que personne n'ouvre (Ludo). La fenêtre ne gagne que le
-          bouton et le lien du toast « le jeu n'a pas démarré » ; les adresses
-          vivent dans `src/core/liens.py`, et les commandes sont désormais un
-          tuple (`_commandes`) que placement et mode cinéma parcourent — sans
-          quoi chaque bouton de plus coûtait trois lignes au lieu d'une.
-
-        · 937 -> 950, le 2026-09-23 : la proposition de mise à jour dit enfin
-          CE QUE LA VERSION APPORTE. Le launcher demandait d'accepter le
-          remplacement de son propre exécutable en n'annonçant que le numéro
-          et la mécanique — alors qu'il affiche le changelog de chaque version
-          de JEU : il se tenait à une exigence plus basse que ce qu'il
-          distribue. Depuis la 1.6.3, c'est la une de la Gazette de cette
-          version (`edition_speciale.py`) ; la fenêtre ne fait que la demander.
-
-        La vraie garde semantique est le test voisin, qui verifie que les
-        chaines de l'UpdateDispatcher ne sont pas revenues ici : c'est LUI qui
-        dit si la fenetre reprend du travail qu'on lui a retire. Celui-ci ne
-        fait que rendre la croissance visible, donc deliberee.
-        """
-        # Plafond 950 -> 975 le 2026-09-23 : `_message_au_repos` (le fait du
-        # jour dans la barre de statut, la ou « Prêt » vivait) et les cinq
-        # arguments du signal de mise a jour.
-        # Puis 975 -> 990 le meme jour : `_on_trailer_progress` et
-        # `_on_trailer_done`. Le telechargement des bandes-annonces n'etait
-        # visible QUE dans les Parametres, donc des centaines de Mo partaient
-        # sans que rien ne le dise (Ludo). L'affichage appartient a la fenetre
-        # — le magasin, lui, n'affiche rien : c'est son contrat.
-        # Le plafond se releve en le DISANT, jamais en silence — sinon il
-        # devient un compteur.
-        # 990 -> 760 le 2026-09-30 (978 -> 741 lignes) : barre de statut,
-        # deux questions, verification forcee, touches globales, geometrie
-        # d'ouverture et bords de fenetre sortis dans leurs modules, testes
-        # sans construire la fenetre.
-        # 760 -> 766 le 2026-10-24 : la visite guidee (idee de Ludo). Tout ce
-        # qui pouvait descendre est dans `src/ui/visite_guidee.py` : le
-        # minuteur, l'attente d'une page, l'enregistrement, et meme l'ecoute
-        # de l'affichage et du redimensionnement (filtre d'evenements pose
-        # par `PiloteVisite` sur la fenetre). Restent l'import, la
-        # construction, le bouton des Parametres, et le clavier donne a la
-        # visite AVANT les touches globales : c'est la fenetre qui distribue
-        # le clavier, Entree lancait sinon le jeu cache sous le voile.
-        # 766 -> 769 le 2026-10-24 : la Mediatheque (musique et cinematiques,
-        # idee de Ludo). Le lecteur de fond, le mini-lecteur de la barre du
-        # bas, l'avancement, les nouveautes et TOUT le cablage (bandes-annonces,
-        # parties, son coupe, fermeture) vivent dans `src/ui/mediatheque.py`.
-        # Restent l'import et la construction ; l'onglet passe par l'aiguillage
-        # existant de `_on_onglet`, sans ligne de plus.
-        # 769 -> 770 le 2026-11-06 : le toast du journal du correctif (idee
-        # decidee par Ludo). Lecture, empreinte, toast et clic vivent dans
-        # `src/ui/toast_correctif.py` ; reste l'appel `brancher(self)` a la
-        # construction de la session (l'import tient sur une ligne existante).
-        # Plafond TENU le 2026-11-13 (769) : « pendant la partie » (fonds rendus,
-        # question de mise a jour reposee au retour) vit dans
-        # `src/ui/pendant_la_partie.py` ; restent l'appel `brancher(self)` et la
-        # garde `nom_en_cours` de `_propose_launcher_update`.
+        Le relever en disant pourquoi ici, le redescendre dès que le fichier maigrit (978 → 741 lignes le 2026-09-30).
+        La vraie garde est le test voisin : ce qu'on a sorti de la fenêtre n'y revient pas."""
         from pathlib import Path
         lignes = len(Path("src/ui/main_window.py").read_text(
             encoding="utf-8").splitlines())

@@ -356,7 +356,7 @@ class TestPrereglages:
                 assert (v in r.choix) if r.choix else isinstance(v, bool), (ident, v)
 
     def test_jamais_la_limite_d_images(self):
-        """HP3 ne doit jamais dépasser 60 images/s (CLAUDE.md) : aucun préréglage n'y touche."""
+        """HP3 ne doit jamais dépasser 60 images/s : aucun préréglage n'y touche."""
         assert all("graph_limite" not in v for _i, _n, _t, v in rg.PREREGLAGES)
 
 def test_l_oeil_ne_marque_que_ce_qui_se_voit_le_plus():

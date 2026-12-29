@@ -1,6 +1,6 @@
 """Le folio de HP4 : ce que `HPGOF` dit des parties de la Coupe de feu.
 
-Relevé le 2026-10-16 sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
+Relevé sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
 les écrans de la pensine (touche I : classement, sortilèges, sorts, quêtes ;
 `notes/HP4.md` de l'atelier du correctif, « La sauvegarde relue contre les écrans ») :
 
@@ -14,7 +14,7 @@ entité (type 0x705) est une suite d'enregistrements [longueur][indice][charge] 
 0x40000000 = GUID, 0x80000000 = nom sur 32 octets (bourrage NON nettoyé), puis
 les attributs. `MagicMastery` porte les 16 jauges de maîtrise, `GlobalData`
 la table des quêtes (attributs 0x63 à 0xC6, cinq par quête) et les dragées
-(attribut 0x52 : 501, le compteur des pages de cartes, VU le 2026-10-16).
+(attribut 0x52 : 501, le compteur des pages de cartes, VU).
 """
 
 import logging
@@ -85,7 +85,7 @@ QUETES: tuple[tuple[Nom, tuple[int, ...]], ...] = (
 # Les cartes de collection (Folio Universitas). L'exe range ses 203 cartes dans
 # une table de noms (0x725950 : 0 NONE, 1 HARRY_STAMINA_PLUS10_1…) ; la
 # sauvegarde garde un bit par carte POSSÉDÉE dans les attributs 0x22 à 0x28 de
-# `GlobalData` (bit n du mot 0x22 + n // 32). VU le 2026-10-17 : l'emplacement 1
+# `GlobalData` (bit n du mot 0x22 + n // 32). VU : l'emplacement 1
 # porte les bits 1, 8, 9 (Harry : une carte Endurance, deux cartes Sort),
 # exactement la page « Jeu 1 » de la pensine (1 Endurance, 2 Sort obtenues).
 _CARTES = 0x22
@@ -114,7 +114,7 @@ TITRES_CARTES: dict[str, Nom] = {"folio": (618, "Folio Universitas"),
                                  "creatures": (605, "Créatures")}
 
 
-# Les jeux de cartes de la boutique (relevés le 2026-10-26, `notes/HP4.md`) :
+# Les jeux de cartes de la boutique (relevés, `notes/HP4.md`) :
 # l'exe en garde la composition à 0x770E40, huit entiers par jeu de personnage
 # (sept cartes et un 0), sept par jeu de quête ou de créature ; `data.big`
 # nomme le flux de chaque jeu dans son index (« Harry_1 » → {363C1EAD-…}.str),
@@ -355,8 +355,8 @@ def textes_jeu(system: Path, langue: str) -> tuple[str, ...]:
     return _textes(str(system), langue, _JEU, _REPERE_JEU)
 
 
-# Le jeu ne cherche pas ses textes par rang : son résolveur (0x44C440, relevé
-# le 2026-10-29, `notes/HP4.md`) hache la clé sans « $ » (h = 0xFFFFFFFF, puis
+# Le jeu ne cherche pas ses textes par rang : son résolveur (0x44C440, relevé,
+# `notes/HP4.md`) hache la clé sans « $ » (h = 0xFFFFFFFF, puis
 # h × 33 + octet SIGNÉ) et cherche le hachage dans un bloc de paires (hachage,
 # rang) qui précède la table LOCH/LOCL : « 19 05 04 20 », compte, paires.
 _BLOC_HACHAGES = b"\x19\x05\x04\x20"
@@ -424,7 +424,7 @@ def _textes(system_txt: str, langue: str, flux: str, repere: Nom) -> tuple[str, 
 
 # Les images du menu sont dans le même flux, en blocs EA « SHPI » : six
 # dragées 32 × 32 nommées « BEAN » (contour, bleue, verte, orange, violette,
-# rouge), relevées le 2026-10-17. Le format 0x7B : un octet par pixel, puis un
+# rouge), relevées. Le format 0x7B : un octet par pixel, puis un
 # bloc attaché 0x2A qui porte la palette en B, V, R, A.
 _DRAGEE = 5          # la rouge
 _DOSSIERS_IMAGES = ("French", "English", "Spanish", "German", "Italian", "Portuguese_Portugal")
@@ -492,8 +492,8 @@ def _image_dragee(system_txt: str) -> tuple[int, int, bytes] | None:
     return None
 
 
-# Les objets à collectionner de la pensine, même flux, en 0x7B 128 × 64 (relevé le
-# 2026-10-17) : l'objet au centre, une volute de chaque côté.
+# Les objets à collectionner de la pensine, même flux, en 0x7B 128 × 64 :
+# l'objet au centre, une volute de chaque côté.
 ICONES = {"boucliers": "collect_tw_shield", "cartes": "collect_vanishing_card"}
 
 
@@ -525,7 +525,7 @@ def _images_menu(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
     return images
 
 
-# Le nom et la description d'une carte (relevés le 2026-10-26, `notes/HP4.md`).
+# Le nom et la description d'une carte (relevés, `notes/HP4.md`).
 # L'exe donne à chaque carte une clé de texte (fonction 0x4E4C30 : « HARRY_10 »
 # pour HARRY_JINX_PLUS10_1), lue par l'interface en `$GUI_CARD_NAME_<clé>` et
 # `$GUI_CARD_DESCRIPTION_<clé>`. La table EN JEU est triée par clé, donc les

@@ -1,20 +1,15 @@
 """Remettre la configuration d'origine d'un jeu, sans rien retélécharger.
 
-Remarque de Ludo (2026-10-03) : « parfois les gens font une vérification du jeu
-mais c'est leur .ini qui est corrompu à cause qu'ils ont touché aux paramètres
-graphiques dans le jeu ». Le cas type : HP1/HP2, menu vidéo du jeu → « Assertion
-failed: RenDev », et le jeu ne redémarre plus (mémoire « options vidéo UE1 »).
-Or « Vérifier les fichiers » ne regarde que
-le dossier du JEU, alors que ce fichier vit dans DOCUMENTS : la réparation ne
-le touchait pas.
+Le cas type : HP1/HP2, menu vidéo du jeu → « Assertion failed: RenDev », et le
+jeu ne redémarre plus. Or « Vérifier les fichiers » ne regarde que le dossier du
+JEU, alors que ce fichier vit dans DOCUMENTS.
 
 Ici : les fichiers que le catalogue déclare (`post_install.config_files`) sont
 recopiés depuis le dossier du jeu, comme à l'installation. Ce qui était en
-place est d'abord COPIÉ dans `_Launcher/configs_remplacees/<jeu>/<date>/`,
-jamais effacé : le `.bak` posé à côté par `apply_config_files` est écrasé à
-chaque copie, et quelqu'un qui a réglé son jeu à la main doit pouvoir le
-retrouver. Les patchs du catalogue (`ini_patches`) repassent au lancement
-suivant, comme toujours.
+place est d'abord COPIÉ dans `_Launcher/configs_remplacees/<jeu>/<date>/` : le
+`.bak` posé à côté par `apply_config_files` est écrasé à chaque copie, et
+quelqu'un qui a réglé son jeu à la main doit pouvoir le retrouver. Les patchs du
+catalogue (`ini_patches`) repassent au lancement suivant.
 """
 
 import logging

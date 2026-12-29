@@ -48,12 +48,11 @@ _MARGE_FICHE = 24
 _IMAGE_FICHE = 220        # la carte du jeu fait 256 : jamais agrandie
 _COLONNES = 5             # 25 cartes : cinq rangées de cinq, au moins
 _ECART_CASES = 8
-# Plafonds relevés le 2026-10-14 (108 et 290 px) : en plein écran, la grille
-# restait minuscule à gauche d'un grand vide (capture de Ludo, 2552 px).
+# Plafonds larges : à 108 et 290 px, la grille restait minuscule à gauche d'un
+# grand vide en plein écran.
 _CASE_MIN, _CASE_MAX = 56, 160
 # HP1 seul : au-delà de cinq colonnes, la grille en prend autant que la place
-# le permet (capture de Ludo, 2026-10-16 : un tiers vide à droite), et des
-# cases jusqu'à 200 px (la grande texture fait 256).
+# le permet, et des cases jusqu'à 200 px (la grande texture fait 256).
 _CASE_MAX_HP1 = 200
 
 # Les couleurs des maisons (maquette) : le haut du sablier, puis le bas.
@@ -244,7 +243,7 @@ def _tuile(chiffre: str, libelle: str, part: float | None = None,
     tuile = QFrame()
     tuile.setObjectName("tuile")
     # Pas de largeur minimale imposée : elle passait sous celle du chiffre, et
-    # « 6 / 80 » de HP3 se coupait à droite (capture de Ludo, 2026-10-17).
+    # « 6 / 80 » de HP3 se coupait à droite.
     h = QHBoxLayout(tuile)
     h.setContentsMargins(18, 14, 14, 14)
     h.setSpacing(10)
@@ -259,7 +258,7 @@ def _tuile(chiffre: str, libelle: str, part: float | None = None,
         image.setAlignment(Qt.AlignmentFlag.AlignCenter)
         h.addWidget(image, alignment=Qt.AlignmentFlag.AlignTop)
     # Tout en HAUT de la tuile, la hauteur en trop sous la jauge : les chiffres d'une rangée
-    # restent sur une ligne même quand un libellé passe à cinq lignes (audit UI f26).
+    # restent sur une ligne même quand un libellé passe à cinq lignes.
     nombre = texte(chiffre, 26, current_theme().accent_light)
     nombre.setFont(police(26, gras=True))
     v.addWidget(nombre, alignment=Qt.AlignmentFlag.AlignTop)
@@ -328,7 +327,7 @@ def en_tete(titre: str, icone: QPixmap | None = None, compte: str = "") -> QHBox
         image.setPixmap(icone)
         ligne.addWidget(image, alignment=Qt.AlignmentFlag.AlignTop)
     # Le titre passe à la ligne : sur une seule, deux séries côte à côte de
-    # HP3 imposaient 729 px à une zone qui en avait 680 (2026-10-17).
+    # HP3 imposaient 729 px à une zone qui en avait 680.
     nom = surtitre(titre)
     nom.setWordWrap(True)
     ligne.addWidget(nom, stretch=1)
@@ -338,7 +337,7 @@ def en_tete(titre: str, icone: QPixmap | None = None, compte: str = "") -> QHBox
 
 
 class _EntreeClique(QObject):
-    """Entrée clique la case, comme Espace (règle 15) : au Relevé, c'était l'inverse (f25)."""
+    """Entrée clique la case, comme Espace (règle 15) : au Relevé, c'était l'inverse."""
 
     def eventFilter(self, objet, event) -> bool:  # noqa: N802 (Qt)
         if (event.type() == QEvent.Type.KeyPress and isinstance(objet, QPushButton)
@@ -392,7 +391,7 @@ class _CarteSorcier(QPushButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         cadre = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         choisie = self.isChecked()
-        # Les cases suivent la maison, comme le reste de la page (audit UI col18) :
+        # Les cases suivent la maison, comme le reste de la page :
         # l'or et le brun fixes restaient sur un thème Serpentard.
         vive = QColor(themed("#e8c547"))
         if self.trouvee:
@@ -487,16 +486,14 @@ class _LigneEmplacement(QPushButton):
         if quand is not None:
             from src.ui.versions_dialog import date_longue
             date_texte = date_longue(quand.strftime("%Y-%m-%d"))
-            # TOUJOURS sous le titre : « Partie » de HP7 la prenait à côté, et
-            # son rail ne ressemblait pas à celui des autres jeux (Ludo,
-            # 2026-10-27) ; avec une vignette, une ligne sur trois montait déjà
-            # à côté selon la longueur de la date (HP5, 2026-10-24).
+            # TOUJOURS sous le titre, pour que le rail soit le même dans tous les jeux
+            # et ne dépende pas de la longueur de la date.
             v.addWidget(texte(date_texte, 12, ENCRE_DOUCE))
         if lieu:
             v.addWidget(texte(lieu, 13, "#c9c7da", retour=place_image > 0))
         if plus_avance:
             v.addWidget(texte(tr("La plus avancée"), 12, current_theme().accent_light))
-        # Le temps passé sur cette sauvegarde (il vivait dans le Relevé, 2026-10-24).
+        # Le temps passé sur cette sauvegarde (il vivait dans le Relevé).
         temps_jeu = tr("{} de jeu").format(temps) if temps else ""
         if temps_jeu:
             v.addWidget(texte(temps_jeu, 12, ENCRE_DOUCE))
@@ -520,7 +517,7 @@ def colonnes_hp1(dispo: int) -> int:
 
 
 class FolioPage(QDialog):
-    """Ce que les sauvegardes de HP1 disent de la partie.
+    """Ce que les sauvegardes d'un jeu disent de la partie (ici, celles de HP1).
 
     Les autres jeux (`ui/folio_jeux.py`) en héritent le rail des parties et
     la mise en page, et remplacent `_charger`, `_entree` et `_construire`."""
@@ -535,8 +532,7 @@ class FolioPage(QDialog):
                  integree: bool = False) -> None:
         super().__init__(parent)
         # Intégrée (Carnet), widget avant d'avoir un enfant (`QDialog` impose `Dialog` à sa
-        # naissance) : `setWindowFlags` après coup (`CarnetPage._poser`) la rattachait toute
-        # bâtie, et chacun de ses widgets repassait son style (règle 143).
+        # naissance) : après coup, chacun de ses widgets repasserait son style (règle 143).
         if integree:
             self.setWindowFlags(Qt.WindowType.Widget)
         self.setObjectName("folio")
@@ -623,7 +619,7 @@ class FolioPage(QDialog):
             retour = bouton_retour(tr("Bibliothèque"), self.accept)
             lay.addWidget(retour, alignment=Qt.AlignmentFlag.AlignLeft)
             lay.addSpacing(16)
-            # Seul : dans le Carnet, la rubrique cochée en haut le dit déjà (car8).
+            # Seul : dans le Carnet, la rubrique cochée en haut le dit déjà.
             lay.addWidget(surtitre(tr("Folio")))
         nom = QLabel(nom_court(self.game.name))
         nom.setTextFormat(Qt.TextFormat.PlainText)   # le nom vient du CATALOGUE
@@ -637,9 +633,8 @@ class FolioPage(QDialog):
             lay.addSpacing(4)
         self._groupe = QButtonGroup(self)
         self._groupe.setExclusive(True)
-        # Les emplacements défilent : empilés à même le rail, ils s'imprimaient les
-        # uns sur les autres quand la hauteur manquait (HP1 et ses 4 sauvegardes à
-        # 980×660 ; 7 sauvegardes dès 1280×800 — audit du 2026-11-13).
+        # Les emplacements défilent : empilés à même le rail, ils s'imprimeraient les
+        # uns sur les autres quand la hauteur manque (4 sauvegardes à 980×660).
         liste = QWidget()
         pile = QVBoxLayout(liste)
         pile.setContentsMargins(0, 0, 0, 0)
@@ -671,11 +666,9 @@ class FolioPage(QDialog):
     _PASSES_DE_MISE_EN_PAGE = 4
 
     def _afficher(self, releve: folio.Releve | None) -> None:
-        """La page d'une partie, bâtie UNE fois puis gardée (Ludo, 2026-11-13 : « pourquoi tout
-        se redessine au lieu de garder ce qui est commun aux deux ? »).
+        """La page d'une partie, bâtie UNE fois puis gardée.
 
-        Revenir sur une partie déjà vue la remontre telle quelle : la détruire puis la rebâtir
-        figeait la fenêtre 0,4 à 0,75 s sur HP4, et redécodait toutes ses cartes. Une partie
+        La détruire puis la rebâtir figeait la fenêtre 0,4 à 0,75 s sur HP4. Une partie
         nouvelle se bâtit pendant que l'ancienne reste à l'écran, et rien ne se peint avant
         qu'elle soit mise en page : cases à leur taille, hauteur de défilement et carte choisie
         reprises de la partie quittée, pour comparer deux sauvegardes au même endroit.
@@ -731,8 +724,7 @@ class FolioPage(QDialog):
     def _mettre_en_page(self) -> None:
         """Finit la mise en page AVANT la première peinture. La taille des cases suit la largeur
         du viewport, connue à son redimensionnement, qui redemande une passe : rendre la main à
-        la boucle d'événements montrait une image aux cases serrées, puis la page sautait de
-        35 px (HP2) à 108 px (HP3)."""
+        la boucle d'événements montrerait des cases serrées, puis un saut de 35 à 108 px."""
         zone = getattr(self, "_zone", None)
         avant = None
         for _ in range(self._PASSES_DE_MISE_EN_PAGE):
@@ -760,8 +752,7 @@ class FolioPage(QDialog):
             self._fiche.setFixedWidth(self._largeur_fiche())
             self._montrer_carte(self.carte_montree)
 
-    # ── Temps (venu du Relevé, 2026-10-24). Les succès, venus avec lui, sont
-    # partis le 2026-10-27 : la rubrique Défis du Carnet les montre (Ludo). ──
+    # ── Temps. Les succès sont dans la rubrique Défis du Carnet. ──
 
     def _chemin(self, releve) -> Path | None:
         """Le fichier de la sauvegarde lue ; None quand un fichier porte
@@ -804,7 +795,7 @@ class FolioPage(QDialog):
             message = (tr("Aucune sauvegarde trouvée pour ce jeu.") if releve is None else
                        self._message_debut())
             # Dans le Carnet, le message seul : le titre « FOLIO » répétait la rubrique cochée et
-            # le surtitre du rail, trois fois le même mot sur 100 px (audit UI f28).
+            # le surtitre du rail, trois fois le même mot sur 100 px.
             if not self._integree:
                 lay.addWidget(titre_page(tr("Folio")))
                 lay.addSpacing(12)

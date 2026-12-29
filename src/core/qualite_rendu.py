@@ -1,13 +1,10 @@
 """Le rendu Direct3D 11 de HP1 et HP2 : chaque réglage d'image du rendu, et trois préréglages.
 
-Constat du 2026-11-18 (un joueur sur PC portable) : HP1 et HP2 à 5 images/s en
-plein écran, 15 en fenêtré, les autres jeux fluides, rien ne change en baissant
-les options du jeu. Leur rendu D3D11 est installé au MAXIMUM dans
-`[D3D11Drv.D3D11RenderDevice]` (MSAA 8, occlusion ambiante, réflexions, HDR,
-parallaxe, éclairage volumétrique, distance illimitée), et le menu du jeu
-n'atteint aucune de ces clés. La 1.3.6-beta.1 en a fait trois niveaux ; la page
-Image (`ui/page_image`) règle depuis chaque clé utile, les niveaux devenus ses
-préréglages (Légère, Équilibrée, Maximale).
+Leur rendu D3D11 est installé au MAXIMUM dans `[D3D11Drv.D3D11RenderDevice]`
+(MSAA 8, occlusion ambiante, réflexions, HDR, parallaxe, éclairage volumétrique,
+distance illimitée) et le menu du jeu n'atteint aucune de ces clés : un portable
+restait à 5 images/s quoi qu'on y baisse. La page Image (`ui/page_image`) règle
+chaque clé utile, avec trois préréglages (Légère, Équilibrée, Maximale).
 
 Les choix vivent dans la config du launcher (`Config.rendu_d3d11`, id → {clé →
 valeur}) et s'écrivent au LANCEMENT, jeu fermé, dans l'ini du joueur
@@ -16,16 +13,16 @@ intacte). Le moteur réécrit son ini en quittant, et l'installation le recopie
 s'il manque : écrit dans la config, un choix survit aux deux. Une clé jamais
 réglée n'est pas écrite : l'ini garde la sienne, et la page la montre.
 
-Laissé hors du launcher (inventaire du 2026-11-19, `notes/HP1.md` de l'atelier) :
+Laissé hors du launcher (`notes/HP1.md` de l'atelier) :
 `Borderless`, `FastAltTab` (le catalogue les pose), `Precache`, `AutoFOV`,
 `FullMeshLOD`, `HighDetailActors`, `DetailTextures` (sans coût sur une carte
-récente, rien à gagner à les couper), `SupportMETextEnabled`, `OneXBlending`,
-`DisableTextureFiltering` (changent le jeu sans l'alléger), `Tesselation` et
-`TessDefaultFactor` (jamais vus), et les dosages des effets
-(`ASSAOContrast`, `ASSAOScale`, `HDRLuminance`, `HDRAdaptationSpeed`, `HDRBloom`,
-`HDRFilmicTonemapping`, `SSRFresnelAmount`, `SSRModelIntensity`,
-`SSRNonTransparentWater`, `ParallaxRange`, `BumpMappingContrast`,
-`ShinySurfaces`, `Coronas`) tant qu'un essai en jeu ne les a pas vus.
+récente), `SupportMETextEnabled`, `OneXBlending`, `DisableTextureFiltering`
+(changent le jeu sans l'alléger), `Tesselation` et `TessDefaultFactor` (jamais
+vus), et les dosages des effets (`ASSAOContrast`, `ASSAOScale`, `HDRLuminance`,
+`HDRAdaptationSpeed`, `HDRBloom`, `HDRFilmicTonemapping`, `SSRFresnelAmount`,
+`SSRModelIntensity`, `SSRNonTransparentWater`, `ParallaxRange`,
+`BumpMappingContrast`, `ShinySurfaces`, `Coronas`) tant qu'un essai en jeu ne les
+a pas vus.
 """
 
 from collections.abc import Callable, Iterable, Sequence

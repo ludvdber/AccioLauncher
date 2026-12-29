@@ -7,8 +7,7 @@ une confirmation qui dit ce qui se passe pour l'état actuel : il est copié
 d'abord, on peut donc y revenir de la même façon.
 
 En tête de liste, la sauvegarde telle qu'elle est maintenant : c'est celle
-qu'on exporte le plus souvent (`partage_sauvegardes`, Ludo 2026-10-26 :
-« exportables en .zip et importation zip et sans zip aussi »). Importer
+qu'on exporte le plus souvent (`partage_sauvegardes`, .zip ou non). Importer
 remplace un emplacement après l'avoir copié, ou en remplit un libre.
 """
 
@@ -66,7 +65,7 @@ def _quand(moment) -> str:
     """« jeudi 1 octobre 2026, 20:15 » dans la langue de l'interface.
 
     Date LONGUE et heure COURTE : un `datetime` passé tel quel à `QLocale`
-    devient une date sans heure, et deux versions du même soir se confondaient.
+    devient une date sans heure, et deux versions du même soir se confondraient.
     """
     locale = QLocale(get_language())
     return f"{locale.toString(QDate(moment.year, moment.month, moment.day), QLocale.FormatType.LongFormat)}, {locale.toString(QTime(moment.hour, moment.minute), QLocale.FormatType.ShortFormat)}"
@@ -169,7 +168,7 @@ class CopiesDialog(QDialog):
         self._total.setFont(body_font(10))
         self._total.setStyleSheet("color: #8a8aaa; background: transparent;")
         # Le dossier des copies sur la ligne du total, en lien : cinq boutons au
-        # pied ne tenaient pas à 640 px (aperçu du 2026-10-26).
+        # pied ne tenaient pas à 640 px.
         ligne = QHBoxLayout()
         ligne.addWidget(self._total)
         ligne.addStretch()
@@ -193,9 +192,8 @@ class CopiesDialog(QDialog):
         fermer.clicked.connect(self.accept)
         pied.addWidget(fermer)
         layout.addLayout(pied)
-        # Aucun bouton par défaut : depuis la liste, Entrée cliquait le premier et
-        # ouvrait l'Explorateur ou un choix de fichier sans qu'on l'ait demandé
-        # (audit UI f71). Sur un bouton, Entrée suit le focus (`entree_suit_le_focus`).
+        # Aucun bouton par défaut : depuis la liste, Entrée cliquerait le premier et
+        # ouvrirait l'Explorateur. Sur un bouton, Entrée suit le focus (`entree_suit_le_focus`).
         for b in (self._importer_bouton, self._exporter_bouton, self._bouton, fermer):
             b.setAutoDefault(False)
 

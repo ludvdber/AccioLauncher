@@ -1,8 +1,8 @@
-"""« Mise à jour disponible » : l'édition spéciale de la Gazette (maquette validée par Ludo le 2026-12-29).
+"""« Mise à jour disponible » : l'édition spéciale de la Gazette.
 
-La question montrait les notes de GitHub en un pavé. Elle montre maintenant la une de la version proposée, dans la
-langue du joueur, sur le papier de la page « Nouveautés » (`gazette.py`) : un titre, un paragraphe, quatre brèves.
-Le reste se lit dans la Gazette, au redémarrage. Les boutons restent sous la feuille, qui défile sur un petit écran.
+La une de la version proposée, dans la langue du joueur, sur le papier de la page « Nouveautés » (`gazette.py`) : un
+titre, un paragraphe, quatre brèves. Le reste se lit dans la Gazette, au redémarrage. Les boutons restent sous la
+feuille, qui défile sur un petit écran.
 """
 
 from collections.abc import Iterable

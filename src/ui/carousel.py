@@ -17,15 +17,12 @@ from src.ui import carrousel_gpu, fond_gpu, theme
 
 
 # Hauteur de la bande. Elle est la CONTRAINTE : la vignette s'y plie
-# (`carousel_item.vignette_pour`), jamais l'inverse. 192 px donnent la jaquette
-# de 125 px d'origine : à 149 px, elle est trop grosse (Ludo, 2026-11-09).
+# (`carousel_item.vignette_pour`), jamais l'inverse. 192 px donnent une jaquette
+# de 125 px ; à 149 px, elle est trop grosse.
 CAROUSEL_HEIGHT = 192
-# Version compacte pour les fenêtres basses (< 780 px) : la fiche de jeu a
-# alors plus besoin de ces pixels que le carrousel. Ce chiffre n'est PAS libre —
-# essayé à 150, l'audit géométrie (vraies polices) a rendu 8 anomalies : la
-# fiche de HP7 défilait de 18 à 20 px en espagnol à 980×660. Toute hausse ici
-# se paie sur le panneau d'infos, et l'espagnol est la langue qui a le moins de
-# marge.
+# Version compacte pour les fenêtres basses (< 780 px). Ce chiffre n'est PAS libre :
+# à 150, la fiche de HP7 défilait de 18 à 20 px en espagnol à 980×660. Toute hausse
+# ici se paie sur le panneau d'infos.
 CAROUSEL_HEIGHT_COMPACT = 130
 
 SCALE_SELECTED = 1.1
@@ -35,7 +32,7 @@ SCALE_FAR = 0.9
 OPACITY_SELECTED = 1.0
 OPACITY_ADJACENT = 0.65
 # 0,45 écrasait toutes les jaquettes (valeur moyenne 0,19 à 0,30) : la couleur d'un jeu
-# installé ne se distinguait plus du gris d'un absent (audit UI acc7, 2026-11-13).
+# installé ne se distinguait plus du gris d'un absent.
 OPACITY_FAR = 0.60
 
 
@@ -116,14 +113,11 @@ class Carousel(QWidget):
         """Reconstruit la liste des items (appelé au reload du catalog).
 
         `selected_id` dit sur quel jeu poser la surbrillance ; à défaut on garde
-        celui d'avant la reconstruction. Sans ça la bande repartait sur l'item 0
-        pendant que la fiche, elle, gardait son jeu : au premier lancement suivi
-        d'une mise à jour du catalogue, HP1 était surligné sous HP6 affiché.
-        Et comme `select` sort tôt quand l'index ne change pas, cliquer sur HP1
-        ne faisait alors plus rien — l'utilisateur était coincé.
+        celui d'avant la reconstruction, sinon la bande repartirait sur l'item 0
+        pendant que la fiche garde son jeu.
 
-        Aucun signal n'est émis, le contrat ne change pas : c'est à l'appelant
-        de poser la fiche (voir `MainWindow._on_catalog_updated`).
+        Aucun signal n'est émis : c'est à l'appelant de poser la fiche (voir
+        `MainWindow._on_catalog_updated`).
         """
         vise = selected_id or self.current_game_id()
 
@@ -242,11 +236,8 @@ class Carousel(QWidget):
 
         w, h = self.width(), self.height()
 
-        # Fondu vers le bas, SANS trait de séparation. Un liseré blanc était
-        # dessiné sur le bord haut : posé juste là où le dégradé est encore
-        # transparent, il ressortait comme une couture nette dès que l'image de
-        # fond était claire à cette hauteur (château d'Azkaban, par exemple).
-        # Le dégradé sépare déjà les deux zones, en douceur.
+        # Fondu vers le bas, SANS trait de séparation : un liseré au bord haut, là où
+        # le dégradé est encore transparent, ressort comme une couture sur un fond clair.
         grad = QLinearGradient(0, 0, 0, h)
         grad.setColorAt(0, theme.bg_qcolor(0))
         grad.setColorAt(0.30, theme.bg_qcolor(120))
@@ -335,9 +326,8 @@ class Carousel(QWidget):
             Ticker.detach(self._tick_stars)
             self._ticking = False
 
-    # Une page (Paramètres, Carnet…) cache le bandeau : ses étoiles calculaient encore leur
-    # zone 15 fois par seconde, seul abonné de l'horloge (audit UI f126). Le contrat de
-    # `ticker.py` : se brancher en se montrant, se débrancher en se cachant.
+    # Une page (Paramètres, Carnet…) cache le bandeau : le contrat de `ticker.py` est de
+    # se brancher en se montrant, de se débrancher en se cachant.
     def hideEvent(self, event) -> None:  # noqa: N802 (Qt)
         self._cache_pause = self._ticking
         self.pause()

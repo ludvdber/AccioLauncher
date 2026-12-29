@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from src.core import captures, compat, demarrage, incrustation_wine, manette
+from src.core import captures, compat, demarrage, import_maj, incrustation_wine, manette
 from src.core.chemins import chemin_relatif_sur
 from src.core import game_language as langue
 from src.core import copies_sauvegardes, memoire_4go, reglages_correctif, reprise, resolution_jeu, stats
@@ -88,7 +88,7 @@ class GameManager:
         # Rattrape une partie dont le launcher n'a pas vu la fin (zone de
         # notification, mise à jour, plantage). Après `amorcer`.
         # Dans la config AUSSI : la fiche lit `playtime_seconds`, les statistiques
-        # le journal, et les deux divergeaient (grand audit du 2026-11-02).
+        # le journal, et les deux doivent dire pareil.
         if (rattrapee := stats.recuperer_session_interrompue()) is not None:
             gid = rattrapee.jeu
             self.config.playtime_seconds[gid] = self.config.playtime_seconds.get(gid, 0) + rattrapee.duree
@@ -144,9 +144,8 @@ class GameManager:
     def _backfill_missing_versions(self) -> None:
         """Enregistre une version pour les jeux INSTALLÉS sans version connue.
 
-        Sans elle, `has_update` ne les notifierait jamais. Convention optimiste
-        (version recommandée du moment), comme l'import « J'ai déjà ce jeu ».
-        En mémoire seulement ; idempotent.
+        Sans elle, `has_update` ne les notifierait jamais. Convention optimiste : la
+        version recommandée du moment. En mémoire seulement ; idempotent.
         """
         for g in self._games:
             if (self._states.get(g.id) == GameState.INSTALLED
@@ -341,9 +340,8 @@ class GameManager:
                 avertir()
         # Le correctif PC écrit ses captures directement hors du dossier du jeu.
         captures.preparer(game, self.config.install_path)
-        # Le plafond du jeu égal à la limite d'images (#28, #29 : 60 avec 144 saccade), pour les ini écrits
-        # quand le plafond ne suivait la limite que vers le haut ; et le plafond livré du suréchantillonnage
-        # levé (#41 : ×2 restait ×1,33 sur un écran 4K).
+        # Le plafond du jeu égal à la limite d'images (#28, #29 : 60 avec 144 saccade), et le plafond
+        # livré du suréchantillonnage levé (#41 : ×2 restait ×1,33 sur un écran 4K), pour les vieux ini.
         reglages_correctif.rattraper(reglages_correctif.ini_du_correctif(
             self.config.install_path / Path(game.executable).parent))
         # Et la couleur de la maison, que son xinput1_3.dll repose sur la manette.
@@ -354,12 +352,10 @@ class GameManager:
         journaux_jeux.au_lancement(game, self.config, taille)
 
         # Les sauvegardes telles qu'elles sont AVANT la partie
-        # (`copies_sauvegardes`). Sur un fil : la toute première fois, HP3 en a
-        # 25 Mo à compresser, et le clic sur JOUER ne doit pas attendre. Le jeu
-        # met plusieurs secondes à charger ; une sauvegarde réécrite pendant la
-        # copie est de toute façon détectée et sa copie jetée. Les parties
-        # du joueur seulement : une copie de celle d'une seule vie la rendrait
-        # après la mort (C4, `une_vie`).
+        # (`copies_sauvegardes`). Sur un fil : la première fois, HP3 en a 25 Mo à
+        # compresser. Une sauvegarde réécrite pendant la copie est détectée et sa
+        # copie jetée. Les parties du joueur seulement : une copie de celle d'une
+        # seule vie la rendrait après la mort (`une_vie`).
         if self.config.copies_sauvegardes and game.sauvegardes is not None:
             threading.Thread(target=copies_sauvegardes.avant_partie,
                              args=(game.id, game.sauvegardes), daemon=True,
@@ -367,7 +363,7 @@ class GameManager:
 
         # Reprendre en un clic (HP1 à HP3) : la dernière partie, sans le menu du jeu ; en une
         # seule vie, celle du dossier du mode, et HP2 toujours sur son emplacement (`une_vie`).
-        # Une course (1.5) part d'une nouvelle partie : ni reprise, ni une seule vie (`mode_course`).
+        # Une course part d'une nouvelle partie : ni reprise, ni une seule vie (`mode_course`).
         joue = une_vie.pour_la_partie(game, self.config.install_path)
         arguments = mode_course.arguments(game, self.config.install_path)
         if arguments is None:
@@ -439,7 +435,6 @@ class GameManager:
         """Langues que cette installation sait réellement faire (fichiers présents)."""
         return langue.langues_disponibles(game, self.config)
 
-
     def game_language(self, game: GameData) -> str | None:
         """Langue de ce jeu : choix explicite → registre → interface → catalogue (HP1 à HP3 : interface avant leurs fichiers)."""
         return langue.resoudre(game, self.config)
@@ -464,16 +459,14 @@ class GameManager:
                      arret: bool = False) -> bool:
         """Consigne ce qu'un lancement a donné : une partie, ou une tentative.
 
-        **Rend True si c'était une vraie partie** : le seuil est arbitré ici
-        seulement, et l'affichage en a besoin (pas de « bon jeu » à un jeu qui
-        n'a pas démarré). Trop court, c'est une TENTATIVE, signature d'un jeu
-        qui refuse de démarrer. `arret` : le jeu a écrit un arrêt fatal dans son
-        journal (`config_cassee`) — sa boîte d'erreur le garde en vie tant
-        qu'on la regarde, d'où un seuil plus haut (`DUREE_MINIMALE_APRES_ARRET`).
+        **Rend True si c'était une vraie partie** : trop court, c'est une TENTATIVE,
+        signature d'un jeu qui refuse de démarrer. `arret` : le jeu a écrit un arrêt
+        fatal dans son journal (`config_cassee`), d'où un seuil plus haut
+        (`DUREE_MINIMALE_APRES_ARRET`).
 
-        Cumuls en config = source rapide (fiche, cap Ko-fi) ; le journal
-        (`stats.py`) garde le détail. `debut` : heure RELEVÉE au lancement,
-        nécessaire au rattrapage d'une partie interrompue.
+        Cumuls en config = source rapide ; le journal (`stats.py`) garde le détail.
+        `debut` : heure RELEVÉE au lancement, nécessaire au rattrapage d'une partie
+        interrompue.
         """
         if game_id not in self._index or seconds < 0:
             return False
@@ -488,12 +481,9 @@ class GameManager:
             self.config.playtime_seconds.get(game_id, 0) + int(seconds)
         )
         self.config.last_played[game_id] = date.today().isoformat()
-        # Le journal D'ABORD, puis la config (qui ne lève plus) : `fermer_session`
-        # a déjà effacé le filet de reprise, et un disque plein (juste après une
-        # installation de 7 Go) faisait sortir l'exception avant le journal.
-        # La partie était perdue des deux côtés, et `GameSession` n'émettait
-        # jamais `terminee` (audit du 2026-10-29). Le cumul reste en mémoire :
-        # la sauvegarde suivante le réécrit.
+        # Le journal D'ABORD, puis la config : `fermer_session` a déjà effacé le
+        # filet de reprise, et un disque plein perdrait la partie des deux côtés. Le
+        # cumul reste en mémoire : la sauvegarde suivante le réécrit.
         stats.enregistrer_session(game_id, debut, int(seconds))
         self.config.save()
         log.info("Temps de jeu de %s : +%d s (total %d s)",
@@ -606,12 +596,13 @@ class GameManager:
         self.config.installed_versions.pop(game_id, None)
         self.config.save()
         self._oublier_les_extraits(game_id)
+        import_maj.oublier_le_releve(game_id)
         log.info("Désinstallation terminée : %s", game_id)
         return True
 
     def _oublier_les_extraits(self, game_id: str) -> None:
         """Les cinématiques et morceaux sortis des archives du jeu : sans le
-        jeu, la Médiathèque ne les montre plus (grand audit du 2026-11-02)."""
+        jeu, la Médiathèque ne les montre plus."""
         cache = cache_pour(self.config.install_path)
         for dossier in (cache / "cinematiques" / game_id, cache / "phonographe" / game_id):
             shutil.rmtree(dossier, ignore_errors=True)

@@ -243,6 +243,16 @@ def test_le_telechargement_porte_sa_taille_et_son_empreinte(monkeypatch, tmp_pat
     assert options == {"expected_size_mb": 1, "expected_sha256": SHA_COMPLEMENT}
 
 
+def test_une_etape_qui_recommence_ramene_la_barre(tmp_path):
+    """Nouvel essai ou seconde copie lue : la barre restait figée jusqu'à dépasser l'ancien compte."""
+    fil, vus = _fil(tmp_path, tmp_path), []
+    fil.progress.connect(lambda _etape, fait, _total: vus.append(fait))
+    pas, total = import_fil._PAS, 100 * import_fil._PAS
+    for fait in (0, 50 * pas, 50 * pas + 1, 1, 2, 2 * pas):
+        fil._avance(import_fil.POSE, fait, total)
+    assert vus == [0, 50 * pas, 1, 2 * pas]
+
+
 class TestFil:
     def test_l_exe_du_disque_est_remplace_par_l_executable_autorise(self, qtbot, tmp_path):
         fil = _fil(tmp_path, _image(tmp_path))

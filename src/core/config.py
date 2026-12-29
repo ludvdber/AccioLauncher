@@ -67,14 +67,8 @@ ASSETS_DIR = _BUNDLE_DIR.parent / "assets" if not IS_FROZEN else _BUNDLE_DIR / "
 # --- Chemins utilisateur (toujours dans ~/Games/AccioLauncher) ---
 #
 # UN SEUL sous-dossier pour tout ce qui appartient au launcher, et la racine
-# pour les jeux — rien d'autre. Avant le 2026-08-26, `~/Games/AccioLauncher`
-# melangeait les dossiers de jeux (HP2, HP7, HP8...) avec `.cache`, `trailers`,
-# `accio_launcher.log`, `catalog_cache.json` et `config.json`. Quelqu'un qui
-# ouvre ce dossier veut y voir ses JEUX ; le reste est de la plomberie, et une
-# plomberie visible invite a la supprimer au hasard.
-#
-# Le nom commence par un tiret bas pour se poser en tete de liste dans
-# l'explorateur et pour ne ressembler a aucun identifiant de jeu.
+# pour les jeux : une plomberie visible invite à la supprimer au hasard. Le
+# tiret bas pose le dossier en tête de liste, loin des identifiants de jeu.
 DEFAULT_INSTALL_PATH = Path.home() / "Games" / "AccioLauncher"
 LAUNCHER_DIR_NAME = "_Launcher"
 # Donnees du launcher : emplacement FIXE, independant de `install_path`.
@@ -140,12 +134,8 @@ def _as_liste(value: object) -> list[str]:
 def _as_map(value: object, type_valeur: type) -> dict[str, Any]:
     """Dict dont on ne garde QUE les paires (str → type_valeur) exploitables.
 
-    `_as_dict` ne validait que le conteneur. Une VALEUR mal typée traversait
-    donc `Config.load()` et n'explosait que bien plus loin, sur un site qui ne
-    pouvait rien en faire : `last_played` mélangeant str et int faisait lever
-    `last_played_game_id()` — appelée au démarrage pour choisir le jeu affiché,
-    donc rapport de plantage à l'ouverture. Une config abîmée doit retomber sur
-    les valeurs par défaut, c'est ce que `load()` promet.
+    Une VALEUR mal typée n'exploserait que bien plus loin : `last_played` mêlant
+    str et int faisait planter `last_played_game_id()` à l'ouverture.
     """
     brut = _as_dict(value)
     return {k: v for k, v in brut.items()
@@ -166,9 +156,9 @@ _JEUX_REPRISE = ("hp1", "hp2", "hp3")
 def _as_reprise(data: dict[str, Any]) -> dict[str, bool]:
     """Le choix « Reprendre ouvre la dernière partie », jeu par jeu.
 
-    Avant le 2026-10-31, un seul choix pour les trois jeux (`reprise_directe`,
-    `reprise_demandee`) : s'il avait été fait, il vaut pour chacun. Un « oui »
-    jamais choisi (d'avant la question du 2026-10-27) n'était qu'un défaut : rien.
+    Une vieille config n'a qu'un seul choix pour les trois jeux (`reprise_directe`,
+    `reprise_demandee`) : s'il a été fait, il vaut pour chacun. Un « oui » jamais
+    demandé n'était qu'un défaut : rien.
     """
     brut = data.get("reprise")
     if isinstance(brut, dict):
@@ -190,10 +180,8 @@ class Config:
     season: str = "auto"  # ambiance de l'Almanach ; voir src/core/season.py
     # Effets animés (`src/core/effets.py`) : « auto » (selon ce PC), « oui », « non ».
     effets_animes: str = "auto"
-    # Le fait du jour, dans la barre de statut. Par défaut OUI : il prend la
-    # place de « Prêt », un état normal que le projet s'interdit d'afficher
-    # partout ailleurs, et il s'efface dès que le launcher a quelque chose
-    # de réel à dire. Il ne coûte donc aucune place et n'interrompt rien.
+    # Le fait du jour, dans la barre de statut. OUI par défaut : il prend la place
+    # de « Prêt » et s'efface dès que le launcher a quelque chose à dire.
     faits_du_jour: bool = True
     # La barre lumineuse d'une manette PlayStation aux couleurs de la maison
     # (`src/core/manette.py`). Oui par défaut : sans manette, rien ne se passe.
@@ -207,26 +195,17 @@ class Config:
     # contre une sauvegarde abîmée par un plantage, et il coûte quelques Mo.
     copies_sauvegardes: bool = True
     # « Reprendre » ouvre la dernière partie de HP1 à HP3 sans le menu du jeu
-    # (`src/core/reprise.py`). Non : le menu du jeu revient, pour une autre partie.
-    # NON par défaut depuis le 2026-10-27 (Ludo : « si quelqu'un voulait lancer
-    # une autre sauvegarde ou une nouvelle partie ? ») : la question est posée
-    # après la première partie (`ui/question_reprise.py`). PAR JEU depuis le
-    # 2026-10-31 (Ludo : « fonctionnel que pour le jeu choisi », réglage dans
-    # l'onglet Jeu, plus dans les Paramètres) : id → choix ; un jeu ABSENT n'a
-    # pas encore répondu (menu du jeu, question après sa première partie).
+    # (`src/core/reprise.py`) : id → choix. Un jeu ABSENT n'a pas encore répondu :
+    # menu du jeu, et la question après sa première partie (`ui/question_reprise.py`).
     reprise: dict[str, bool] = field(default_factory=dict)
     autoplay_videos: bool = True
     # Muet par DÉFAUT : un logiciel qui fait du bruit dès sa première
     # ouverture est une mauvaise surprise, et le son se rétablit d'un clic
     # sur la barre audio qui accompagne la vidéo.
     mute_videos: bool = True
-    # L'utilisateur veut-il les bandes-annonces ? Répondu à l'écran 4 de
-    # l'assistant, modifiable dans les Paramètres. PERSISTÉ et non traité en
-    # choix jetable : un téléchargement coupé (fermeture, réseau) reprend alors
-    # tout seul au démarrage suivant, au lieu de laisser sept vidéos sur huit
-    # et personne pour s'en apercevoir. Défaut False — un launcher mis à jour
-    # depuis une version qui embarquait les vidéos ne doit rien télécharger
-    # sans qu'on le lui demande.
+    # L'utilisateur veut-il les bandes-annonces ? PERSISTÉ : un téléchargement coupé
+    # reprend tout seul au démarrage suivant. Non par défaut : un launcher mis à jour
+    # ne télécharge rien sans qu'on le lui demande.
     trailers_optin: bool = False
     discord_presence: bool = True
     # Le lieu et l'avancement lus dans la sauvegarde, en seconde ligne de la
@@ -260,19 +239,16 @@ class Config:
     # qu'on sait qu'une mise à jour vient d'être installée. Une config neuve
     # porte la version courante ; une config d'avant la 1.1.6 se charge VIDE.
     version_lancee: str = APP_VERSION
-    # Étapes de l'assistant déjà MONTRÉES (`src/core/assistant.py`). Une config
-    # neuve les porte toutes ; une config d'avant la 1.1.6 se charge VIDE, et
-    # c'est ce qui fait montrer, une fois, le Choixpeau et les bandes-annonces
-    # à ceux qui avaient le launcher avant qu'ils existent.
+    # Étapes de l'assistant déjà MONTRÉES (`src/core/assistant.py`). Une config neuve
+    # les porte toutes ; une config d'avant la 1.1.6 se charge VIDE, ce qui montre une
+    # fois celles qu'elle n'a pas connues.
     etapes_assistant: list[str] = field(default_factory=lambda: ["choixpeau", "touches"])
     installed_versions: dict[str, str] = field(default_factory=dict)
     # Stats de jeu : cumul par jeu (secondes) et date de dernière session (ISO)
     playtime_seconds: dict[str, int] = field(default_factory=dict)
     last_played: dict[str, str] = field(default_factory=dict)
-    # Langue choisie POUR CHAQUE JEU (id → code i18n). Distincte de `langue`,
-    # qui est celle de l'interface : un francophone peut vouloir jouer en
-    # anglais, et c'est justement l'absence de bascule qui bloquait tout le
-    # monde — pas le défaut retenu. Voir `GameManager.game_language`.
+    # Langue choisie POUR CHAQUE JEU (id → code i18n), distincte de `langue`, celle de
+    # l'interface. Voir `GameManager.game_language`.
     game_language: dict[str, str] = field(default_factory=dict)
     # Taille de fenêtre choisie POUR CHAQUE JEU (id → « 2560x1440 »). Absent :
     # celle de l'écran, recalculée à chaque lancement (`resolution_jeu`).
@@ -292,10 +268,8 @@ class Config:
     # Panne du correctif déjà signalée au retour d'une partie (id → empreinte des lignes du journal,
     # `journal_correctif.signature`) : la même panne à chaque lancement ne se redit pas.
     correctif_signale: dict[str, str] = field(default_factory=dict)
-    # Les clés que CETTE version ne connaît pas, recopiées telles quelles à la
-    # sauvegarde. Sans elles, revenir d'une version plus récente (essai, retour
-    # en arrière) effaçait en silence ce qu'elle avait ajouté : préréglages de
-    # difficulté de la 1.4, par exemple. Couture posée le 2026-10-29.
+    # Les clés que CETTE version ne connaît pas, recopiées telles quelles : sans elles,
+    # revenir d'une version plus récente effaçait en silence ce qu'elle avait ajouté.
     inconnus: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -315,10 +289,8 @@ class Config:
                 return cls(
                     install_path=Path(_as_str(data.get("install_path"), str(DEFAULT_INSTALL_PATH))),
                     cache_path=Path(_as_str(data.get("cache_path"), str(DEFAULT_CACHE_PATH))),
-                    # Tous les champs texte passent par `_as_str` : il n'y avait
-                    # aucune raison que deux d'entre eux soient protégés et
-                    # trois non — `langue=42` traversait et arrivait tel quel
-                    # jusqu'au sélecteur de langue.
+                    # Tous les champs texte passent par `_as_str` : `langue=42`
+                    # arrivait tel quel jusqu'au sélecteur de langue.
                     langue=_as_str(data.get("langue"), DEFAULT_LANGUAGE),
                     theme=_as_str(data.get("theme"), "poudlard"),
                     season=_as_str(data.get("season"), "auto"),
@@ -360,13 +332,10 @@ class Config:
                 )
             except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError) as exc:
                 log.warning("Config corrompue, valeurs par défaut : %s", exc)
-                # Mise de côté, comme le journal des sessions : la prochaine
-                # sauvegarde écraserait sinon le temps de jeu, la langue et les
-                # versions installées, qui restent récupérables à la main. Un
-                # fichier simplement illisible (verrouillé) n'est pas corrompu.
-                # Verrouillé, ou corrompu mais pas mis de côté (le renommage a
-                # échoué) : la session tourne sur les défauts, mais `save()` ne
-                # l'écrasera pas.
+                # Mise de côté : la prochaine sauvegarde écraserait sinon le temps
+                # de jeu et les versions installées, récupérables à la main.
+                # Fichier verrouillé, ou renommage échoué : la session tourne sur
+                # les défauts, mais `save()` ne l'écrasera pas.
                 if isinstance(exc, OSError) or mettre_de_cote(CONFIG_FILE_PATH) is None:
                     marquer_illisible(CONFIG_FILE_PATH)
                 return cls()
@@ -375,12 +344,9 @@ class Config:
     def save(self) -> bool:
         """Sauvegarde la configuration dans le fichier JSON (écriture atomique).
 
-        Rend False si rien n'est écrit. Un échec d'écriture (disque plein,
-        fichier verrouillé par un antivirus, dossier en lecture seule) est
-        journalisé, jamais levé : une vingtaine d'appelants, dont des slots
-        d'interface, le laissaient remonter jusqu'au dialogue de plantage
-        (audit du 2026-11-16). La config reste en mémoire ; la sauvegarde
-        suivante la réécrit en entier.
+        Rend False si rien n'est écrit. Un échec (disque plein, fichier verrouillé)
+        est journalisé, jamais levé : les slots d'interface le laisseraient remonter
+        jusqu'au dialogue de plantage. La sauvegarde suivante réécrit tout.
         """
         if ne_pas_ecraser(CONFIG_FILE_PATH):
             log.warning("Config illisible au démarrage : non écrasée par les défauts de la session")
@@ -444,16 +410,9 @@ _CLES_CONNUES = frozenset(f.name for f in fields(Config)) - {"inconnus"}
 
 # --- Migration de l'ancienne arborescence (avant le 2026-08-26) ---
 
-# Ce que la racine contenait en vrac, et ou chaque chose va desormais. Les
-# dossiers de JEUX n'y figurent pas : ils restent exactement ou ils sont, et
-# c'est tout l'interet de l'operation.
-#
-# Les destinations sont TOUTES relatives a la racine, sans exception. Elles ne
-# l'etaient pas : huit d'entre elles partaient du dossier de donnees et la
-# neuvieme de la racine, si bien que la boucle devait deviner laquelle par un
-# prefixe. Une entree ajoutee sans connaitre cette convention tacite serait
-# allee au mauvais endroit, en silence, dans le seul code du projet dont une
-# erreur se paie en reinstallation de plusieurs gigaoctets.
+# Ce que la racine contenait en vrac avant `_Launcher/`, et où chaque chose va.
+# Les dossiers de JEUX restent où ils sont. Destinations TOUTES relatives à la
+# racine : une entrée qui dérogerait partirait au mauvais endroit, en silence.
 _A_DEPLACER = tuple(
     (ancien, f"{LAUNCHER_DIR_NAME}/{destination}") for ancien, destination in (
         ("config.json", "config.json"),
@@ -470,19 +429,13 @@ _A_DEPLACER = tuple(
 
 
 def migrer_arborescence(racine: Path | None = None) -> list[str]:
-    """Range l'ancien fourre-tout dans `_Launcher/`. Idempotent, sans reseau.
+    """Range l'ancien fourre-tout dans `_Launcher/`. Idempotent, sans réseau.
 
-    Doit tourner AVANT `Config.exists()` : sans elle, un `config.json` reste a
-    l'ancien emplacement, le launcher le croit absent et rouvre l'assistant de
-    premier lancement — a quelqu'un qui a deja huit jeux installes.
+    Doit tourner AVANT `Config.exists()` : sinon le launcher croit `config.json`
+    absent et rouvre l'assistant de premier lancement.
 
-    Tout se passe sur le meme volume, donc chaque deplacement est un renommage :
-    mesure sur le dossier reel, l'ensemble prend quelques millisecondes meme
-    avec 1 Go de bandes-annonces. Ce qui existe deja a l'arrivee n'est jamais
-    ecrase — on prefere laisser un doublon a l'ancien emplacement plutot que de
-    detruire ce qui a ete ecrit depuis.
-
-    Retourne la liste de ce qui a bouge (vide si rien a faire), pour le journal.
+    Même volume, donc de simples renommages. Ce qui existe déjà à l'arrivée n'est
+    jamais écrasé. Retourne la liste de ce qui a bougé, pour le journal.
     """
     racine = Path(racine) if racine is not None else DEFAULT_INSTALL_PATH
     if not racine.is_dir():
@@ -513,11 +466,10 @@ def migrer_arborescence(racine: Path | None = None) -> list[str]:
 
 
 def _corriger_cache_path(fichier: Path, racine: Path) -> None:
-    """Repointe `cache_path` s'il designe encore l'ancien `.cache`.
+    """Repointe `cache_path` s'il désigne encore l'ancien `.cache`.
 
-    Le chemin du cache est PERSISTE dans la configuration : deplacer le dossier
-    sans corriger la valeur ferait recreer un `.cache` a la racine au premier
-    telechargement, et l'operation n'aurait servi a rien.
+    Le chemin est PERSISTÉ : sans correction, un `.cache` renaîtrait à la racine
+    au premier téléchargement.
     """
     try:
         data = json.loads(fichier.read_text(encoding="utf-8"))
@@ -525,7 +477,7 @@ def _corriger_cache_path(fichier: Path, racine: Path) -> None:
         return
     # Tourne AVANT le journal et la QApplication (`main.py` n'y rattrape que
     # OSError) : une racine qui n'est pas un objet, ou un `install_path` qui
-    # n'est pas une chaîne, sortait en trace brute (audit du 2026-10-29).
+    # n'est pas une chaîne, sortait en trace brute.
     if not isinstance(data, dict):
         return
     ancien = data.get("cache_path")
@@ -533,10 +485,8 @@ def _corriger_cache_path(fichier: Path, racine: Path) -> None:
         return
     if Path(ancien) != racine / ".cache":
         return
-    # Là où la migration vient de RANGER `.cache`, pas sous `install_path` :
-    # des jeux sur un autre disque y envoyaient la valeur, et les `.part` des
-    # téléchargements interrompus restaient orphelins, sans reprise possible
-    # (audit du 2026-11-16).
+    # Là où la migration vient de RANGER `.cache`, pas sous `install_path` : des
+    # jeux sur un autre disque y envoyaient la valeur.
     data["cache_path"] = str(cache_pour(racine))
     try:
         ecrire_atomique(fichier, json.dumps(data, indent=4, ensure_ascii=False))

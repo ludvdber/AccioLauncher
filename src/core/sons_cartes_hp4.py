@@ -1,6 +1,6 @@
 """Le son des cartes de HP4 : ce que la boutique du jeu joue quand une carte s'ouvre.
 
-Relevé le 2026-10-29 (`notes/HP4.md` de l'atelier), lecture seule de la copie du joueur :
+Relevé (`notes/HP4.md` de l'atelier), lecture seule de la copie du joueur :
 
 - La scène d'un jeu de cartes (le flux `{GUID}.str` de `data.big` que `folio_hp4`
   lit déjà pour les illustrations) nomme ses sons en `seed:audio`, banque
@@ -86,7 +86,7 @@ def table_echantillons(front: bytes) -> dict[int, tuple[int, ...]]:
 def _etiquettes(banque: bytes, p: int) -> dict[int, int]:
     """Les étiquettes d'un en-tête « PT » (valeurs gros-boutistes). Tronqué, il
     rend ce qu'il a lu : l'IndexError sortait de `_son_carte` sans un mot au
-    journal, et le décodage était retenté à chaque ouverture (audit du 2026-11-02)."""
+    journal, et le décodage était retenté à chaque ouverture."""
     etiquettes: dict[int, int] = {}
     q = p + 4
     while q < len(banque):

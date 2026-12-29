@@ -1,11 +1,10 @@
-"""La page « Apporter votre copie » (1.6) : maquette validée par Ludo le 2026-12-03, trois étapes dans le bandeau.
+"""La page « Apporter votre copie » : trois étapes dans le bandeau.
 
 1. Apporter : le disque dans le lecteur, une image, une archive ou un dossier installé. 2. Vérifier : la lecture, puis
 le bilan (ce qui vient de la copie, ce qu'Accio télécharge). 3. Importer : téléchargement, copie, vérification.
 
-Chaque écran a le gabarit du bilan validé (audit UI du 2026-12-12, « pas très joli ni moderne ») : le contenu à
-gauche, à droite la colonne des gestes (récapitulatif, bouton principal en bas, aide du Discord). Les deux colonnes
-s'alignent sur le bandeau et finissent à la même hauteur ; le bouton principal est toujours au même endroit.
+Chaque écran a le même gabarit : le contenu à gauche, à droite la colonne des gestes (récapitulatif, bouton principal
+en bas, toujours au même endroit, aide du Discord). Les deux colonnes s'alignent sur le bandeau.
 
 La page ne fait que montrer une `import_copie_ui.SessionImport` : fermée pendant un import, elle ne l'arrête pas, et une
 autre page ouverte sur la même session reprend où il en est. Un refus dit pourquoi et propose une autre copie ou l'aide du
@@ -363,8 +362,8 @@ class ImportPage(QDialog):
             self._rapport.setToolTip(tr("Il est aussi sur votre Bureau.") if ecrit else "")
 
     def _aide(self) -> QWidget:
-        """Sous chaque écran, le Discord (Ludo, 2026-12-11 : l'aide du Discord conseillée partout) : une copie qui
-        ne passe pas, une édition inconnue ou une question s'y règlent avec l'équipe."""
+        """Sous chaque écran, le Discord : une copie qui ne passe pas, une édition inconnue ou une question
+        s'y règlent avec l'équipe."""
         ligne = QWidget()
         transparent(ligne, "aideImport")
         g = QGridLayout(ligne)
@@ -594,7 +593,7 @@ class ImportPage(QDialog):
         analyse = self.session.analyse
         if analyse is None:
             return self._colonne([], None)
-        # Le titre a sa ligne (coupé à 1280 quand l'édition la partageait, audit du 2026-12-12) ; l'édition dessous.
+        # Le titre a sa ligne (coupé à 1280 quand l'édition la partageait) ; l'édition dessous.
         tete = QVBoxLayout()
         tete.setSpacing(2)
         tete.addWidget(visuel.grand_titre(tr("Votre copie est reconnue"), 24, visuel.OR_CLAIR))
@@ -773,7 +772,7 @@ class ImportPage(QDialog):
     def _langues_du_jeu(self, lay: QVBoxLayout) -> None:
         """Avant de jouer : la langue dans laquelle le jeu démarrera, à changer d'un clic. Le disque n'en décide pas
         (l'import refait notre version, toutes ses langues comprises) : sans ce choix, un joueur qui importe son CD
-        espagnol découvrait le jeu dans la langue du launcher (Ludo, 2026-12-13)."""
+        espagnol découvrait le jeu dans la langue du launcher."""
         self._radios: dict[str, QRadioButton] = {}
         manager = self.session.manager
         if manager is None or self.game.langues is None:
@@ -834,8 +833,7 @@ class ImportPage(QDialog):
 
     def _ou_en_est_le_telechargement(self, etape: str, fait: int, total: int) -> str:
         """Sous « Téléchargement de ce qui manque » : reçu sur attendu, débit et temps restant ; puis la décompression,
-        qui suit le téléchargement et dont le pourcentage reste longtemps à 99 (Ludo, 2026-12-13 : « figé à 99 %, on
-        sait pas où en est le téléchargement »)."""
+        qui suit le téléchargement et dont le pourcentage reste longtemps à 99."""
         if etape == EXTRACTION:
             return tr("Décompression des fichiers reçus : {} %").format(fait)
         maintenant = time.monotonic()
@@ -880,8 +878,8 @@ class ImportPage(QDialog):
 
     def choisir(self, cle: str) -> None:
         """Une tuile : la source retenue, rien d'autre. Le fichier ou le dossier se demande par le bouton « Choisir… »
-        dessous : une tuile parcourue au clavier (les flèches la cochent) ou cliquée n'ouvre aucune fenêtre (Ludo,
-        2026-12-13). La tuile garde le focus, l'écran rebâti."""
+        dessous : une tuile parcourue au clavier (les flèches la cochent) ou cliquée n'ouvre aucune fenêtre.
+        La tuile garde le focus, l'écran rebâti."""
         self._type = cle
         self._source = self._chemins.get(cle)
         self._montrer()

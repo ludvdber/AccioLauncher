@@ -1,10 +1,9 @@
-"""Les choix des Paramètres montrés au lieu d'être listés (maquettes A « Voûte » et B « Almanach », Ludo,
-2026-11-15) : la langue sur son drapeau, la maison sur son blason, l'ambiance sur son dessin, les effets animés
-sur un aperçu.
+"""Les choix des Paramètres montrés au lieu d'être listés : la langue sur son drapeau, la maison sur son
+blason, l'ambiance sur son dessin, les effets animés sur un aperçu.
 
 `ChoixEnTuiles` parle comme une `QComboBox` (`addItem`, `currentIndex`, `setCurrentIndex`, `currentData`,
-`findData`, `count`, `itemData`, `itemText`, `currentIndexChanged`) : la page qui l'emploie, ses slots et ses
-tests n'ont pas à savoir qu'il n'y a plus de liste. Les tuiles sont des boutons cochables d'un groupe exclusif :
+`findData`, `count`, `itemData`, `itemText`, `currentIndexChanged`) : la page qui l'emploie n'a pas à
+savoir qu'il n'y a pas de liste. Les tuiles sont des boutons cochables d'un groupe exclusif :
 Tab entre sur le choix coché, ←/→ et la manette passent de l'une à l'autre comme dans tout groupe
 (`focus_visible`, `manette_nav`). Une tuile peinte dit sa forme à l'anneau du clavier (`focus_visible.forme`),
 ne dessine aucun anneau elle-même, et s'éclaire au survol (`composants.survol`).
@@ -229,10 +228,6 @@ def _capitales(pt: int) -> QFont:
     f = cinzel(pt, bold=True)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.2)
     return f
-
-
-def _rien(_p: QPainter, _r: QRectF) -> None:
-    """Une tuile sans dessin (l'ambiance « Aucune », les effets coupés)."""
 
 
 # ── La maison : son blason ──

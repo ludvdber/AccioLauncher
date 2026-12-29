@@ -1,11 +1,9 @@
-"""Écrire dans la sauvegarde du joueur, à SON choix (décision C8 de Ludo, 2026-11-17) : la difficulté
-propre de HP5 et la Nouvelle partie+ de HP4.
+"""Écrire dans la sauvegarde du joueur, à SON choix : la difficulté propre de HP5 et la Nouvelle partie+ de HP4.
 
-Ludo : « oui. éventuellement demander une nouvelle sauvegarde qu'on fabrique nous-mêmes ou réécrire sur la
-sauvegarde actuelle ». Le joueur choisit dans l'onglet Difficulté (`ui/choix_sauvegarde`) : une partie NEUVE,
-fabriquée dans un emplacement libre (la sienne ne bouge pas), la SIENNE réécrite (une copie de sécurité
-d'abord, `copies_sauvegardes`), ou rien. Rien ne s'écrit jamais sans ce choix, ni pendant que le jeu tourne
-(il réécrirait la partie en sortant) : c'est à l'appelant de le vérifier.
+Le joueur choisit dans l'onglet Difficulté (`ui/choix_sauvegarde`) : une partie NEUVE, fabriquée dans un
+emplacement libre (la sienne ne bouge pas), la SIENNE réécrite (une copie de sécurité d'abord,
+`copies_sauvegardes`), ou rien. Rien ne s'écrit jamais sans ce choix, ni pendant que le jeu tourne (il
+réécrirait la partie en sortant) : c'est à l'appelant de le vérifier.
 
 **Le conteneur `20CM`** (`HPGOF` de HP4, `HPOOTP` de HP5 ; atelier, `notes/doc/hp4/SAUVEGARDE.md` § 2 et
 `doc/hp5/SAUVEGARDE.md` § 2, LU dans les exe et CALCULÉ à l'octet) : sept mots petit-boutistes, magie, taille
@@ -15,19 +13,17 @@ corps), CRC de chacune et CRC des 24 premiers octets. Le jeu refuse un fichier d
 **HP5, la difficulté** (0 Facile, 1 Normal, 2 Difficile ; PROUVÉE par 0x5775B0) vit à TROIS endroits d'un
 emplacement : la fiche (valeur gardée +0x8C et courante +0x90 de la ligne 1 du bloc de réglages), et surtout
 le CORPS (+0x8C, le mot 20 du bloc GLOB de l'objet de partie, que le chargement remet en jeu), qui porte sa
-propre somme à +0x14. VU le 2026-11-18 (essais 24 et 24c) : la fiche seule ne suffit pas ; les trois écrits,
-l'écran des réglages de la partie dit « Facile » et le jeu garde 0 en réécrivant. Une partie NEUVE est la
-même partie recopiée dans un emplacement libre (fiche et corps ne portent pas leur numéro, CALCULÉ sur les
-trois parties de Ludo), à la difficulté choisie.
+propre somme à +0x14. VU : la fiche seule ne suffit pas ; les trois écrits, l'écran des réglages dit
+« Facile » et le jeu garde 0 en réécrivant. Une partie NEUVE est la même partie recopiée dans un emplacement
+libre (fiche et corps ne portent pas leur numéro), à la difficulté choisie.
 
 **HP4, la Nouvelle partie+** : repartir du premier niveau avec les cartes, dragées, quêtes et jauges d'une
-partie avancée (les entités `GlobalData` et `MagicMastery` du corps), son rang et ses boucliers. VU le
-2026-11-18 (essai 24b) : une partie tout juste commencée qui reçoit ces deux blocs se charge et se joue, la
-pensine y montre les niveaux terminés. La partie FABRIQUÉE ici est cette partie-là : les blocs d'une partie
-tout juste commencée (CALCULÉS sur celle de Ludo : le niveau en cours `lvl_001_CampsiteWoods`, ses deux
-entrées d'historique, identiques à l'octet dans toute partie qui les a traversées, et `SaveFlags`, dont les
-huit drapeaux valent 0), les deux blocs repris de la partie d'origine. Réécrire la sienne la remplace par
-celle-là (son niveau et son historique sont perdus : la copie de sécurité les garde).
+partie avancée (les entités `GlobalData` et `MagicMastery` du corps), son rang et ses boucliers. VU : une partie
+tout juste commencée qui reçoit ces deux blocs se charge et se joue, la pensine y montre les niveaux terminés.
+La partie FABRIQUÉE ici est celle-là : les blocs d'une partie tout juste commencée (le niveau en cours
+`lvl_001_CampsiteWoods`, ses deux entrées d'historique, identiques à l'octet dans toute partie qui les a
+traversées, et `SaveFlags`, huit drapeaux à 0) et les deux blocs de la partie d'origine. Réécrire la sienne
+perd son niveau et son historique : la copie de sécurité les garde.
 """
 
 import logging
@@ -131,7 +127,7 @@ class Partie:
 
 _FICHE5, _CORPS5 = 0x178, 0x400
 _LIEU5, _DATE5, _POUR_CENT5, _REGLAGES5 = 0x04, 0x44, 0x74, 0x78
-_DIFF_CHOIX, _DIFF_GARDEE, _DIFF_COURANTE = 0x88, 0x8C, 0x90
+_DIFF_CHOIX, _DIFF_GARDEE = 0x88, 0x8C     # la difficulté courante suit la gardée, à 0x90
 _VERSION_REGLAGES = 3
 _MAGIE_CORPS5 = b"PTOO30.1"
 _CORPS_TAILLE, _CORPS_SOMME, _CORPS_DIFFICULTE = 0x08, 0x14, 0x8C

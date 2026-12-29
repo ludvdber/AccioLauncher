@@ -4,19 +4,10 @@ Deux variantes :
 - "filled" : fond plein (JOUER, IMPORTER)
 - "outline" : fond à peine teinté + bordure colorée (actions secondaires)
 
-Le nom est historique. Le bouton portait un halo qui pulsait et un reflet qui le
-traversait toutes les quelques secondes : retirés le 2026-10-14 à la demande de
-Ludo, « le bouton télécharger fait vraiment virus ». Un gros bouton doré qui
-scintille, c'est le code visuel des faux boutons de téléchargement des sites
-douteux. Le halo, peint HORS du rectangle arrondi mais rogné au rectangle du
-widget, laissait aussi un voile carré dans les quatre coins. Plus rien ne bouge
-au repos : le survol éclaircit, l'appui assombrit, et c'est tout.
-
-Le même jour, deuxième passe (« le bouton Installer ressemble trop à un bouton
-virus des sites internet, le Reprendre également ») : plus de dégradé, des
-couleurs mates, le libellé en minuscules de Gelasio et un pictogramme devant,
-comme les boutons de Steam ou de GOG. Les capitales Cinzel dorées sur un aplat
-vif, c'était la même grammaire que les faux boutons.
+Le nom est historique : ni halo, ni reflet, ni dégradé, rien ne bouge au repos. Un
+gros bouton doré qui scintille est le code visuel des faux boutons de
+téléchargement des sites douteux. Couleurs mates, libellé en minuscules de Gelasio
+et un pictogramme devant ; le survol éclaircit, l'appui assombrit.
 """
 
 from PyQt6.QtCore import Qt, QRectF
@@ -64,7 +55,7 @@ class GlowButton(QPushButton):
         self._glow_color = QColor(glow_color)
         self._icone = icone
 
-        # Le dégradé est parti avec l'animation (2026-10-14) : seule la
+        # Le dégradé est parti avec l'animation : seule la
         # couleur du haut fait encore le fond.
         self._bg_top = QColor(bg_stops[0] if bg_stops else palette.accent)
 
@@ -122,13 +113,9 @@ class GlowButton(QPushButton):
     def _paint_texte(self, p: QPainter, couleur: QColor, rect: QRectF) -> None:
         """Pictogramme et libellé, centrés ensemble.
 
-        Élision — filet de sécurité. `drawText` centré ne coupe RIEN : un
-        libellé plus large que le bouton déborde des DEUX côtés, hors du cadre
-        dessiné, et le début du mot disparaît (constaté le 2026-08-20 sur le
-        bouton de téléchargement, qui portait alors une durée estimée). Les
-        appelants dimensionnent le bouton à son contenu (cf. ActionPanel) ;
-        ceci garantit qu'aucun GlowButton ne déborde en silence, quelle que
-        soit la traduction.
+        Élision de sécurité : `drawText` centré ne coupe RIEN, un libellé trop large
+        déborde des DEUX côtés et son début disparaît. Les appelants dimensionnent le
+        bouton à son contenu (cf. ActionPanel).
         """
         icone = self.largeur_icone()
         dispo = max(0, int(rect.width()) - _MARGE_TEXTE - icone)
@@ -171,8 +158,8 @@ class GlowButton(QPushButton):
 
     def keyPressEvent(self, event) -> None:
         # Espace est géré par QPushButton ; Entrée ne l'est que dans un dialogue
-        # (bouton par défaut). Ailleurs elle remontait à MainWindow, qui lançait
-        # l'action principale de la fiche (grand audit du 2026-11-02).
+        # (bouton par défaut). Ailleurs elle remonterait à MainWindow, qui lance
+        # l'action principale de la fiche.
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if not event.isAutoRepeat():
                 self.animateClick()

@@ -193,12 +193,7 @@ class TestSeasonLive:
     def test_apply_season_reseeds_particles(self, make_window):
         win = make_window()
         win._particles.resize(800, 600)
-        # L'ambiance de DÉPART est posée explicitement. Elle était implicite,
-        # et le test supposait alors que la fenêtre s'ouvre toujours sur des
-        # particules qui montent — vrai tant que l'Almanach ne connaissait que
-        # deux dates, faux dès qu'un mois entier porte une ambiance qui TOMBE
-        # (la rentrée). Un test qui dépend de la date du jour échoue un mois
-        # sur cinq, sans que rien n'ait changé dans le code.
+        # L'ambiance de DÉPART est posée explicitement : sinon le test dépend de la date du jour (la rentrée TOMBE).
         win._particles.apply_season("aucune")
         win._particles._ensure_particles()
         assert all(p.speed_y < 0 for p in win._particles._particles)  # ça monte
@@ -520,30 +515,16 @@ class TestOnboardingImport:
 
 
 class TestConfirmationAvantDeFermer:
-    """Fermer pendant un telechargement ou une installation demande confirmation.
+    """Fermer pendant un téléchargement ou une installation demande confirmation (Ludo, 2026-08-28).
 
-    Demande de Ludo (2026-08-28) : « dans le doute ou la personne a oublie ».
-    Le point non evident est qu'il n'y a qu'UN point de passage a garder, et
-    c'est mesure : sous Qt 6.11, `QApplication.quit()` envoie un QCloseEvent
-    aux fenetres et un `ignore()` ANNULE la sortie. La croix, Alt+F4 et le
-    « Quitter » du menu du tray convergent donc tous sur `closeEvent`. Une
-    garde posee sur un seul de ces chemins serait pire que pas de garde : elle
-    apprendrait a l'utilisateur qu'il est protege.
+    Un seul point de passage à garder : sous Qt 6.11, `QApplication.quit()` envoie un QCloseEvent et un `ignore()` ANNULE
+    la sortie. La croix, Alt+F4 et le « Quitter » du menu convergent donc sur `closeEvent`.
 
-    **Deux pieges d'outillage, tous deux payes en ecrivant ces tests.**
-
-    · L'etat « occupe » doit etre RENDU dans le corps du test, jamais dans un
-      finaliseur de fixture : `pytest-qt` ferme les widgets qu'on lui a confies
-      depuis son hook `pytest_runtest_teardown`, qui passe AVANT les
-      finaliseurs. La fenetre se refermait donc en etat occupe, la boite
-      modale se rouvrait, et plus aucun minuteur ne l'attendait. Symptome a
-      reconnaitre : le test AFFICHE son point (il a reussi) et le processus ne
-      rend jamais la main — c'est le demontage qui bloque, pas le test.
-    · Les boites sont pilotees par un QTimer et jamais par un monkeypatch de
-      `QMessageBox.exec` : remplacer un attribut de CLASSE sur un type sip
-      laisse un descripteur casse derriere lui et tue le processus plusieurs
-      fichiers de tests plus loin (regle de la maison, payee deux fois).
-    """
+    Deux pièges d'outillage :
+    - l'état « occupé » se rend dans le CORPS du test, jamais dans un finaliseur : pytest-qt ferme les widgets AVANT, la
+      boîte modale se rouvrirait sans minuteur pour l'attendre, et le processus ne rendrait jamais la main ;
+    - les boîtes se pilotent par un QTimer, jamais par un monkeypatch de `QMessageBox.exec` (règle 12 : un attribut de
+      CLASSE remplacé sur un type sip tue le processus plusieurs fichiers plus loin)."""
 
     @staticmethod
     @contextlib.contextmanager

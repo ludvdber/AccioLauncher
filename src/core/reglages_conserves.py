@@ -1,31 +1,22 @@
 """Garder les réglages du joueur quand un jeu est réinstallé (changement de version, réparation).
 
-Relevé le 2026-10-14 (Ludo, puis le code) : changer de version SUPPRIME le
-dossier du jeu, et réparer réextrait l'archive par-dessus. Les réglages rangés
-À CÔTÉ de l'exécutable partaient avec : le `d3d9.ini` du correctif (image,
-touches, HP4 et suivants) et la configuration des réglages graphiques. La page
-des versions ne pouvait promettre que les sauvegardes.
-
-Ici : ces fichiers sont LUS avant l'opération (`mettre_de_cote`), puis reportés
-clé par clé dans le fichier neuf de la nouvelle version (`reposer`). Fusion et
-non recopie : une version plus récente du correctif peut ajouter des clés ou en
-retirer ; recopier l'ancien fichier les perdrait. Ce qui existe des deux côtés
-prend la valeur du joueur, le reste suit la nouvelle version.
+Les réglages rangés À CÔTÉ de l'exécutable (le `d3d9.ini` du correctif, la
+configuration des réglages graphiques) partent avec le dossier du jeu. Ils sont
+LUS avant l'opération (`mettre_de_cote`), puis reportés clé par clé dans le
+fichier neuf (`reposer`). Fusion et non recopie : une version plus récente du
+correctif peut ajouter ou retirer des clés.
 
 Le fichier neuf est d'abord gardé comme copie d'origine (`.origine`), pour que
 « Remettre les réglages d'origine » rende ceux de la NOUVELLE version.
 
-**Seulement ce que le joueur a CHANGÉ** (Ludo, 2026-11-13 : « les joueurs perdent leurs
-paramètres ? ça ne doit pas arriver ») : une clé que le joueur n'a jamais touchée (même
-valeur que la copie d'origine de l'ANCIENNE version) prend la valeur de la nouvelle. Avant,
-toute l'ancienne valeur l'emportait : un défaut corrigé par une nouvelle version
-(1920×1080 → l'écran, un plafond, un halo) n'atteignait jamais un joueur déjà installé.
-Sans copie d'origine (un joueur qui n'a jamais rien réglé depuis le launcher avant le
-2026-11-13), on ne sait pas ce qu'il a retouché à la main : tout le sien est gardé, comme
-avant. Depuis, chaque installation garde sa copie d'origine (`garder_les_origines`).
+**Seulement ce que le joueur a CHANGÉ** : une clé jamais touchée (même valeur que
+la copie d'origine de l'ANCIENNE version) prend la valeur de la nouvelle, sinon
+un défaut corrigé n'atteindrait jamais un joueur déjà installé. Sans copie
+d'origine (vieille installation), on ne sait pas ce qu'il a retouché : tout le
+sien est gardé. Chaque installation garde la sienne (`garder_les_origines`).
 
 Les configurations rangées dans Documents (HP1 à HP3) ne sont pas concernées :
-l'installation ne les écrase plus (`post_install.apply_config_files`).
+l'installation ne les écrase pas (`post_install.apply_config_files`).
 """
 
 import logging
@@ -111,7 +102,7 @@ def fusionner(neuf: str, ancien: str, livre: str | None = None) -> tuple[str, in
         d_origine = valeurs(livre)
         reprises = {k: v for k, v in reprises.items() if _valeur(d_origine.get(k)) != _valeur(v)}
     # Découpé comme `valeurs` (splitlines), chaque ligne gardant SA fin : sur des fins mêlées (CRLF et LF, ou un
-    # `\r` seul), une clé de [B] recevait la valeur de la même clé de [A] (B5, audit du 2026-11-18).
+    # `\r` seul), une clé de [B] recevait la valeur de la même clé de [A] (B5).
     lignes = neuf.splitlines(keepends=True)
     section = ""
     changees = 0

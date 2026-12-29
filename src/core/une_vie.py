@@ -1,50 +1,41 @@
 r"""Une seule vie (Réaliste, Impardonnable, Avada Kedavra) : ce que le launcher pose pour que le
-correctif joue la partie dans un dossier à part (atelier, `notes/DIFFICULTE_1.4.md`
-§ 6, § 8 et § 9, points 1 et 1 bis ; décisions C4 et C5 de Ludo).
+correctif joue la partie dans un dossier à part (atelier, `notes/DIFFICULTE_1.4.md`).
 
 **Le launcher ne pose que quatre clés**, `[Accio.Game]` de l'ini du correctif
 (`winmm.ini` de HP1/HP2, `dinput8.ini` de HP3, `d3d9.ini` de HP4 à HP6) :
 `OneLife` (1 = la fin rend le jeu à son menu, 2 = il se ferme), `DeathCounter=1`
 (une ligne par mort dans `accio_morts.tsv`, `compteur_morts`), `OneLifeSaves`,
 le dossier de la partie, et `OneHit` (1 = le premier coup reçu par le héros joué
-est fatal : Impardonnable et Avada Kedavra ; la DLL ne le lit qu'avec `OneLife`,
-et seul un ini qui porte la clé le propose). C'est la DLL qui le donne au moteur, en mémoire :
-**aucun ini du JEU n'est touché** (VU le 2026-11-14 : `SavePath` changé dans
-`HP.ini` ne décidait rien). Les parties du joueur ne sont ni lues ni écrites.
+est fatal ; lu seulement avec `OneLife`, proposé seulement si l'ini porte la clé).
+C'est la DLL qui le donne au moteur, en mémoire : **aucun ini du JEU n'est touché**
+(`SavePath` changé dans `HP.ini` ne décide rien). Les parties du joueur ne sont ni
+lues ni écrites.
 
-**Le launcher n'efface jamais rien.** À la première mort, la DLL vide le
-dossier et y pose la marque `une_vie_finie` ; une partie lancée ensuite est
-une nouvelle vie, gardée dans le même dossier (C4). La DLL ne vide qu'un
-dossier nommé `Save_UneVie` ou rangé dedans : tout autre chemin laisse le mode
-coupé. Elle ne lit pas non plus un chemin que la page de codes de Windows ne
-sait pas écrire, ni, pour HP4 à HP6 qui composent le leur en octets, plus long
-que 150 caractères : le launcher ne propose alors pas le mode.
+**Le launcher n'efface jamais rien.** À la première mort, la DLL vide le dossier et y
+pose la marque `une_vie_finie` ; une partie lancée ensuite est une nouvelle vie, dans
+le même dossier. La DLL ne vide qu'un dossier nommé `Save_UneVie` ou rangé dedans. Le
+mode n'est pas proposé si la page de codes de Windows ne sait pas écrire le chemin, ni,
+pour HP4 à HP6, s'il dépasse 150 caractères : la DLL ne le lirait pas.
 
-**Où** (un dossier par jeu, jamais à côté de celui du joueur sous le même nom :
-`sauvegardes.json` range les parties par chemin relatif, celles du mode ne s'y
-mêlent pas). Un chemin FIXE : celui qui est posé dans l'ini est celui où le
-launcher relit la vie ; un dossier qui suivrait celui du joueur changerait de
-place le jour où le jeu crée le sien (HP3, nom selon la langue) :
+**Où** : un chemin FIXE par jeu, celui posé dans l'ini et relu par le launcher. Un
+dossier qui suivrait celui du joueur changerait de place le jour où le jeu crée le
+sien (HP3, nom selon la langue) :
 
     HP1        <Documents>\Harry Potter\Save_UneVie
     HP3        <Documents>\Harry Potter et le prisonnier d'Azkaban\Save_UneVie
     HP2        <Documents>\Harry Potter II\Save_UneVie\Slot7, lancé avec -SAVESLOT=7
                (ses emplacements vont de 1 à 6 ; la DLL remet à la fermeture
-               l'emplacement que `Game.ini` nommait avant, VU le 2026-11-18)
+               l'emplacement que `Game.ini` nommait avant)
     HP4 à HP6  <AppData\Local>\Save_UneVie\HP4 (HP5, HP6) : le jeu y crée
                `Electronic Arts\<titre>\` comme sous AppData\Local
 
-**Ce qui finit la vie, VU en jeu** (fiches de l'atelier, `IDEES_A_VOIR_EN_JEU.md`) :
-la mort de Harry (HP1, HP2, le 2026-11-14), celle du héros JOUÉ (HP3, Harry
-VU le 2026-11-18 ; un compagnon que personne ne joue tombe en `chute_equipier`
-et la vie continue, C5), la chute du personnage choisi (HP4, Harry choisi VU
-le 2026-11-18 ; un équipier tombe en `chute_equipier`), le KO (HP6 le
-2026-11-14 et le 2026-11-18 ; HP5 sur un KO forgé seulement, d'où sa note).
-Ce que le jeu fait ENSUITE est dit au joueur (`Mode.apres`) : HP2 n'a pas de
-menu en jeu et HP4 pas de retour à la pensine, ils se ferment ; HP5 se ferme
-aussi (`OneLife=2`, la voie sûre tant qu'un vrai duel perdu n'est pas vu : le
-même KO forgé trop tôt après un chargement fermait le jeu pendant le retour au
-menu) ; le menu de HP6 rouvert ne répond plus à « Continuer » ni à « Profils ».
+**Ce qui finit la vie, VU en jeu** : la mort de Harry (HP1, HP2), celle du héros JOUÉ
+(HP3 ; un compagnon que personne ne joue tombe en `chute_equipier` et la vie continue),
+la chute du personnage choisi (HP4, même règle pour un équipier), le KO (HP6 ; HP5 sur
+un KO forgé seulement, d'où sa note). Ce que le jeu fait ENSUITE est dit au joueur
+(`Mode.apres`) : HP2 n'a pas de menu en jeu et HP4 pas de retour à la pensine, ils se
+ferment ; HP5 aussi (`OneLife=2`, la voie sûre tant qu'un vrai duel perdu n'est pas vu) ;
+le menu de HP6 rouvert ne répond plus à « Continuer » ni à « Profils ».
 """
 
 import logging
@@ -231,13 +222,10 @@ def etat(game: GameData) -> Etat:
 
 def entrer(game: GameData, chemin_ini: Path, un_coup: bool = False) -> bool:
     """Pose les clés du mode, `OneHit` selon `un_coup` ; `OneLife` en DERNIER : un échec en route laisse le
-    mode coupé. Le dossier est créé ici pour que la page le lise aussitôt
-    (la DLL sait aussi le créer).
+    mode coupé. Le dossier est créé ici pour que la page le lise aussitôt.
 
-    La copie d'origine de l'ini est prise AVANT : prise après (par le premier
-    réglage écrit ensuite), elle gardait `OneLife=1`, et `sortir` « rendait »
-    ce 1 : on ne quittait plus le mode (trouvé le 2026-11-19 par
-    `test_prereglages_par_jeu`, Impardonnable puis Normal sur un ini neuf)."""
+    La copie d'origine de l'ini est prise AVANT : prise après, elle garderait `OneLife=1`, et `sortir`
+    « rendrait » ce 1 : on ne quitterait plus le mode."""
     ou = dossier(game)
     texte = _pour(game, ou) if ou is not None else None
     if ou is None or texte is None or (un_coup and not un_coup_possible(chemin_ini)):

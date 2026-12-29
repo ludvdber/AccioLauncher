@@ -16,9 +16,8 @@ class ToggleSwitch(QWidget):
     _TRACK_W = 40
     _TRACK_H = 22
     _KNOB_R = 8   # rayon du cercle
-    # Marge autour de la piste : l'anneau de focus (`focus_visible`) l'entoure. Peint DANS
-    # la piste, il était or sur or sur un interrupteur allumé, invisible (Ludo,
-    # 2026-10-07, à la manette : « tout n'est pas mis en évidence »).
+    # Marge autour de la piste : l'anneau de focus (`focus_visible`) l'entoure. Peint
+    # DANS la piste, il serait or sur or sur un interrupteur allumé, invisible.
     _MARGE = 4
 
     def __init__(self, checked: bool = False, parent: QWidget | None = None) -> None:
@@ -28,11 +27,7 @@ class ToggleSwitch(QWidget):
         self.setFixedSize(self._TRACK_W + 2 * self._MARGE, self._TRACK_H + 2 * self._MARGE)
         forme(self, self._TRACK_H / 2, self._MARGE)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        # Sans ceci l'interrupteur était `NoFocus` : SEPT réglages ne
-        # s'atteignaient qu'à la souris — lecture automatique des vidéos, son,
-        # présence Discord, plus trois de l'assistant
-        # de premier lancement. Un utilisateur au clavier ne pouvait ni couper
-        # une bande-annonce ni refuser Discord. Mesuré le 2026-08-28.
+        # `NoFocus` par défaut : sans ceci, le réglage ne s'atteint qu'à la souris.
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Parent explicite : l'animation meurt avec l'interrupteur, pas quand
@@ -65,12 +60,7 @@ class ToggleSwitch(QWidget):
             self._basculer()
 
     def keyPressEvent(self, event) -> None:
-        """Espace et Entrée basculent, comme sur n'importe quelle case à cocher.
-
-        Les deux, et pas seulement Espace : c'est la convention d'une case
-        (Espace) ET celle d'un bouton (Entrée), et l'interrupteur ressemble
-        assez aux deux pour qu'on essaie l'une ou l'autre.
-        """
+        """Espace (convention d'une case) et Entrée (celle d'un bouton) basculent."""
         if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self._basculer()
             return
@@ -91,9 +81,9 @@ class ToggleSwitch(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.translate(self._MARGE, self._MARGE)
-        # Piste éteinte NEUTRE, la même dans les cinq thèmes : la bordure forte de la maison
-        # donnait un rouge sombre à côté du rouge vif d'un allumé (Gryffondor), et l'état ne
-        # se lisait plus qu'à la position du rond (audit UI v5, choix de Ludo le 2026-11-13).
+        # Piste éteinte NEUTRE, la même dans les cinq thèmes : avec la bordure de la
+        # maison, un rouge sombre à côté du rouge vif d'un allumé, l'état ne se lisait
+        # plus qu'à la position du rond.
         track_color = accent_qcolor() if self._checked else QColor(255, 255, 255, 41)
         p.setBrush(QBrush(track_color))
         p.setPen(Qt.PenStyle.NoPen)

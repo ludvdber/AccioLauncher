@@ -1,34 +1,27 @@
 """Les succès : ce qu'une sauvegarde PROUVE, nommé et daté.
 
-Idée de Ludo (2026-09-19, reconfirmée les 2026-10-15 et 2026-10-17) : des
-succès « inventés », légitimes tant qu'ils reposent sur ce que la sauvegarde
-prouve, **par sauvegarde**, datés à la partie où ils tombent, annoncés au
-retour de partie.
-
 **Rien n'est deviné.** Chaque succès est une condition sur ce que lisent les
-lecteurs du folio (`folio_hp*.py`) : des cartes, des écussons, des compteurs
-du jeu lui-même, avec les totaux que le jeu affiche. Pas de pourcentage
-estimé, pas de temps de jeu (le merci du Ko-fi a été détaché des heures de
-jeu pour la même raison : rien ici ne récompense de consommer les jeux d'EA).
+lecteurs du folio (`folio_hp*.py`) : cartes, écussons, compteurs du jeu, avec
+les totaux que le jeu affiche. Pas de pourcentage estimé, pas de temps de jeu
+(rien ici ne récompense de consommer les jeux d'EA).
 
-**La date est celle d'une partie OBSERVÉE.** À la première fois qu'on regarde
-une sauvegarde déjà jouée, ce qu'elle porte est noté SANS date (« avant le
-suivi ») : on ne sait pas quand c'est arrivé. Seule une sauvegarde NÉE pendant
-la partie qui vient de finir date ce qu'elle porte déjà de cette partie.
+**La date est celle d'une partie OBSERVÉE.** La première fois qu'on regarde une
+sauvegarde déjà jouée, ce qu'elle porte est noté SANS date (« avant le suivi »).
+Seule une sauvegarde NÉE pendant la partie qui vient de finir date ce qu'elle
+porte déjà de cette partie.
 
-**Un fichier à part, `_Launcher/succes.json`**, comme `sauvegardes.json` :
-une ligne par (jeu, sauvegarde, succès). Une sauvegarde effacée ou une
-aventure recommencée dans le même emplacement n'efface rien : ce qui a été
-obtenu l'a été.
+**Un fichier à part, `_Launcher/succes.json`** : une ligne par (jeu, sauvegarde,
+succès). Effacer une sauvegarde ou recommencer une aventure dans le même
+emplacement n'efface rien.
 
-**« Terminé en … » (1.4, `notes/DIFFICULTE_1.4.md` § 9, point 2)** : la fin du
+**« Terminé en … » (atelier, `notes/DIFFICULTE_1.4.md` § 8 et 9)** : la fin du
 jeu, lue dans la sauvegarde, ET un preset OFFICIEL tenu depuis le début de la
 partie (`sauvegardes` : `prereglage`, noté à chaque partie). Une sauvegarde
 d'avant ce suivi, ou jouée un moment sous un autre preset, ne la donne pas.
-Fin du jeu PROUVÉE (§ 8) : HP1 `SNAPES_OFFICE`, ou le `Startup` que le jeu
-sauve après le générique (niveau vide) ; HP2 la Chambre (`Adv12Chamber`) ; HP3
-`GState100`. HP4, HP5 et HP6 n'en ont pas encore : leur critère est supposé.
-Récit et Détendu n'en ont pas : plus doux que le jeu, ils ne sont pas un défi.
+Fin du jeu PROUVÉE : HP1 `SNAPES_OFFICE`, ou le `Startup` que le jeu sauve après
+le générique (niveau vide) ; HP2 la Chambre (`Adv12Chamber`) ; HP3 `GState100`.
+HP4, HP5 et HP6 n'en ont pas encore : leur critère est supposé. Récit et Détendu
+n'en ont pas : plus doux que le jeu, ils ne sont pas un défi.
 """
 
 import json

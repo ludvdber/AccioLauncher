@@ -43,9 +43,8 @@ _ECART_INDICES = 12
 _PICTO_PASTILLE = 16
 _HAUTEUR_ECART_PLEIN = 760
 # Mots sur lesquels une description ne s'arrête pas (« …de potions et le… ») :
-# articles, conjonctions et prépositions des langues de l'interface. Une liste,
-# pas « trois lettres en minuscules » : « jeu », « vie », « roi » se coupaient
-# aussi (audit du 2026-11-02).
+# articles, conjonctions et prépositions des langues de l'interface. Une liste, pas
+# « trois lettres en minuscules » : « jeu », « vie », « roi » se coupaient aussi.
 _MOTS_DE_LIAISON = frozenset("""
     le la les un une des du de au aux et ou ni à en par pour sur sans dans avec que qui
     mais car donc dont son sa ses leur leurs ce cet cette ces
@@ -118,8 +117,7 @@ class InfoPanel(QWidget):
     # Le contenu a changé de hauteur : le parent doit repositionner le panneau.
     content_changed = pyqtSignal()
     # « Folio » de la ligne d'indices, pour un jeu installé dont il sait lire
-    # les sauvegardes. Bouton près de l'engrenage jusqu'au 2026-10-14 : il
-    # faisait passer le temps de jeu sous la rangée (Ludo).
+    # les sauvegardes.
     folio_clicked = pyqtSignal()
     # La partie relue dans un fil vient d'être posée sur la fiche affichée : le
     # parent range le panneau d'actions et repositionne (règle 40).
@@ -146,13 +144,12 @@ class InfoPanel(QWidget):
         self._resume: folio.Resume | None = None
         self._a_propos = False
         # Sans folio, l'avancement que le jeu écrit (HP5 : « 14 % ») : une
-        # ligne au-dessus de la description, qui reste (Ludo, 2026-10-15).
+        # ligne au-dessus de la description, qui reste.
         self._avancee: sauvegardes.Etat | None = None
-        # Les sauvegardes se lisent dans un fil, jamais dans celui de
-        # l'interface (Ludo, 2026-10-31) ; la dernière lecture de chaque jeu
-        # reste ici, pour qu'un retour sur sa fiche ne repasse pas par la
-        # description le temps de relire. `_demandes` : le numéro de la
-        # lecture la plus récente par jeu (une plus ancienne arrive trop tard).
+        # Les sauvegardes se lisent dans un fil, jamais dans celui de l'interface ;
+        # la dernière lecture de chaque jeu reste ici, pour qu'un retour sur sa fiche
+        # ne repasse pas par la description. `_demandes` : le numéro de la lecture la
+        # plus récente par jeu (une plus ancienne arrive trop tard).
         self._parties: dict[str, tuple[folio.Resume | None, sauvegardes.Etat | None]] = {}
         self._demandes: dict[str, int] = {}
         self._numero = 0
@@ -231,7 +228,7 @@ class InfoPanel(QWidget):
         limite = self._desc_budget()
         if len(self._full_desc) > limite:
             # Coupé à la fin d'un mot : « dans l'aventure la plus immersive de la série. Re… »
-            # (HP5, 2026-11-01).
+            # (HP5).
             coupe = self._full_desc[:limite]
             if not self._full_desc[limite].isspace() and " " in coupe:
                 coupe = coupe.rsplit(" ", 1)[0]
@@ -254,9 +251,7 @@ class InfoPanel(QWidget):
             return 0
         # `heightForWidth`, jamais `sizeHint` (règle 39) : celui d'un QLabel
         # en wordWrap surestime (195 px pour 97). La largeur du LAYOUT, marges
-        # comprises : il les retire lui-même, et `available_width` les a déjà
-        # ôtées ; le titre se mesurait 80 px trop étroit, sur trois lignes au
-        # lieu de deux, et la fiche gardait un trou de 62 px (audit UI, 2026-11-13).
+        # comprises : il les retire lui-même, et `available_width` les a déjà ôtées.
         left, _, right, _ = self._layout.getContentsMargins()
         return (self._layout.heightForWidth(self.available_width() + left + right)
                 + self._hauteur_zone_action()
@@ -331,8 +326,7 @@ class InfoPanel(QWidget):
         # Texte du catalogue : PlainText dès la construction (règle 57).
         self._title.setTextFormat(Qt.TextFormat.PlainText)
         # Cinzel en Black, capitales régulières : Cinzel Decorative n'orne que certaines
-        # initiales, et on lisait « Harry potter », « l'école des Sorciers » sur le plus gros
-        # texte de l'écran (audit UI acc12, 2026-11-13). La Decorative reste à la marque.
+        # initiales, et on lisait « Harry potter ». La Decorative reste à la marque.
         titre = cinzel(36)                           # famille ; la TAILLE vient du QSS
         titre.setWeight(QFont.Weight.Black)
         self._title.setFont(titre)
@@ -357,17 +351,16 @@ class InfoPanel(QWidget):
         lay.addWidget(self._partie)
         lay.addSpacing(10)
 
-        # Ligne méta UNIQUE (année, studio, téléchargements, et le poids d'un jeu
-        # installé) : un seul libellé qui se replie comme une phrase. La version et ses nouveautés
-        # sont descendues sous le bouton (piste A, 2026-10-09).
-        # En plusieurs widgets, le compteur sautait de place d'un jeu à l'autre.
+        # Ligne méta UNIQUE (année, studio, téléchargements, poids d'un jeu installé) :
+        # un seul libellé qui se replie comme une phrase. En plusieurs widgets, le
+        # compteur sautait de place d'un jeu à l'autre.
         self._meta = QLabel()
         self._meta.setObjectName("gameMeta")
         self._meta.setFont(cinzel(14))
         self._meta.setWordWrap(True)
         self._meta.setTextFormat(Qt.TextFormat.RichText)
         # Sans `LinksAccessibleByKeyboard` : la ligne n'a plus de lien, et Qt lui
-        # donnait le focus, donc Tab s'y arrêtait pour rien (grand audit du 2026-11-02).
+        # donnait le focus, donc Tab s'y arrêtait pour rien.
         self._meta.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         # `#b4b4d0` : à `#8a8aaa`, 44 % des illustrations passaient sous WCAG AA.
         self._meta.setStyleSheet("QLabel { color: #b4b4d0; background: transparent; }")
@@ -388,11 +381,7 @@ class InfoPanel(QWidget):
         lay.addWidget(self._derniere)
 
         # Le bloc du folio et le temps de jeu à sa droite, épinglés AU-DESSUS
-        # du bouton (add_bottom_widget) : la partie d'abord, puis ce qui la
-        # reprend, en pyramide inversée (Ludo, 2026-10-27). Le temps de jeu
-        # était à droite des boutons, où il passait dessous faute de place ;
-        # le galet « Collections » est devenu un bouton à côté de l'engrenage
-        # (`ActionPanel.medias_clicked`).
+        # du bouton (add_bottom_widget) : la partie d'abord, puis ce qui la reprend.
         self._bloc = BlocFolio()
         self._bloc.clicked.connect(self.folio_clicked)
         self._bloc_hote = QWidget()
@@ -411,9 +400,8 @@ class InfoPanel(QWidget):
         hote.addStretch()
         self._bloc_hote.hide()
 
-        # Sous le bouton (add_bottom_widget), une pastille : « À propos du jeu » quand le bloc du folio cache la
-        # description (cochée tant qu'elle est montrée), sinon « Folio ». C'était un lien souligné en petites
-        # capitales, « dégueu » (Ludo, 2026-12-18) : la pastille des rubriques de réglages, avec son pictogramme.
+        # Sous le bouton (add_bottom_widget), une pastille : « À propos du jeu » quand le bloc du
+        # folio cache la description (cochée tant qu'elle est montrée), sinon « Folio ».
         self._indices = filtre("")
         self._indices.setObjectName("filtre")
         self._indices.setStyleSheet(feuille_de_style())     # le panneau n'a pas la feuille des pages
@@ -451,7 +439,7 @@ class InfoPanel(QWidget):
         self._btn_expand.clicked.connect(self._toggle_desc)
         lay.addWidget(self._btn_expand)
         # L'air sous la description ; sans elle (partie lue), il creusait un
-        # vide entre « Dernière partie » et le folio (Ludo, 2026-10-27).
+        # vide entre « Dernière partie » et le folio.
         self._ecart_bas = QSpacerItem(0, 12)
         lay.addSpacerItem(self._ecart_bas)
 
@@ -484,8 +472,7 @@ class InfoPanel(QWidget):
     def _apply_margins(self) -> None:
         """Marges resserrées sur panneau étroit (80 px sur 550, c'est 15 %)."""
         # L'écart sous le bouton rend sa place sur une fenêtre basse : à
-        # 980×660, en espagnol, les 12 px faisaient défiler HP7 de 7 px
-        # (audit de géométrie, 2026-10-14).
+        # 980×660, en espagnol, les 12 px faisaient défiler HP7 de 7 px.
         ecart = _ECART_INDICES if self.window().height() >= _HAUTEUR_ECART_PLEIN else 4
         if self._ecart_indices.sizeHint().height() != ecart:
             self._ecart_indices.changeSize(0, ecart)
@@ -500,8 +487,8 @@ class InfoPanel(QWidget):
         """Taille du titre selon la largeur de la colonne, moins les crans.
 
         Par le STYLESHEET, pas `setFont` (règle 14) : la règle applicative de
-        styles.py l'emportait, et ces paliers n'ont longtemps rien changé. La
-        hauteur manquante, elle, passe par les crans (squeeze_title).
+        styles.py l'emporterait. La hauteur manquante passe par les crans
+        (squeeze_title).
         """
         base = 36 if avail >= 520 else 30 if avail >= 440 else 26
         size = max(_TITRE_MIN_PX,
@@ -595,8 +582,7 @@ class InfoPanel(QWidget):
         if version is not None and self._manager.is_installed(game.id):
             morceaux.append(_insecable(escape(format_size(version.size_mb), quote=False)))
 
-        # La manette, fait sur le jeu, rejoint ses faits (maquette « Plan du
-        # launcher v2 », 2026-10-26) ; sa nuance passe en infobulle.
+        # La manette, fait sur le jeu, rejoint ses faits ; sa nuance passe en infobulle.
         manette = _manette(game)
         if manette:
             morceaux.append(self._fait_manette(game))
@@ -618,9 +604,9 @@ class InfoPanel(QWidget):
             bulles = []
         if manette:
             bulles.insert(0, manette + (f" : {game.controller_note}" if game.controller_note else ""))
-        # Une infobulle est en AutoText : la note du catalogue DISTANT y était
-        # interprétée comme du balisage (règle 57, audit du 2026-10-29). Riche
-        # d'office (`<qt>`), chaque ligne échappée.
+        # Une infobulle est en AutoText : la note du catalogue DISTANT y serait
+        # interprétée comme du balisage (règle 57). Riche d'office (`<qt>`),
+        # chaque ligne échappée.
         self._meta.setToolTip(
             "<qt>" + "<br>".join(escape(b, quote=False) for b in bulles) + "</qt>" if bulles else "")
 
@@ -641,7 +627,7 @@ class InfoPanel(QWidget):
         self._action_slot.addWidget(self._bloc_hote)
         self._action_slot.addWidget(widget)
         # De l'air sous le bouton : collée à lui, la ligne avait l'air d'en
-        # faire partie (Ludo, 2026-10-14).
+        # faire partie.
         self._action_slot.addSpacerItem(self._ecart_indices)
         self._action_slot.addWidget(self._indices, 0, Qt.AlignmentFlag.AlignLeft)
 
@@ -693,7 +679,7 @@ class InfoPanel(QWidget):
                                 if e.game.id != game.id and self._manager.is_installed(e.game.id)])
 
     def lecture_en_cours(self) -> bool:
-        """Une lecture de sauvegarde n'est pas encore posée (tests, audit de géométrie)."""
+        """Une lecture de sauvegarde n'est pas encore posée (tests)."""
         return self._en_attente > 0
 
     def _lire_en_fond(self, jeux: list[GameData]) -> None:
@@ -769,9 +755,7 @@ class InfoPanel(QWidget):
             self._apply_desc_truncation()
         avancee = self._avancee
         # Sans partie lue, la dernière session du launcher : la date a UNE
-        # place pour tous les jeux, au-dessus du bouton (Ludo, 2026-10-27 :
-        # pas d'information en double). Elle était aussi en colonne à côté
-        # du temps de jeu pour HP4 à HP8.
+        # place pour tous les jeux, au-dessus du bouton.
         session = self._derniere_session() if resume is None and (
             avancee is None or avancee.avancement is None) else None
         self._derniere.setVisible((resume is not None and not self._a_propos)
@@ -833,11 +817,6 @@ class InfoPanel(QWidget):
     def _refresh_indices(self, game: GameData) -> None:
         """Sous le bouton, la seule pastille vers la partie : « À propos du jeu »
         quand le bloc du folio cache la description, sinon « Folio ».
-
-        Maquette « Plan du launcher v2 » (Ludo, 2026-10-26) : la manette est
-        montée dans la ligne méta, la version est partie dans l'engrenage
-        (le journal des changements) ; une ligne qui mêlait une information, une
-        action de dépannage et un lien ne se lisait pas.
         """
         if self._resume is not None:
             # Le bloc porte déjà « Folio › » : ici, la description rangée, cochée tant qu'elle est montrée.

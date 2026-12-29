@@ -1,16 +1,14 @@
-"""Mise à jour et réparation d'un jeu INSTALLÉ, par les paquets de l'import (1.6) : jamais l'archive entière.
+"""Mise à jour et réparation d'un jeu INSTALLÉ, par les paquets de l'import.
 
-Deux règles (Ludo, 2026-12-14) :
-- **mettre à jour ne touche que ce qu'Accio change** : la différence entre la version posée (son relevé, gardé par
-  `garder_le_releve`) et la dernière. Un fichier retouché par le joueur, que la mise à jour ne change pas, reste. Les
-  versions sautées ne comptent pas : on compare toujours à la dernière. Sans relevé (un jeu posé depuis une archive),
-  le dossier est comparé fichier par fichier, une seule fois ;
-- **réparer remet tout le dossier à la référence**. Ce que nos paquets ne portent pas (les fichiers de l'éditeur) vient
+- **Mettre à jour ne touche que ce qu'Accio change** : la différence entre la version posée (son relevé, gardé par
+  `garder_le_releve`) et la dernière, versions sautées comprises. Un fichier retouché par le joueur, que la mise à jour
+  ne change pas, reste. Sans relevé (un jeu posé avant l'import), le dossier est comparé fichier par fichier, une fois.
+- **Réparer remet tout le dossier à la référence.** Ce que nos paquets ne portent pas (les fichiers de l'éditeur) vient
   de la copie du joueur ; sans elle, la réparation est partielle et le dit.
 
 `poser_par_dessus` bâtit et vérifie les fichiers neufs à côté, puis les échange avec les anciens, gardés jusqu'à la fin :
-un échec ou une annulation rend le jeu tel qu'il était. Une coupure de courant pendant l'échange se rattrape à
-l'opération suivante (`rattraper`).
+un échec ou une annulation rend le jeu tel qu'il était. Une coupure de courant pendant l'échange se rattrape au
+démarrage suivant (`rattraper`).
 """
 
 import hashlib
@@ -23,6 +21,7 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 
 from src.core import memoire_4go, reglages_graphiques, texte_ue1, videos_lancement
+from src.core.chemins import chemin_relatif_sur
 from src.core.config import LAUNCHER_DATA_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -71,14 +70,17 @@ def releve(jeu: str, version: str | None) -> dict[str, str] | None:
     fichiers = donnees.get("fichiers") if isinstance(donnees, dict) else None
     if version is None or not isinstance(fichiers, dict) or donnees.get("version") != version:
         return None
-    if not all(isinstance(c, str) and isinstance(s, str) and _chemin_sur(c) for c, s in fichiers.items()):
+    if not all(isinstance(c, str) and isinstance(s, str) and chemin_relatif_sur(c) for c, s in fichiers.items()):
         return None
     return dict(fichiers)
 
 
-def _chemin_sur(chemin: str) -> bool:
-    p = PurePosixPath(chemin)
-    return bool(chemin) and not p.is_absolute() and ".." not in p.parts and ":" not in chemin and "\\" not in chemin
+def oublier_le_releve(jeu: str) -> None:
+    """Jeu désinstallé : une copie reprise plus tard ne doit pas passer pour celle que ce relevé décrit."""
+    try:
+        (DOSSIER_RELEVES / f"{jeu}.json").unlink(missing_ok=True)
+    except OSError:
+        log.warning("Relevé de %s non effacé", jeu, exc_info=True)
 
 
 # ── Ce qu'il y a à faire ──

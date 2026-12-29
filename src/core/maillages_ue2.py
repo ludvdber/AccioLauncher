@@ -2,7 +2,7 @@
 
 La suite de `maillages_ue1` pour la visionneuse des Personnages et du
 Bestiaire : mêmes `Maillage`, `Face`, `Os`, rendus et posés par le même code.
-Relevé le 2026-10-29 sur le HP3 de Ludo (paquets version 129) : les élèves et
+Relevé sur le HP3 de Ludo (paquets version 129) : les élèves et
 les professeurs vivent dans `Animations/HPCharacters_32.ukx` (`harry`, `Ron`,
 `Mcgonagall`…), les créatures dans `HPCharacters.ukx` (`Buckbeak`, `Imp`…),
 les objets animés dans `HProps.ukx`. Les 167 `SkeletalMesh` des cinq `.ukx`
@@ -21,9 +21,8 @@ tableaux dans l'ancien format, et 8 octets nuls.
 Le fichier range le haut en −Y. La rotation d'origine du modèle
 (`RotOrigin`, appliquée comme le moteur : vecteur ligne × matrice du
 `FRotator`) le remet debout et face à la caméra, comme ceux de HP1 et HP2.
-L'échelle et l'origine
-sont appliquées d'avance : le `Maillage` rendu a l'origine nulle et
-l'échelle 1.
+L'échelle et l'origine sont appliquées d'avance : le `Maillage` rendu a
+l'origine nulle et l'échelle 1.
 
 Les matériaux sont des imports : `HPCharTextures.HP3Harry_CoakS` (paquet, puis
 nom). Un `Shader` renvoie à son image par `Diffuse`, un `FinalBlend` par
@@ -32,7 +31,7 @@ nom). Un `Shader` renvoie à son image par `Diffuse`, un `FinalBlend` par
 mèches des cheveux, au seuil `AlphaRef` s'il est donné). Tout autre matériau
 est opaque, même si son image a une transparence.
 
-Format d'un `MeshAnimation` (relevé le 2026-10-29, les 140 des cinq `.ukx`
+Format d'un `MeshAnimation` (relevé, les 140 des cinq `.ukx`
 lus jusqu'au dernier octet ; même nom que son modèle) : version 4, os de
 référence (nom, drapeaux, parent), mouvements (vitesse racine, durée en
 images, os de départ, drapeaux, indices d'os, pistes, piste racine, un tableau
@@ -95,7 +94,7 @@ def lire(p: Paquet, nom: str) -> Maillage | None:
 
 def _lire(p: Paquet, nom: str) -> tuple[Maillage, Repere] | None:
     """Le modèle et le repère qui l'a placé. Tout l'objet se lit, se vérifie et se place en Rust
-    (`accio_lecteurs.maillage_ue2`, 2026-12-02) : redressement, échelle, faces, squelette, et
+    (`accio_lecteurs.maillage_ue2`) : redressement, échelle, faces, squelette, et
     les influences dans le repère de leur os ; les noms se résolvent ici."""
     objet = p.objet(nom, "SkeletalMesh")
     if objet is None:
@@ -121,8 +120,8 @@ _Piste = tuple[int, int, int, int, int, int]
 def lire_animation(p: Paquet, nom: str, repere: Repere) -> Animation | None:
     """Le `MeshAnimation` `nom` du paquet ; None s'il n'y est pas. Tout écart
     au format relevé lève ValueError ; les clés se décodent au premier usage.
-    Les en-têtes et leurs bornes se lisent en Rust (`accio_lecteurs.animation_ue2`,
-    2026-11-29)."""
+    Les en-têtes et leurs bornes se lisent en Rust (`accio_lecteurs.animation_ue2`).
+    """
     objet = p.objet(nom, "MeshAnimation")
     if objet is None:
         return None
@@ -213,7 +212,7 @@ def textures(racine: Path, modele: Maillage) -> tuple[Maillage, dict[str, tuple[
             image = q.texture_32(texture)
             if image is not None:
                 # Les drapeaux du MATÉRIAU aussi, comme le chemin à palette :
-                # seuls ceux du shader étaient lus (audit du 2026-11-16).
+                # seuls ceux du shader étaient lus.
                 masque = materiaux[k].drapeaux & PF_MASQUE
                 images[m.texture] = _transparence(image, seuil if masque else 0)
         except (ValueError, IndexError, struct.error):

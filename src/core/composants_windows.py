@@ -1,11 +1,8 @@
 """Installer d'un seul clic les composants Windows qui manquent (ACT-054).
 
-Sous Windows, chaque composant manquant s'installait à la main, un à la fois,
-depuis une page Microsoft en anglais ; la saga en demande jusqu'à cinq. Sous
-Linux, le launcher les installait déjà lui-même (`preparation_wine`). Ici, le
-pendant Windows :
+La saga en demande jusqu'à cinq. Le pendant Windows de `preparation_wine` :
 
-1. chaque installeur est téléchargé chez Microsoft — rien n'est redistribué ;
+1. chaque installeur est téléchargé chez Microsoft : rien n'est redistribué ;
 2. sa signature Authenticode est vérifiée : valide, et au nom de « Microsoft
    Corporation ». Un fichier qui ne passe pas n'est JAMAIS exécuté ;
 3. chaque fichier est VERROUILLÉ avant d'être vérifié (lecture permise,
@@ -15,13 +12,10 @@ pendant Windows :
 4. la RELECTURE fait foi : on refait les tests de `system_checks` ; le code de
    sortie d'un installeur ne dit pas si le jeu trouvera sa DLL.
 
-Adresses et options relevées le 2026-10-07 : les cinq fichiers téléchargés
-portaient une signature valide de Microsoft Corporation. Les options
-silencieuses sont celles que documente Microsoft pour chaque famille ; elles
-n'ont pas encore été vues sur un Windows où ces composants manquent.
+Les options silencieuses sont celles que documente Microsoft ; elles n'ont pas
+encore été vues sur un Windows où ces composants manquent.
 
-Rien ne se voit ici : le fil exécute et émet ; `ui/installateur_composants.py`
-dit ce qui s'affiche.
+Le fil exécute et émet ; `ui/installateur_composants.py` dit ce qui s'affiche.
 """
 
 import base64
@@ -121,11 +115,10 @@ _HORS_CMD = ('"', "%", "\r", "\n")
 def commande_d_installation(paquets: Iterable[Paquet], source: Path) -> tuple[str, str]:
     """(programme, paramètres) : UN `cmd.exe` élevé qui lance chaque installeur, l'un après l'autre. Pure.
 
-    Plus de PowerShell élevé : `-ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand` est la forme que
-    Defender a classée cheval de Troie le 2026-12-13 (règle 133). Les installeurs restent dans `source`, que
-    l'utilisateur peut modifier : ils y sont VERROUILLÉS par le launcher (`verrouiller`) avant la vérification
-    de leur signature, et jusqu'à la fin de l'exécution élevée ; rien ne peut les remplacer pendant l'invite
-    UAC (audit du 2026-10-29). `&` : un installeur en échec n'arrête pas les suivants ; la relecture fait foi.
+    Jamais de PowerShell élevé : `-ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand` est la forme que
+    Defender classe cheval de Troie (règle 133). Les installeurs restent dans `source`, que l'utilisateur peut
+    modifier : `verrouiller` les tient de la vérification de signature à la fin de l'exécution élevée, rien ne
+    peut les remplacer pendant l'invite UAC. `&` : un échec n'arrête pas les suivants ; la relecture fait foi.
     `cmd` par son chemin système absolu (règle 1). ValueError si un chemin porte ce que `cmd` interpréterait.
     """
     commandes = []
@@ -199,7 +192,7 @@ def signature_microsoft(fichier: Path) -> bool:
     commande = base64.b64encode(_SCRIPT_SIGNATURE.encode("utf-16-le")).decode("ascii")
     # Sans PSModulePath : lancé depuis un terminal PowerShell 7 (ou la CI, dont c'est le shell),
     # il en hérite, Windows PowerShell charge alors le module de sécurité de PowerShell 7,
-    # échoue, et ne répond RIEN (vu le 2026-10-25). Absent, il reprend ses propres modules.
+    # échoue, et ne répond RIEN. Absent, il reprend ses propres modules.
     env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     env["ACCIO_FICHIER"] = str(fichier)
     try:
@@ -234,7 +227,7 @@ def executer_programme_eleve(programme: str, parametres: str,
     pendant l'attente ; avec `couper`, le programme élevé est arrêté (un `cmd` qui enchaîne des installeurs
     n'en lance plus : leurs verrous tombent avec le launcher), l'installeur en cours va au bout, on ne coupe
     pas un MSI. Sinon, le code de sortie. `programme` est un chemin système absolu, choisi par l'appelant ;
-    aucun fichier n'est écrit pour l'occasion (audit du 2026-10-29)."""
+    aucun fichier n'est écrit pour l'occasion."""
     if sys.platform != "win32":
         return None
     import ctypes

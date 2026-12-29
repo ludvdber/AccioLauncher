@@ -1,17 +1,11 @@
 """Bandeau doré de mise à jour du launcher.
 
-Extrait de `main_window.py` : la fenêtre en portait la construction, les deux
-libellés et l'état du bouton, soit une soixantaine de lignes qui ne parlaient
-que de ce ruban de 35 px.
+Deux règles de comportement à ne pas « simplifier » :
 
-Deux règles de comportement vivent ici et ne doivent pas être « simplifiées » :
-
-- **Le bandeau ne s'efface jamais tout seul.** Il disparaissait au bout de 30 s :
-  le temps de le lire et d'aller cliquer, il n'était plus là, et plus rien ne
-  rappelait qu'une mise à jour attendait. Il reste jusqu'à ce que l'utilisateur
-  tranche — mettre à jour, ou fermer.
+- **Le bandeau ne s'efface jamais tout seul.** Il reste jusqu'à ce que
+  l'utilisateur tranche : mettre à jour, ou fermer.
 - **La croix écarte la version pour de bon** (`dismissed`), elle ne se contente
-  pas de cacher : sans ça le bandeau revenait à chaque vérification.
+  pas de cacher : sinon le bandeau reviendrait à chaque vérification.
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -49,8 +43,8 @@ class NotificationBar(QWidget):
         self._btn = QPushButton(tr("Télécharger"))
         self._btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._btn.setStyleSheet(themed(
-            # f74 : la police, le rayon et une hauteur de bouton du launcher, compacte pour le
-            # bandeau de 35 px ; il faisait 20 px en 11 px, seul de sa taille.
+            # La police, le rayon et une hauteur de bouton du launcher, compacte
+            # pour le bandeau de 35 px.
             f"QPushButton {{ background: rgba(214,167,44,0.2); color: #d6a72c;"
             f" border: 1px solid rgba(214,167,44,0.4); border-radius: {RAYON_CONTROLE}px;"
             " padding: 0 14px; font-size: 13px; font-weight: bold; min-height: 26px; max-height: 26px; }"

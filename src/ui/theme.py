@@ -33,7 +33,7 @@ class Palette:
     accent: str
     accent_light: str
     accent_dark: str
-    # Surfaces sombres teintées maison (v2) — dans l'ordre :
+    # Surfaces sombres teintées maison — dans l'ordre :
     # fond principal, fond dialogues, cartes/menus, contrôles, bordure, bordure forte.
     bg: str
     bg_dialog: str
@@ -57,12 +57,9 @@ THEMES: dict[str, Palette] = {
         "poudlard", "Poudlard (or)", "#d6a72c", "#f0d060", "#9a7209",
         "#060611", "#0d0d1a", "#0f1528", "#16213e", "#1a2744", "#2c3e6b",
     ),
-    # Gryffondor et Serpentard revus le 2026-09-27 (planches 11 C et 12 C, choix de
-    # Ludo) : l'ancien rouge `#b22222` faisait 2,99 de contraste sur son fond et 2,35
-    # sur un bouton — illisible, et « agressif » parce que sombre ET saturé. Un
-    # écarlate plus clair (5,3) sur des fonds bordeaux garde la maison et se lit ;
-    # même remède pour le vert (4,5 → émeraude plus clair). `test_contraste` tient
-    # le seuil pour chaque thème.
+    # Gryffondor et Serpentard : accents clairs sur des fonds teintés. Un rouge ou un
+    # vert plus sombre et saturé tombe sous le seuil de lisibilité (2,99 sur son fond
+    # pour `#b22222`). `test_contraste` tient le seuil pour chaque thème.
     "gryffondor": Palette(
         "gryffondor", "Gryffondor", "#e0584f", "#f39a8f", "#962b2b",
         "#1a0709", "#240b10", "#330f17", "#4a1422", "#5a1a2a", "#8c2a3e",
@@ -75,8 +72,8 @@ THEMES: dict[str, Palette] = {
         "serdaigle", "Serdaigle", "#4a7fd4", "#7da7e8", "#2d5191",
         "#060a16", "#0d1226", "#0f1c3a", "#162a52", "#1a3058", "#2c4a80",
     ),
-    # Jaune adouci (planche 14 B, 2026-09-27) : `#e8c200` était saturé à 100 %,
-    # « bizarre » ; surfaces presque noires — l'autre couleur de la maison.
+    # Jaune adouci (un jaune saturé à 100 % est criard), surfaces presque noires :
+    # l'autre couleur de la maison.
     "poufsouffle": Palette(
         "poufsouffle", "Poufsouffle", "#e3bf45", "#f2d97e", "#9a7d1c",
         "#0c0b08", "#15130e", "#1f1c12", "#2e2918", "#37311c", "#5c522e",
@@ -94,12 +91,10 @@ def set_theme(theme_id: str) -> None:
 
 
 def _surlignage_de_l_application() -> None:
-    """Le texte sélectionné d'un champ prend l'accent, pas la couleur du système (audit UI f7).
+    """Le texte sélectionné d'un champ prend l'accent, pas la couleur du système.
 
-    Les listes déroulantes avaient la leur dans leur feuille ; un QLineEdit ou un
-    QPlainTextEdit sans feuille tombait sur le bleu de Qt (#308cc6 hors écran) ou
-    l'accent de Windows. Opaque : l'accent à 45 % sur le fond du thème, un
-    surlignage translucide n'est pas peint pareil par tous les styles.
+    Opaque : l'accent à 45 % sur le fond du thème, un surlignage translucide n'est
+    pas peint pareil par tous les styles.
     """
     from PyQt6.QtGui import QColor, QPalette
     from PyQt6.QtWidgets import QApplication
@@ -121,11 +116,10 @@ def current() -> Palette:
     return _current
 
 
-# L'échelle des rayons (2026-11-12, constat tra12) : treize rayons différents
-# sur les boutons (4 à 25 px) pour trois formes. Une commande (bouton, liste,
-# rubrique ou rangée d'un rail), une carte (bloc bordé, carte cliquable), une pastille
-# (ronde aux deux bouts : la moitié de sa hauteur, qui doit donc être FIXE —
-# un rayon plus grand que la demi-hauteur, Qt ne le peint pas).
+# L'échelle des rayons : une commande (bouton, liste, rubrique ou rangée d'un
+# rail), une carte (bloc bordé, carte cliquable), une pastille (ronde aux deux
+# bouts : la moitié de sa hauteur, qui doit donc être FIXE — un rayon plus grand
+# que la demi-hauteur, Qt ne le peint pas).
 RAYON_CONTROLE = 6
 RAYON_CARTE = 10
 
@@ -140,9 +134,8 @@ _OR = {"#d6a72c": "accent", "#9a7209": "accent_dark",
        **dict.fromkeys(("#f0d060", "#e8c547", "#e6b422", "#e8bd4a", "#f4e2a8"), "accent_light")}
 # Surfaces bleu nuit de Poudlard → attribut de Palette.
 _SURFACES = ("bg", "bg_dialog", "bg_card", "bg_control", "border", "border_strong")
-# Surfaces bleu nuit écrites HORS palette (audit du 2026-11-13) : sans elles, Réglages du jeu,
-# Carnet, Collections et leurs listes restaient bleu nuit entre deux bandes de la maison. Chacune
-# suit la surface de Poudlard la plus proche, décalée du même écart.
+# Surfaces bleu nuit écrites HORS palette : chacune suit la surface de Poudlard la
+# plus proche, décalée du même écart.
 _VOISINES = ("#070712", "#08081a", "#0a0a14", "#0a0a16", "#0b0b18", "#10101d", "#11111f", "#12121f",
              "#121226", "#141428", "#15152a", "#16162c", "#16172c", "#1b1b33", "#222f5b", "#2a2a48")
 # Un hex, ou les trois premiers nombres d'un rgb()/rgba() : une seule passe, rien n'est substitué deux fois.

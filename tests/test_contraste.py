@@ -1,27 +1,13 @@
 """Le texte de la fiche reste-t-il LISIBLE par-dessus ce qui bouge derrière ?
 
-Le projet vérifiait exhaustivement la GÉOMÉTRIE (`tools/audit_geometrie.py` :
-troncatures, débordements, barres de défilement) et **rien du contraste**. Trois
-défauts y ont vécu jusqu'au 2026-08-26, tous mesurés sur 195 images extraites
-des huit bandes-annonces et sur les huit illustrations, sous les glyphes
-eux-mêmes :
+Trois défauts mesurés le 2026-08-26 sur 195 images des bandes-annonces et sur les huit illustrations :
 
-- le voile d'assombrissement n'était posé que sur l'illustration, jamais sur la
-  bande-annonce (titre 27 % des plans sous le seuil AA, description 25 %) ;
-- la description était semi-transparente, donc elle se MÉLANGEAIT au fond :
-  40 % des illustrations sous le seuil, pire cas 3,41 ;
-- la ligne méta, en `#8a8aaa`, échouait sur 44 % des illustrations — et c'est
-  elle qui porte le compteur de téléchargements.
+- le voile n'était posé que sur l'illustration, pas sur la vidéo (titre sous le seuil AA sur 27 % des plans) ;
+- la description, semi-transparente, se MÉLANGEAIT au fond (40 % des illustrations sous le seuil, pire 3,41) ;
+- la ligne méta, en `#8a8aaa`, échouait sur 44 % des illustrations.
 
-Ces tests ferment les trois. Ils mesurent le rendu RÉEL du `BackgroundWidget`
-sous le masque d'encre de chaque libellé, pas une couleur théorique sur un fond
-supposé : c'est précisément l'écart entre les deux qui avait laissé passer les
-défauts.
-
-Note offscreen : les couleurs, elles, ne sont pas affectées par l'absence de
-base de polices. La police substituée change la FORME des glyphes, donc le
-masque — mais un masque plus large est plus sévère, pas plus laxiste.
-"""
+Ces tests mesurent le rendu RÉEL du `BackgroundWidget` sous le masque d'encre de chaque libellé, pas une couleur
+théorique sur un fond supposé : c'est cet écart qui avait laissé passer les défauts."""
 
 import pytest
 
@@ -92,13 +78,8 @@ def _masque(widget: QWidget) -> QImage:
 def _origine(widget: QWidget, vue: QWidget, bg: QWidget) -> QPoint:
     """Coin haut-gauche de `widget` dans le repère du fond.
 
-    `mapTo(bg, ...)` serait FAUX : `_bg` et `_info` sont FRÈRES, tous deux
-    enfants de la vue, et `mapTo` exige un ancêtre — Qt le signale à chaque
-    appel (« parent must be in parent hierarchy ») et rend une valeur qui ne
-    veut rien dire. On passe donc par le parent commun, ce qui est exact parce
-    que le fond est posé en `setGeometry(self.rect())`, donc à l'origine de la
-    vue. L'assertion le vérifie plutôt que de le supposer.
-    """
+    Pas `mapTo(bg, ...)` : `_bg` et `_info` sont FRÈRES, et `mapTo` exige un ancêtre. On passe par le parent commun,
+    juste tant que le fond est à l'origine de la vue ; l'assertion le vérifie."""
     assert bg.pos() == QPoint(0, 0), "le fond n'est plus à l'origine de la vue"
     return widget.mapTo(vue, widget.rect().topLeft())
 
@@ -150,10 +131,6 @@ def _couleur_peinte(widget: QWidget) -> tuple[int, int, int]:
             if lum > sommet:
                 sommet, meilleur = lum, (c.red(), c.green(), c.blue())
     return meilleur
-
-
-def _composite(couleur, alpha: float, fond):
-    return tuple(round(alpha * couleur[i] + (1 - alpha) * fond[i]) for i in range(3))
 
 
 class TestVoileSurLesDeuxChemins:
@@ -258,18 +235,11 @@ class TestContrasteSurLesIllustrations:
             "sous le seuil WCAG AA (4.5) sur l'illustration : " + ", ".join(fautes))
 
     def test_la_mesure_peut_echouer(self, fenetre, qtbot):
-        """Le test ci-dessus ne vaut que s'il pouvait échouer.
+        """Contre-épreuve : un masque vide, un fond qui ne change pas ou un seuil trop indulgent passeraient au vert.
 
-        Sans contre-épreuve, un masque vide, un fond qui ne change pas ou un
-        seuil trop indulgent passeraient au vert sans rien vérifier. Elle
-        rejouait les couleurs d'AVANT (`#8a8aaa`, l'alpha 0,75 oublié), mais
-        depuis l'audit UI (2026-11-13) la description tient sur une ligne, posée
-        sur la zone la plus sombre : ces couleurs ne tombaient plus que sur UN
-        fond sous Windows (HP4, 4,36) et sur aucun sous Linux, où l'antialiasing
-        déplace le 98e centile de quelques niveaux (CI rouge, 2026-11-15). Elle
-        prouve donc les trois choses directement, avec un gris franchement
-        insuffisant (environ 4:1 sur le fond le plus noir, 2,7:1 sur le plus clair).
-        """
+        Un gris franchement insuffisant (environ 4:1 sur le fond le plus noir, 2,7:1 sur le plus clair), et non les
+        couleurs d'avant : depuis que la description est posée sur la zone sombre, elles n'échouaient plus que sur UN fond
+        sous Windows et aucun sous Linux (CI rouge, 2026-11-15)."""
         gris = (110, 110, 125)
         win = fenetre
         win.show()
@@ -319,36 +289,19 @@ class _FauxMedia:
 
 
 class TestModeCinema:
-    """La bande-annonce seule : ni voile, ni degrades, ni texte.
+    """La bande-annonce seule : ni voile, ni dégradés, ni texte. Sans texte à rendre lisible, le voile ne ferait que
+    ternir l'image.
 
-    C'est la contrepartie du voile qu'on vient de poser sur le chemin video.
-    Le voile existe pour rendre le TEXTE lisible ; quand la vue retire le
-    texte, garder le voile reviendrait a ternir l'image pour proteger quelque
-    chose qui n'est plus la.
-
-    Ces tests exercent le chemin `set_cinema(True)`, qui n'etait couvert par
-    RIEN : `_stop_video` n'appelle que `set_cinema(False)`, et le `and`
-    court-circuite la garde. Un `is_playing()` appele comme une methode alors
-    que c'est une property y a survecu jusqu'a un rendu manuel.
-    """
+    Ces tests exercent `set_cinema(True)`, que rien ne couvrait : un `is_playing()` appelé comme une méthode alors que
+    c'est une propriété y avait survécu."""
 
     @staticmethod
     def _jouer(vue, monkeypatch):
-        """Fait croire a la vue qu'une bande-annonce tourne.
+        """Fait croire à la vue qu'une bande-annonce tourne : un faux lecteur (`is_playing` rend `_player is not None`),
+        qui sait aussi s'arrêter.
 
-        Sur l'INSTANCE, jamais sur la classe. `VideoPlayer` est un `QObject`,
-        donc `setattr(type(vue._video), "is_playing", ...)` posait une property
-        Python sur un type sip ; monkeypatch la « restaurait » ensuite, et le
-        processus mourait sur une violation d'acces DEUX FICHIERS plus loin,
-        dans le `paintEvent` d'un widget qui n'y etait pour rien (reproduit le
-        2026-08-26 : `test_contraste.py` + `test_integration_smoke.py`, 2 fois
-        sur 2 ; chacun des deux fichiers passe SEUL). C'est le piege que
-        CLAUDE.md decrit deja pour `ParticleOverlay.update`.
-
-        `is_playing` ne fait que rendre `self._player is not None` : il suffit
-        donc de poser un faux lecteur, qui doit aussi savoir s'arreter puisque
-        `_stop_video` passe par `VideoPlayer.stop()`.
-        """
+        Sur l'INSTANCE, jamais sur la classe (règle 12) : une propriété Python posée puis « restaurée » sur un type sip
+        tuait le processus DEUX FICHIERS plus loin (reproduit le 2026-08-26, 2 fois sur 2)."""
         faux = _FauxMedia()
         for attribut in ("_player", "_sink", "_audio"):
             monkeypatch.setattr(vue._video, attribut, faux)

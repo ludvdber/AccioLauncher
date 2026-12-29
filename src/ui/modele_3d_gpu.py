@@ -1,10 +1,8 @@
 """Le rendu des modèles 3D sur la carte graphique (OpenGL), hors écran.
 
-Ludo, 2026-10-31 : « la carte graphique travaille pas trop pour les animations
-3D, mais surtout le processeur ». Mesuré le même jour : le rendu QPainter
-(`modele_3d.Modele3D._peindre`, une brosse par triangle) prenait 22 à 66 ms
-par image pour une image toutes les 16 ms (Harry de HP3 : 1 984 faces,
-~15 images/s, un cœur plein) ; poser les os n'en prenait que 1,5 à 4.
+Le rendu QPainter (`modele_3d.Modele3D._peindre`, une brosse par triangle) prend 22
+à 66 ms par image et un cœur plein (Harry de HP3 : 1 984 faces, ~15 images/s) ;
+poser les os n'en prend que 1,5 à 4.
 
 Ici, les triangles, leurs textures et la projection passent par OpenGL : le
 processeur ne fait plus que poser les os et envoyer les points. Le dessin se

@@ -9,7 +9,7 @@ from PyQt6.QtGui import QColor, QImage, QPainter
 
 from src.core.images_a_refaire import ECART_PROPORTIONS
 
-# Part de la couleur du bord gardée dans l'aplat (ACC15, planche du 2026-11-09).
+# Part de la couleur du bord gardée dans l'aplat.
 _ASSOMBRI = 0.55
 
 

@@ -1,14 +1,8 @@
-"""Le dossier utilisateur ne melange plus les jeux et la plomberie.
+"""Le dossier utilisateur ne mélange plus les jeux et la plomberie (`_Launcher/`, 2026-08-26).
 
-Avant le 2026-08-26, `~/Games/AccioLauncher` contenait cote a cote les dossiers
-de jeux (HP2, HP7, HP8...) et `.cache`, `trailers`, `accio_launcher.log`,
-`catalog_cache.json`, `config.json`. Quelqu'un qui ouvre ce dossier veut y voir
-ses JEUX ; le reste invite surtout a etre supprime au hasard.
-
-La migration doit etre SANS RISQUE : elle tourne a chaque demarrage, chez des
-gens qui ont deja des jeux installes, et une erreur y coute une reinstallation
-de plusieurs gigaoctets.
-"""
+Qui ouvre `~/Games/AccioLauncher` veut y voir ses JEUX ; le reste invite à être supprimé au hasard. La
+migration tourne à chaque démarrage chez des gens qui ont des jeux installés : une erreur leur coûterait une
+réinstallation de plusieurs gigaoctets."""
 
 import json
 from pathlib import Path

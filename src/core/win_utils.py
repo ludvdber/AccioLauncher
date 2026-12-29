@@ -41,17 +41,11 @@ def dossier_windows() -> str:
 def commande_systeme(nom: str) -> str:
     """Chemin ABSOLU d'un programme de Windows (`tasklist.exe`, `cmd.exe`…).
 
-    Jamais son seul nom : un programme lancé par son nom est cherché d'abord
-    dans le dossier de l'exécutable APPELANT, avant `System32` — c'est l'ordre
-    de `CreateProcess`, et `subprocess` le suit. Pour le launcher, ce dossier
-    est celui où l'utilisateur a enregistré AccioLauncher.exe : très souvent
-    Téléchargements. Un `tasklist.exe` qui s'y trouverait serait exécuté à la
-    place de celui de Windows, à chaque partie. Relevé par Bandit (B607) le
-    2026-09-18 ; vérifié ensuite dans la documentation de `CreateProcess`, pas
-    supposé d'après le seul avertissement.
+    Jamais son seul nom : `CreateProcess` le cherche d'abord dans le dossier de
+    l'exécutable APPELANT, très souvent Téléchargements ; un `tasklist.exe` qui s'y
+    trouverait serait exécuté à la place de celui de Windows.
 
-    Hors Windows, rend le nom tel quel : ces programmes n'y existent pas, et
-    les appelants sont déjà gardés par `sys.platform`.
+    Hors Windows, rend le nom tel quel : les appelants sont gardés par `sys.platform`.
     """
     if sys.platform != "win32":
         return nom
@@ -61,10 +55,9 @@ def commande_systeme(nom: str) -> str:
 def noms_commencant_par(dossier: Path, debut: str) -> list[str]:
     """Les noms des entrées de `dossier` qui commencent par `debut`, casse ignorée.
 
-    Sous Windows, c'est le système qui filtre (un motif `debut*`) : WinSxS a
-    quelque 25 000 entrées, et les parcourir en Python figeait la fiche 90 ms
-    au premier affichage de HP5 ou de HP7 (mesuré le 2026-10-14 ; 0,2 ms par
-    le système). Ailleurs, ou si l'appel échoue, `os.scandir`. Dossier absent : [].
+    Sous Windows, le système filtre (un motif `debut*`) : WinSxS a quelque 25 000
+    entrées, 90 ms à parcourir en Python contre 0,2 ms. Ailleurs, ou si l'appel
+    échoue, `os.scandir`. Dossier absent : [].
     """
     if sys.platform == "win32" and not any(c in debut for c in "*?"):
         try:
@@ -128,9 +121,8 @@ def processus_lance(nom_exe: str) -> bool:
     """Un processus nommé `nom_exe` (casse ignorée) tourne-t-il ? OSError si
     le système refuse la liste.
 
-    La liste des processus du système (`CreateToolhelp32Snapshot`), en moins
-    d'une milliseconde : `tasklist`, lancé toutes les 2 s pendant HP1 et HP2,
-    figeait chaque fois le fil de l'interface (grand audit du 2026-11-02).
+    `CreateToolhelp32Snapshot`, en moins d'une milliseconde : `tasklist`, lancé toutes
+    les 2 s pendant HP1 et HP2, figeait chaque fois l'interface.
     """
     if sys.platform != "win32":     # aussi pour mypy --platform linux
         raise OSError("Windows seulement")
@@ -201,11 +193,9 @@ _CLE_COUCHES = r"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Lay
 def couches_de_compatibilite(exe: Path) -> dict[str, list[str]]:
     """Les couches posées sur `exe`, par ruche (`{"HKCU": ["RUNASADMIN"]}`).
 
-    Né d'un rapport du 2026-10-01 : « Exécuter ce programme en tant
-    qu'administrateur » coché sur `Game.exe` de HP2, et chaque clic sur JOUER
-    finissait en `WinError 740` sans que rien à l'écran ne dise pourquoi. Le
-    nom de la valeur est comparé sans la casse (Windows ne la garde pas
-    forcément). Hors Windows, ou registre illisible : rien.
+    « Exécuter en tant qu'administrateur » coché sur l'exe fait finir chaque JOUER en
+    `WinError 740`. Nom de la valeur comparé sans la casse. Hors Windows, ou registre
+    illisible : rien.
     """
     if sys.platform != "win32":
         return {}
@@ -249,11 +239,9 @@ def couleur_dwm(r: int, g: int, b: int) -> int:
 def habiller_fenetre(hwnd: int, bordure: tuple[int, int, int]) -> bool:
     """Coins arrondis et trait de bord natifs de Windows 11 sur une fenêtre sans cadre.
 
-    Une fenêtre sans cadre perd l'arrondi de Windows 11 : elle tombait en
-    angles vifs à côté de toutes les autres. Le trait d'un pixel du launcher
-    (`window_chrome.poser_lisere`) reste dessiné par Qt, pour Windows 10 et
-    Linux ; ici, DWM dessine le sien de la même couleur, qui suit l'arrondi.
-    Windows 10 refuse ces deux attributs : rien ne change, False.
+    Le trait du launcher (`window_chrome.poser_lisere`) reste dessiné par Qt, pour
+    Windows 10 et Linux ; ici, DWM dessine le sien de la même couleur, qui suit
+    l'arrondi. Windows 10 refuse ces deux attributs : False.
     """
     if sys.platform != "win32":
         return False

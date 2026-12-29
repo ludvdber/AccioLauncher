@@ -1,4 +1,4 @@
-"""Les aperçus avant/après des réglages de la page Image (décision de Ludo du 2026-11-12, point 4).
+"""Les aperçus avant/après des réglages de la page Image.
 
 Deux images par réglage et par jeu, tirées de paires prises EN JEU (même partie, même vue, un seul
 réglage changé) : la valeur Accio livrée et une autre valeur, en 1280 × 720 pixels d'origine autour de la
@@ -9,9 +9,9 @@ décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur
 peut se montrer à trois endroits du jeu : `<ident>_2_accio.jpg`, `<ident>_3_accio.jpg` et leur `_autre`. Un
 préréglage a les siennes sous `prereglage_<ident>`.
 
-HP1, HP2, HP3, HP5 et HP6 en ont (2026-11-29) ; HP4 aucun (sa caméra ne revient jamais au même point),
-HP7 et HP8 pas encore (2026-12-09 : leurs captures, prises en cinématique, changent plus par les personnages que
-par le réglage). Un réglage sans aperçu n'en montre aucun.
+HP1, HP2, HP3, HP5 et HP6 en ont ; HP4 aucun (sa caméra ne revient jamais au même point), HP7 et HP8 pas encore
+(leurs captures, prises en cinématique, changent plus par les personnages que par le réglage). Un réglage sans
+aperçu n'en montre aucun.
 Aucune fonction ne lève.
 """
 
@@ -26,7 +26,7 @@ DOSSIER = ASSETS_DIR / "apercus_image"
 # Les noms que peut porter l'autre valeur (clés tr(), traduites) : un libellé hors de cette liste
 # ne s'afficherait qu'en français, l'aperçu n'est pas montré.
 LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "Pack HD", "Filtrage ×4", "MSAA ×4", "×1,5",
-            # HP1 à HP3 (2026-11-28) : les noms que leurs réglages donnent déjà à l'autre valeur.
+            # HP1 à HP3 : les noms que leurs réglages donnent déjà à l'autre valeur.
             "Éteint", "Forts", "Plus nettes", "Aucun", "Celui du jeu", "Celle du jeu",
             # HP6, étalonnage (paires du 2026-12-06).
             "Plus sombre", "Relevés", "Forte")

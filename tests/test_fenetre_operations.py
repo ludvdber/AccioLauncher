@@ -170,15 +170,9 @@ class TestGameUpdateNotification:
 
 
 class TestJeuBientotDisponible:
-    """Un jeu annoncé au catalogue mais sans archive publiée.
+    """Un jeu annoncé au catalogue, mais qui ne s'importe pas encore : le launcher doit le DIRE.
 
-    Le launcher doit le DIRE, pas lancer un téléchargement qui échoue avec un
-    message accusant la connexion internet de l'utilisateur.
-
-    Le catalogue n'illustre plus ce cas depuis sa v0.18 (les huit jeux sont en
-    ligne) : la sentinelle qui vivait ici l'a signalé, et les tests ont été
-    rebranchés sur `make_window_jeu_a_venir`, qui fabrique le cas.
-    """
+    Aucun jeu du catalogue n'est dans ce cas : `make_window_jeu_a_venir` le fabrique."""
 
     def test_la_fixture_produit_bien_un_jeu_a_venir(self, make_window_jeu_a_venir):
         """Sans cette garde, les trois tests suivants passeraient à vide.
@@ -321,6 +315,19 @@ class TestToastsAuLieuDeModaux:
         assert win._toast.text() == "Sauvegardes conservées"
         assert win._toast.isVisible()
 
+    def test_la_fin_d_un_import_se_dit_meme_fenetre_rangee(self, make_window, monkeypatch):
+        """Launcher dans la zone de notification : la fin d'un import ne se voyait nulle part."""
+        win = make_window()
+        recus = []
+        monkeypatch.setattr(win._tray, "show_notification", lambda titre, texte: recus.append((titre, texte)))
+        jeu = win._detail.game
+        win.show()
+        win._detail.jeu_importe.emit(jeu, "importé")
+        assert win._toast.text() == "importé" and not recus
+        win.hide()
+        win._detail.jeu_importe.emit(jeu, "importé")
+        assert recus == [("Opération terminée", f"{jeu.name} est prêt à jouer !")]
+
     def test_l_alerte_disque_ouvre_les_parametres(self, make_window, monkeypatch):
         """Le lien « Changer de dossier » du bandeau doit mener quelque part."""
         ouvert = []
@@ -375,11 +382,8 @@ class TestNoteBientotDisponible:
 class TestBadgesDuCarrousel:
     """« NOUVEAU » et « BIENTÔT » sont peints au drawText, pas posés en setText.
 
-    Le contrôle de couverture i18n extrait les appels à `tr()` par AST : il ne
-    voit pas ce qui n'y passe pas. Ces deux libellés sont donc restés français
-    dans les trois langues, en permanence sur l'écran d'accueil pour les jeux
-    à venir. Le test vérifie qu'ils passent bien par `tr()` ET que la pastille
-    tient dans la vignette, quelle que soit la longueur de la traduction.
+    Le contrôle i18n ne voit que les appels à `tr()` : ces deux libellés étaient restés français dans les trois langues.
+    On vérifie qu'ils passent par `tr()` ET que la pastille tient dans la vignette, quelle que soit la traduction.
     """
 
     def test_les_deux_libelles_sont_traduits(self):
@@ -410,14 +414,8 @@ class TestBadgesDuCarrousel:
 class TestVerificationForceeHorsLigne:
     """« Vérifier les mises à jour » ne doit pas AFFIRMER ce qu'il n'a pas vu.
 
-    Hors ligne, aucun `catalog_updated` n'est émis — exactement comme lorsque
-    le catalogue est réellement à jour. Le dialogue en déduisait « Catalogue
-    déjà à jour », c'est-à-dire une affirmation que le launcher n'était pas en
-    position de faire : mesuré le 2026-08-28, les deux situations rendaient la
-    MÊME chaîne, donc l'utilisateur sans réseau était informé que tout allait
-    bien. C'est le pendant du faux « hors ligne » que le projet s'interdit déjà
-    — mentir dans l'autre sens n'est pas moins grave.
-    """
+    Hors ligne, aucun `catalog_updated` n'est émis, comme lorsque le catalogue est à jour : le dialogue répondait
+    « Catalogue déjà à jour » à qui n'avait pas de réseau (mesuré le 2026-08-28)."""
 
     class _FauxChecker(QObject):
         """Checker qui ne trouve rien : ce que produit une coupure réseau."""

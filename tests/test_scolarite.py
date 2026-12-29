@@ -1,15 +1,7 @@
-"""Les sept années — lire le catalogue comme une scolarité.
+"""Les sept années : lire le catalogue comme une scolarité (tout est pur, les cas se fabriquent).
 
-Tout est pur : aucune fixture Qt, aucun manager, aucun disque. C'est le point
-du module — l'année vient du catalogue, le reste de deux fonctions passées en
-paramètre, donc les cas se FABRIQUENT au lieu de se chercher dans `games.json`.
-
-Le test qui compte le plus est `TestLeQuidditchNeCasseRien` : le catalogue
-accueillera peut-être la Coupe du Monde de Quidditch, qui n'est l'année de
-personne. Déduire l'année du RANG d'un jeu dans la liste en aurait fait une
-« 9ᵉ année » et décalé tout ce qui la suit ; c'est exactement le genre de
-raccourci qu'on prend quand rien ne l'interdit.
-"""
+`TestLeQuidditchNeCasseRien` compte le plus : la Coupe du Monde de Quidditch n'est l'année de personne. Déduire
+l'année du RANG d'un jeu en ferait une « 9ᵉ année » et décalerait la suite."""
 
 import dataclasses
 

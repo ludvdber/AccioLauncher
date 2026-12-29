@@ -1,22 +1,13 @@
 """Chargement des polices embarquées et helpers typographiques.
 
-Les TROIS polices de l'interface sont embarquées : Cinzel (titres secondaires,
-boutons, méta), Accio Titres (titre principal) et **Gelasio** (texte
-courant). Accio Titres est Cinzel Decorative dont le « h » est le H de Cinzel à la
-même graisse : celui d'origine porte un crochet qui mordait sur la lettre d'avant
-(« LAUNCHER », 2026-11-27, comme le titre du site) ; renommée, l'OFL réserve le nom
-Cinzel. Gelasio remplace Georgia, qui était appelée par son nom : une police
-Microsoft, présente sous Windows mais **absente sous Linux** et jamais garantie
-nulle part. Gelasio est sous licence OFL et dessinée sur les proportions de
-Georgia, sans leur être identique : sous offscreen, Georgia chargée depuis son
-fichier, Gelasio sort de 2 à 6 % plus large de 10 à 15 px (relevé le
-2026-10-25). Sans conséquence : l'interface est mise en page et mesurée avec
-Gelasio elle-même (suite de tests, `tools/audit_geometrie.py`).
+Cinzel (titres secondaires, boutons, méta), Accio Titres (titre principal) et
+Gelasio (texte courant). Accio Titres est Cinzel Decorative dont le « h » est
+celui de Cinzel : l'original porte un crochet qui mord sur la lettre d'avant.
+Renommée, car l'OFL réserve le nom Cinzel. Gelasio (OFL) remplace Georgia, absente
+sous Linux.
 
-Effet secondaire précieux : sous `offscreen`, `QFontDatabase.families()` est
-vide et Qt substituait Cinzel à Georgia (+22 % de largeur). La suite de tests
-mesurait donc une autre police que l'utilisateur. Avec une police de corps
-embarquée, elle mesure enfin la bonne.
+Embarquées, elles donnent aussi à la suite de tests les mêmes largeurs qu'à
+l'écran : sous `offscreen`, `QFontDatabase.families()` est vide.
 """
 
 import logging
@@ -92,13 +83,9 @@ def load_fonts() -> None:
 
 
 def police_de_l_application(famille: str) -> None:
-    """Gelasio pour TOUT widget qui ne choisit pas sa police (ACT-056, 2026-10-09).
-
-    Sans ça, Paramètres, les boîtes de dialogue et l'assistant prenaient la
-    police du système : Segoe UI sous Windows, et sous Linux ce que la
-    distribution fournit. On changeait d'application en ouvrant une fenêtre,
-    et sous Linux personne ne savait ce que les gens voyaient. La TAILLE reste
-    celle du système : seule la famille change.
+    """Gelasio pour TOUT widget qui ne choisit pas sa police : sinon Paramètres,
+    dialogues et assistant prennent celle du système, inconnue sous Linux. La
+    TAILLE reste celle du système.
     """
     app = QGuiApplication.instance()
     if app is None:
@@ -119,9 +106,8 @@ def cinzel(size: int, bold: bool = False) -> QFont:
 def cinzel_decorative(size: int, weight: QFont.Weight = QFont.Weight.Black) -> QFont:
     """Police Accio Titres (Cinzel Decorative au « h » refait) pour titres principaux.
 
-    Crénage coupé : la police porte une paire « o-o » à −560 unités pour un
-    « o » large de 900, et « Notebook » s'affichait « NOTEB∞K », les deux o
-    fondus en un (Ludo, 2026-11-03, interface en anglais).
+    Crénage coupé : la police porte une paire « o-o » à −560 unités pour un « o »
+    large de 900, et « Notebook » s'affichait « NOTEB∞K ».
     """
     family = _cinzel_deco_family or _body_family or _REPLI_CORPS
     police = QFont(family, size, weight)

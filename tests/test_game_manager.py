@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
+from src.core import import_maj
 from src.core.config import Config
 from src.core.game_data import GameData, Catalog
 from src.core.game_language import detecter
@@ -276,6 +277,16 @@ class TestGameManager:
         assert mgr.finir_desinstallation("hp_test", True) is True
         assert oublies == ["hp_test"]
         assert mgr.get_state("hp_test") == GameState.NOT_INSTALLED
+
+    def test_desinstaller_oublie_le_releve_de_la_pose(self, tmp_path):
+        """Une copie reprise ensuite passerait sinon pour celle que le launcher avait posée."""
+        mgr = _make_manager(tmp_path)
+        import_maj.garder_le_releve("hp_test", "1.0", [])
+        import_maj.garder_le_releve("autre", "1.0", [])
+        assert mgr.finir_desinstallation("hp_test", False) is False
+        assert import_maj.releve("hp_test", "1.0") == {}
+        assert mgr.finir_desinstallation("hp_test", True) is True
+        assert import_maj.releve("hp_test", "1.0") is None and import_maj.releve("autre", "1.0") == {}
 
     def test_un_arret_fatal_ne_compte_que_passe_dix_minutes(self, tmp_path):
         """La boîte « Critical Error » d'UE1 garde le jeu en vie : 2 min devant
@@ -854,12 +865,9 @@ class TestLanguesReellementInstallees:
 class TestValeursCommunes:
     """Certaines valeurs de la clé ne dépendent PAS de la langue.
 
-    HP7 lit « Install Dir » pour retrouver ses données (relevé dans hp7.exe et
-    hp8.exe le 2026-08-22) ; sans elle il ne démarre pas, et c'est normalement
-    l'installeur EA qui l'écrit — il n'a jamais tourné quand le jeu vient du
-    launcher. Elles partent avec la langue, dans la MÊME écriture : même clé,
-    donc une seule invite UAC au lieu de deux à la suite.
-    """
+    HP7 lit « Install Dir » pour retrouver ses données (relevé dans hp7.exe et hp8.exe le 2026-08-22) et ne démarre pas
+    sans elle ; l'installeur EA, qui l'écrit d'ordinaire, n'a jamais tourné quand le jeu vient du launcher. Elles partent
+    avec la langue, dans la MÊME écriture : une seule invite UAC."""
 
     _BLOC = {
         **_LANG_BLOCK,
@@ -938,16 +946,10 @@ class TestValeursCommunes:
 
 
 class TestLeLancementPasseLaCoucheDpi:
-    """LE test du correctif : `launch_game` transmet l'env, et SEULEMENT au
-    jeu qui le déclare.
+    """`launch_game` transmet l'env, et SEULEMENT au jeu qui le déclare.
 
-    Le premier échoue sur le code d'avant, qui construisait `popen_kwargs`
-    sans `env` — le jeu héritait alors de l'environnement du launcher, sans
-    couche de compatibilité, et Windows agrandissait sa fenêtre. Le second
-    garde la restriction demandée par Ludo : six jeux sur huit n'ont jamais
-    posé ce problème, aucun n'a été mesuré, et on ne change pas la façon de
-    lancer un jeu qui va bien.
-    """
+    Sans `env`, le jeu héritait de l'environnement du launcher, sans couche de compatibilité, et Windows agrandissait sa
+    fenêtre. Six jeux sur huit n'ont jamais posé ce problème : on ne change pas leur lancement (Ludo)."""
 
     def _lancer(self, tmp_path, monkeypatch, dpi_aware):
         jeu = GameData.from_dict({**GAME_DICT, "id": "hp7a",

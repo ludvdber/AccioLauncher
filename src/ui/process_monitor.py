@@ -5,21 +5,18 @@ Gère deux modes :
 2. Recherche par nom d'exe — si le jeu redémarre son propre process
    (ex: UE1 wizard → jeu — relance après chargement d'une save) : `tasklist`
    sous Windows, `/proc` sous Linux, où le jeu tourne sous Wine
-   (`compat.processus_du_jeu`). Même grâce de 10 s des deux côtés — mais
-   seulement pour un jeu qui se relance (`GameData.relance`) : pour les autres,
-   la fin du processus EST la fin de la partie, et la grâce faisait attendre
-   10 s devant un bureau vide (audit du 2026-10-07, P6-005). Un `tasklist`
-   sans réponse (plus de 5 s sous charge) n'est PAS une fermeture : il faut
-   trois sondages sans réponse d'affilée pour conclure.
+   (`compat.processus_du_jeu`). Grâce de 10 s des deux côtés, mais seulement pour
+   un jeu qui se relance (`GameData.relance`) : pour les autres, la fin du
+   processus EST la fin de la partie. Un `tasklist` sans réponse (plus de 5 s sous
+   charge) n'est PAS une fermeture : il faut trois sondages sans réponse d'affilée
+   pour conclure.
 
 Émet `game_exited(nom, code, durée)` quand le jeu est vraiment fermé, et
 `battement()` régulièrement tant qu'il tourne (le launcher s'en sert pour
 noter la partie en cours, cf. `src/core/stats.py`).
 
-**La durée émise est celle qu'on a OBSERVÉE**, pas le temps écoulé jusqu'à la
-détection : la fenêtre de grâce de 10 s était comptée comme du temps de jeu,
-donc CHAQUE partie était surestimée de 10 à 12 s. Sur une session de quatre
-minutes, c'est 5 %.
+**La durée émise est celle qu'on a OBSERVÉE** : la fenêtre de grâce n'est pas du
+temps de jeu.
 """
 
 import logging
@@ -44,8 +41,8 @@ _GRACE_S = 10.0  # délai avant de chercher l'exe par nom (le temps que UE1 red�
 # qu'une minute, assez rare pour que le fichier de reprise ne soit pas réécrit
 # en boucle. 30 sondages de 2 s.
 _BATTEMENTS_TOUS_LES = 30
-# Délai de `tasklist`. Mesuré le 2026-11-01 pendant la suite de tests : 0,1 à
-# 4,1 s, et une fois plus de 5 s. Un dépassement ne dit RIEN du jeu.
+# Délai de `tasklist`. Mesuré sous charge : 0,1 à 4,1 s, et une fois plus de 5 s.
+# Un dépassement ne dit RIEN du jeu.
 _TASKLIST_DELAI_S = 5
 # Sondages sans réponse d'affilée avant de conclure à la fermeture : un jeu qui
 # tourne répond à l'un des trois ; un `tasklist` cassé pour de bon ne retient la
@@ -178,10 +175,8 @@ class ProcessMonitor(QObject):
                 log.info("Process initial terminé (code %s), grâce de %ds…", ret, int(grace))
             else:
                 log.info("Process initial terminé (code %s), ce jeu ne se relance pas", ret)
-            # Le code de sortie était journalisé puis JETÉ. C'est pourtant la
-            # seule trace d'un jeu qui refuse de démarrer — et ces huit jeux de
-            # 2001-2011 sur Windows 11 échouent en silence, sortie 0 en une
-            # demi-seconde, sans fenêtre ni entrée dans le journal Windows.
+            # Seule trace d'un jeu qui refuse de démarrer : ces jeux échouent souvent
+            # en silence, sans fenêtre ni entrée dans le journal Windows.
             self._code = ret
             self._process = None
             self._grace_until = time.monotonic() + grace

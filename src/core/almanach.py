@@ -1,35 +1,17 @@
-"""Le fait du jour — ce que l'Almanach a à dire aujourd'hui.
+"""Le fait du jour : ce que l'Almanach a à dire aujourd'hui. Pur.
 
-Module PUR : une table de dates, une table de faits, et la règle qui choisit.
-Aucun Qt, aucun réseau, aucun état.
+**Toutes les dates sont canoniques et VÉRIFIÉES** (Harry Potter Lexicon et
+chronologies concordantes). Une date discutée entre sources n'entre pas.
 
-**Toutes les dates sont canoniques et ont été VÉRIFIÉES** (Harry Potter Lexicon
-et chronologies concordantes, relevé du 2026-09-23) — pas récitées de mémoire.
-Un almanach qui se trompe de date est pire qu'un almanach vide : il apprend
-quelque chose de faux à quelqu'un qui fait confiance au launcher. Quand une
-date est discutée entre sources, elle n'entre pas dans la table.
+**Où ça s'affiche** : dans la barre de statut, à la place de « Prêt ». Tout message
+réel (téléchargement, mise à jour, hors ligne) passe devant.
 
-**Où ça s'affiche** : dans la barre de statut, à la place de « Prêt ». C'est un
-double gain — le projet s'interdit d'afficher un état NORMAL (« Prêt » n'apprend
-rien à personne et occupait cette ligne en permanence), et le fait du jour
-occupe une place qui existait déjà, sans coûter un pixel de hauteur. Tout
-message réel — téléchargement, mise à jour disponible, hors ligne — passe
-devant : le fait ne s'affiche que quand le launcher n'a rien d'autre à dire.
-C'est ce qui le rend non intrusif au sens où Ludo le demandait.
-
-La règle de choix, dans l'ordre :
-
-1. **Une date exacte** l'emporte sur tout — le 31 juillet, c'est l'anniversaire
-   de Harry, pas un fait au hasard.
-2. **Sinon, un fait DE SAISON** : en septembre on parle de rentrée, en octobre
-   d'Halloween. C'est ce qui donne « c'est le mois de la rentrée à Poudlard »
-   sans répéter la même phrase vingt-huit jours de suite.
+1. **Une date exacte** l'emporte sur tout.
+2. **Sinon, un fait DE SAISON** (la rentrée en septembre, Halloween en octobre).
 3. **Sinon, le fonds commun.**
 
-Le tirage est déterministe (quantième de l'année) et non aléatoire : le fait
-change chaque jour mais ne change pas en cours de journée, ni entre deux
-lancements. Un fait qui saute à chaque ouverture du launcher est du bruit, pas
-un almanach.
+Le tirage suit le quantième de l'année : le fait change chaque jour, jamais entre
+deux lancements du même jour.
 """
 
 from dataclasses import dataclass
@@ -118,11 +100,7 @@ FAITS: tuple[Fait, ...] = (
 
 
 def fait_du_jour(today: date | None = None) -> str:
-    """Le fait à afficher aujourd'hui, ou une chaîne vide s'il n'y en a pas.
-
-    Déterministe : le même jour rend toujours le même fait. Un almanach qui
-    change à chaque ouverture du launcher n'est pas un almanach.
-    """
+    """Le fait à afficher aujourd'hui, ou une chaîne vide s'il n'y en a pas."""
     today = today or date.today()
     exact = FAITS_DATES.get((today.month, today.day))
     if exact:

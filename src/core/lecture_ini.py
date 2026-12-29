@@ -1,14 +1,11 @@
 """Un fichier de réglages lu UNE fois tant qu'il ne change pas.
 
-Audit du 2026-11-13 (banc de rapidité) : chaque ligne de réglage relisait
-l'ini en entier. Une seule ouverture des réglages de HP6 lisait `d3d9.ini`
-62 fois et sa copie d'origine 26 fois ; un changement de jeu relisait l'ini
-du correctif 3 fois ; `dgVoodoo.conf` de HP3, 7 fois. Sur 75 lectures du même
-fichier pendant un parcours, une seule servait.
+Chaque ligne de réglage relisait l'ini en entier : une seule ouverture des
+réglages de HP6 lisait `d3d9.ini` 62 fois et sa copie d'origine 26 fois.
 
-Ici, une lecture garde les lignes tant que la date de modification et la
-taille du fichier ne bougent pas : un `stat` suffit pour savoir s'il faut
-relire (`signature.fiable` : pas pour un fichier écrit il y a moins de 2 s). Un fichier changé à la main entre deux ouvertures est donc relu,
+Une lecture garde les lignes tant que la date de modification et la taille du
+fichier ne bougent pas (`signature.fiable` : pas pour un fichier écrit il y a
+moins de 2 s). Un fichier changé à la main entre deux ouvertures est donc relu,
 et ce que le launcher écrit passe par `oublier`. Chaque appel rend une COPIE
 des lignes : les appelants les retouchent avant d'écrire.
 
@@ -55,7 +52,7 @@ def decouper(brut: str) -> tuple[str, list[str]]:
 
     Tout en CRLF : coupé sur CRLF. Sinon (LF, ou les deux mêlés) : coupé sur LF, et une ligne
     finie par CRLF garde son « \\r ». Un ini mêlé coupé sur CRLF laissait ses lignes LF collées
-    en une seule : « section absente » sur un d3d9.ini d'essai (2026-12-03)."""
+    en une seule : « section absente » sur un d3d9.ini d'essai."""
     if "\r\n" in brut and brut.count("\n") == brut.count("\r\n"):
         return "\r\n", brut.split("\r\n")
     return "\n", brut.split("\n")

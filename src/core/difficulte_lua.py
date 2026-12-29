@@ -1,4 +1,4 @@
-"""La difficulté de HP6 par ses scripts Lua (Ludo, C1 et C1 bis du 2026-11-17).
+"""La difficulté de HP6 par ses scripts Lua.
 
 HP6 livre un hôte Lua (`accio_hp6_hote.dll`, dépôt accio-moteur) et les modèles
 de ses préréglages (`lua_modeles/*.lua`). Quand ils sont là, un réglage de
@@ -13,7 +13,7 @@ passent par le même chemin. JAMAIS la clé du correctif et son script ensemble 
 les deux se multiplient (atelier, `DIFFICULTE_1.4.md` § 8 bis : des duels mesurés
 à ×9 pour ×3 voulu).
 
-Ce que porte chaque réglage (C3 bis) :
+Ce que porte chaque réglage :
 
 - la valeur d'origine = script ABSENT, pas « facteur 1 » : poser 1 retirerait
   l'aide que le jeu s'accorde après une défaite ;

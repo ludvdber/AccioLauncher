@@ -1,31 +1,22 @@
 """Dire POURQUOI un jeu vient de s'arrêter, à partir de ce que Windows a noté.
 
-Idée validée par Ludo le 2026-10-03, pour HP4-HP8 (HP1-HP3 ont déjà leur
-propre journal, lu par `config_cassee`). Un jeu qui plante ne dit rien : la
-fenêtre disparaît, et le joueur ne sait pas s'il doit réinstaller, mettre à
-jour son pilote ou fermer Discord. Windows, lui, a tout noté. Deux sources,
-toutes deux lisibles SANS élévation (vérifié sur le poste de Ludo) :
+Pour HP4-HP8 (HP1-HP3 ont leur propre journal, lu par `config_cassee`). Deux
+sources, lisibles SANS élévation :
 
 **① L'événement 1000 « Application Error » du journal Application.** Il nomme
 le fichier où le plantage a eu lieu (`ModuleName`, `ModulePath`), le code
-d'exception et le processus. Relevé réel : 30 plantages `c0000409` de
-`hp8.exe` et 6 `c0000005` dans `d3d9.dll` 1.2.0.0 (le wrapper du correctif,
-époque `fps.dll`).
+d'exception et le processus.
 
 **On ne retient un événement que s'il est CELUI de notre processus** : même
 `ProcessId` que le `Popen`, même code d'exception que son code de sortie (un
-processus tué par une exception non gérée sort AVEC ce code). C'est ce qui
-écarte le bruit relevé le 2026-09-17 : chaque lancement de `hp8.exe` laisse
-un `c0000409` 2 s après le départ, dans un AUTRE processus, alors que la
-partie continue et sort en 0 (journal du launcher, 2026-10-01 19:18:17).
+processus tué par une exception non gérée sort AVEC ce code). Cela écarte un
+bruit relevé : chaque lancement de `hp8.exe` laisse un `c0000409` 2 s après le
+départ, dans un AUTRE processus, alors que la partie continue et sort en 0.
 
 **② Les détections de Microsoft Defender (événement 1117).** Elles nomment le
-fichier mis en quarantaine. Relevé réel : `HP8\\pc\\paul.dll` le 2026-08-30 à
-l'installation. Le jeu démarre alors sur « lecteur CD introuvable », et rien
-ne relie ce message à l'antivirus. **Temporaire** (Ludo) : disparaîtra avec
-l'import des jeux du joueur, qui n'auront plus de fichier de ce genre. Un
-antivirus tiers n'écrit pas ce journal : on n'en dit rien plutôt que d'en
-supposer (règle 108).
+fichier mis en quarantaine : le jeu démarre alors sur « lecteur CD
+introuvable », et rien ne relie ce message à l'antivirus. Un antivirus tiers
+n'écrit pas ce journal : on n'en dit rien plutôt que d'en supposer (règle 108).
 
 Lecture seule, Windows seulement (Wine n'a pas ces journaux), ne lève jamais.
 `wevtutil` coûte ~105 ms : l'appelant le fait hors du fil de l'interface.
@@ -35,12 +26,9 @@ import logging
 import re
 import subprocess
 import sys
-# B405/B314 relus le 2026-10-07 (règle 2) : le XML lu ici est la SORTIE de
-# `wevtutil.exe` (chemin absolu), jamais un fichier venu d'ailleurs. Les
-# attaques visées (entités en cascade, entités externes) exigent une DTD dans
-# le document ; wevtutil n'en écrit pas et échappe le texte des événements, et
-# expat ne résout plus les entités externes depuis Python 3.7.1. `defusedxml`
-# ajouterait une dépendance à l'exécutable pour un risque absent.
+# B405/B314 (règle 2) : le XML lu ici est la SORTIE de `wevtutil.exe` (chemin
+# absolu), jamais un fichier venu d'ailleurs. Les attaques visées exigent une DTD
+# dans le document : wevtutil n'en écrit pas et échappe le texte des événements.
 import xml.etree.ElementTree as ET  # nosec B405
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -66,7 +54,7 @@ _DETECTIONS = 200
 
 # Un code de sortie à partir de 0xC0000000 est un statut d'ERREUR NT : le
 # processus a été tué par une exception. En dessous, le jeu a choisi de sortir
-# (HP6 sort en 1 à chaque fermeture normale, relevé le 2026-10-01).
+# (HP6 sort en 1 à chaque fermeture normale).
 _ERREUR_NT = 0xC0000000
 DLL_INTROUVABLE = 0xC0000135
 DLL_INVALIDE = 0xC000007B
@@ -164,10 +152,9 @@ def choisir_evenement(evenements: list[dict[str, str]], exe: str, pid: int | Non
     """L'événement 1000 de NOTRE processus, ou None. Raison dans l'en-tête.
     `code` None : inconnu (le launcher lui-même, `arret_brutal`), le processus suffit.
 
-    Le PREMIER de ce processus, pas le dernier : un plantage en entraîne
-    souvent un second pendant que le processus meurt. Relevé réel (HP8,
-    2026-09-17, même pid) : `d3d9.dll` du correctif à 14:56:43, puis
-    `ntdll.dll` à 14:56:44. Le dernier aurait accusé Windows à tort.
+    Le PREMIER de ce processus, pas le dernier : un plantage en entraîne souvent
+    un second pendant que le processus meurt (HP8 : `d3d9.dll` du correctif, puis
+    `ntdll.dll` une seconde après, qui aurait accusé Windows à tort).
     `evenements` va du plus récent au plus ancien (`/rd:true`).
     """
     for ev in reversed(evenements):

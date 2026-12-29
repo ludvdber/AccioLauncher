@@ -1,13 +1,9 @@
 """Une carte de collection qui s'incline vers la souris, comme dans la boutique de HP4.
 
-Dans le jeu, la carte est un objet en relief : elle pivote un peu quand on la
-déplace et la lumière glisse sur son vernis (Ludo, 2026-10-26 : « HP4 ce sont
-des images en 3D qui bougent légèrement quand on bouge la carte, ça serait bien
-de les voir comme ça aussi dans le folio »). Ici, une perspective de Qt
-(`QTransform.rotate` autour des axes Y puis X) suit le pointeur, un reflet suit
-l'angle et une ombre se décale à l'opposé ; la carte revient à plat quand la
-souris s'en va. Au repos, rien ne tourne : le minuteur ne vit que le temps du
-mouvement.
+Une perspective de Qt (`QTransform.rotate` autour des axes Y puis X) suit le
+pointeur, un reflet suit l'angle et une ombre se décale à l'opposé ; la carte
+revient à plat quand la souris s'en va. Au repos, rien ne tourne : le minuteur ne
+vit que le temps du mouvement.
 """
 
 import math
@@ -45,8 +41,6 @@ class Carte3D(QWidget):
         self._minuteur.setInterval(16)
         # PRÉCIS : le minuteur grossier de Windows tombe sur sa grille de
         # 15,6 ms, et une image sur deux arrivait 31 ms après la précédente.
-        # La carte avançait par saccades (Ludo, 2026-10-27 : « encore pas
-        # fluide »), comme le minuteur commun des particules (`ticker.py`).
         self._minuteur.setTimerType(Qt.TimerType.PreciseTimer)
         self._horloge = QElapsedTimer()
         self._minuteur.timeout.connect(self._avancer)

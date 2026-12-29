@@ -1,11 +1,9 @@
 """Personnages et Bestiaire : les fiches des rubriques des Collections.
 
-Demandés par Ludo le 2026-10-26, option 1 retenue : des fiches de texte (nom,
-rôle ou lieu, description), et une image seulement quand le jeu en a une
-PROPRE. Les relevés des agents avaient surtout des peaux dépliées et des
-visages photographiés (« le bestiaire est horrible ») ; ne restent que les
-illustrations du livre de HP1, les icônes d'interface de HP1 à HP3 et les
-cartes du folio de HP4. Les autres fiches portent un emblème (côté interface).
+Des fiches de texte (nom, rôle ou lieu, description), et une image seulement
+quand le jeu en a une PROPRE : illustrations du livre de HP1, icônes d'interface
+de HP1 à HP3, cartes du folio de HP4 (le reste n'est que peaux dépliées). Les
+autres fiches portent un emblème (côté interface).
 
 `src/data/encyclopedie.json` : les textes sont ceux du launcher, en trois
 langues, et les noms les noms officiels. Les images ne sont JAMAIS livrées :
@@ -196,7 +194,7 @@ def bgra_de_palette(tex: textures_ue1.TexturePaletee) -> ImageBgra:
 
     En Rust, sans le GIL : la jointure pixel par pixel en Python le tenait près
     d'une seconde pour les modèles de HP2, et la fenêtre se figeait pendant ce
-    temps (2026-10-29).
+    temps.
     """
     return tex.largeur, tex.hauteur, accio_lecteurs.bgra_de_palette(tex.indices, list(tex.palette), tex.masquee)
 

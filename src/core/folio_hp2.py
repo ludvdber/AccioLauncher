@@ -1,13 +1,13 @@
 """Le folio de HP2 : ce qu'une sauvegarde de la Chambre des Secrets dit de la partie.
 
-Relevé le 2026-10-16 sur la sauvegarde de Ludo (`Slot1/Save0.usa`, tout début
+Relevé sur la sauvegarde de Ludo (`Slot1/Save0.usa`, tout début
 du jeu), en LECTURE seule (`notes/HP2.md` de l'atelier du correctif). Le fichier est
 un paquet Unreal 1 ; l'acteur `harry` porte la partie :
 
     StatusSave[0..n]      StatusSaveData : classe du groupe, classe de l'objet,
                           puis trois entiers (nPotential, nCount, nMaxCount :
                           l'ordre de la chaîne des champs dans hgame.u, celui
-                          où Unreal les écrit, relevé le 2026-10-17).
+                          où Unreal les écrit).
                           `StatusItemJellybeans` = dragées,
                           `StatusItemGryffindorPts` = points de Gryffondor…
     SpellBook[i]          les sorts appris, par classe (`spellLumos`)
@@ -92,7 +92,7 @@ OBJETS = (
 )
 
 # La carte (`LevelInfo.LevelEnterText`) → sa clé `Maps_*` de `HPMenu.<langue>`. `LevelInfo.Title` ne suffit pas :
-# relu sur les 42 cartes (2026-11-08), les hubs n'en ont pas, et Adv7SlythComRoom, Adv8Forest, Adv9Aragog portent
+# relu sur les 42 cartes, les hubs n'en ont pas, et Adv7SlythComRoom, Adv8Forest, Adv9Aragog portent
 # encore le « Fireseed Challenge Two » d'un gabarit.
 _CLES_LIEUX = {
     "adv1willow": "maps_0013", "adv3dungeonquest": "maps_0002", "adv4greenhouse": "maps_0012",
@@ -301,7 +301,7 @@ def decouper(brut: str, classe: str) -> tuple[str, str, str]:
     sont les dates. La première parenthèse venue ne suffit pas : « Glenda
     Chittock 1964-present Popular presenter of the W.W.N (Wizarding Wireless
     Network)… » rendait la parenthèse du TEXTE pour les dates (cartes 23 et
-    45 de la version anglaise, audit du 2026-11-16).
+    45 de la version anglaise).
     """
     trouves = [t for motif in (_AVEC_PARENTHESES, _DATES_ANGLAISES) if (t := motif.match(brut))]
     if trouves:
@@ -390,7 +390,7 @@ def image_carte(system: Path, carte: CarteHP2) -> textures_ue1.TexturePaletee | 
     return textures_ue1.texture(hgame, carte.image)
 
 
-# Les images du menu du jeu, dans `Textures/HP2_Menu.utx` (relevées le 2026-10-16).
+# Les images du menu du jeu, dans `Textures/HP2_Menu.utx`.
 BLASONS = {folio.GRYFFONDOR: "HP2GriffindorCrest", folio.SERPENTARD: "HP2SlytherinCrest",
            folio.SERDAIGLE: "HP2RavenclawCrest", folio.POUFSOUFFLE: "HP2HufflepuffCrest"}
 ICONES = {"cartes": "HP2CardFolio", "dragees": "HP2MenuJellybeans", "etoiles": "HP2starcounter",
@@ -417,7 +417,7 @@ def noms_objets(system: Path, langue: str) -> dict[str, str]:
 
 def image_sauvegarde(sauvegarde: Path) -> Path | None:
     """La capture que le jeu prend en sauvegardant : `Slot1/Save0.bmp`, à côté
-    de `Save0.usa` (120 × 90, 256 couleurs, relevé le 2026-10-17)."""
+    de `Save0.usa` (120 × 90, 256 couleurs)."""
     image = sauvegarde.with_suffix(".bmp")
     return image if image.is_file() else None
 

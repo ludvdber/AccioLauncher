@@ -1,11 +1,11 @@
-"""« J'ai déjà le jeu » (1.6, « Apportez votre copie ») : la session d'un import, de la fiche au jeu installé.
+"""« J'ai déjà le jeu » (« Apportez votre copie ») : la session d'un import, de la fiche au jeu installé.
 
 Depuis la fiche d'un jeu NON installé dont la table d'empreintes est là (`import_preparation.disponible`). L'écran est `page_import.ImportPage` ; ici, ce qui lui survit : un
 import en cours continue quand le joueur ferme la page pour parcourir le launcher, et le lien de la fiche y ramène.
 
 `SessionImport` tient le fil `core/import_fil.ImportCopie` et dit où il en est (`etat`) ; la page ne fait que le montrer.
-La fin de l'import fait ce que fait la fin d'une installation (`GameOperations._on_install_finished`) : configs de
-`post_install`, rangement, origines gardées, état et version.
+La fin de l'import range le jeu comme une installation : configs de `post_install`, rangement, origines gardées,
+état et version.
 """
 
 import logging
@@ -256,4 +256,4 @@ def finir(view: GameDetailView, session: SessionImport) -> None:
     view.state_changed.emit()
     fini = tr("{} importé : chaque fichier a été vérifié.").format(game.name)
     view.status_message.emit(fini)      # sinon la barre du bas garde le message d'avant (« … désinstallé »)
-    view.notify.emit(fini)
+    view.jeu_importe.emit(game, fini)

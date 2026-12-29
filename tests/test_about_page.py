@@ -1,11 +1,4 @@
-"""Page « À propos » — remerciements, liens, échappement du catalogue.
-
-Cette page n'avait AUCUN test tant qu'elle vivait au milieu de
-`settings_panel.py` : l'exercer supposait d'ouvrir le dialogue de réglages
-entier, avec son scan disque et ses combos. C'est le motif habituel — ce qui est
-noyé n'est pas testé — et il est ici plus gênant qu'ailleurs, parce que la page
-affiche du texte VENU DU CATALOGUE, c'est-à-dire de l'extérieur.
-"""
+"""Page « À propos » : remerciements, liens, échappement du texte VENU DU CATALOGUE, donc de l'extérieur."""
 
 import pytest
 
@@ -132,13 +125,8 @@ class TestGenerique:
 class TestBalisageDuCatalogueJamaisInterprete:
     """Le catalogue est DISTANT : son texte ne doit jamais être du balisage.
 
-    Ce qu'on empêche est l'INTERPRÉTATION — mise en page détournée par une
-    chaîne extérieure, et lecture d'un fichier LOCAL par `<img src="file:///…">`.
-    (Le motif longtemps écrit dans le projet — « une image distante déclenche
-    une requête réseau » — est faux : mesuré le 2026-08-27, un QLabel n'a pas de
-    gestionnaire réseau et n'émet rien. La règle tient, sa justification a
-    changé.)
-    """
+    On empêche une mise en page détournée et la lecture d'un fichier LOCAL par `<img src="file:///…">`. Une image
+    distante, elle, ne déclenche rien : un QLabel n'a pas de gestionnaire réseau (mesuré le 2026-08-27)."""
 
     def test_le_nom_est_echappe(self, qtbot, monkeypatch):
         monkeypatch.setattr("src.ui.about_page.translator_credits", lambda: [])

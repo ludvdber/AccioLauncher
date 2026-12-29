@@ -1,8 +1,7 @@
-"""« Rapport du jeu », dans la rubrique Fichiers des réglages d'un jeu (Ludo, 2026-11-20, après #40).
+"""« Rapport du jeu », dans la rubrique Fichiers des réglages d'un jeu.
 
-Le rapport global (Paramètres → À propos) existait, mais personne ne le trouvait depuis le jeu qui pose souci, et il ne
-disait ni les réglages en place ni les parties d'avant. Celui-ci ne parle que du jeu : en-tête (launcher, système,
-matériel, écrans, version du jeu), réglages actuels, journaux de la dernière partie, puis des lancements gardés
+Contrairement au rapport global (Paramètres → À propos), il ne parle que du jeu : en-tête (launcher, système, matériel,
+écrans, version du jeu), réglages actuels, journaux de la dernière partie, puis des lancements gardés
 (`core/journaux_jeux`). Posé sur le Bureau et dans le presse-papiers comme fichier : un Ctrl+V le joint sur Discord
 ou dans une issue GitHub.
 """

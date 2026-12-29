@@ -1,20 +1,15 @@
 """Préparer le préfixe Wine : le créer, puis y installer les composants.
 
 Sous Linux, un jeu ne démarre qu'une fois son « Windows » prêt : le préfixe
-partagé (`compat.prefixe()`) doit exister, et les runtimes Visual C++ que le
-catalogue exige doivent y être installés — par winetricks, qui les télécharge
-depuis Microsoft. C'est l'équivalent de la page de téléchargement qu'ouvre la
-version Windows, mais fait POUR l'utilisateur, dans un préfixe qu'il ne voit
-pas.
+partagé (`compat.prefixe()`) doit exister, avec les runtimes Visual C++ que le
+catalogue exige, installés par winetricks (qui les prend chez Microsoft).
 
-Pourquoi un fil à part, et pas dans `launch_game` : la toute première fois,
-umu télécharge aussi Proton et le Steam Linux Runtime (plusieurs centaines de
-Mo). Rien de tout ça ne peut tenir la fenêtre figée. `launch_game` refuse donc
-de partir tant que la préparation manque, et l'interface la propose — sur un
-clic, jamais d'elle-même.
+Un fil à part, et pas `launch_game` : la toute première fois, umu télécharge
+aussi Proton et le Steam Linux Runtime (plusieurs centaines de Mo).
+`launch_game` refuse donc de partir tant que la préparation manque, et
+l'interface la propose, sur un clic, jamais d'elle-même.
 
-Rien ne se voit ici : le fil exécute et émet ; `ui/preparateur_wine.py` décide
-de ce qui s'affiche.
+Le fil exécute et émet ; `ui/preparateur_wine.py` décide de ce qui s'affiche.
 """
 
 import logging
@@ -47,7 +42,7 @@ _PAS_S = 0.5
 # Par signal. Le tout (un pas de sondage + SIGTERM + SIGKILL) doit tenir sous le
 # délai de grâce de la fermeture (`thread_utils.DELAI_GRACE_MS`, 3 s) : à 3 s
 # par signal, le fil était `terminate()` pendant l'attente du SIGTERM, et le
-# SIGKILL ne partait jamais (umu ou winetricks survivaient, audit du 2026-10-29).
+# SIGKILL ne partait jamais (umu ou winetricks survivaient).
 _ARRET_S = 1
 # Ce qu'on relit de la fin du journal pour dire où en est winetricks.
 _QUEUE_OCTETS = 4096
@@ -60,7 +55,7 @@ def derniere_ligne(journal: Path) -> str:
 
     Ce que winetricks et umu écrivent en dernier (« Executing … vc_redist.x86.exe »,
     « Downloading … ») : sans elle, une préparation de plusieurs minutes ne
-    montrait qu'un texte figé, et Ludo ne savait pas « où ça en est » (2026-09-30).
+    montrait qu'un texte figé, et Ludo ne savait pas « où ça en est ».
     Les barres de progression de wget/curl réécrivent leur ligne par `\r` :
     on découpe aussi là. Codes de couleur du terminal retirés.
     """

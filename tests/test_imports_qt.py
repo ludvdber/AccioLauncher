@@ -1,19 +1,10 @@
 """Les modules d'extension Qt doivent être créés TÔT, jamais en pleine session.
 
-Créer un module d'extension C alors que l'application tourne — donc pendant que
-le ramasse-miettes peut passer sur des objets Qt vivants — provoque un
-« Windows fatal exception: access violation ». C'est arrivé pendant un build le
-2026-08-20 : `QtNetwork` était importé depuis un fixture de test, et le
-plantage s'est produit dans `enum.py` au moment de la création du module.
+En créer un pendant que le ramasse-miettes peut passer sur des objets Qt vivants provoque, au hasard, un « Windows
+fatal exception: access violation » (build du 2026-08-20 : `QtNetwork` importé depuis un fixture).
 
-Le plantage est ALÉATOIRE — il dépend de l'instant où le GC se déclenche — donc
-il casse un build au hasard, ce qui est bien pire qu'une erreur franche.
-
-`QtCore`, `QtGui` et `QtWidgets` ne sont pas concernés : ils sont importés en
-tête de presque tous les modules, donc un import différé n'est plus qu'une
-recherche dans `sys.modules`. Seuls comptent les modules qu'un import tardif
-pourrait CRÉER pour la première fois.
-"""
+`QtCore`, `QtGui` et `QtWidgets` ne sont pas concernés : importés en tête de presque tous les modules, ils sont déjà
+dans `sys.modules`."""
 
 import ast
 from pathlib import Path

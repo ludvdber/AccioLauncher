@@ -1,19 +1,13 @@
 """Réglages du correctif PC de HP4 à HP7 partie 2, lus et écrits dans son `d3d9.ini`.
 
 Le correctif (dépôt Harry-Potter-PC-Fix) lit un `d3d9.ini` à côté de l'exécutable
-du jeu. Ce module en règle QUELQUES clés depuis le lanceur ; tout le reste du
-fichier appartient au joueur et n'est jamais réécrit.
-
-Trois règles :
+du jeu. Ce module en règle QUELQUES clés ; le reste du fichier appartient au joueur.
 
 - **Seulement ce qui a été VU en jeu.** Le catalogue déclare, jeu par jeu, les
-  réglages confirmés (`fix_settings`) ; un identifiant inconnu d'une version
-  plus ancienne du lanceur est ignoré. Proposer un réglage qu'on n'a jamais
-  regardé tourner, c'est déplacer le test chez le joueur.
-- **Seulement le NOUVEAU correctif.** Les archives publiées portent encore
-  l'ancien wrapper, dont l'ini n'a pas ces clés : on le reconnaît à l'absence
-  de `[Accio.Window]`, et l'interface dit alors que les réglages arrivent avec
-  la prochaine version, au lieu d'écrire des clés que personne ne lira.
+  réglages confirmés (`fix_settings`) ; un identifiant inconnu est ignoré.
+- **Seulement le NOUVEAU correctif.** Un jeu installé il y a longtemps peut porter
+  l'ancien wrapper, dont l'ini n'a pas ces clés : on le reconnaît à l'absence de
+  `[Accio.Window]`, et l'interface le dit.
 - **Une édition en place.** Commentaires, ordre, fins de ligne (CRLF) et
   encodage restent ceux du fichier : seule la ligne de la clé change.
 """
@@ -155,9 +149,7 @@ def _nombre(valeur: object) -> str:
 def texte_valeur(valeur: object) -> str:
     """Une valeur lue dans le fichier, écrite pour la personne : « 0,28 » en français.
 
-    Sert à la valeur « réglée à la main » qu'aucun choix de la liste ne porte :
-    affichée brute, elle gardait le point de l'ini (« 0.28 »), une faute dans
-    une interface française.
+    Pour la valeur « réglée à la main » qu'aucun choix de la liste ne porte.
     """
     if isinstance(valeur, bool) or not isinstance(valeur, (int, float)):
         return str(valeur)
@@ -299,8 +291,7 @@ def ini_du_correctif(dossier_exe: Path) -> Path:
     """L'ini du nouveau correctif de ce jeu, quelle que soit sa DLL.
 
     Le premier trouvé ; à défaut le `d3d9.ini` (absent ou ancien, les appelants
-    le savent déjà écarter). Déclarer des `fix_settings` à HP1-HP3 n'a de sens
-    qu'avec une archive qui livre la DLL du 2026-10-21 ou plus récente.
+    savent déjà l'écarter).
     """
     for nom in NOMS_INI:
         ini = dossier_exe / nom
@@ -323,7 +314,7 @@ def _lire(chemin: Path) -> tuple[list[str], str]:
 def _ecrire(chemin: Path, lignes: list[str], fin: str) -> None:
     texte = fin.join(lignes)
     # Le temporaire est effacé sur un échec (disque plein, fichier verrouillé) :
-    # un `d3d9.ini.tmp` restait sinon dans le dossier du jeu (audit du 2026-10-29).
+    # un `d3d9.ini.tmp` restait sinon dans le dossier du jeu.
     try:
         ecrire_octets_atomique(chemin, texte.encode("utf-8", errors="surrogateescape"))
     finally:
@@ -474,12 +465,11 @@ def version_dll(chemin: Path) -> tuple[int, ...] | None:
 def portes_par(ini: Path | None, reglages: tuple[Reglage, ...]) -> tuple[Reglage, ...]:
     """Les réglages dont l'ini du nouveau correctif porte la section.
 
-    Une section que la DLL installée ne connaît pas encore ([Accio.Hardcore]
-    avant le correctif 2.2.0) ne s'affiche pas : son écriture échouerait. Une clé
-    neuve dans une section ANCIENNE ne se voit pas dans l'ini : le réglage qui la
-    porte déclare la version de DLL qui la lit (`Reglage.correctif_min`,
-    `dll_connait`). Sans ini lisible ou avec l'ancien correctif, tout reste, et la
-    page dit pourquoi.
+    Une section que la DLL installée ne connaît pas encore ([Accio.Hardcore] avant
+    le correctif 2.2.0) ne s'affiche pas : son écriture échouerait. Une clé neuve
+    dans une section ANCIENNE ne se voit pas dans l'ini : son réglage déclare la
+    version de DLL qui la lit (`Reglage.correctif_min`, `dll_connait`). Sans ini
+    lisible ou avec l'ancien correctif, tout reste, et la page dit pourquoi.
     """
     if ini is None or not est_nouveau_correctif(ini):
         return reglages
@@ -566,7 +556,7 @@ def touche_capture(ini: Path) -> str:
     if code == 0x2C:
         return tr("Impr. écran")
     # Chiffres et lettres seulement : 0x3A à 0x40 ne sont pas des touches
-    # Windows, et s'affichaient « : » à « @ » (audit du 2026-11-16).
+    # Windows, et s'affichaient « : » à « @ ».
     if 0x30 <= code <= 0x39 or 0x41 <= code <= 0x5A:
         return chr(code)
     return ""
@@ -650,24 +640,15 @@ def _cles(reglage: Reglage) -> tuple[str, ...]:
 
 
 # Le plafond que le correctif tient DANS le jeu (HP4-HP6 : 120, livré égal à la
-# limite). Au-dessous de la limite choisie, c'est lui qui l'emporte : « 144 »
-# donnait 120 images, même sans synchro (Ludo, 2026-10-01). AU-DESSUS, il
-# saccade : HP5 et HP6 avancent leur horloge de 1000/plafond ms par image
-# dessinée, puis la rattrapent d'un pas fixe ; à 60 avec un plafond à 120,
-# chaque image de 16,7 ms n'en avance que 8,3, d'où une image en dents de scie
-# (#28, #29, 2026-11-06 : un joueur resté à 60/144 après avoir essayé 144).
-# Le plafond SUIT donc la limite dans les deux sens ; « Aucune » lui rend sa
-# valeur livrée. La cadence ne change pas : c'est le plus bas des deux qui tient.
-# HP4 a la même horloge (lue dans son exe). MESURÉ en jeu le 2026-11-07 (HP5 et
-# HP6, écran à 60 Hz) : 3 600 images par minute dont le rendu s'écarte de plus
-# de 4 ms de la cadence affichée à 60/120, 0 à 60/60 et à 30/30 ; une marge
-# (60/63, 30/32) en laisse 300. La synchro verticale fait la même chose sous le
-# plafond livré (120 sur un écran à 60 ou 100 Hz) : le launcher ne la corrige
-# pas, la fréquence lue par Windows n'étant pas celle qui cadence le jeu (59
-# annoncé, 60,000 mesuré sur un PC à deux écrans). La vraie correction est
-# `[Accio.Game] RealFrameTime=1` de la DLL (0 aussi dans tous ces cas, et 0
-# avec plafond = limite : les deux cohabitent) ; ce réglage deviendra inutile
-# quand plus aucun ini sans elle ne circulera.
+# limite). Il SUIT la limite choisie dans les deux sens ; « Aucune » lui rend sa
+# valeur livrée. Plus bas qu'elle, il l'emporte (« 144 » donnait 120 images). Plus
+# haut, l'image saccade : ces jeux avancent leur horloge de 1000/plafond ms par
+# image dessinée, puis la rattrapent d'un pas fixe. Mesuré à 60 Hz (HP5, HP6) :
+# 3 600 images par minute à contretemps à 60/120, 0 à 60/60, encore 300 avec une
+# marge (60/63). La synchro verticale fait pareil sous le plafond livré, mais n'est
+# pas corrigée ici : la fréquence que donne Windows n'est pas celle qui cadence le
+# jeu (59 annoncé, 60,000 mesuré). La vraie correction est `RealFrameTime=1` de la
+# DLL ; ce réglage sera inutile quand plus aucun ini sans elle ne circulera.
 _LIMITE = ("Accio.Window", "FPSLimit")
 _PLAFOND = ("Accio.Game", "FrameRateCap")
 _PLAFOND_LIVRE = 120
@@ -739,10 +720,8 @@ def livrer_modeles_detailles(ini: Path) -> bool:
 def aligner_plafond(ini: Path) -> bool:
     """Au lancement : remet le plafond du jeu à la limite d'images s'ils diffèrent.
 
-    Rattrape les ini écrits avant que le plafond suive la limite vers le bas
-    (60 avec 120 ou 144). Rien si l'une des deux clés manque ou vaut 0. N'écrit
-    que si la valeur change ; rend True s'il a écrit. Lève OSError si le
-    fichier ne peut pas être lu ou écrit.
+    Rattrape les ini d'avant ce suivi. Rien si l'une des deux clés manque ou vaut 0.
+    Rend True s'il a écrit. Lève OSError si le fichier ne peut pas être lu ou écrit.
     """
     lignes, _ = _lire(ini)
     limite = _entier(_valeur(lignes, *_LIMITE))
@@ -772,8 +751,8 @@ def rattraper(ini: Path) -> None:
 def a_une_origine(ini: Path) -> bool:
     """Une copie d'origine qui diffère du fichier : il y a quelque chose à remettre.
 
-    Depuis le 2026-11-13 l'installation pose la copie d'origine (`reglages_conserves`) :
-    sa seule présence ne dit plus que le joueur a changé quelque chose.
+    L'installation la pose toujours (`reglages_conserves`) : sa seule présence ne dit
+    pas que le joueur a changé quelque chose.
     """
     origine = chemin_origine(ini)
     try:

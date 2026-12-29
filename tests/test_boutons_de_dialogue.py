@@ -1,23 +1,11 @@
-"""Les boutons d'un dialogue : lisibles, et dans la langue choisie.
+"""Les boutons d'un dialogue : lisibles, et dans la langue choisie (Ludo, 2026-09-23).
 
-Deux défauts signalés le même jour (Ludo, 2026-09-23), sur la même capture :
+① « Mettre à jour maintenant » sortait de son cadre : un `min-width: 70px` de feuille de style devient un
+   `setMinimumWidth()`, qui REMPLACE le minimum calculé au lieu d'en prendre le maximum. 146 px accordés pour
+   182 demandés, et `QMessageBox` se dimensionne sur ce minimum.
 
-① **« Mettre à jour maintenant » sortait de son cadre**, coupé des deux côtés.
-   Cause mesurée : la feuille de style posait `min-width: 70px` sur les boutons
-   de `QMessageBox`. Qt traduit un `min-width` de feuille de style en un
-   `setMinimumWidth()` POSÉ sur le widget, et `qSmartMinSize` REMPLACE alors le
-   minimum calculé par cette valeur au lieu d'en prendre le maximum. Le minimum
-   du bouton tombait donc à 108 px (70 + 36 de padding + 2 de bordure) quel que
-   soit son libellé — et `QMessageBox` se dimensionne sur le MINIMUM de son
-   layout. Relevé en vraies polices : 146 px accordés pour 182 demandés.
-
-② **« Yes » et « No » en anglais dans un launcher réglé en français.** Ces
-   libellés ne viennent pas de `tr()` mais des fichiers `qtbase_<langue>.qm`
-   de Qt — que `_keep()` dans `accio_launcher.spec` écarte volontairement du
-   build. Deux systèmes de traduction pour une même fenêtre, dont un que
-   `tests/test_i18n.py` ne voit pas et qu'un traducteur bénévole ne peut pas
-   atteindre. Les dialogues du launcher nomment donc leurs boutons.
-"""
+② « Yes » et « No » dans un launcher en français : ces libellés viennent des `qtbase_<langue>.qm` de Qt, que le
+   build écarte. Les dialogues du launcher nomment donc leurs boutons."""
 
 import ast
 from pathlib import Path
@@ -108,15 +96,10 @@ class TestLaFeuilleDeStyleNeBridePasLesBoutons:
 
 
 class TestAucunePoliceDansUnPseudoEtat:
-    """Le cas que `TestUnBoutonNEstJamaisRogne` ne pouvait pas voir.
+    """Le bouton par défaut ne passe pas en GRAS par `QMessageBox QPushButton:default`.
 
-    `QMessageBox QPushButton:default` passait le bouton par défaut en GRAS.
-    Qt dimensionne le bouton avec la police de la règle de base et n'applique
-    le gras qu'au dessin : 144 px de place pour 154 px de texte, « Mettre à
-    jour maintenant » coupé des deux côtés (Ludo, boîte de mise à jour vers la
-    1.0.6). Les tests de largeur mesuraient le texte avec `fontMetrics()` du
-    widget — la police NON grasse — donc passaient au vert sur le défaut.
-    """
+    Qt dimensionne avec la police de la règle de base et n'applique le gras qu'au dessin : 144 px pour 154 px de
+    texte. Mesurer avec `fontMetrics()` du widget (non gras) ne voit pas ce défaut."""
 
     def test_aucune_propriete_de_police_sous_un_pseudo_etat(self):
         import re
@@ -178,12 +161,8 @@ class TestUnBoutonNEstJamaisRogne:
     def test_la_boite_grandit_pour_ses_boutons(self, qtbot):
         """Le dialogue doit GRANDIR pour ses boutons, jamais les comprimer.
 
-        Le libellé reste RÉALISTE — « Déplacer et importer », le plus long des
-        nôtres — et pas absurde : au-delà, c'est le plafond de largeur de
-        `QMessageBox` (une fraction de l'écran) qui tranche, et non nous. Un
-        test sur une chaîne de 50 caractères mesurerait ce plafond de Qt et
-        échouerait sans qu'aucun défaut du launcher soit en cause.
-        """
+        Le libellé reste réaliste (« Déplacer et importer », le plus long des nôtres) : avec une chaîne absurde, on
+        mesurerait le plafond de largeur que `QMessageBox` tire de l'écran."""
         boite, long, court = self._boite_avec(qtbot, "Déplacer et importer")
         assert long.width() >= long.sizeHint().width()
         assert boite.width() >= long.width() + court.width()

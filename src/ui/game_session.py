@@ -1,24 +1,13 @@
 """Une partie, du lancement au retour : surveillance, présence Discord, journal.
 
-Extrait de `main_window.py` le 2026-08-28, sur le même contrat que
-`UpdateDispatcher` et `TrailerStore` : **ici, rien qui se voie**. Ce module
-surveille le processus, tient le journal des sessions et allume la présence
-Discord ; la fenêtre, elle, décide de ce qui s'affiche — se mettre dans la zone
-de notification, revenir, poser un message.
+**Ici, rien qui se voie** : ce module surveille le processus, tient le journal des
+sessions et allume la présence Discord ; la fenêtre décide de ce qui s'affiche.
 
-Le partage n'est pas arbitraire : `ProcessMonitor` et `DiscordPresence` étaient
-créés par la fenêtre et n'étaient utilisés QUE par ces quatre méthodes. Ils
-descendent donc ici avec elles, et la fenêtre cesse de porter deux objets dont
-elle ne se sert pas.
-
-**Ce que ce module garantit, et pourquoi il compte** : une session n'était
-autrefois écrite qu'à la FERMETURE du jeu. Or c'est pendant la partie que le
-launcher dort dans la zone de notification, donc qu'on le quitte par son menu ou
-qu'une mise à jour le tue — si bien que **plus une partie était longue, plus
-elle avait de chances d'être perdue**. Ce biais silencieux contaminait à la fois
-la moyenne, le record, les séries et les plages horaires. D'où l'ouverture
-immédiate (`stats.ouvrir_session`) et le battement d'une minute : la durée
-rattrapée après une coupure est OBSERVÉE et non devinée.
+**Une session s'écrit dès le LANCEMENT** (`stats.ouvrir_session`), puis à chaque
+battement d'une minute : pendant la partie, le launcher dort dans la zone de
+notification, donc on le quitte ou une mise à jour le tue, et plus une partie est
+longue, plus elle risquait d'être perdue. La durée rattrapée après une coupure est
+OBSERVÉE et non devinée.
 """
 
 import logging
@@ -62,22 +51,16 @@ log = logging.getLogger(__name__)
 class GameSession(QObject):
     """Le cycle de vie d'une partie. Ne montre rien, ne cache rien."""
 
-    # Une partie commence — la fenêtre a de quoi se retirer et changer son
-    # infobulle. Le nom seulement : rien de ce qui suit n'est son affaire.
+    # Une partie commence : le nom du jeu, pour l'infobulle.
     demarree = pyqtSignal(str)
-    # Le jeu s'est fermé. Émis APRÈS l'enregistrement, pour que la fiche
-    # rafraîchie par la fenêtre porte déjà le temps de cette partie. Le premier
-    # booléen dit si c'était une VRAIE partie : un jeu mort en une demi-seconde
-    # ne doit pas s'entendre souhaiter « bon jeu ». Le verdict vient
-    # d'`add_playtime`, seul endroit où le seuil est arbitré. Le second dit que
-    # le jeu a écrit un arrêt fatal : une boîte suit (`configuration_cassee` ou
-    # `arret_fatal`), la fenêtre n'a rien à dire de plus.
+    # Le jeu s'est fermé. Émis APRÈS l'enregistrement, pour que la fiche rafraîchie
+    # porte déjà le temps de cette partie. Premier booléen : une VRAIE partie
+    # (verdict d'`add_playtime`, seul arbitre du seuil). Second : le jeu a écrit un
+    # arrêt fatal, une boîte suit (`configuration_cassee` ou `arret_fatal`).
     terminee = pyqtSignal(str, bool, bool)
-    # Le jeu s'est arrêté sur une erreur d'AFFICHAGE que remettre sa
-    # configuration répare (`config_cassee`) : identifiant du jeu, ligne du
-    # journal. Émis APRÈS `terminee`, quand la fenêtre est revenue : c'est une
-    # question à poser, et on ne la pose pas à une fenêtre dans la zone de
-    # notification.
+    # Le jeu s'est arrêté sur une erreur d'AFFICHAGE que remettre sa configuration
+    # répare (`config_cassee`) : identifiant du jeu, ligne du journal. Émis APRÈS
+    # `terminee` : c'est une question, elle attend que la fenêtre soit revenue.
     configuration_cassee = pyqtSignal(str, str)
     # Tout autre arrêt fatal écrit au journal du jeu (HP1-HP3) : identifiant du
     # jeu, `config_cassee.Arret`. Émis APRÈS `terminee`, pour la même raison.
@@ -93,7 +76,7 @@ class GameSession(QObject):
     # Une partie à une seule vie s'est terminée par la mort (`une_vie_fin` écrit pendant
     # cette partie, `compteur_morts`) : identifiant du jeu. Émis APRÈS `terminee`.
     vie_terminee = pyqtSignal(str)
-    # Une course (1.5) s'est terminée avec la partie : son journal est lu, signé, et ses réglages rendus
+    # Une course s'est terminée avec la partie : son journal est lu, signé, et ses réglages rendus
     # (`mode_course.conclure`) : `mode_course.Conclusion`. Émis APRÈS `terminee`.
     course_terminee = pyqtSignal(object)
 
@@ -160,10 +143,9 @@ class GameSession(QObject):
     def _presence_partie(self, game_name: str, game_id: str) -> None:
         """Repose la carte Discord avec où en est la partie (lieu, avancement).
 
-        Lue dans les sauvegardes comme la fiche (`resume_partie.lire_resume`),
-        dans un fil à part : un paquet UE1 se lit en quelques dizaines de ms.
-        Rien de lisible : la carte reste celle posée au lancement. Le joueur
-        peut la cacher (`discord_partie`) : alors rien n'est lu ni reposé.
+        Lue dans les sauvegardes comme la fiche, dans un fil à part : un paquet UE1
+        se lit en quelques dizaines de ms. Rien de lisible : la carte reste celle du
+        lancement. Le joueur peut la cacher (`discord_partie`) : rien n'est alors lu.
         """
         if not self._manager.config.discord_partie:
             return
@@ -187,11 +169,9 @@ class GameSession(QObject):
     def ligne_profil(self, game_id: str) -> str:
         """« Serdaigle · 6ᵉ année » : la seconde ligne de la carte Discord.
 
-        Rien de nouveau n'est mesuré : la maison est le thème (le Choixpeau le
-        propose, et les identifiants de maison SONT ceux des thèmes), l'année
-        vient de `scolarite`. Poudlard n'est pas une maison, donc ne s'affiche
-        pas. Le jeu qu'on lance compte comme commencé : c'est le cas une seconde
-        plus tard, et la carte, elle, s'affiche maintenant.
+        La maison est le thème (mêmes identifiants), l'année vient de `scolarite`.
+        Poudlard n'est pas une maison, donc ne s'affiche pas. Le jeu qu'on lance
+        compte comme commencé.
         """
         parties = []
         maison = THEMES.get(self._manager.config.theme)
@@ -223,8 +203,7 @@ class GameSession(QObject):
         """Fin du jeu. `duree` est le temps OBSERVÉ, grâce exclue ; ce qui compte
         comme une vraie partie se décide dans `add_playtime`."""
         stats.fermer_session()
-        # Sans session ouverte (relance de processus par UE1), on ne peut rien
-        # affirmer : on suppose une partie plutôt que d'accuser à tort.
+        # Sans session ouverte, on ne peut rien affirmer : on suppose une partie.
         partie = True
         cassee = ""
         arret: config_cassee.Arret | None = None
@@ -236,9 +215,8 @@ class GameSession(QObject):
         self.succes_obtenus = []
         if self._game_id:
             game = self._manager.get_game_by_id(self._game_id)
-            # Lu AVANT de compter : la boîte « Critical Error » garde le jeu en
-            # vie tant qu'on ne la ferme pas, et la durée seule en faisait une
-            # partie (audit du 2026-10-07, P1-001).
+            # Lu AVANT de compter : la boîte « Critical Error » garde le jeu en vie
+            # tant qu'on ne la ferme pas, et la durée seule en ferait une partie.
             if game is not None:
                 arret = config_cassee.apres_la_partie(game, self._debut)
             partie = self._manager.add_playtime(
@@ -340,9 +318,7 @@ class GameSession(QObject):
         """Coupe la présence Discord à la fermeture du launcher.
 
         La session en cours n'est PAS fermée ici : le fichier de reprise doit
-        survivre à la mort du launcher, c'est tout son intérêt. Le prochain
-        démarrage la récupérera (`stats.recuperer_session_interrompue`) — sinon
-        quitter le launcher pendant une partie effacerait cette partie, ce qui
-        est exactement le biais que ce module existe pour corriger.
+        survivre au launcher, le prochain démarrage la récupère
+        (`stats.recuperer_session_interrompue`).
         """
         self._presence.shutdown()

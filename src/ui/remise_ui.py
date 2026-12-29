@@ -1,9 +1,9 @@
-"""Mettre à jour et réparer un jeu par les paquets (1.6) : ce que l'interface demande au joueur.
+"""Mettre à jour et réparer un jeu par les paquets : ce que l'interface demande au joueur.
 
 L'opération vit dans `GameOperations` (`mettre_a_jour`, `repair`) et `core/import_remise`. Une mise à jour ne demande que
 son accord. Une réparation compare d'abord chaque fichier (`remise_prevue`), puis dit ce qu'elle a trouvé : ce qu'Accio
 publie se télécharge, le reste (les fichiers de l'éditeur) vient de la copie du joueur, ou manque et la réparation est
-partielle (Ludo, 2026-12-14).
+partielle.
 """
 
 from collections.abc import Iterable

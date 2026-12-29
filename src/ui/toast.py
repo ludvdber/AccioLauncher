@@ -26,10 +26,8 @@ class Toast(QLabel):
         self._a_eviter = a_eviter
         self.setFont(body_font(13))
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        # PlainText à la construction : le toast affiche des noms de jeux,
-        # donc du texte du catalogue DISTANT. En `AutoText` (le défaut de
-        # QLabel), un nom qui ressemble à du HTML serait interprété — la règle
-        # de CLAUDE.md, que ce widget avait échappée faute d'être balayé.
+        # PlainText dès la construction : le toast affiche des noms de jeux du
+        # catalogue DISTANT, qu'`AutoText` interpréterait comme du HTML.
         self.setTextFormat(Qt.TextFormat.PlainText)
         self.setStyleSheet(themed(
             "QLabel { background: rgba(13, 13, 26, 0.94); color: #e8c547;"
@@ -80,10 +78,8 @@ class Toast(QLabel):
         """Centre le toast en bas de la fenêtre parente (au-dessus du carrousel),
         jamais sur la rangée JOUER (règle 36 : d'après la géométrie réelle).
 
-        Audit du 2026-11-13 : à 980×660, posé à 200 px fixes du bas, le toast
-        « le jeu n'a pas démarré » couvrait JOUER 12 s, et un clic pour relancer
-        ouvrait Discord. Il se pose donc au-dessus de la rangée, ou dessous s'il
-        n'y a pas la place."""
+        À 980×660, posé à une hauteur fixe, il couvrirait JOUER et volerait le clic.
+        Il se pose au-dessus de la rangée, ou dessous s'il n'y a pas la place."""
         parent = self.parentWidget()
         if parent is None:
             return

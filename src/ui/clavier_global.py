@@ -1,7 +1,6 @@
 """Les touches que la fenêtre principale intercepte avant ses widgets.
 
-Extrait de `main_window` (plafond de lignes) : la décision ne lit que la
-touche, le focus, le carrousel et la fiche — pas la fenêtre.
+La décision ne lit que la touche, le focus, le carrousel et la fiche, pas la fenêtre.
 """
 
 from PyQt6.QtCore import QEvent, Qt
@@ -13,8 +12,8 @@ from PyQt6.QtWidgets import (
 _EDITION = (QLineEdit, QComboBox, QSlider, QAbstractSpinBox)
 
 # Ce que le filtre applicatif de `MainWindow` traite (souris pour la fiche et
-# les bords, clavier global). Il voit TOUS les événements, 14 000 en bâtissant
-# les Paramètres : les autres sortent au plus tôt (2026-10-14).
+# les bords, clavier global). Il voit TOUS les événements (14 000 en bâtissant
+# les Paramètres) : les autres sortent au plus tôt.
 EVENEMENTS_FILTRES = frozenset((QEvent.Type.MouseMove, QEvent.Type.MouseButtonPress,
                                 QEvent.Type.Leave, QEvent.Type.KeyPress,
                                 QEvent.Type.WindowDeactivate))
@@ -33,15 +32,13 @@ def touche_globale(event, carrousel, fiche, fenetre_active: bool,
     """
     if event.key() not in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Escape):
         return False
-    # Une page (Paramètres, Mes années…) garde ses touches : les flèches y
+    # Une page (Paramètres, Carnet…) garde ses touches : les flèches y
     # déplacent le focus, Échap la ferme.
     if QApplication.activeModalWidget() is not None or not fenetre_active or page_ouverte:
         return False
     if event.key() == Qt.Key.Key_Escape:
-        # Échap ne sort QUE du plein écran : la fenêtre est sans cadre, et la
-        # fermer sur une touche pressée par réflexe serait une mauvaise
-        # surprise. False quand il n'y a rien à quitter, pour ne pas manger la
-        # touche que les widgets pourraient vouloir.
+        # Échap ne sort QUE du plein écran, elle ne ferme jamais la fenêtre.
+        # False quand il n'y a rien à quitter : la touche reste aux widgets.
         if not fiche.cinema():
             return False
         fiche.set_cinema(False)

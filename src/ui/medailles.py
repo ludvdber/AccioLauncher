@@ -1,9 +1,9 @@
 """Les médailles des défis : un fond de métal et un emblème, composés à la volée.
 
-Les images vivent dans `assets/medailles/` (2026-10-26) : trois fonds (bronze,
-argent, or) avec ruban, un fond « verrouillé » sans ruban, et dix emblèmes. Le
-disque est au même endroit sur les quatre fonds (mesuré : 180 px de diamètre
-centré en (128, 157,5) sur 256) ; l'emblème en couvre la moitié.
+Les images vivent dans `assets/medailles/` : trois fonds (bronze, argent, or) avec
+ruban, un fond « verrouillé » sans ruban, et dix emblèmes. Le disque est au même
+endroit sur les quatre fonds (180 px de diamètre centré en (128, 157,5) sur 256) ;
+l'emblème en couvre la moitié.
 
 Le choix de l'emblème et du métal est un choix d'AFFICHAGE : il vit ici, pas
 dans `succes.py`, qui ne dit que ce que la sauvegarde prouve.

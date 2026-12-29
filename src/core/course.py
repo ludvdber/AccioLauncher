@@ -1,6 +1,5 @@
-r"""La course (1.5 « Speedrun ») : identifiant, empreinte des fichiers, journal du correctif, temps et
-journal signé (atelier, `notes/SPEEDRUN_PLAN.md` § 2 à 4, `SPEEDRUN_LAUNCHER.md` § 1, 2 et 6 ; décisions
-S7.1 à S7.7 de Ludo, `DECISIONS_LUDO_2026-11.md`).
+r"""La course (« Speedrun ») : identifiant, empreinte des fichiers, journal du correctif, temps et journal signé
+(atelier, `notes/SPEEDRUN_PLAN.md` § 2 à 4, `SPEEDRUN_LAUNCHER.md` § 1, 2 et 6).
 
 **Le chrono est celui du correctif, pas du launcher.** Avec `[Accio.Game] RaceLog=1`, la DLL du jeu écrit
 `accio_course.tsv` à côté de son ini : une ligne par évènement, CINQ champs séparés par une tabulation
@@ -9,13 +8,12 @@ carte, détail ; `source/race.h` du correctif). Le launcher le RETIRE avant de l
 fermeture, recalcule le temps sans chargements à partir des pauses (`charge_*`, `sauve_*`) et le compare à
 celui de la ligne `fin` : un écart de plus d'une milliseconde dit un journal retouché.
 
-**Ce que la signature vaut (S7.7, à dire tel quel)** : HMAC-SHA-256 du journal de course, avec une clé
-dérivée d'un secret ÉCRIT DANS CE FICHIER et du code de la course. Le launcher est libre (GPL) : le secret se
-lit ici, et quiconque recompile signe ce qu'il veut. La signature n'arrête qu'une retouche à la main du
-fichier ; la vidéo, jugée par une personne, reste la preuve.
+**Ce que la signature vaut (à dire tel quel)** : HMAC-SHA-256 du journal, avec une clé dérivée d'un secret
+ÉCRIT DANS CE FICHIER et du code de la course. Le launcher est libre : quiconque le recompile signe ce qu'il
+veut. La signature n'arrête qu'une retouche à la main ; la vidéo, jugée par une personne, reste la preuve.
 
-Pur : aucune dépendance Qt. Le calcul de l'empreinte lit des gigaoctets (archives `.big` de HP4 à HP6) : il
-passe par un fil à part côté interface, et un cache par (taille, date) évite de relire ce qui n'a pas changé.
+Pur : aucune dépendance Qt. L'empreinte lit des gigaoctets (archives `.big` de HP4 à HP6) : elle passe par un
+fil à part côté interface, et un cache par (taille, date) évite de relire ce qui n'a pas changé.
 """
 
 import hashlib

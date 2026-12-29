@@ -1,16 +1,14 @@
-"""Les Courses du Carnet (1.5) : les courses gardées d'un jeu, par catégorie, son record, ses records successifs, sa
+"""Les Courses du Carnet : les courses gardées d'un jeu, par catégorie, son record, ses records successifs, sa
 course idéale, son meilleur passage sur chaque carte (le classement par niveau de la base, `course.par_carte`),
 la comparaison avec la course d'un ami, et le classement Accio.
 
-Quatrième rubrique du Carnet (`carnet_page.py`), sur le jeu choisi en haut comme le Folio et les Défis, et
-seulement quand une course a été gardée ou classée : une rubrique toujours vide serait un onglet de plus pour rien.
+Sur le jeu choisi en haut, comme le Folio et les Défis, et seulement quand une course a été gardée ou classée.
 Ce qui se lit est le `course.json` de chaque course (`course.passees`) : ses deux temps (réel et sans chargements),
-celui qui classe le jeu en premier (`course_regles`, le catalogue), s'il est valable, sinon la première raison du
-refus ; le dossier s'ouvre, une course s'efface après confirmation (`mode_course.supprimer`, qui refuse une course
-dont les réglages ne sont pas encore rendus). Chaque `course.json` est lu UNE fois par visite du Carnet (règle
-140) : le Carnet passe sa liste, la page ne relit qu'après une suppression. Les pastilles des catégories ne
-paraissent que si le jeu a des courses de plus d'une catégorie, dans l'ordre du catalogue ; changer de catégorie
-redessine la page sur la liste déjà lue.
+celui qui classe le jeu en premier (`course_regles`), s'il est valable, sinon la première raison du refus ; le
+dossier s'ouvre, une course s'efface après confirmation (`mode_course.supprimer`, qui refuse une course dont les
+réglages ne sont pas encore rendus). Chaque `course.json` est lu UNE fois par visite du Carnet (règle 140) : le
+Carnet passe sa liste, la page ne relit qu'après une suppression. Les pastilles des catégories ne paraissent que si
+le jeu a des courses de plus d'une catégorie, dans l'ordre du catalogue.
 
 Partager et comparer passent par le `course.json` lui-même : « Partager mon record » en écrit une copie où le
 joueur veut (pour un ami, ou le Discord), « Comparer à la course d'un ami » en lit une, la VÉRIFIE (signature,

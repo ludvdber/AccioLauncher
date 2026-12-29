@@ -17,9 +17,7 @@ import urllib.parse
 
 from src.core import arret_brutal, liens
 from src.core.config import APP_VERSION
-# `scrub_user_paths` vit désormais dans `diagnostic` (le bouton « Copier les
-# informations de diagnostic » en a besoin aussi) ; réexporté ici pour les
-# appelants existants.
+# `scrub_user_paths` est réexporté ici pour ses appelants.
 from src.core.diagnostic import identite, scrub_user_paths
 
 log = logging.getLogger(__name__)
@@ -78,12 +76,8 @@ def construire_dialogue(report: str, apres_coup: bool = False):
     Séparé de `_show_crash_dialog` pour être construit dans un test sans le
     modal bloquant.
 
-    Deux rangées, parce que ce sont deux questions différentes. En haut :
-    obtenir de l'aide. Le texte disait « à coller sur le Discord » sans donner
-    le lien, et le seul bouton de sortie était une issue GitHub — que la
-    plupart des joueurs ne savent pas ouvrir, faute de compte. En bas : que
-    faire du launcher. Les cinq boutons sur une seule rangée élargissaient le
-    dialogue bien au-delà de sa largeur minimale.
+    Deux rangées : en haut, obtenir de l'aide (le Discord d'abord, une issue GitHub
+    demande un compte) ; en bas, que faire du launcher.
     """
     from PyQt6.QtCore import Qt
     from PyQt6.QtGui import QColor, QFontDatabase
@@ -99,10 +93,7 @@ def construire_dialogue(report: str, apres_coup: bool = False):
     from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, themed
     from src.ui.utils import open_url
 
-    # Refait le 2026-10-09 sur les composants : le titre dit ce qui s'est passé,
-    # puis le rapport et les boutons. L'encadré vert « Vos jeux et vos
-    # sauvegardes ne sont pas touchés » a été retiré le 2026-10-24 (Ludo : « ça
-    # n'a pas de sens ») : il disait un état normal, ce que le launcher s'interdit.
+    # Le titre dit ce qui s'est passé, puis le rapport et les boutons.
     dlg = QDialog()
     dlg.setWindowTitle(tr("Accio Launcher : erreur inattendue"))
     dlg.setMinimumSize(560, 460)

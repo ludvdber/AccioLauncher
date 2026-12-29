@@ -2,11 +2,9 @@
 
 La vérification passe par truststore : le magasin de certificats de Windows
 (CryptoAPI, tenu à jour par Windows Update), et sous Linux le paquet de
-certificats de la distribution, mis à jour avec elle. Avant, c'était la liste
-de certifi figée dans l'exe : une autorité retirée en urgence (emSign, Python
-3.14.9 sorti exprès le 2026-10-21) restait acceptée jusqu'à la version
-suivante du launcher. Essayé le 2026-10-25 : GitHub accepté, certificats
-expiré, auto-signé et au mauvais nom refusés (badssl.com).
+certificats de la distribution. La liste de certifi, figée dans l'exe, gardait
+une autorité retirée en urgence jusqu'à la version suivante du launcher.
+Essayé : GitHub accepté, certificats expiré, auto-signé et au mauvais nom refusés.
 
 httpx et truststore s'importent ICI, au premier appel, jamais au chargement du
 module : ~70 ms de démarrage (voir l'en-tête de `updater`).

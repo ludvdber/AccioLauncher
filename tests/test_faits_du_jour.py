@@ -1,13 +1,7 @@
-"""Le fait du jour — l'Almanach a-t-il quelque chose à dire, et est-ce vrai ?
+"""Le fait du jour : l'Almanach a-t-il quelque chose à dire, et est-ce vrai ?
 
-Demandé par Ludo le 2026-09-23 : « des fun facts quelque part dans un coin…
-désactivable dans les paramètres mais pas intrusif ».
-
-Le test qui compte le plus est `TestChaqueFaitEstTraduit` : ces textes passent
-par `tr()` À L'APPEL (`tr(fait)`), donc l'extracteur AST de `test_i18n.py` ne
-les voit pas et ne peut pas réclamer leur traduction. Sans ce filet, un fait
-ajouté resterait en français au milieu d'une interface anglaise, et RIEN ne le
-signalerait.
+`TestChaqueFaitEstTraduit` compte le plus : ces textes passent par `tr()` À L'APPEL (`tr(fait)`), l'extracteur AST
+de `test_i18n.py` ne les voit donc pas, et un fait non traduit resterait en français sans que rien le signale.
 """
 
 import json

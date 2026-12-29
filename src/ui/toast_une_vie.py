@@ -1,9 +1,8 @@
 """Le toast « votre vie s'est terminée », au retour d'une partie à une seule vie (`core/une_vie`).
 
-Hors de `main_window.py` (plafond de lignes), comme `toast_correctif` : la fenêtre appelle `brancher` en construisant
-sa session. La DLL a vidé le dossier du mode à la première mort ; le jeu, lui, l'a dit à sa façon (son menu, ou rien
-s'il s'est fermé, `une_vie.MODES`). Le launcher dit le reste : la partie est effacée, et la suivante est une nouvelle
-vie. Un toast déjà affiché (un succès) passe d'abord : celui-ci suit, il n'est jamais perdu.
+La DLL a vidé le dossier du mode à la première mort, et le jeu l'a dit à sa façon (`une_vie.MODES`). Le launcher dit le
+reste : la partie est effacée, et la suivante est une nouvelle vie. Un toast déjà affiché (un succès) passe d'abord :
+celui-ci suit, il n'est jamais perdu.
 """
 from typing import TYPE_CHECKING
 

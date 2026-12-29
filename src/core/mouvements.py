@@ -1,9 +1,7 @@
 """Le nom lisible d'un mouvement des modèles 3D (Personnages, Bestiaire).
 
 Les fichiers des jeux nomment leurs mouvements en anglais de développeur :
-« breath », « TalkLeft2 », « WandCastFlipendoPerfect », « Look_UpL45 ». La liste
-sous le modèle les montrait tels quels (revue des écrans, 2026-11-01). 1 001 noms
-distincts dans HP1-HP3 : on les traduit MOT À MOT (glossaire), les sorts et les
+« breath », « TalkLeft2 », « WandCastFlipendoPerfect », « Look_UpL45 ». 1 001 noms
 noms propres restent tels quels, un mot inconnu aussi. L'anglais garde le nom du
 jeu, mis en forme. Les mouvements du VISAGE (bouche, paupières, sourcils,
 phonèmes de HP2) ne bougent rien de visible sur le corps : `libelle` rend None.

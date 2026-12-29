@@ -1,11 +1,11 @@
-"""Une cinématique des Collections en plein écran (Ludo, 2026-10-27).
+"""Une cinématique des Collections en plein écran.
 
-Une fenêtre à part, sans cadre, sur l'écran du launcher : l'image dans son
-format sur du noir, rien d'autre. Le lecteur reste celui de la page
-(`_VueCinematiques`) : cette fenêtre ne fait que montrer ses images (carte
-graphique, `ecran_video_gpu`, ou peintes si on les lui pose) et renvoyer les touches. Échap, F ou un double-clic ramènent à la page ;
-Espace met en pause ; ←/→ reculent ou avancent de dix secondes. Le curseur
-disparaît quand la souris ne bouge plus, l'aide du bas aussi.
+Une fenêtre à part, sans cadre, sur l'écran du launcher. Le lecteur reste celui de
+la page (`_VueCinematiques`) : cette fenêtre ne fait que montrer ses images (carte
+graphique, `ecran_video_gpu`, ou peintes si on les lui pose) et renvoyer les
+touches. Échap, F ou un double-clic ramènent à la page ; Espace met en pause ; ←/→
+reculent ou avancent de dix secondes. Le curseur et l'aide du bas disparaissent
+quand la souris ne bouge plus.
 """
 
 from PyQt6.QtCore import QObject, QRectF, Qt, QTimer, pyqtSignal
@@ -88,7 +88,7 @@ class PleinEcran(QWidget):
             case Qt.Key.Key_Escape | Qt.Key.Key_F:
                 self.close()
             # Entrée aussi : la croix (A) de la manette l'envoie quand aucun
-            # bouton n'a le focus, et elle ne faisait rien ici (audit du 2026-10-29).
+            # bouton n'a le focus, et elle ne faisait rien ici.
             case Qt.Key.Key_Space | Qt.Key.Key_Return | Qt.Key.Key_Enter:
                 self.pause_demandee.emit()
             case Qt.Key.Key_Left:

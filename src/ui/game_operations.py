@@ -57,7 +57,7 @@ class GameOperations(QObject):
         # Opérations annulées dont le thread n'a pas fini dans le délai
         # (read réseau bloquant) — gardées vivantes jusqu'à leur fin réelle.
         self._zombies: list[RemiseAuPropre] = []
-        # Mise à jour ou réparation par les paquets (1.6), et les octets de ses paquets déjà finis.
+        # Mise à jour ou réparation par les paquets, et les octets de ses paquets déjà finis.
         self._remise: RemiseAuPropre | None = None
         self._recus = (0, 0)
         self._phase = ""  # phase courante (dédupliquée avant émission)
@@ -87,10 +87,8 @@ class GameOperations(QObject):
     def phase(self) -> str:
         """Phase en cours : "controle" | "download" | "install" | "".
 
-        Publiée parce qu'un appelant a besoin de savoir CE QUI serait perdu, et
-        pas seulement qu'il y a quelque chose en cours : un téléchargement
-        interrompu reprend où il s'est arrêté, une pose interrompue est
-        à refaire. Deux avertissements différents, une seule source.
+        Publiée pour dire CE QUI serait perdu : un téléchargement interrompu reprend
+        où il s'est arrêté, une pose interrompue est à refaire.
         """
         return self._phase
 
@@ -107,12 +105,8 @@ class GameOperations(QObject):
 
         L'attente n'est PAS facultative et son résultat n'est PAS jetable : un
         thread encore vivant est détruit avec cet objet, ce qui abandonne le
-        processus sans un mot. `arreter_a_la_fermeture` borne l'affaire — voir
-        `src.core.thread_utils` pour le pourquoi de `terminate()`.
-
-        Les zombies aussi : ils sont déparentés, donc c'est le vidage de la
-        liste qui lâche la dernière référence Python, et le thread mourrait
-        alors exactement de la même façon.
+        processus sans un mot (voir `src.core.thread_utils`). Les zombies aussi :
+        déparentés, ils perdent leur dernière référence au vidage de la liste.
         """
         if self._remise is not None:
             self._remise.cancel()
@@ -147,7 +141,7 @@ class GameOperations(QObject):
         from src.core.import_copie import ImportRefuse
         from src.core.import_remise import RemiseAuPropre
         if self.is_busy:
-            self.status_message.emit(tr("Un téléchargement ou une installation est déjà en cours."))
+            self.status_message.emit(tr("Une opération est déjà en cours."))
             return
         titre = tr("Échec de la mise à jour") if maj else tr("Échec de la réparation")
         table = import_preparation.table_du_jeu(game)
@@ -169,7 +163,7 @@ class GameOperations(QObject):
             return
         # Un fil annulé mais sourd tient encore le dossier de travail de ce jeu.
         if any(z.game.id == game.id for z in self._zombies):
-            self.status_message.emit(tr("Un téléchargement ou une installation est déjà en cours."))
+            self.status_message.emit(tr("Une opération est déjà en cours."))
             return
         ancien = import_maj.releve(game.id, self._manager.installed_version(game.id)) if maj else None
         fil = RemiseAuPropre(game, preparation, install, cache_pour(install) / "import" / game.id,
@@ -182,7 +176,7 @@ class GameOperations(QObject):
         self.derniere_progression = {}
         self.status_message.emit(tr("Vérification de {}…").format(game.name))
         # APRÈS l'existence du fil : `is_busy` doit déjà être vrai pour qui écoute. Émis avant, la barre du bas lisait
-        # « rien en cours » et restait cachée pendant toute l'opération (parcours du 2026-09-30).
+        # « rien en cours » et restait cachée pendant toute l'opération.
         self.state_changed.emit()
         self._set_phase("controle")
         fil.start()
@@ -331,7 +325,7 @@ class GameOperations(QObject):
             self.operation_error.emit(
                 tr("Installation incomplète"),
                 # Tout a été posé et vérifié : un exécutable qui manque juste
-                # après, c'est le plus souvent un antivirus qui l'a retiré (ACT-003).
+                # après, c'est le plus souvent un antivirus qui l'a retiré.
                 tr("L'installation semble incomplète : l'exécutable du jeu est introuvable.\n"
                    "Un antivirus l'a peut-être retiré : consultez sa quarantaine, puis réessayez."),
                 self._ce_qui_reste(None),

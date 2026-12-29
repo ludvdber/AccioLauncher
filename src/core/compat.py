@@ -41,7 +41,7 @@ FAMILLES = ("umu", "wine")
 DOSSIER_PREFIXES = "prefixes"
 
 # Profil Windows des préfixes Proton. umu le crée, avec un lien du nom Unix
-# vers lui (relevé dans `umu/umu_run.py`, `setup_pfx`, 2026-09-24).
+# vers lui (relevé dans `umu/umu_run.py`, `setup_pfx`).
 PROFIL_PROTON = "steamuser"
 
 # Forcer un lanceur, pour le dépannage : `ACCIO_COMPAT=wine` (ou `umu`).
@@ -117,7 +117,7 @@ def dossiers_proton() -> list[Path]:
 
 def _cle_version(nom: str) -> list[int | str]:
     """« GE-Proton10-15 » après « GE-Proton9-27 » : ordre NUMÉRIQUE. Pure."""
-    # Chiffres ASCII seulement : « ¹ » passe `isdigit()` et faisait lever `int()` (B8, audit du 2026-11-18). Les
+    # Chiffres ASCII seulement : « ¹ » passe `isdigit()` et faisait lever `int()` (B8). Les
     # morceaux d'indice impair sont ceux que le groupe capture.
     return [int(t) if i % 2 else t.lower() for i, t in enumerate(re.split(r"([0-9]+)", nom))]
 
@@ -356,14 +356,13 @@ def _lecteur_le_plus_proche(chemin: Path, pfx: Path) -> str | None:
     lecteur de `dosdevices`. Proton relie `x:` au dossier personnel : l'exe
     lancé par son chemin Unix y devient `X:\Games\…\hp7.exe`. HP7 compare
     son dossier à `Install Dir` et, s'ils diffèrent, part en silence par le
-    chemin « insérez le disque » (code 0, essai Bazzite du 2026-10-20) : la
-    valeur écrite doit donc nommer le même lecteur.
+    chemin « insérez le disque » (code 0) : la valeur écrite doit nommer le
+    même lecteur.
 
     Comme Wine : les parents du chemin TEL QU'ÉCRIT, du plus profond au plus
     haut, chacun comparé aux racines des lecteurs par identité de fichier
-    (périphérique, inode). Résoudre d'abord le chemin perdait le lecteur d'un
-    jeu atteint par un lien posé DANS ce lecteur (`~/Jeux` → `/mnt/disque`) :
-    `Z:\mnt\…` là où Wine dit `X:\Jeux\…` (audit du 2026-11-16).
+    (périphérique, inode). Résoudre d'abord le chemin perdrait le lecteur d'un
+    jeu atteint par un lien posé DANS ce lecteur (`~/Jeux` → `/mnt/disque`).
     """
     try:
         entrees = sorted((pfx / "dosdevices").iterdir())  # Wine essaie a: avant b:
@@ -438,7 +437,7 @@ def desechapper(texte: str) -> str:
     """
     # Chemin rapide : presque toutes les clés d'un `system.reg` n'ont pour
     # échappement que « \\ ». La boucle caractère par caractère sur les
-    # 27 000 en-têtes coûtait 124 ms avant le splash (audit du 2026-10-29) ;
+    # 27 000 en-têtes coûtait 124 ms avant le splash ;
     # le résultat est identique (`TestDesechapperRapide`).
     if "\\" not in texte.replace("\\\\", ""):
         return texte.replace("\\\\", "\\")
@@ -680,13 +679,10 @@ def _dans_le_dossier(chemin: str, dossier: str) -> bool:
 # Depuis sa version 3.0 (et déjà dans le DXVK de GE-Proton10-34), DXVK rend le
 # pipeline fixe de Direct3D 9 par un vertex shader unique, l'« ubershader ». Pour
 # un sommet position + couleur + texture, le pilote Intel de Mesa (ANV, encore en
-# 26.2.6) lui donne 132 registres (2 + 58 de constantes + 72 d'attributs) pour
-# une file de 128 : le GPU ne finit jamais le dessin (« GPU HANG » au journal du
-# noyau, image figée pour de bon). C'est le texte de l'incrustation du correctif
-# (F10, F11) qui le déclenchait ; n'importe quel dessin de ce genre le ferait.
-# Relevé dans l'état d'erreur du noyau sur Bazzite le 2026-11-11
-# (docs/linux/RETOUR_BAZZITE.md, septième passage). Sans l'ubershader, DXVK
-# compile un shader par cas, comme avant la 3.0 : plus aucun gel.
+# 26.2.6) lui donne 132 registres pour une file de 128 : le GPU ne finit jamais le
+# dessin (« GPU HANG », image figée pour de bon). Le texte de l'incrustation du
+# correctif (F10, F11) le déclenche (docs/linux/RETOUR_BAZZITE.md, septième
+# passage). Sans l'ubershader, DXVK compile un shader par cas : plus aucun gel.
 OPTION_DXVK_SANS_GEL = "d3d9.ffUbershaderVS = False"
 
 
@@ -898,7 +894,7 @@ def processus_du_jeu(exe: str, pfx: Path | None = None, proc: Path = Path("/proc
         nom = arg0.decode("utf-8", "replace").replace("\\", "/").rsplit("/", 1)[-1].lower()
         # Un nom d'exe complet en premier argument décide seul : `comm` n'en
         # garde que 15 caractères, et « …-ShippingCrashReporter.exe » passait
-        # pour le jeu, qui semblait tourner encore (audit du 2026-11-16).
+        # pour le jeu, qui semblait tourner encore.
         if nom != cible if nom.endswith(".exe") else comm.lower() != cible[:15]:
             continue
         if pfx is not None:

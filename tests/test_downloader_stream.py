@@ -217,10 +217,8 @@ class TestStreamIncrementalHash:
 
 
 class TestArchiveDejaDansLeCache:
-    """M-06 / ACT-003 : l'archive complète est déjà là (« garder les archives »,
-    ou une installation qui a échoué après le téléchargement). Les parts d'un
-    multi-volumes étaient reprises ; une archive d'un seul tenant était
-    retéléchargée en entier."""
+    """M-06 / ACT-003 : le fichier complet est déjà là (une installation qui a échoué après le téléchargement) : il ne
+    se retélécharge pas."""
 
     def test_une_archive_conforme_n_est_pas_redemandee(self, tmp_path, fake_httpx, qtbot):
         httpx = fake_httpx()
@@ -258,15 +256,7 @@ class TestArchiveDejaDansLeCache:
 
 
 class TestReprise416:
-    """Le `.part` local est plus gros que l'asset — GitHub répond 416.
-
-    Ce chemin n'avait AUCUN test alors qu'il portait sa PROPRE copie de la
-    boucle de téléchargement : plafond d'octets, hachage et cadence d'émission
-    y étaient réécrits, donc libres de diverger du chemin nominal sans que rien
-    ne le signale. La boucle est désormais partagée (`_ecrire_chunks`) ; ces
-    tests couvrent ce qui reste propre au 416 — jeter le `.part` et repartir
-    sans en-tête Range.
-    """
+    """Le `.part` local est plus gros que l'asset, GitHub répond 416 : jeter le `.part` et repartir sans en-tête Range."""
 
     def test_part_trop_gros_est_jete_et_retelecharge(self, tmp_path, fake_httpx, qtbot):
         fake_httpx(range_416=True)
@@ -309,18 +299,11 @@ class TestReprise416:
 
 
 class TestUnEchecNEstPasUnePerte:
-    """Le téléchargeur GARDE ce qu'il a reçu — et le disait à personne.
+    """Le téléchargeur GARDE ce qu'il a reçu, et l'échec doit le dire.
 
-    Mesuré le 2026-08-29 : câble coupé à 60 % d'une archive, le `.part`
-    conserve ses 2,4 Mo sur 4 et la requête suivante repart en `Range`. Le seul
-    mot affiché était pourtant « Échec du téléchargement après plusieurs
-    tentatives. » — que personne ne lit comme « tout est encore là ».
-
-    Sur 4,6 Go, c'est quelqu'un qui vient d'attendre vingt minutes et qui
-    renonce alors qu'il ne lui manque rien. C'est la marche la plus chère de
-    l'entonnoir, celle où l'on ne perd pas un curieux mais quelqu'un qui avait
-    déjà payé l'attente (cf. `GameManager.octets_deja_telecharges`).
-    """
+    Mesuré le 2026-08-29 : câble coupé à 60 %, le `.part` garde ses 2,4 Mo sur 4 et la requête suivante repart en
+    `Range`, mais le seul mot affiché était « Échec du téléchargement après plusieurs tentatives. » : on renonçait
+    alors qu'il ne manquait rien."""
 
     def _echouer(self, tmp_path, fake_httpx, qtbot, *, couper_a):
         fake_httpx(couper_a=couper_a)

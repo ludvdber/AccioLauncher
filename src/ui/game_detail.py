@@ -59,6 +59,7 @@ class GameDetailView(QWidget):
 
     status_message = pyqtSignal(str)
     # Toast : visible sans exiger de clic, pour ce qui n'appelle aucune décision.
+    jeu_importe = pyqtSignal(object, str)  # GameData, ce qui s'est passé
     notify = pyqtSignal(str)
     state_changed = pyqtSignal()
     settings_requested = pyqtSignal()   # depuis une alerte du panneau d'actions
@@ -102,16 +103,15 @@ class GameDetailView(QWidget):
         self._video_timer.timeout.connect(self._on_video_timer)
         # Géométrie en attente de rattrapage de hauteur (cf. _fit_info_height).
         self._pending_fit: tuple[int, int, int] | None = None
-        # Le haut du panneau tel qu'il était replié, pour CE jeu et CETTE taille : déplier la description
-        # (« Lire la suite », « À propos du jeu ») garde le titre en place et fait descendre le reste. Le panneau
-        # remontait de la hauteur ajoutée, titre compris (Ludo, 2026-12-18).
+        # Le haut du panneau replié, pour CE jeu et CETTE taille : déplier la description
+        # (« Lire la suite », « À propos du jeu ») garde le titre en place et fait
+        # descendre le reste.
         self._ancre_repliee: tuple[tuple[str, int, int, int], int] | None = None
         self._etait_deplie = False
         self._ops = GameOperations(manager, self)
         self.session_import: import_copie_ui.SessionImport | None = None
-        # Ce qui manque à Windows pour lancer un jeu : le préfixe Wine et ses
-        # composants sous Linux, les composants de Microsoft sous Windows
-        # (ACT-054). Même contrat : la fiche et la barre du bas n'en savent rien.
+        # Ce qui manque pour lancer un jeu : le préfixe Wine et ses composants sous
+        # Linux, les composants de Microsoft sous Windows. Même contrat.
         self._wine = (InstallateurComposants(self) if composants_windows.disponible()
                       else PreparateurWine(self))
         self._cinema = False
@@ -138,7 +138,7 @@ class GameDetailView(QWidget):
         # Info panel (titre, meta, description, tags)
         self._info = InfoPanel(manager, self)
 
-        # Action panel (boutons jouer/télécharger/désinstaller)
+        # Action panel (jouer, mettre à jour, réparer, réglages)
         self._action_panel = ActionPanel(manager, self)
         self._info.add_bottom_widget(self._action_panel)
         self._action_panel.precede = self._info.ordre_avant_les_actions
@@ -193,9 +193,8 @@ class GameDetailView(QWidget):
         self._action_panel.preparation_requested.connect(
             lambda: handlers.proposer_preparation(self, self.game, puis_jouer=False))
 
-        # Composants manquants (Wine sous Linux, Microsoft sous Windows) : l'état
-        # dans la barre de statut, la
-        # suite (lancer, prévenir, expliquer) dans les handlers.
+        # Composants manquants (Wine sous Linux, Microsoft sous Windows) : l'état dans la
+        # barre de statut, la suite (lancer, prévenir, expliquer) dans les handlers.
         self._wine.message.connect(self.status_message)
         self._wine.terminee.connect(self._on_wine_prepare)
 
@@ -228,17 +227,14 @@ class GameDetailView(QWidget):
         info_w = min(700, int(w * frac))
         # Retrait vertical réduit quand la hauteur manque.
         retrait = int(h * (0.22 if h >= 560 else 0.10))
-        # Largeur définitive d'abord : la hauteur naturelle en dépend. Le contenu
-        # plus haut que la référence fait remonter le panneau : le bouton Jouer
-        # reste à la même hauteur d'un jeu à l'autre (il sautait jusqu'à 118 px).
-        # Seulement si elle change : relancer la mise en page à chaque appel, quatre
-        # fois par changement de jeu, coûtait 11 ms de plus sur 25 (mesuré le 2026-11-09).
+        # Largeur définitive d'abord : la hauteur naturelle en dépend. Un contenu plus
+        # haut que la référence fait remonter le panneau : le bouton Jouer reste à la
+        # même hauteur d'un jeu à l'autre. Seulement si elle change : chaque mise en
+        # page relancée coûte (11 ms pour quatre appels par changement de jeu).
         if self._info.width() != info_w:
             self._info.setGeometry(0, retrait, info_w, max(1, h - retrait - 20))
-        # Fenêtre basse : la place manque, `_fit_info_height` décide seul.
-        # L'écart est SIGNÉ : un contenu plus court que la référence redescend
-        # d'autant. Avec les polices de Linux, trois descriptions tiennent en deux
-        # lignes au lieu de trois (297 px) et le bouton remontait de 15 px.
+        # Fenêtre basse : la place manque, `_fit_info_height` décide seul. L'écart est
+        # SIGNÉ : un contenu plus court que la référence redescend d'autant.
         naturelle = self._info.natural_height()
         ancree = h >= _SEUIL_COMPACT and naturelle > 0
         ecart = naturelle - _HAUTEUR_REFERENCE if ancree else 0
@@ -256,8 +252,7 @@ class GameDetailView(QWidget):
         if ancree:
             # Le BAS du panneau, donc Jouer, est le même pour les huit jeux : un contenu
             # trop haut pour remonter jusqu'au retrait minimal raccourcit sa description
-            # au lieu de pousser Jouer vers le bas. Il sautait de 105 px entre HP6 et HP7
-            # partie 1, voisins, à 1280×800 (audit UI, 2026-11-13).
+            # au lieu de pousser Jouer vers le bas.
             dispo = min(dispo, retrait + _HAUTEUR_REFERENCE - info_top)
         # Le bandeau d'avertissement mange la place du texte (0 sinon).
         self._info.set_height_budget(dispo - self._action_panel.alert_height())
@@ -425,10 +420,9 @@ class GameDetailView(QWidget):
                              for e in self.manager.get_games()])
 
     def fonds_pendant_la_partie(self, en_jeu: bool) -> None:
-        """Au lancement d'une partie, les fonds préchargés (≈ 106 Mo pour les huit, mesuré
-        le 2026-11-13) sont rendus au jeu ; ils reviennent, en tâche de fond, dès qu'on
-        rouvre le launcher ou à la fin de la partie (Ludo, 2026-11-15). Une fois : rouvert
-        puis quitté, le jeu ne les relit pas deux fois."""
+        """Au lancement d'une partie, les fonds préchargés (≈ 106 Mo pour les huit) sont
+        rendus au jeu ; ils reviennent, en tâche de fond, dès qu'on rouvre le launcher ou à
+        la fin de la partie. Une fois : rouvert puis quitté, le jeu ne les relit pas."""
         if en_jeu == self._fonds_rendus:
             return
         self._fonds_rendus = en_jeu
@@ -491,8 +485,8 @@ class GameDetailView(QWidget):
     def _refresh(self) -> None:
         """Rafraîchit le panneau d'actions, puis REPOSITIONNE le panneau d'infos.
 
-        Règle 40 : un changement d'état reconstruit la zone d'action (~50 px
-        de plus en téléchargement), sinon la fiche défile tout le téléchargement.
+        Règle 40 : un changement d'état change la hauteur de la zone d'action (~50 px
+        de plus pendant une opération) ; sinon la fiche défile jusqu'à la fin.
         """
         # Installé ou non : la partie en cours, le lien « Folio » et la version
         # en dépendent.
@@ -648,9 +642,8 @@ class GameDetailView(QWidget):
 
     def resume(self) -> None:
         self._bg.resume()
-        # `pause` a arrêté la vidéo et caché ses commandes : sans la pastille
-        # « Lire », la fiche n'en avait plus jusqu'au changement de jeu (grand
-        # audit du 2026-11-02). Pas de lecture automatique au retour d'un jeu.
+        # `pause` a arrêté la vidéo et caché ses commandes : sans la pastille « Lire »,
+        # la fiche n'en a plus. Pas de lecture automatique au retour d'un jeu.
         if self.game is not None and not self._video.is_playing:
             self._proposer_pastille(a_lire=True)
 
@@ -705,11 +698,11 @@ class GameDetailView(QWidget):
             # Une seule chose à la fois dans la barre du bas, et un préfixe qu'on
             # prépare pendant qu'une installation écrit ses fichiers n'y gagne rien.
             self.notify.emit(
-                tr("Un téléchargement est en cours : les composants seront installés "
-                   "quand il sera fini. Cliquez à nouveau sur JOUER.")
+                tr("Une opération est en cours : les composants seront installés "
+                   "quand elle sera finie. Cliquez alors à nouveau sur JOUER.")
                 if composants_windows.disponible() else
-                tr("Un téléchargement est en cours : Wine sera préparé "
-                   "quand il sera fini. Cliquez à nouveau sur JOUER."))
+                tr("Une opération est en cours : Wine sera préparé "
+                   "quand elle sera finie. Cliquez alors à nouveau sur JOUER."))
             return
         self._wine.demarrer(game, verbes, puis_jouer)
 

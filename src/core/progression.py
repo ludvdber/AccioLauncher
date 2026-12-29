@@ -68,8 +68,7 @@ def _hp2(chemin: Path, n: int) -> Mesure | None:
     if r.lu:
         return (_etape(r.histoire), len(r.cartes))
     # Le tout début (le jeu n'a pas encore écrit Harry) est une mesure, zéro,
-    # comme pour HP1 et HP3 : un emplacement recommencé se voyait mal (audit
-    # du 2026-11-16).
+    # comme pour HP1 et HP3 : un emplacement recommencé se voyait mal.
     return (0, 0) if _debut(chemin, None) else None
 
 

@@ -11,13 +11,10 @@ class FlowLayout(QLayout):
         super().__init__(parent)
         self._items = []
         self._spacing = spacing
-        # Hauteurs déjà calculées, par largeur. Qt interroge `heightForWidth`
-        # en BOUCLE pendant une négociation de mise en page — mesuré ici :
-        # 107 appels pour un seul rafraîchissement de la fiche, chacun refaisant
-        # un passage complet sur les pastilles avec un `sizeHint()` par item.
-        # Le résultat ne dépend que de la largeur et du contenu, donc il se
-        # retient. Vidé par `invalidate()`, que Qt appelle dès qu'un enfant
-        # change de taille souhaitée, et par toute mutation de la liste.
+        # Hauteurs déjà calculées, par largeur : Qt interroge `heightForWidth` en
+        # BOUCLE pendant une mise en page (107 appels pour un rafraîchissement de la
+        # fiche). Vidé par `invalidate()`, que Qt appelle dès qu'un enfant change de
+        # taille souhaitée, et par toute mutation de la liste.
         self._hauteurs: dict[int, int] = {}
 
     def addItem(self, item):
@@ -47,10 +44,8 @@ class FlowLayout(QLayout):
         return True
 
     def expandingDirections(self):
-        """Ni l'un ni l'autre. Par défaut un QLayout s'étend dans les deux
-        sens : en plein écran, les filtres et chaque mois de la galerie
-        prenaient l'espace libre, et un grand vide s'ouvrait sous les filtres
-        (Ludo, 2026-10-14)."""
+        """Ni l'un ni l'autre. Par défaut un QLayout s'étend dans les deux sens, et un
+        grand vide s'ouvre sous les filtres en plein écran."""
         return Qt.Orientation(0)
 
     def heightForWidth(self, width):
@@ -83,8 +78,7 @@ class FlowLayout(QLayout):
             if widget is not None and widget.isHidden() and widget.testAttribute(
                     Qt.WidgetAttribute.WA_WState_ExplicitShowHide):
                 # Caché EXPRÈS (le filtre par jeu de la Galerie) : il ne garde
-                # pas sa place. Le lui rendre laissait des trous noirs entre
-                # les captures restantes (Ludo, 2026-10-24).
+                # pas sa place, sinon des trous s'ouvrent entre les captures restantes.
                 continue
             if widget is not None and (hint.isEmpty() or hint.height() == 0):
                 # QWidgetItem.sizeHint() vaut (0, 0) tant que le widget n'a

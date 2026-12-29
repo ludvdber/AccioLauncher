@@ -1,9 +1,9 @@
 r"""Captures d'écran : un dossier par jeu, HORS du dossier du jeu.
 
-Les jeux déposaient leurs captures à côté de leur exécutable (le correctif PC
-dans `screenshots\`, le moteur Unreal de HP1-HP3 dans `System\`) : désinstaller
-ou réparer un jeu les emportait. Elles vivent désormais dans les Images de
-l'utilisateur, `Accio Launcher/<nom du jeu>`, que le lanceur ne supprime jamais.
+Les jeux déposent leurs captures à côté de leur exécutable (le correctif PC dans
+`screenshots\`, le moteur Unreal de HP1-HP3 dans `System\`) : désinstaller ou
+réparer un jeu les emporterait. Elles vivent dans les Images de l'utilisateur,
+`Accio Launcher/<nom du jeu>`, que le lanceur ne supprime jamais.
 
 Deux chemins y mènent :
 

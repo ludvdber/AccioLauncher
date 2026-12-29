@@ -165,17 +165,12 @@ class TestIdentiteDeBureau:
         assert _entrees_bureau()["Icon"] == main.DESKTOP_ID
 
     def test_startupwmclass_est_l_app_id_wayland(self):
-        """`StartupWMClass` = l'`app_id` Wayland, pas la classe X11.
+        """`StartupWMClass` = l'`app_id` Wayland, pas la classe X11 (audit Linux du 2026-11-17, C3).
 
-        Gear Lever RENOMME le `.desktop` d'après `Name` (« accio_launcher.desktop »,
-        `AppImageProvider.py` du commit a2917f2) et recopie les autres clés. Sous
-        Wayland, KDE relie alors la fenêtre à son entrée en comparant son `app_id`
-        à `StartupWMClass` (`libtaskmanager/tasktools.cpp`) : avec
-        « AccioLauncher », plus rien ne correspondait. `app_id` MESURÉ sous weston
-        (`WAYLAND_DEBUG=1`, l'AppImage) : `set_app_id("be.acciolauncher.AccioLauncher")`.
-        Coût accepté : sous X11, `WM_CLASS` reste « AccioLauncher » (relevé sous
-        Xvfb), qui ne sert plus de clé ; la fenêtre X11 porte sa propre icône
-        (audit Linux du 2026-11-17, C3)."""
+        Gear Lever RENOMME le `.desktop` d'après `Name` ; sous Wayland, KDE relie alors la fenêtre à son entrée en
+        comparant son `app_id` à `StartupWMClass` : avec « AccioLauncher », rien ne correspondait. `app_id` MESURÉ sous
+        weston : « be.acciolauncher.AccioLauncher ». Coût accepté : sous X11, `WM_CLASS` reste « AccioLauncher », et la
+        fenêtre porte sa propre icône."""
         import main
         spec = (RACINE / "accio_launcher.spec").read_text(encoding="utf-8")
         assert 'name="AccioLauncher"' in spec

@@ -1,28 +1,19 @@
-"""Lecture et écriture des valeurs de registre d'un jeu (Windows uniquement).
+"""Lecture et écriture des valeurs de registre d'un jeu.
 
 HP7 lit sa LANGUE dans le registre : une préférence du joueur, écrite au
 LANCEMENT d'après un choix stocké par jeu, pas à l'installation (règle 74).
 
-Trois contraintes, relevées sur une vraie installation le 2026-08-21
-====================================================================
-* **Vue 32 bits.** Python est 64 bits, les jeux du catalogue sont 32 bits : sans
+* **Vue 32 bits.** Python est 64 bits, les jeux sont 32 bits : sans
   `KEY_WOW64_32KEY` on écrit à côté de ce que le jeu lit (`WOW6432Node`).
 * **Valeurs NOMMÉES et typées.** `Language` est un `REG_SZ`, mais la sous-clé
-  « 1.0 » porte un `Language` en `REG_DWORD` : écrire tout en chaîne ne marche pas.
-* **HKLM exige l'élévation.** On n'impose donc JAMAIS d'UAC pour rien : on lit
-  d'abord (gratuit), on compare, et on n'écrit que si ça diffère réellement.
-  L'écriture élevée passe par `reg.exe add` (`commande_reg_elevee`), et **on relit
-  derrière pour vérifier** : c'est la relecture qui fait foi.
+  « 1.0 » porte un `Language` en `REG_DWORD`.
+* **HKLM exige l'élévation.** Jamais d'UAC pour rien : on lit d'abord (gratuit),
+  on compare, et on n'écrit que si ça diffère (`commande_reg_elevee`). C'est la
+  **relecture** qui fait foi.
 
-Sous Linux : le registre du PRÉFIXE Wine
-========================================
-Le jeu tourne sous Wine, qui a son registre. `disponible()` le dit, et
-`lire_valeurs`, `_ecrire_direct` et `_ecrire_eleve` ont leur branche : ce dernier importe
-le même `.reg` (même `construire_reg`, même barrière) par `regedit /S` dans le
-préfixe, via le lanceur de compatibilité. La lecture ne lance rien : le
-registre d'un préfixe est du texte, lu par `compat.lire_valeurs`. Pas d'UAC
-sous Wine — mais la prévenance (`confirmer`) reste : on ne modifie pas le
-réglage de quelqu'un sans le lui dire, quel que soit le système.
+Sous Linux, c'est le registre du PRÉFIXE Wine : du texte, lu par
+`compat.lire_valeurs` sans rien lancer ; l'écriture importe un `.reg` par
+`regedit /S`. Pas d'UAC, mais la prévenance (`confirmer`) reste.
 """
 
 import logging
@@ -43,11 +34,10 @@ log = logging.getLogger(__name__)
 
 RUCHES = ("HKCU", "HKLM")
 
-# Segments de clé interdits, quelle que soit la ruche. Le catalogue se met à jour
-# À DISTANCE : ces chemins-là donnent une persistance au démarrage ou détournent
-# le chargement d'un processus, et aucun jeu n'a la moindre raison d'y écrire.
-# L'ancienne whitelist de `post_install` (« tout ce qui commence par Software\ »)
-# acceptait Software\Microsoft\Windows\CurrentVersion\Run.
+# Segments de clé interdits, quelle que soit la ruche. Le catalogue est DISTANT :
+# ces chemins-là donnent une persistance au démarrage ou détournent le chargement
+# d'un processus. Accepter « tout ce qui commence par Software\ » laisserait passer
+# Software\Microsoft\Windows\CurrentVersion\Run.
 _SEGMENTS_INTERDITS = frozenset({
     "microsoft", "policies", "classes", "services", "run", "runonce",
     "runonceex", "winlogon", "image file execution options", "appcompatflags",
@@ -64,15 +54,10 @@ _RUCHES_LONGUES = {"HKCU": "HKEY_CURRENT_USER", "HKLM": "HKEY_LOCAL_MACHINE"}
 def disponible() -> bool:
     """True si ce système a un registre que le launcher sait atteindre.
 
-    Sous Windows, toujours. Sous Linux, celui du préfixe Wine — à condition
-    qu'il existe : un lanceur de compatibilité ET un préfixe initialisé. Avant
-    sa première préparation, il n'y a rien à lire, et écrire lancerait umu
-    pendant que la fenêtre attend (umu peut alors télécharger Proton).
-
-    On ne fait pas SEMBLANT : sans registre, la fiche n'affiche aucun
-    sélecteur de langue (annoncer un réglage qu'on ne sait pas appliquer est un
-    mensonge) et le lancement ne journalise pas un échec à chaque partie pour
-    une chose qu'on n'a jamais tenté de faire.
+    Sous Linux, celui du préfixe Wine : il faut un lanceur de compatibilité ET un
+    préfixe initialisé. Avant, il n'y a rien à lire, et écrire lancerait umu (qui
+    peut télécharger Proton) pendant que la fenêtre attend. Sans registre, la fiche
+    n'affiche aucun sélecteur de langue.
     """
     if sys.platform == "win32":
         return True
@@ -83,16 +68,11 @@ def disponible() -> bool:
 def _controle(texte: str) -> bool:
     """True si le texte contient un caractère de contrôle (saut de ligne inclus).
 
-    Ce n'est pas une coquetterie. Un .reg est un format LIGNE À LIGNE : une
-    valeur portant un saut de ligne referme la chaîne, et la suite est relue
-    comme du .reg — donc comme des instructions, importées par un regedit
-    ÉLEVÉ. Démontré le 2026-08-21, le catalogue étant distant :
+    Un .reg est un format LIGNE À LIGNE : une valeur portant un saut de ligne
+    referme la chaîne, et la suite est relue comme des instructions, importées par
+    un regedit ÉLEVÉ. Démontré, le catalogue étant distant :
 
         Language = 'French<CRLF>[HKLM\\...\\CurrentVersion\\Run]<CRLF>"x"="evil.exe"'
-
-    ressortait tel quel dans le fichier. Le doublement des antislashs limitait
-    les dégâts, mais par ACCIDENT, pas par conception. Aucune langue de jeu n'a
-    besoin d'un caractère de contrôle : on refuse, et le problème disparaît.
     """
     # Cc : C0, DEL et C1 (dont U+0085, « next line ») ; Zl / Zp : séparateurs
     # de ligne et de paragraphe Unicode. Aucun n'a sa place dans une valeur de
@@ -101,10 +81,9 @@ def _controle(texte: str) -> bool:
 
 
 def refus_de_cle(ruche: str, cle: str) -> str | None:
-    """Raison de refuser cette clé, ou None si elle est acceptable.
+    """Raison de refuser cette clé, ou None si elle est acceptable. Pure.
 
-    Fonction PURE : testable sans registre ni Windows, et c'est tout l'intérêt —
-    c'est la seule barrière entre un catalogue distant et le registre système.
+    La seule barrière entre un catalogue distant et le registre système.
     """
     if ruche not in RUCHES:
         return f"ruche non supportée ({ruche!r})"
@@ -119,7 +98,7 @@ def refus_de_cle(ruche: str, cle: str) -> str | None:
     if "/" in cle:
         # winreg prend « / » pour un caractère du nom de clé ; changé en
         # antislash pour le seul .reg, il faisait viser deux clés différentes
-        # à l'écriture directe et par le .reg (audit du 2026-11-02).
+        # à l'écriture directe et par le .reg.
         return "barre oblique dans le chemin (séparateur : antislash)"
     segments = [s for s in cle.split("\\") if s]
     if not segments or segments[0].lower() != "software":
@@ -137,9 +116,8 @@ def refus_de_cle(ruche: str, cle: str) -> str | None:
 def refus_de_valeur(nom: str, valeur: object) -> str | None:
     """Raison de refuser cette valeur nommée, ou None. Pure.
 
-    La valeur PAR DÉFAUT d'une clé est refusée exprès : c'est précisément ce que
-    l'ancien stub écrivait, et c'est ce qui créait une sous-clé « Install Dir »
-    au lieu de la valeur nommée que le jeu lit.
+    La valeur PAR DÉFAUT d'une clé est refusée exprès : l'écrire crée une sous-clé
+    « Install Dir » au lieu de la valeur nommée que le jeu lit.
     """
     if not isinstance(nom, str) or not nom.strip():
         return "nom de valeur vide (la valeur par défaut n'est pas supportée)"
@@ -164,15 +142,11 @@ def _echappe_reg(texte: str) -> str:
 def construire_reg(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> str:
     """Contenu d'un fichier .reg posant `valeurs` sous cette clé. Pure.
 
-    La vue 32 bits ne s'exprime pas par un drapeau dans un .reg : elle s'écrit
-    dans le CHEMIN, en insérant « WOW6432Node » après « Software ». C'est la
+    La vue 32 bits s'écrit dans le CHEMIN, « WOW6432Node » après « Software » : la
     seule forme que regedit comprenne.
 
-    Lève `ValueError` sur une entrée non validée. `ecrire_valeurs` filtre déjà
-    en amont, et le catalogue une seconde fois au parsing — mais une fonction
-    qui fabrique un fichier importé avec les droits administrateur ne doit pas
-    pouvoir produire une injection en silence parce qu'un appelant a oublié de
-    vérifier. Elle refuse bruyamment plutôt que d'être complice.
+    Lève `ValueError` sur une entrée non validée, même si les appelants filtrent
+    déjà : ce fichier est importé avec les droits administrateur.
     """
     raison = refus_de_cle(ruche, cle)
     if raison is not None:
@@ -233,16 +207,9 @@ def comparer(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> dict[str,
     """Ce qui DIFFÈRE entre le registre et ce qu'on veut y poser.
 
     Rend `{nom: (actuel, voulu)}`, limité aux valeurs qui ne concordent pas ;
-    `actuel` vaut None quand la valeur n'est pas là du tout. Vide = rien à
-    faire.
-
-    Cette comparaison existait déjà, mais elle ne rendait qu'un booléen : on
-    savait qu'il fallait écrire, jamais PAR-DESSUS QUOI. Or c'est le cas normal
-    et non l'exception — l'installeur EA laisse un `Locale` et un `Install Dir`
-    qui pointent sur son installation à lui, et sur la partie 2 son `fr_FR`
-    n'est même pas une valeur que le jeu accepte. Remplacer sans le dire, c'est
-    modifier le réglage de quelqu'un dans son dos ; le montrer, c'est la moitié
-    utile du message de prévenance.
+    `actuel` vaut None quand la valeur n'est pas là du tout. L'actuel sert au
+    message de prévenance : l'installeur EA laisse un `Locale` et un `Install Dir`
+    à lui, qu'on ne remplace pas sans le dire.
     """
     actuel = lire_valeurs(ruche, cle, list(valeurs), vue)
     return {nom: (actuel.get(nom), voulu)
@@ -251,11 +218,8 @@ def comparer(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> dict[str,
 
 
 def deja_a_jour(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> bool:
-    """True si le registre porte DÉJÀ exactement ces valeurs.
-
-    C'est ce qui évite une demande d'élévation à chaque lancement : le cas
-    courant, de très loin, est que rien n'a bougé depuis la dernière fois.
-    """
+    """True si le registre porte DÉJÀ exactement ces valeurs : le cas courant, qui
+    évite une demande d'élévation à chaque lancement."""
     return not comparer(ruche, cle, valeurs, vue)
 
 
@@ -326,12 +290,11 @@ def _argument(texte: str) -> str:
 def commande_reg_elevee(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32) -> tuple[str, str]:
     """(programme, paramètres) qui posent `valeurs` par `reg.exe add`, lancés ÉLEVÉS. Pure hors Windows.
 
-    Remplace, le 2026-12-13, un PowerShell élevé (`-ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand`) que
-    Windows Defender a classé cheval de Troie (`!#SLF:CMD_HSTR:General.ML.B`) au lancement de HP7 importé : la forme
-    de la commande, pas son contenu. Ici, aucun script : `cmd /d /s /c` enchaîne un `reg add` par valeur (`&&` : la
-    première qui échoue arrête la suite), chacun par le chemin système ABSOLU de reg.exe, la vue par `/reg:32` ou
-    `/reg:64`. Aucun fichier, donc rien qu'un programme du même compte pourrait remplacer pendant l'invite UAC
-    (audit du 2026-10-29). `/d` : aucune commande AutoRun de cmd ; `/s` : seuls les guillemets extérieurs tombent.
+    Jamais un PowerShell élevé (`-ExecutionPolicy Bypass -EncodedCommand`) : Windows Defender classe cette forme
+    cheval de Troie, quel que soit son contenu. Ici, aucun script : `cmd /d /s /c` enchaîne un `reg add` par valeur
+    (`&&` : la première qui échoue arrête la suite), chacun par le chemin système ABSOLU de reg.exe, la vue par
+    `/reg:32` ou `/reg:64`. Aucun fichier, donc rien qu'un programme du même compte pourrait remplacer pendant
+    l'invite UAC. `/d` : aucune commande AutoRun de cmd ; `/s` : seuls les guillemets extérieurs tombent.
 
     Mêmes refus que `construire_reg`, plus `"` et `%`, que cmd lirait même entre guillemets. `ValueError` sinon.
     """
@@ -371,12 +334,9 @@ _DELAI_REGEDIT_WINE_S = 120
 def _ecrire_par_wine(ruche: str, cle: str, valeurs: Valeurs, vue: int) -> bool:
     r"""Importe le `.reg` dans le registre du préfixe, par `regedit /S`.
 
-    Vérifié sur un préfixe Wine 9.0 (2026-09-24) : l'import prend 0,5 s, et
-    le fichier `system.reg` n'est réécrit qu'à l'arrêt du wineserver, deux à
-    trois secondes plus tard — d'où l'attente de `ecrire_valeurs`, qui relit
-    jusqu'à ce que ce soit vrai. Le `.reg` est posé DANS le préfixe
-    (`C:\windows\temp`) : c'est un chemin que tout préfixe connaît, sans
-    dépendre du lecteur `Z:`.
+    `system.reg` n'est réécrit qu'à l'arrêt du wineserver, deux à trois secondes
+    plus tard : `ecrire_valeurs` relit jusqu'à ce que ce soit vrai. Le `.reg` est
+    posé DANS le préfixe (`C:\windows\temp`), sans dépendre du lecteur `Z:`.
     """
     from src.core import compat
 
@@ -427,21 +387,14 @@ def ecrire_valeurs(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32,
 
     """Pose les valeurs et VÉRIFIE qu'elles y sont. False si ça n'a pas pris.
 
-    Ne fait rien — et surtout ne demande aucune élévation — si le registre porte
-    déjà ces valeurs. Toute entrée refusée par `refus_de_cle` / `refus_de_valeur`
-    fait échouer l'opération ENTIÈRE : un catalogue distant ne compose pas une
-    écriture registre à moitié.
+    Ne fait rien, et ne demande aucune élévation, si le registre porte déjà ces
+    valeurs. Une entrée refusée par `refus_de_cle` / `refus_de_valeur` fait échouer
+    l'opération ENTIÈRE.
 
-    `confirmer(ruche, cle, valeurs, ecarts)` est appelé JUSTE AVANT l'écriture,
-    et seulement quand il y en a réellement une à faire. `ecarts` est ce que
-    rend `comparer()` : il porte la valeur ACTUELLE de chaque entrée qu'on
-    s'apprête à écraser, pour que la question posée à l'utilisateur dise par
-    quoi on remplace quoi. Modifier le registre de
-    quelqu'un sans le lui dire ne se fait pas, et sous HKLM ça enchaîne en plus
-    sur une invite UAC : voir Windows demander une autorisation sans savoir
-    pourquoi, c'est la refuser. Le rappel arrive donc au plus près du geste, et
-    jamais pour rien — au deuxième lancement le registre est déjà bon et
-    personne n'est dérangé. Retourner False annule proprement (False global).
+    `confirmer(ruche, cle, valeurs, ecarts)` est appelé JUSTE AVANT l'écriture, et
+    seulement s'il y en a une à faire. `ecarts` (`comparer()`) porte la valeur
+    ACTUELLE de chaque entrée, pour dire quoi remplace quoi avant l'invite UAC.
+    Retourner False annule.
 
     `attente_s` borne la relecture : 6 s sous Windows, 20 s sous Wine, où le
     registre n'arrive sur le disque qu'à l'arrêt du wineserver.
@@ -475,12 +428,9 @@ def ecrire_valeurs(ruche: str, cle: str, valeurs: Valeurs, vue: int = 32,
     try:
         if not _ecrire_eleve(ruche, cle, valeurs, vue):
             return False
-        # L'écriture est finie quand on arrive ici : `executer_programme_eleve`
-        # attend la fin de cmd, donc de chaque reg.exe. La relecture fait foi
-        # (Wine : `regedit /S` ne signale aucun échec). Sous Wine,
-        # le registre n'arrive sur le disque qu'à l'arrêt du wineserver, et
-        # chaque relecture reparse un `system.reg` de plusieurs Mo : un pas
-        # plus long, pour une attente qui l'est aussi.
+        # `executer_programme_eleve` a attendu la fin de chaque reg.exe ; la relecture
+        # fait foi (sous Wine, `regedit /S` ne signale aucun échec). Pas plus long sous
+        # Wine : chaque relecture reparse un `system.reg` de plusieurs Mo.
         import time
         pas = 0.15 if sys.platform == "win32" else 0.5
         limite = time.monotonic() + attente_s

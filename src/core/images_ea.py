@@ -1,13 +1,11 @@
 """Les images des jeux EA (HP4 à HP6) : archives « BIGF », blocs « SHPI », DXT.
 
 Qt ne lit pas le DXT (vérifié : rien de tel dans `QImageReader.supportedImageFormats`),
-d'où ce décodeur, en Rust (`rust/lecteurs/src/dxt.rs`, module `accio_lecteurs`,
-2026-11-29). Il sert aux images du folio (512 px chez HP4), aux textures des
-modèles 3D (512 px) et aux textures UE2 (jusqu'à 2048 px). Il rend les mêmes
-octets que le décodeur Python d'avant sur les 41 455 images DXT des archives de
-HP4 à HP6, dix fois plus vite, et décode sans tenir le GIL.
+d'où ce décodeur, en Rust (`rust/lecteurs/src/dxt.rs`, module `accio_lecteurs`).
+Il sert aux images du folio (512 px chez HP4), aux textures des modèles 3D
+(512 px) et aux textures UE2 (jusqu'à 2048 px), et décode sans tenir le GIL.
 
-Un bloc SHPI (relevé le 2026-10-17 sur HP5 et HP6, notes « Format des images ») :
+Un bloc SHPI (relevé sur HP5 et HP6, notes « Format des images ») :
 
     0x00  « SHPI », taille, nombre d'images, « G354 »
     0x10  par image : nom court (4 octets), décalage de son en-tête depuis le bloc
@@ -119,7 +117,7 @@ def image(flux: bytes, q: int, cote_max: int = 128) -> tuple[int, int, bytes] | 
 
     Les côtés sont des multiples de 4 (blocs DXT), au niveau rendu aussi : un
     côté de 6 faisait lever StopIteration ou IndexError au décodage, que les
-    appelants n'attrapent pas (audit du 2026-11-02).
+    appelants n'attrapent pas.
     """
     if q + 16 > len(flux):
         return None

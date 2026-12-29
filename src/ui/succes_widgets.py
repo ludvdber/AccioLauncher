@@ -1,8 +1,4 @@
-"""Le toast du retour de partie, et la date en toutes lettres des Défis.
-
-La section « Succès » au bas du folio a vécu ici du 2026-10-24 au 2026-10-27 :
-les Défis du Carnet (`defis_page.py`) la montraient déjà, en médailles.
-"""
+"""Le toast des succès au retour de partie, et la date en toutes lettres des Défis."""
 
 from collections.abc import Callable
 from datetime import datetime
@@ -26,9 +22,9 @@ def annonce_succes(nom_du_jeu: str, obtenus: list[succes.Succes]) -> str:
 
 def annoncer_succes(toast: Toast, nom_du_jeu: str, obtenus: list[succes.Succes] | bool,
                     ouvrir: Callable[[], None]) -> bool:
-    """Le toast des succès de la partie qui vient de finir ; vrai s'il y en avait.
-    Un clic ouvre le Folio du Carnet sur le dernier jeu joué : celui-ci. La
-    fenêtre passe `partie and succes_obtenus` : faux quand le jeu n'a pas démarré."""
+    """Le toast des succès de la partie qui vient de finir ; vrai s'il y en avait. Un clic
+    appelle `ouvrir` (les Défis du Carnet). La fenêtre passe `partie and succes_obtenus` :
+    faux quand le jeu n'a pas démarré."""
     if not obtenus or obtenus is True:
         return False
     toast.show_message(annonce_succes(nom_du_jeu, obtenus), duration_ms=9000, on_click=ouvrir)
@@ -36,8 +32,7 @@ def annoncer_succes(toast: Toast, nom_du_jeu: str, obtenus: list[succes.Succes] 
 
 
 def _jour(quand: datetime | None) -> str:
-    """En toutes lettres, dans la langue de l'interface (« 24/10/2026 »
-    imposait l'ordre français)."""
+    """En toutes lettres, dans la langue de l'interface."""
     if quand is None:
         return ""
     from src.ui.versions_dialog import date_longue

@@ -1,8 +1,7 @@
-"""Les pièces de la fenêtre de réglages d'un jeu : rail, lignes, repères, cartes.
+"""Les pièces de la fenêtre de réglages d'un jeu : lignes, repères, cartes.
 
-Sorties de `game_settings_dialog` le 2026-10-09, à la refonte d'après la
-maquette « Réglages du jeu » : la fenêtre garde la logique (lire, écrire,
-dépendances, préréglages), ce module ce qu'on en voit.
+`game_settings_dialog` garde la logique (lire, écrire, dépendances, préréglages), ce
+module ce qu'on en voit.
 """
 
 
@@ -177,8 +176,8 @@ class _CarteCliquable(QPushButton):
 class _Disposition(QWidget):
     """« Clavier d'origine » ou « ZQSD et souris » : deux cartes, un seul choix.
 
-    Se manie comme l'interrupteur qu'elle remplace (`isChecked`, `setChecked`,
-    `toggled`, `_basculer`) : la fenêtre la range avec les autres contrôles.
+    Se manie comme un interrupteur (`isChecked`, `setChecked`, `toggled`,
+    `_basculer`) : la fenêtre la range avec les autres contrôles.
     """
 
     toggled = pyqtSignal(bool)

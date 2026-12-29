@@ -19,10 +19,8 @@ _DISCRET = "#8a8aa6"
 _HISTO_H = 130
 _COLONNE_SAGA = 250
 
-# Plafond d'ouverture : au-delà, le corps défile. La fenêtre ne s'ouvre
-# JAMAIS plus haute que son contenu — c'est ce plafond qui borne, pas un vide.
-# Il suit l'ÉCRAN : 720 px fixes coupaient les douze mois sur un 1440p, où il
-# restait 400 px libres, et 900 fixes déborderaient d'un portable 1366×768.
+# Plafond d'ouverture : au-delà, le corps défile. La fenêtre ne s'ouvre JAMAIS plus
+# haute que son contenu. Il suit l'ÉCRAN : 900 fixes déborderaient d'un 1366×768.
 _HAUTEUR_MAX = 900
 _MARGE_ECRAN = 80
 
@@ -56,8 +54,8 @@ def _minutes(secondes: int) -> int:
 
 
 def _duree(secondes: int) -> str:
-    """Toute durée de la page passe par ici. Même arrondi que la fiche du jeu :
-    `format_duree_compacte` suit `minutes_arrondies` depuis le 2026-10-29."""
+    """Toute durée de la page passe par ici. Même arrondi que la fiche du jeu
+    (`minutes_arrondies`)."""
     return format_duree_compacte(secondes)
 
 
@@ -186,8 +184,7 @@ class _Mois(QWidget):
         """(x, largeur, texte) du chiffre au-dessus de la barre `i`.
 
         Rogné d'après la place DISPONIBLE, jamais d'après sa propre largeur :
-        arrondie à l'entier, elle coupait « 3 h » en « 3… » à 125 % (15 px
-        mesurés, un peu plus dessinés ; Relevé de Ludo, 2026-10-24).
+        arrondie à l'entier, elle coupait « 3 h » en « 3… » à 125 %.
         """
         gauche, droite = self._place_valeur(i)
         texte = _duree_courte(self._cases[i][2])
@@ -201,9 +198,8 @@ class _Mois(QWidget):
     def _place_valeur(self, i: int) -> tuple[float, float]:
         """Bornes gauche et droite du chiffre posé au-dessus de la barre `i`.
 
-        La barre seule (≈ 20 px) coupait « 14 h » en « 14… » à toutes les
-        tailles (Bazzite, 2026-10-20). Le chiffre prend aussi l'écart, et la
-        moitié d'une voisine sans partie, qui n'a pas de chiffre à elle.
+        La barre seule (≈ 20 px) couperait « 14 h ». Le chiffre prend aussi
+        l'écart, et la moitié d'une voisine sans partie, qui n'a pas de chiffre.
         """
         col = self._colonne(i)
         gauche, droite = col.left() - 3.0, col.right() + 3.0
@@ -215,10 +211,8 @@ class _Mois(QWidget):
 
     def _voisine_libre(self, i: int, j: int) -> bool:
         """La voisine `j` prête la moitié de sa colonne : sans partie, ou plus
-        BASSE que `i` d'au moins un chiffre. Octobre, dernier et collé au bord,
-        lisait « 3… » à côté d'un septembre plus bas (2026-10-24). Jamais une
-        voisine plus haute : sa barre est à cet endroit, et « 32 min » s'imprimait
-        sur le corps d'octobre (2026-11-09)."""
+        BASSE que `i` d'au moins un chiffre. Jamais une voisine plus haute : sa barre
+        est à cet endroit, et le chiffre s'imprimerait dessus."""
         haut_j = self._haut_barre(j)
         haut_i = self._haut_barre(i)
         if haut_j is None or haut_i is None:
@@ -228,9 +222,8 @@ class _Mois(QWidget):
     def _noms(self, fm: QFontMetrics) -> list[str]:
         """« nov. déc. janv. 26 … », ou les initiales si UNE seule ne tient pas.
 
-        Les abréviations du système rognées donnaient « n… ja… fé… se… », vu
-        avec les vraies polices le 2026-10-14. Toutes en initiales plutôt qu'un
-        mélange : l'infobulle redit le mois et l'année en entier.
+        Toutes en initiales plutôt que des abréviations rognées ou un mélange :
+        l'infobulle redit le mois et l'année en entier.
         """
         loc = _locale()
         largeur = self._colonne(0).width()

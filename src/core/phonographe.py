@@ -1,10 +1,8 @@
 """Le phonographe : les musiques des jeux, lues dans la copie du joueur.
 
-Idée validée par Ludo le 2026-10-24. Rien n'est distribué : les morceaux
-viennent du dossier du jeu INSTALLÉ, et la Médiathèque les joue
-(`ui/mediatheque.py`).
-
-Relevé sur les jeux (atelier, `notes/PHONOGRAPHE_PROJECTION_TRADUCTIONS.md`) :
+Rien n'est distribué : les morceaux viennent du dossier du jeu INSTALLÉ, et la
+Médiathèque les joue (`ui/mediatheque.py`). Relevé sur les jeux (atelier,
+`notes/PHONOGRAPHE_PROJECTION_TRADUCTIONS.md`) :
 
 - **HP2 et HP3** rangent leur musique en fichiers OGG Vorbis ordinaires
   (`Music/*.ogg`, `music/*.ogg`) : le lecteur Qt les lit tels quels.
@@ -24,8 +22,7 @@ Relevé sur les jeux (atelier, `notes/PHONOGRAPHE_PROJECTION_TRADUCTIONS.md`) :
   `_PLAFOND_WAV` : les plus anciens écoutés partent d'abord.
 - **Quidditch** : les mêmes flux SCHl (ADPCM d'EA, 44,1 kHz, qu'FFmpeg lit),
   dans cinq `.mus` posés tels quels dans `Audio/Music/`, sans en-tête ni
-  archive (relevé le 2026-12-18 : 41 morceaux, menus, défis, Poudlard,
-  Coupe du Monde, finale).
+  archive (41 morceaux).
 
 Aucune fonction ne lève : un paquet abîmé ou d'un autre format est sauté.
 """
@@ -106,7 +103,7 @@ def attend_vgmstream(jeu: str) -> bool:
 
 def manque_vgmstream(jeu: str) -> bool:
     """HP5, HP6 sans vgmstream là où le launcher ne le télécharge pas : sous Linux,
-    c'est celui du système, et Bazzite ne l'a pas (2026-11-11)."""
+    c'est celui du système, et Bazzite ne l'a pas."""
     return jeu in _A_CONVERTIR and not vgmstream.disponible() and not vgmstream.a_telecharger()
 
 
@@ -248,7 +245,7 @@ def flux_umx(d: bytes) -> tuple[str, bytes] | None:
                 continue
             debut, i = _compact(d, i)
             # Un index compact est SIGNÉ : négatif (paquet abîmé), Python le
-            # lisait depuis la fin de la liste ou du fichier (audit du 2026-11-16).
+            # lisait depuis la fin de la liste ou du fichier.
             if debut < 0:
                 continue
             j = debut
@@ -281,8 +278,6 @@ def nom_de_fichier(titre_affiche: str) -> str:
 def exporter(source: Path, titre_affiche: str, dossier: Path) -> Path | None:
     """Copie un morceau lisible dans `dossier` sous son titre, et rend le chemin.
 
-    Demandé par Ludo le 2026-10-24 (« récupérer la musique si les gens la
-    veulent ») : le fichier d'origine, sans perte, tiré de la copie du joueur.
     Un fichier du même nom et de la même taille est déjà ce morceau ; un autre
     fichier du même nom n'est jamais écrasé (« Titre (2) »). None si la copie
     échoue.

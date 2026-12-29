@@ -11,11 +11,12 @@ from pathlib import Path, PurePosixPath
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from src.core import import_maj, reglages_conserves
+from src.core.extractors import extract_7z
 from src.core.game_data import GameData
 from src.core.i18n import tr
 from src.core.import_copie import FichierCible, Piece
 from src.core.import_fil import (
-    INVENTAIRE, POSE, Extraire, Fabrique, ImportCopie, extraire_7z, pour_le_joueur, telechargeur)
+    INVENTAIRE, POSE, Extraire, Fabrique, ImportCopie, pour_le_joueur, telechargeur)
 from src.core.import_maj import Constat, Remise
 from src.core.import_preparation import Preparation
 
@@ -35,7 +36,7 @@ class RemiseAuPropre(ImportCopie):
 
     def __init__(self, game: GameData, preparation: Preparation, install_path: Path, travail: Path, *,
                  maj: bool, ancien: dict[str, str] | None = None, copie: Path | None = None,
-                 fabrique: Fabrique = telechargeur, extraire: Extraire = extraire_7z,
+                 fabrique: Fabrique = telechargeur, extraire: Extraire = extract_7z,
                  parent: QObject | None = None) -> None:
         super().__init__(preparation, copie or Path(), install_path, travail, fabrique, extraire, parent)
         self.game, self.maj, self.ancien, self.copie = game, maj, ancien, copie

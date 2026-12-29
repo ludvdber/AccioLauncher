@@ -5,11 +5,9 @@ voulue : elle est écrite AUSSITÔT dans `[Accio.Keys]` du `d3d9.ini`, comme tou
 réglage du correctif. Échap annule. Le calcul (noms, conflits, écriture) vit
 dans `core/touches_correctif` ; ici, seulement l'appui et ce qu'on en montre.
 
-Pourquoi le dire à l'écran plutôt que le laisser découvrir en jeu : le
-correctif RETIRE à une touche son rôle d'origine quand on la donne à une autre
-action. Poser S sur Reculer (un AZERTY qui veut ZQSD) laisse Extremos sans
-touche — le préréglage l'avait prévu en lui donnant R ; un joueur qui compose
-les siennes doit le voir avant de lancer le jeu.
+Le correctif RETIRE à une touche son rôle d'origine quand on la donne à une autre
+action : poser S sur Reculer laisse Extremos sans touche. L'écran le dit, pour
+qu'on le voie avant de lancer le jeu.
 """
 
 import logging
@@ -137,9 +135,8 @@ class CaptureTouche(QPushButton):
         self.setProperty("ecoute", True)
         self.style().unpolish(self)
         self.style().polish(self)
-        # La phrase courte partout : « Appuyez sur une touche… » élargissait la case jusqu'à
-        # 200 px et coupait le nom de l'action à sa gauche (« Valide », « Extre » ; audit UI
-        # f124). La case ne grandit que s'il le faut pour elle ; dans la croix, elle garde sa largeur.
+        # La phrase courte partout : une longue coupait le nom de l'action à sa gauche. La case
+        # ne grandit que s'il le faut pour elle ; dans la croix, elle garde sa largeur.
         self.setText(tr("Appuyez…"))
         if not self._largeur:
             self.setFixedWidth(max(self.width(), self.fontMetrics().horizontalAdvance(self.text()) + 26))
@@ -214,7 +211,7 @@ _STYLE_RENDRE = (
     f" border-radius: {RAYON_CONTROLE}px; }}"
 )
 
-# Les trois cartes de la maquette (2026-10-09) : on cherche une touche par ce
+# Les trois cartes de la maquette : on cherche une touche par ce
 # qu'elle fait, pas dans une liste de onze lignes.
 _DEPLACER = ("MoveUp", "MoveLeft", "MoveDown", "MoveRight")
 _SORTS = ("Charm", "Jinx", "Accio", "Extremos")

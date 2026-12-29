@@ -3,19 +3,15 @@
 HP5 et HP6 encodent leur musique en EALayer3, HP7 et HP8 leurs sons en Wwise
 Vorbis : le lecteur Qt (FFmpeg) n'ouvre ni l'un ni l'autre. vgmstream
 (r2117, licence ISC, `assets/vgmstream/License.txt`) les convertit en WAV,
-relu ensuite comme n'importe quel fichier. Exécution autorisée par Ludo le
-2026-10-24, binaire officiel vérifié par son empreinte SHA-256.
-
-Mesures (2026-10-24) : une minute de HP5 en 0,18 s, huit minutes de HP7 en
-1,4 s (90 Mo de WAV). Toutes les DLL livrées sont liées à l'exécutable : il
+relu ensuite comme n'importe quel fichier (une minute de HP5 en 0,18 s, huit de
+HP7 en 1,4 s et 90 Mo). Toutes les DLL livrées sont liées à l'exécutable : il
 refuse de démarrer sans `libspeex-1.dll` même pour de l'EALayer3.
 
 Sous Linux, rien n'est embarqué : le `vgmstream-cli` du système s'il existe.
 Aucune fonction ne lève : sans vgmstream ou sur un échec, None.
 
-**Téléchargé à la première écoute depuis la 1.3.1** (2026-10-28) : il pesait
-4,3 Mo dans l'exe pour les seuls joueurs de HP5 et HP6. La release officielle
-(4,5 Mo) est vérifiée par l'empreinte du zip PUIS de chaque fichier, et posée
+**Téléchargé à la première écoute** (4,3 Mo de moins dans l'exe). La release
+officielle est vérifiée par l'empreinte du zip PUIS de chaque fichier, et posée
 dans `_Launcher/outils/vgmstream-r2117/` avec sa licence. Depuis les sources,
 `assets/vgmstream/` (posé par `build/vgmstream.py`) sert encore.
 """

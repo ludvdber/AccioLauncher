@@ -1,7 +1,7 @@
 """Lire un modèle 3D (`SkeletalMesh`) dans un paquet Unreal 1 du jeu INSTALLÉ.
 
 Premier usage : la visionneuse des Personnages et du Bestiaire, qui fait
-tourner les vrais modèles des jeux. Relevé le 2026-10-26 sur le HP1 de Ludo :
+tourner les vrais modèles des jeux. Relevé sur le HP1 de Ludo :
 les personnages vivent dans `System/HarryPotter.u` (`skharryMesh`,
 `skhermioneMesh`…), les créatures et objets dans `HPModels.u` et `HProps.u`.
 La lecture de `skharryMesh` tombe pile sur la fin de l'objet (41 218 octets) :
@@ -16,7 +16,7 @@ de `UMesh` (boîtes, tableaux « paresseux » vides précédés de leur position
 fin, liste des textures, échelle et origine), celles de `ULodMesh` (faces,
 coins avec UV sur un octet, matériaux) et enfin celles du squelette.
 
-Format d'un `Animation` (relevé le 2026-10-28 sur HP1 et HP2, 54 + 368
+Format d'un `Animation` (relevé sur HP1 et HP2, 54 + 368
 objets lus jusqu'au dernier octet) : os de référence (nom, drapeaux, parent),
 mouvements (vitesse racine, durée, os de départ, drapeaux, indices d'os, puis
 PAR PISTE seulement des en-têtes : drapeaux, nombre de rotations, de positions
@@ -49,7 +49,6 @@ from src.core.textures_ue1 import Paquet
 
 log = logging.getLogger(__name__)
 
-_IMAGES_PAR_S = 30.0
 _BRAS_BAISSE = 60.0   # degrés sous l'horizontale au-delà desquels un bras est laissé tel quel
 # L'os du haut du bras (fin de son nom) et le mot de l'os du coude, son enfant.
 _BRAS_PAR_JEU = ((("l upperarm", "r upperarm"), "forearm"), (("lshoulder", "rshoulder"), "elbow"))
@@ -104,7 +103,7 @@ class Maillage:
     @cached_property
     def peau(self) -> accio_lecteurs.Peau:
         """Les os et la peau en Rust, bâtis au premier usage : recalculer les points d'une image
-        prenait de 1,7 à 3,6 ms de GIL en Python, à chaque image de la visionneuse (2026-12-02)."""
+        prenait de 1,7 à 3,6 ms de GIL en Python, à chaque image de la visionneuse."""
         return accio_lecteurs.Peau([(o.rotation, o.position, o.parent) for o in self.squelette],
                                    [(i.point, i.os, i.poids, i.local) for i in self.influences],
                                    self.points, self.origine, self.echelle)
@@ -128,7 +127,7 @@ class Mouvement:
     os: tuple[str, ...]             # le nom de l'os de chaque piste, dans l'ordre de l'animation
     # Les pistes, ou de quoi les décoder au PREMIER usage : décoder les 59
     # mouvements de chacun des 27 modèles de HP2 prenait 3 s de GIL au fil de
-    # l'onglet Personnages, et la fenêtre se figeait jusqu'à 1,5 s (2026-10-29).
+    # l'onglet Personnages, et la fenêtre se figeait jusqu'à 1,5 s.
     # On n'en joue qu'un à la fois.
     source: tuple[Piste, ...] | Callable[[], tuple[Piste, ...]] = field(default=(), repr=False, compare=False)
 
@@ -150,7 +149,7 @@ class Animation:
 
 def lire(p: Paquet, nom: str) -> Maillage | None:
     """Le `SkeletalMesh` `nom` du paquet, en pose de référence. Tout l'objet se lit et se vérifie
-    en Rust (`accio_lecteurs.maillage_ue1`, 2026-12-02) ; les noms se résolvent ici."""
+    en Rust (`accio_lecteurs.maillage_ue1`) ; les noms se résolvent ici."""
     objet = p.objet(nom, "SkeletalMesh")
     if objet is None:
         return None
@@ -177,7 +176,7 @@ def lire_animation(p: Paquet, nom: str) -> Animation | None:
     n'y est pas. Lecture bornée : tout écart au format relevé lève ValueError.
 
     Les en-têtes (os, mouvements, pistes, séquences) et toutes les bornes se
-    lisent en Rust (`accio_lecteurs.animation_ue1`, 2026-11-29) ; les clés se
+    lisent en Rust (`accio_lecteurs.animation_ue1`) ; les clés se
     décodent en Rust aussi (`cles_ue1`), quand on joue le mouvement."""
     objet = p.objet(nom, "Animation")
     if objet is None:
@@ -273,7 +272,7 @@ def os_monde(modele: Maillage, retouches: dict[int, Quat] | None = None,
 
     Toutes les rotations se prennent conjuguées, racine comprise : ainsi
     recalculés, les points des 79 modèles des fiches de HP1 et HP2 retombent
-    sur leur pose de référence à 0,05 unité près (relevé le 2026-10-26 ; la
+    sur leur pose de référence à 0,05 unité près (relevé ; la
     racine de Harry vaut l'identité et ne tranchait pas, celle de McGonagall
     si). Le calcul est en Rust (`Maillage.peau`)."""
     return modele.peau.monde(retouches, locaux)
@@ -285,8 +284,8 @@ def poser(modele: Maillage, retouches: dict[int, Quat] | None = None,
     `tourner` s'il est donné.
 
     Un point qu'aucun os ne porte garde sa place de repos : sans poids, la
-    somme nulle le jetait en `-origine × échelle`, une pointe hors du modèle
-    (audit du 2026-11-16)."""
+    somme nulle le jetait en `-origine × échelle`, une pointe hors du modèle.
+    """
     if not modele.influences:
         return tourner_points(tourner, modele.points) if tourner is not None else modele.points
     return modele.peau.points(retouches, tourner=tourner)

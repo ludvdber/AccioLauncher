@@ -1,9 +1,9 @@
-"""Les règles de course d'un jeu, lues dans le catalogue (bloc `race`, catalogue 0.63, 1.5).
+"""Les règles de course d'un jeu, lues dans le catalogue (bloc `race`).
 
 Ce qui change d'un jeu à l'autre vit dans `games.json`, pas dans le code : les catégories (celles de
 speedrun.com pour CE jeu : Glitchless n'existe que pour HP1 et HP2), le temps qui classe (réel pour HP4 à HP6,
 sans chargements pour HP1 à HP3, comme speedrun.com), le départ et l'arrivée dits en clair, et la version du
-correctif qui sait chronométrer. Une règle lue un mardi s'ouvre le mardi, traduite, sans republier l'exe.
+correctif qui sait chronométrer. Une règle se corrige ainsi sans republier l'exe.
 
     "race": {
       "fix_min": "2.5.0", "timing": "real", "speedrun": "hp4",
@@ -16,10 +16,11 @@ correctif qui sait chronométrer. Une règle lue un mardi s'ouvre le mardi, trad
 `id` est écrit TEL QUEL dans la ligne ACCIO que le correctif dessine (ASCII, `course.ligne_id`) et nomme la
 catégorie dans `classement.json` ; `name` est ce que l'interface montre (l'`id` à défaut) ; `note` dit, quand il
 y en a un, l'écart entre le chrono d'Accio et celui de speedrun.com pour cette catégorie, ou ce qui fausse le temps
-(HP3 : la vitesse du jeu varie d'un démarrage à l'autre, 3547 ppm mesurés le 2026-11-28). Chaque catégorie porte
+(HP3 : la vitesse du jeu varie d'un démarrage à l'autre, 3547 ppm mesurés). Chaque catégorie porte
 son propre bloc `i18n`. `speedrun` est l'identifiant de la page du jeu sur speedrun.com (`hp1pc`, `hp4`…) : le
-Carnet y renvoie pour les records du jeu d'origine ; absent ou mal formé, pas de lien. Le catalogue est DISTANT : tout est contrôlé, une catégorie mal formée est sautée, un
-bloc sans catégorie valable n'existe pas (le jeu n'a pas de course).
+Carnet y renvoie pour les records du jeu d'origine ; absent ou mal formé, pas de lien. Le catalogue est DISTANT :
+tout est contrôlé, une catégorie mal formée est sautée, un bloc sans catégorie valable n'existe pas (le jeu n'a
+pas de course).
 """
 
 import re

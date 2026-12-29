@@ -1,7 +1,6 @@
-"""« Copier le rapport » d'un import : tout ce qu'il faut à l'équipe pour dire pourquoi une copie ne passe pas (1.6).
+"""« Copier le rapport » d'un import : tout ce qu'il faut à l'équipe pour dire pourquoi une copie ne passe pas.
 
-Un refus ou un échec tenait en une phrase, et le Discord devait redemander l'édition, la source et les fichiers. Le
-rapport porte la liste des fichiers lus avec leurs empreintes : elle suffit à reconnaître une édition inconnue et à
+Il porte la liste des fichiers lus avec leurs empreintes : elle suffit à reconnaître une édition inconnue et à
 l'ajouter à la table, sans demander sa copie au joueur. Posé sur le Bureau et dans le presse-papiers comme fichier, comme
 « Rapport du jeu » : un Ctrl+V le joint sur Discord.
 """

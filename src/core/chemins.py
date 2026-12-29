@@ -1,22 +1,16 @@
 """Une seule barrière « chemin relatif sûr » pour tout ce qui vient du dehors.
 
-Le catalogue (distant), l'exécutable que le manager lance et les noms
-d'entrées d'archive composent des chemins sur le disque de l'utilisateur. Il y
-avait quatre gardes pour ça (`game_data`, `catalogue_blocs`, `game_manager`,
-`extractors`), et elles ne refusaient pas la même chose : seule celle du
-catalogue voyait l'octet nul et les chemins trop longs, seule celle des
-archives voyait « .. » maquillé en « .. » suivi d'une espace, seule celle de
-l'exécutable voyait CON ou NUL. Le motif « deux listes qu'aucun calcul ne
-relie » (règles 98, 99) ; audit du 2026-10-07, P1-006, ACT-007.
-
-Celle-ci refuse tout ce que refusait au moins l'une d'elles, et chacune
-l'appelle. Pure, sans Qt ni disque.
+Le catalogue (distant), l'exécutable que le manager lance et les noms d'entrées
+d'archive composent des chemins sur le disque de l'utilisateur. Tous passent par
+ici : octet nul, chemin trop long, « .. » maquillé en « .. » suivi d'une espace,
+noms réservés (CON, NUL). Des gardes séparées ne refusaient pas la même chose
+(règles 98 et 99). Pure, sans Qt ni disque.
 """
 
 # Noms de périphériques réservés par Windows : ouvrir « CON » ouvre la console,
 # pas un fichier — quel que soit le dossier et quelle que soit l'extension.
 # La liste de `ntpath.isreserved`, exposants compris (« COM¹ ») : Windows les
-# réserve aussi, comme `CONIN$` et `CONOUT$` (audit du 2026-11-16).
+# réserve aussi, comme `CONIN$` et `CONOUT$`.
 _PERIPHERIQUES = frozenset(
     ["con", "prn", "aux", "nul", "conin$", "conout$"]
     + [f"com{c}" for c in "123456789¹²³"]

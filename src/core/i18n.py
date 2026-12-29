@@ -1,26 +1,21 @@
-"""Internationalisation FR / EN / ES — sans dépendance Qt.
+"""Internationalisation FR / EN / ES, sans dépendance Qt.
 
-Le français est la langue SOURCE : les chaînes du code SONT les clés.
-Les traductions vivent dans `src/data/i18n/<code>.json`, jamais dans ce module —
-un traducteur bénévole n'a donc aucune ligne de Python à toucher :
+Le français est la langue SOURCE : les chaînes du code SONT les clés. Les
+traductions vivent dans `src/data/i18n/<code>.json` :
 
     {"_meta": {"code": "es", "name": "Español", "translators": ["Nom"]},
      "strings": {"clé française": "traducción", …}}
 
-Ajouter une langue = déposer un fichier. `available_languages()` le découvre
-seul et le sélecteur des Paramètres l'affiche sans le moindre changement de code.
+Ajouter une langue = déposer un fichier : `available_languages()` le découvre
+et le sélecteur des Paramètres l'affiche. Repli : langue active → anglais → clé
+française ; une traduction partielle reste donc utilisable.
 
-Repli en cascade : langue active → anglais → clé française. Une traduction
-partielle reste donc utilisable telle quelle, ce qui permet d'accepter une
-contribution à 60 % sans jamais afficher de trou.
+Un fichier déposé dans `~/Games/AccioLauncher/_Launcher/i18n/<code>.json` est
+fusionné par-dessus celui embarqué : un traducteur voit son travail sans
+attendre de release.
 
-Un fichier déposé dans `~/Games/AccioLauncher/_Launcher/i18n/<code>.json` est fusionné
-par-dessus celui embarqué : un traducteur voit son travail dans le vrai
-launcher, sans attendre ni merge ni release.
-
-Les chaînes paramétrées utilisent des gabarits `{}` : `tr("Version {}").format(x)`.
-Changer de langue nécessite un redémarrage (les chaînes sont posées à la
-construction des widgets) — l'UI le précise.
+Chaînes paramétrées : `tr("Version {}").format(x)`. Changer de langue demande un
+redémarrage (chaînes posées à la construction des widgets) ; l'UI le précise.
 """
 
 import json
@@ -50,10 +45,7 @@ class LanguageInfo(NamedTuple):
     name: str          # nom dans la langue elle-même ("Español")
     translators: tuple[str, ...]
     # Séparateur décimal : « 1,1 Go » en français et en espagnol, « 1.1 GB » en
-    # anglais. Ce n'est pas une chaîne à traduire mais une propriété de la
-    # langue — d'où sa place dans `_meta` et non dans `strings`. La virgule est
-    # le défaut parce que c'est le cas majoritaire : une langue ajoutée sans y
-    # penser tombe du bon côté, et l'anglais, lui, le déclare.
+    # anglais, qui le déclare dans `_meta`. La virgule, cas majoritaire, est le défaut.
     decimal: str = ","
 
 
@@ -90,7 +82,7 @@ def _read_pack(path: Path) -> tuple[dict[str, str], dict[str, Any]]:
     # On ne garde que les paires réellement exploitables — une valeur non-texte
     # ferait planter le premier setText() qui la reçoit.
     # Et dont les champs `{…}` sont ceux de la clé : un fichier déposé dans `_Launcher/i18n/` avec « {n} games »
-    # pour « {} jeux » faisait lever le `.format()` de l'appelant (B7, audit du 2026-11-18).
+    # pour « {} jeux » faisait lever le `.format()` de l'appelant (B7).
     clean = {k: v for k, v in strings.items() if isinstance(k, str) and isinstance(v, str)
              and _gabarits(v) == _gabarits(k)}
     if len(clean) != len(strings):
@@ -205,7 +197,7 @@ def _langues_posix(env: Mapping[str, str]) -> list[str]:
     (réglage courant d'Ubuntu, avec `LANG=en_US`), puis `LC_ALL`,
     `LC_MESSAGES`, `LANG`. « C » et « POSIX » ne disent aucune langue : on
     passe au suivant. Lu en dernier, `LANGUAGE` donnait « en » au lieu de
-    « fr », et `LC_ALL=C` arrêtait la recherche (audit du 2026-11-16).
+    « fr », et `LC_ALL=C` arrêtait la recherche.
     """
     valeurs = [*env.get("LANGUAGE", "").split(":"),
                *(env.get(var, "") for var in ("LC_ALL", "LC_MESSAGES", "LANG"))]
@@ -288,7 +280,7 @@ _INSECABLE_AVANT = re.compile(r" ([:»%])")
 def typo(texte: str) -> str:
     """En français, les espaces de la typographie deviennent insécables : fine avant ; ! ?,
     insécable avant : » % et après «. Une ligne ne commence plus par « : » ni ne finit sur
-    « « » (fiches d'aide, à 1280×800 : « : plus de déchirure… », audit UI, 2026-11-13).
+    « « » (fiches d'aide, à 1280×800 : « : plus de déchirure… »).
     Pour le texte riche, sans danger : ses attributs n'ont jamais d'espace avant « : »."""
     if _lang != SOURCE_LANGUAGE:
         return texte
@@ -301,7 +293,7 @@ def trn(n: int, un: str, plusieurs: str) -> str:
     """Le gabarit traduit qui s'accorde avec `n` ; l'appelant le formate.
 
     « 1 points », « et 1 autres » : les pluriels étaient écrits pour le cas
-    courant, et le cas 1 arrivait tôt ou tard (audit du 2026-10-29). Deux
+    courant, et le cas 1 arrivait tôt ou tard. Deux
     CLÉS françaises, chacune traduite. En français, 0 et 1 prennent le
     singulier ; en anglais et en espagnol, 1 seul.
     """

@@ -1,16 +1,14 @@
 """L'incrustation du correctif (compteur F10, mesure F11) sous Wine.
 
 Le correctif de HP4 à HP7b ne dessine pas son incrustation sous Wine
-(`[Accio.Overlay] DrawUnderWine=0`, depuis sa 2.2.0) : son premier dessin de
-texte figeait le GPU Intel pour de bon. La cause est dans le pilote (voir
+(`[Accio.Overlay] DrawUnderWine=0`) : son premier dessin de texte figeait le GPU
+Intel pour de bon. La cause est dans le pilote (voir
 `compat.OPTION_DXVK_SANS_GEL`), et le lanceur l'écarte par `DXVK_CONFIG` à chaque
 lancement. Quand l'environnement du lancement porte ce remède, le lanceur
-autorise donc le dessin ; sinon il le coupe. Sans cela, « Compteur d'images » et
-« Panneau de performances » des réglages ne montraient rien sous Linux, et F10
-non plus.
+autorise donc le dessin ; sinon il le coupe.
 
-Vérifié sur Bazzite le 2026-11-11 (Intel UHD, Mesa 26.2.6, GE-Proton10-34) :
-gel à chaque fois sans le remède, aucun sur 10 parties de 10 minutes avec.
+Vérifié sur Bazzite (Intel UHD, Mesa 26.2.6, GE-Proton10-34) : gel à chaque fois
+sans le remède, aucun sur 10 parties de 10 minutes avec.
 
 Seul le `d3d9.ini` porte cette clé ; un ini qui ne l'a pas (correctif plus
 ancien, HP1 à HP3) n'est pas touché.

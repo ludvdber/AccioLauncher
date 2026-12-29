@@ -1,19 +1,11 @@
 """FlowLayout : mémoïsation de `heightForWidth` et cohérence du cache.
 
-Qt interroge `heightForWidth` EN BOUCLE pendant une négociation de mise en
-page — mesuré sur la fiche de jeu : 107 appels pour un seul rafraîchissement,
-chacun refaisant un passage complet sur les pastilles avec un `sizeHint()` par
-item. Coût par appel : **16,55 µs sans cache, 0,22 µs avec** (mesuré hors
-animations, 20 000 appels).
+Qt interroge `heightForWidth` EN BOUCLE (107 appels pour un rafraîchissement de la fiche) : **16,55 µs par appel sans
+cache, 0,22 µs avec**. Le gain se voit au redimensionnement, pas au changement de jeu (~47 ms, dominé par
+l'illustration).
 
-Le gain n'est PAS visible de bout en bout — un changement de jeu reste à ~47 ms,
-dominé par le chargement de l'illustration — et il ne faut pas prétendre le
-contraire. Ce qu'on achète est ailleurs : pendant un redimensionnement, où les
-largeurs défilent et où le calcul revenait à chaque pixel parcouru.
-
-Un cache ne vaut que par son invalidation, d'où ces tests : ils couvrent les
-deux situations où la fiche fait bouger les pastilles sans en changer le nombre.
-"""
+Un cache ne vaut que par son invalidation : ces tests couvrent les deux situations où la fiche fait bouger les
+pastilles sans en changer le nombre."""
 
 import pytest
 
@@ -98,14 +90,8 @@ class TestInvalidation:
         # AMORCER le cache d'abord : sans cet appel il n'y a rien à périmer et
         # le test passerait même sans invalidation — il ne prouverait rien.
         amorce = lay.heightForWidth(300)
-        # Un saut de ligne, et non un libellé plus LONG : la longueur ne crée
-        # une rangée de plus qu'avec les métriques de la police substituée sous
-        # Windows. Sous Linux (conteneur python:3.14-slim, avec ou sans DejaVu)
-        # la pastille allongée partait seule sur la première rangée, les cinq
-        # autres tenaient encore sur la seconde — 36 px avant, 36 px après, et
-        # le garde-fou ci-dessous échouait. Une pastille sur deux lignes
-        # relève la hauteur de SA rangée (`line_height` en prend le maximum),
-        # quelle que soit la police.
+        # Un saut de ligne, et non un libellé plus LONG : selon la police, l'allonger n'ajoute pas toujours une rangée
+        # (36 px avant comme après sous Linux). Une pastille sur deux lignes relève la hauteur de SA rangée, toujours.
         labels[0].setText("Un libellé devenu\nplus haut")
         mise_en_page_stable(conteneur)
         assert lay.heightForWidth(300) == _direct(lay, 300)

@@ -193,8 +193,8 @@ def _page(hote: QVBoxLayout, construire, droite: QWidget | None = None,
     à la page (`_zone`) : sa hauteur de défilement se garde d'une partie à l'autre.
 
     Du haut vers le bas (règle 143) : le corps est posé, caché, dans `hote`, la zone autour
-    de la page VIDE, puis `construire` la remplit. Remplie puis rattachée, chacun de ses
-    widgets (les ~130 cartes de HP4) repassait son style : 109 ms de l'ouverture du folio."""
+    de la page VIDE, puis `construire` la remplit. Rattachée après, chacun de ses widgets
+    (les ~130 cartes de HP4) repasse son style : 109 ms de l'ouverture du folio."""
     corps = QWidget()
     h = QHBoxLayout(corps)
     h.setContentsMargins(0, 0, 0, 0)
@@ -309,7 +309,7 @@ class FolioPageHP3(FolioPage):
                 g.addWidget(image, rang, 0)
             g.addWidget(texte(d.nom, 14, ENCRE, retour=True), rang, 1)
             # Les deux comptes l'un sous l'autre : sur une ligne, le cadre
-            # imposait 528 px à une fenêtre de 980 (2026-10-17).
+            # imposait 528 px à une fenêtre de 980.
             comptes = QVBoxLayout()
             comptes.setSpacing(2)
             comptes.addWidget(texte(tr("Boucliers {} / {}").format(d.boucliers, d.boucliers_total),
@@ -678,7 +678,7 @@ class FolioPageHP4(FolioPage):
             return super()._construire(None)
 
         # La carte choisie, FIXE à droite : sous la grille, il fallait
-        # descendre la choisir puis remonter la voir (Ludo, 2026-10-27).
+        # descendre la choisir puis remonter la voir.
         colonne = self._colonne_carte()
 
         def contenu(lay: QVBoxLayout) -> None:
@@ -1074,9 +1074,7 @@ _SORTS_HP6 = {"Expelliarmus": "Expelliarmus", "Stupefy": "Stupéfix", "Lumos": "
 class FolioPageHP6(FolioPage):
     """Écussons, mini-écussons, chapitre, sorts et badges de chaque partie.
 
-    Trois emplacements, un dossier chacun (`HPHBP0` à `HPHBP2`) : le catalogue
-    ≤ 0.51 ne lisait que le premier (Firox, Discord, 2026-11-02 : la partie de
-    sa copine, pas la sienne)."""
+    Trois emplacements, un dossier chacun (`HPHBP0` à `HPHBP2`)."""
 
     def _charger(self) -> None:
         self.releves = []
@@ -1221,7 +1219,7 @@ def _lieux_ordonnes(lieux: list[folio_hp6.Lieu]) -> list[tuple[str, folio_hp6.Li
 class _CoteACote(QWidget):
     """Deux cadres côte à côte (le second deux fois plus large) quand ils y tiennent,
     l'un sous l'autre sinon : les Sorts de HP4 perdaient leur seconde colonne sous
-    1 250 px de large, sans moyen de la faire défiler (audit UI, 2026-11-13)."""
+    1 250 px de large, sans moyen de la faire défiler."""
 
     _ECART = 12
 
@@ -1254,9 +1252,8 @@ class _CoteACote(QWidget):
 
 class _BadgesEtLieux(QWidget):
     """Les badges de HP6 à gauche, la carte des lieux à droite quand la page
-    est large ; l'un sous l'autre sinon. Empilés, les 43 lieux tombaient sous
-    la ligne de flottaison à 1920 × 1080, avec 1 000 px vides à droite des
-    badges (constat car5, 2026-11-12)."""
+    est large ; l'un sous l'autre sinon (les 43 lieux tombent alors sous la
+    ligne de flottaison)."""
 
     COTE_A_COTE = 1040      # largeur de la page, rail ôté, d'une fenêtre de ~1 400 px
     _HYSTERESE = 24         # la barre de défilement qui paraît ne fait pas basculer
@@ -1332,7 +1329,7 @@ class FolioPageHP7(FolioPage):
         return max(self.releves, key=lambda p: p.ecrite or datetime.min, default=None)
 
     def _message_debut(self) -> str:
-        # Ni cartes ni points dans HP7 et HP8 (grand audit du 2026-11-02).
+        # Ni cartes ni points dans HP7 et HP8.
         return tr("Partie tout juste commencée : rien à montrer encore.")
 
     def _construire(self, partie) -> QWidget:

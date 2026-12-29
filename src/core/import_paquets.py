@@ -1,4 +1,4 @@
-"""Import « Apportez votre copie » (1.6) : les paquets qui comblent ce que la copie du joueur n'a pas.
+"""Import « Apportez votre copie » : les paquets qui comblent ce que la copie du joueur n'a pas.
 
 `import_copie.planifier` dit quels fichiers de la cible manquent ; ce module choisit QUOI télécharger pour les avoir,
 puis les sert à `import_copie.poser` une fois les paquets extraits.
@@ -6,12 +6,10 @@ puis les sert à `import_copie.poser` une fois les paquets extraits.
 Un paquet est une archive publiée dont on connaît le SHA-256 de chaque fichier : le **complément** (le correctif,
 l'exécutable autorisé du jeu et les fichiers qu'aucun disque relevé ne porte, toutes langues comprises), le paquet
 **noyau** (ce qui change dans un dossier installé par Accio) et les paquets de différences `.abd`. Jamais le jeu
-entier : sans la copie du joueur, nos paquets réunis ne font pas un jeu (cartes, musiques, voix viennent de sa copie).
-Les archives étant compactes d'un bloc, on télécharge le moins d'octets possible qui couvre ce qui manque.
+entier : cartes, musiques et voix viennent de la copie du joueur.
 
-Le contenu d'un fichier compte, jamais son nom (même règle que `import_copie`) : un fichier tiré d'un paquet est lié
-sous le chemin de la cible (`import_copie.lier` : les paquets extraits sont dans le cache, effacés après l'import), ou
-recopié avec son SHA-256 vérifié pendant la copie quand le disque ne permet pas le lien. `poser` revérifie tout.
+Le contenu d'un fichier compte, jamais son nom : un fichier tiré d'un paquet est lié sous le chemin de la cible
+(`import_copie.lier`), ou recopié avec son SHA-256 vérifié quand le disque ne permet pas le lien.
 """
 
 import hashlib
@@ -24,10 +22,9 @@ from src.core.import_copie import MORCEAU, FichierCible, ImportRefuse, lier
 
 _HEX = frozenset("0123456789abcdef")
 SEPT_Z, ABD = "7z", "abd"
-# Le paquet « noyau » : ce qui change dans un dossier installé par Accio (correctif, programme, réglages, polices regravées) :
-# un tel dossier réimporté ne télécharge que lui. Le complément porte, lui, ce qu'aucun disque ne porte.
-# `correctif-<version>` : le petit paquet d'une mise à jour ; le noyau garde l'ancienne release. Une table peut en citer
-# plusieurs (l'exe de la 1.11, la DLL de la 1.12), d'où la version dans le nom : il sert aussi de dossier de travail.
+# Noyau : un dossier installé par Accio et réimporté ne télécharge que lui. Complément : ce qu'aucun disque ne porte.
+# `correctif-<version>` : le petit paquet d'une mise à jour ; une table peut en citer plusieurs (l'exe de la 1.11, la
+# DLL de la 1.12), d'où la version dans le nom, qui sert aussi de dossier de travail.
 NOYAU, COMPLEMENT, CORRECTIF = "noyau", "complement", "correctif"
 
 
@@ -42,7 +39,7 @@ HOTES_PAQUETS = frozenset({"github.com"})
 
 @dataclass(frozen=True)
 class Paquet:
-    nom: str                    # « complement », « archive »…
+    nom: str                    # « complement », « noyau »…
     urls: tuple[str, ...]       # une par volume, dans l'ordre
     taille: int                 # octets à télécharger
     contenu: frozenset[str]     # SHA-256 des fichiers qu'il porte

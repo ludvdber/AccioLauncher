@@ -1,9 +1,6 @@
 """La fenêtre de message du launcher : ce qui s'est passé, ce qui est conservé, le bouton qui répare.
 
-Refonte du 2026-10-09. Les erreurs, les questions et les constats passaient par
-`QMessageBox` : une boîte Windows grise, son icône système, ses boutons gris,
-au milieu d'une application dorée sur bleu nuit. Elles parlent maintenant
-comme les Paramètres et l'assistant (`composants.py`) :
+Elle parle comme les Paramètres et l'assistant (`composants.py`) :
 
 - le TITRE dit ce qui s'est passé, en clair ;
 - le texte explique, puis une ligne verte dit ce qui est CONSERVÉ (règle 112 :
@@ -154,7 +151,7 @@ class FenetreMessage(QDialog):
             tete.addWidget(icone, alignment=Qt.AlignmentFlag.AlignTop)
         titre = texte(typo(self.windowTitle()), 17, "#f4f2f8", retour=True)
         titre.setFont(police(17, gras=True))
-        # En haut : le surplus de hauteur le centrait 12 px sous l'icône (audit UI f8).
+        # En haut : le surplus de hauteur le centrait 12 px sous l'icône.
         titre.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         tete.addWidget(titre, stretch=1, alignment=Qt.AlignmentFlag.AlignTop)
         lay.addLayout(tete)

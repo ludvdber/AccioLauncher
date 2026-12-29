@@ -1,5 +1,4 @@
-"""Les pièces de dessin des trois écrans de la course (1.5), prises sur la maquette validée par Ludo (canevas
-« Accio Launcher 1.5 — pages du mode course », 2026-11-25) : la page Course, le résultat, les Courses du Carnet.
+"""Les pièces de dessin des trois écrans de la course : la page Course, le résultat, les Courses du Carnet.
 
 Les mêmes partout, pour que les trois écrans se ressemblent : le panneau sombre bordé, la tuile « libellé gris,
 valeur claire », le temps en chiffres alignés, l'alerte rouge avec son geste, le grand bouton or plein de
@@ -41,7 +40,7 @@ VERT = "#7fdcaa"
 ROUGE = "#f39a8f"
 
 # Les feuilles des pièces, à poser une fois sur la page sous `themed(STYLE)` : l'or suit le thème ACTIF à
-# l'ouverture (calculée au chargement du module, elle gardait celui du premier import, audit du 2026-12-12).
+# l'ouverture (calculée au chargement du module, elle gardait celui du premier import).
 STYLE = f"""
 QFrame#panneauCourse {{ background: rgba(13, 13, 26, 0.92); border: 1px solid #1f1f3a; border-radius: 10px; }}
 QFrame#panneauOr {{ background: rgba(13, 13, 26, 0.92); border: 1px solid rgba(214, 167, 44, 0.4);
@@ -172,8 +171,7 @@ def alerte(phrase: str, geste: QPushButton | None = None) -> QFrame:
 
 def lien_or(contenu: str) -> QPushButton:
     """Le lien du launcher (`composants.lien` : or ET souligné, la seule présentation d'un lien, test_liens) à la
-    taille des écrans de course. La maquette les dessinait sans soulignement : Ludo ne reconnaissait pas un lien
-    or sans soulignement (2026-10-14), la règle du launcher l'emporte."""
+    taille des écrans de course."""
     b = lien(contenu)
     b.setFont(police(14))
     b.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)

@@ -1,44 +1,32 @@
 """Une copie de chaque sauvegarde avant chaque partie, et le retour à une version.
 
-Idée validée par Ludo (2026-10-03), avec sa question : « comment ça se passe
-pour savoir quand copier ou effacer une copie ? ». Les deux réponses tiennent
-ici.
+**Quand copier : au lancement, ce qui a CHANGÉ depuis la dernière copie.** Chaque
+version d'une sauvegarde porte un nom tiré de SA PROPRE date d'écriture
+(`2026-10-03_143212.gz`) : si ce nom existe déjà, on ne copie rien. Compressée (×3,2 sur
+les `.usa` de HP1-HP3). Avant la partie et non après : c'est la version que le plantage
+de CETTE partie pourrait abîmer.
 
-**Quand copier : au lancement, ce qui a CHANGÉ depuis la dernière copie.**
-Chaque version d'une sauvegarde porte un nom tiré de SA PROPRE date
-d'écriture (`2026-10-03_143212.gz`) : si ce nom existe déjà, cette version est
-déjà à l'abri, on ne copie rien. Une partie ne réécrit en général qu'un
-emplacement, donc une partie coûte UNE copie, compressée (×3,2 mesuré sur les
-`.usa` de HP1-HP3 : 2,4 Mo → 0,7 Mo ; les fichiers EA de HP4-HP8 font de 4 à
-31 Ko). Avant la partie et non après : c'est la version que le plantage de
-CETTE partie pourrait abîmer qui doit déjà être copiée.
-
-**Quand effacer : jamais l'original, jamais la seule trace.** Le launcher
-n'efface que ses PROPRES copies, et seulement celles qu'une plus récente
-remplace, selon un calendrier à la Time Machine :
+**Quand effacer : jamais l'original, jamais la seule trace.** Seulement nos PROPRES
+copies, et seulement celles qu'une plus récente remplace :
 
 - les 5 dernières versions de chaque sauvegarde, quelles qu'elles soient ;
 - la dernière de chaque jour, sur les 14 derniers jours ;
 - la dernière de chaque mois, sur les 12 derniers mois ;
 - la dernière de chaque année, pour toujours.
 
-Une sauvegarde qui n'existe plus (effacée dans le jeu, ou par quelqu'un) garde
-TOUTES ses copies : elles sont alors la seule chose qui reste d'elle. Seuls
-les fichiers au nom exact d'une copie sont effacés ; rien d'autre du dossier.
+Une sauvegarde qui n'existe plus garde TOUTES ses copies. Seuls les fichiers au nom exact
+d'une copie sont effacés.
 
-**Revenir à une version** recopie d'abord l'état actuel (s'il n'est pas déjà
-copié) : revenir en arrière n'efface donc jamais rien, on peut revenir au
-« présent » de la même façon.
+**Revenir à une version** recopie d'abord l'état actuel : on peut toujours revenir au
+« présent ».
 
-**Les fichiers qui vont avec** (`Sauvegardes.compagnons`, « with » au
-catalogue) sont copiés et remis AVEC la sauvegarde : les états de zone
-`*_pa.usa` de HP2, `GameSaveInfoN` de HP1. Ils vivent dans un dossier au nom de
-la version, à côté d'elle (`2026-10-03_143212/`), un `.gz` par fichier. La
-version prend la date du plus récent de ces fichiers.
+**Les fichiers qui vont avec** (`Sauvegardes.compagnons`, « with » au catalogue : les
+états de zone `*_pa.usa` de HP2, `GameSaveInfoN` de HP1) sont copiés et remis AVEC la
+sauvegarde, dans un dossier au nom de la version, à côté d'elle (`2026-10-03_143212/`),
+un `.gz` par fichier. La version prend la date du plus récent de ces fichiers.
 
-Rangé dans `_Launcher/copies_sauvegardes/<jeu>/<sauvegarde>/` : hors du dossier
-du jeu, qu'une désinstallation emporte, et hors de Documents, que le jeu gère.
-Aucune fonction ne lève.
+Rangé dans `_Launcher/copies_sauvegardes/<jeu>/<sauvegarde>/` : hors du dossier du jeu,
+qu'une désinstallation emporte. Aucune fonction ne lève.
 """
 
 import gzip
@@ -91,10 +79,8 @@ def _dossier_de(jeu: str, rel: str) -> Path | None:
 
 
 # Sauvegardes dont le chemin relatif a changé avec le catalogue : (jeu, ancien) → nouveau.
-# HP6 a TROIS emplacements (`HPHBP0` à `HPHBP2`, un dossier chacun) ; le
-# catalogue ≤ 0.51 ne lisait que le premier, en racine (Firox, Discord,
-# 2026-11-02 : le Carnet montrait la partie de sa copine, pas la sienne). Depuis
-# 0.52, la racine est le dossier du jeu : `HPHBP0` devient `HPHBP0/HPHBP0`.
+# HP6 a TROIS emplacements (`HPHBP0` à `HPHBP2`, un dossier chacun) ; le catalogue ≤ 0.51
+# ne lisait que le premier, en racine.
 _DEMENAGEMENTS = {("hp6", "HPHBP0"): "HPHBP0/HPHBP0"}
 
 
@@ -174,15 +160,11 @@ def _copier(source: Path, dossier: Path,
             spec: Sauvegardes | None = None) -> tuple[Path | None, bool]:
     """Copie compressée d'UNE version, si elle n'existe pas déjà.
 
-    Rend (la copie, vrai si elle vient d'être faite) ; (None, False) en cas
-    d'échec.
+    Rend (la copie, vrai si elle vient d'être faite) ; (None, False) en cas d'échec.
 
-    La copie passe par des fichiers temporaires, puis les sources sont relues :
-    si le jeu en a réécrit une pendant qu'on la lisait, la copie est jetée
-    plutôt que gardée à moitié — on recommencera au prochain lancement.
-    Une version copiée avant que ses compagnons ne soient déclarés les reçoit
-    au passage suivant : ils ne sont pas plus récents qu'elle, puisqu'elle
-    porte la date du plus récent.
+    Si le jeu a réécrit une source pendant qu'on la lisait, la copie est jetée plutôt que
+    gardée à moitié. Une version copiée avant que ses compagnons ne soient déclarés les
+    reçoit au passage suivant.
     """
     sources = [source, *compagnons(source, spec)]
     try:
@@ -253,12 +235,7 @@ def avant_partie(jeu: str, spec: Sauvegardes | None,
 # ─── Éclaircir ───
 
 def a_garder(dates: list[datetime], maintenant: datetime) -> set[datetime]:
-    """Les versions que le calendrier garde (voir l'en-tête du module).
-
-    Pure, pour être testée seule. Toute version qu'aucune règle ne retient est
-    remplacée par une plus récente du même jour, mois ou année : c'est ce qui
-    rend l'effacement sûr.
-    """
+    """Les versions que le calendrier garde (voir l'en-tête du module). Pure."""
     triees = sorted(set(dates), reverse=True)
     garde = set(triees[:DERNIERES])
     vus_jour: set[date] = set()
@@ -388,10 +365,8 @@ def revenir(jeu: str, spec: Sauvegardes, version: Version) -> bool:
     except OSError as exc:
         log.warning("Retour de %s impossible : %s", cible, exc)
         return False
-    # Tout est décompressé À CÔTÉ avant de remplacer quoi que ce soit : un échec
-    # au milieu laissait d'anciens compagnons avec la sauvegarde actuelle, et
-    # l'écran disait « rien n'a été remplacé » (grand audit du 2026-11-02).
-    # La sauvegarde en dernier.
+    # Tout est décompressé À CÔTÉ avant de remplacer quoi que ce soit : un échec au milieu
+    # laisserait d'anciens compagnons avec la sauvegarde actuelle. La sauvegarde en dernier.
     prets: list[tuple[str, Path]] = []
     for gz, arrivee, quand in [*((gz, a, None) for gz, a in remis),
                                (version.chemin, cible, version.quand.timestamp())]:
@@ -431,7 +406,7 @@ def _preparer(gz_source: Path, cible: Path, horodatage: float | None) -> str | N
             with open(gz_source, "rb") as brut:
                 horodatage = float(int.from_bytes(brut.read(8)[4:8], "little"))
         # mkstemp crée en 0600 : la sauvegarde remise ressortait en rw-------
-        # (Bazzite, 2026-10-20). Elle reprend les droits de celle qu'elle
+        # (Bazzite). Elle reprend les droits de celle qu'elle
         # remplace, ou ceux d'un fichier ordinaire.
         os.chmod(tmp, stat.S_IMODE(cible.stat().st_mode) if cible.exists() else 0o644)
         os.utime(tmp, (horodatage, horodatage))
@@ -448,12 +423,10 @@ def _preparer(gz_source: Path, cible: Path, horodatage: float | None) -> str | N
 def poser_ensemble(prets: list[tuple[str, Path]]) -> bool:
     """Pose chaque temporaire prêt à la place de sa cible : TOUS, ou aucun.
 
-    Une sauvegarde et ses compagnons vont ensemble. Chaque cible est d'abord mise de
-    côté : un remplacement refusé au milieu (sauvegarde verrouillée par le jeu, disque
-    plein) remet celles d'avant. Sans ça, le retour à une version et l'import d'un
-    paquet laissaient les compagnons d'une partie avec la sauvegarde d'une autre (audit
-    des tests, 2026-11-15). La sauvegarde se met en dernier dans `prets`. Les
-    temporaires sont retirés dans tous les cas.
+    Chaque cible est d'abord mise de côté : un remplacement refusé au milieu (sauvegarde
+    verrouillée par le jeu, disque plein) remet celles d'avant, sinon les compagnons d'une
+    partie resteraient avec la sauvegarde d'une autre. La sauvegarde se met en dernier dans
+    `prets`. Les temporaires sont retirés dans tous les cas.
     """
     poses: list[tuple[Path, str | None]] = []
     for i, (tmp, arrivee) in enumerate(prets):

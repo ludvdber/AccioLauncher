@@ -1,7 +1,7 @@
 """Reprendre en un clic (HP1 à HP3) : les arguments qui ouvrent la dernière
 partie sans passer par le menu du jeu.
 
-Relevé en jeu le 2026-10-15 (atelier, `notes/HP1.md`, `HP2.md`, `HP3.md`) :
+Relevé en jeu (atelier, `notes/HP1.md`, `HP2.md`, `HP3.md`) :
 
     HP1, HP3   `SaveN.usa`        → `?load=N`            (N = numéro du fichier)
     HP2        `SlotK/Save0.usa`  → `-LOADGAME=0 -SAVESLOT=K`

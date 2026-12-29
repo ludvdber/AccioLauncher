@@ -1,15 +1,10 @@
-"""L'onglet Image des réglages d'un jeu (les huit), refait d'après la maquette « Curseurs gradués »
-(2026-11-12, choisie par Ludo) : six catégories en onglets, une recherche, une ligne par réglage
-(nom, coût, contrôle) et, à droite, la fiche du réglage survolé.
+"""L'onglet Image des réglages d'un jeu : les catégories en liste à gauche, une recherche, une ligne par
+réglage (nom, coût, contrôle) et, à droite, la fiche du réglage survolé.
 
-Ce que la maquette corrige de la page d'avant :
-
-- une longue page de 35 lignes : six catégories, comme dans un jeu ;
-- un « ? » et un œil sur chaque ligne : la fiche de droite les remplace et dit en plus ce que
-  fait le jeu d'origine, ce que livre Accio, et la valeur choisie ;
-- des listes déroulantes pour des nombres : un curseur gradué (`CurseurGradue`) avec ses
-  paliers nommés, le repère Accio (or) et celui du jeu (argent), et une valeur exacte ;
-- deux à cinq choix courts : des boutons côte à côte, lisibles sans ouvrir de liste.
+- la fiche dit ce que fait le jeu d'origine, ce que livre Accio, et la valeur choisie ;
+- un nombre se règle au curseur gradué (`CurseurGradue`) : paliers nommés, repère Accio (or) et
+  celui du jeu (argent), et une valeur exacte ;
+- deux à cinq choix courts sont des boutons côte à côte, lisibles sans ouvrir de liste.
 
 Tout s'écrit AUSSITÔT là où vit le réglage (`reglages_image.Magasin` : l'ini du correctif, le rendu
 D3D11 de HP1/HP2 gardé dans la config jusqu'au lancement, les réglages graphiques de HP3), comme le
@@ -61,8 +56,7 @@ from src.ui.utils import liste_deroulante, zone_defilable
 log = logging.getLogger(__name__)
 
 # Les deux repères : Accio dans l'accent de la maison (la marque, et la valeur conseillée), le jeu en
-# argent, pour ne pas lui faire concurrence (maquette, « Designer ») ; l'or fixe restait sous un
-# thème rouge, vert ou bleu (audit UI f54).
+# argent, pour ne pas lui faire concurrence.
 ARGENT = "#b9bccb"
 # Une mise en garde (la note d'« Écran » de HP1/HP2) : l'orange des erreurs de la fenêtre.
 _COULEUR_AVERTIR = "#e8955a"
@@ -70,25 +64,23 @@ _COULEUR_AVERTIR = "#e8955a"
 # passe alors dans l'infobulle de la ligne).
 _LARGEUR_FICHE = 300
 # En grande fenêtre, la fiche de la page Image s'élargit jusqu'à montrer l'avant/après en 640 px, sa taille
-# d'origine (Ludo, 2026-12-03 : « la colonne reste petite en plein écran »). La liste garde d'abord ceci.
+# d'origine. La liste garde d'abord ceci.
 _LARGEUR_FICHE_MAX = 640 + 36
 _LISTE_AVANT_FICHE = 600
 # La colonne des contrôles : un curseur y tient avec ses étiquettes, sa valeur et son retour à Accio.
 _LARGEUR_CONTROLE = 330
-# La liste ne s'étire pas au-delà : en plein écran, 800 à 980 px séparaient un nom de son
-# contrôle, contre 300 à la taille d'ouverture (audit UI v40, 2026-11-13). Le reste de la
-# largeur reste à droite de la fiche. Les autres pages des réglages d'un jeu s'y arrêtent
-# aussi (`GameSettingsDialog`, audit UI reg11).
+# La liste ne s'étire pas au-delà : en plein écran, 800 à 980 px sépareraient un nom de son
+# contrôle. Les autres pages des réglages d'un jeu s'y arrêtent aussi (`GameSettingsDialog`).
 LARGEUR_LISTE = 880
 # Sous ce nombre de lignes, tout se voit d'un coup d'œil : pas de champ de recherche (HP7 : trois
-# réglages, et 220 px de recherche à côté d'un onglet seul ; audit UI f63).
+# réglages, et 220 px de recherche à côté d'un onglet seul).
 _SEUIL_RECHERCHE = 8
 # L'identifiant de la ligne « Résolution », qui n'est pas un réglage du correctif mais du launcher.
 RESOLUTION = "resolution_ecran"
 # La colonne des catégories et de la recherche (maquette B) : au moins la largeur du champ de recherche.
 _LARGEUR_LISTE_CATEGORIES = 210
 # Le rang de la page des préréglages, hors des catégories : ils règlent d'un coup Qualité, Éclairage et
-# Distance. Rangés dans Qualité, ils écrasaient sans le dire ce qu'on avait réglé ailleurs (Ludo, 2026-11-16).
+# Distance. Rangés dans Qualité, ils écrasaient sans le dire ce qu'on avait réglé ailleurs.
 _RANG_PREREGLAGES = -1
 # 860 px pour la liste et la fiche, plus la colonne des catégories et son écart (maquette B).
 _SEUIL_FICHE = 860 + _LARGEUR_LISTE_CATEGORIES + 24
@@ -132,7 +124,7 @@ QLineEdit#recherche {{
 """
 
 
-# La ligne dont parle la fiche de droite (survolée ou au focus) se voit (Ludo, 2026-11-13).
+# La ligne dont parle la fiche de droite (survolée ou au focus) se voit.
 _STYLE_LIGNE = """
 QFrame#ligneImage { background: transparent; border-radius: 6px; }
 QFrame#ligneImage[active="true"] { background: rgba(214, 167, 44, 0.12); }
@@ -196,7 +188,7 @@ class _Repere:
 
 class _Segment(QPushButton):
     """Un choix parmi deux à cinq. Sans repère dans les coins : la fiche dit ce que livrent le jeu
-    et Accio, et le choix coché suffit (audit UI reg22 : un point argent et un losange or par bouton)."""
+    et Accio, et le choix coché suffit."""
 
     def __init__(self, texte: str, teinte: str = "") -> None:
         super().__init__("" if teinte else texte)
@@ -207,10 +199,8 @@ class _Segment(QPushButton):
         self.setFont(police(12))
         self.setAccessibleName(texte)
         if teinte:
-            # La couleur EST le choix : une pastille, son nom au survol. Cochée, un cercle
-            # blanc, lisible sur les sept teintes et les cinq maisons : l'or se fondait dans
-            # « Doré » et jurait sous un thème rouge (audit UI f5) ; survolée, un cercle plus
-            # clair (f59).
+            # La couleur EST le choix : une pastille, son nom au survol. Cochée, un cercle blanc,
+            # lisible sur les sept teintes et les cinq maisons ; survolée, un cercle plus clair.
             self.setToolTip(texte)
             self.setFixedSize(30, 26)
             self.setStyleSheet(
@@ -261,7 +251,7 @@ class Boutons(QWidget):
 class CurseurGradue(QWidget):
     """Un curseur peint pour des nombres : paliers nommés, repères Accio et jeu, aimant à 2 %.
 
-    QSlider ne connaît que des entiers et ne dessine pas d'étiquettes (maquette, « Développeur »).
+    QSlider ne connaît que des entiers et ne dessine pas d'étiquettes.
     `glisse` pendant le geste (la ligne seule se met à jour), `choisi` au relâchement et au clavier :
     l'ini n'est écrit qu'une fois par geste. La molette ne le règle que s'il a le focus : dans une
     page qui défile, il ne la vole pas.
@@ -343,7 +333,7 @@ class CurseurGradue(QWidget):
             self._finir_geste()
 
     # La fenêtre qui perd la main avant le relâché (Alt+Tab) ne l'envoie jamais : le curseur
-    # disait 0,5 et l'ini gardait 0,35, jusqu'à un aller-retour de catégorie (audit UI f66).
+    # disait 0,5 et l'ini gardait 0,35, jusqu'à un aller-retour de catégorie.
     def focusOutEvent(self, e) -> None:  # noqa: N802 (Qt)
         self._finir_geste()
         super().focusOutEvent(e)
@@ -445,7 +435,7 @@ class CurseurGradue(QWidget):
         # La poignée.
         x = self._x(self._valeur)
         # Sans anneau à elle : un clic l'allumait comme le clavier, et l'anneau unique
-        # (`focus_visible`) dit déjà le focus clavier (audit UI f2, f58).
+        # (`focus_visible`) dit déjà le focus clavier.
         p.setPen(QPen(QColor(0, 0, 0, 120), 1))
         p.setBrush(QColor(theme_courant().accent_light) if actif else QColor(140, 138, 160))
         p.drawEllipse(QPointF(x, y), self._RAYON, self._RAYON)
@@ -490,7 +480,7 @@ class _Fiche(QFrame):
         self.texte.setStyleSheet("color: #d8d6e6; background: transparent;")
         lay.addWidget(self.texte)
         self.valeurs = QLabel("")
-        self.valeurs.setWordWrap(True)      # « Plein écran sans bordure » était coupé (2026-11-13)
+        self.valeurs.setWordWrap(True)      # « Plein écran sans bordure » était coupé
         self.valeurs.setTextFormat(Qt.TextFormat.RichText)
         self.valeurs.setFont(police(13))
         transparent(self.valeurs)
@@ -523,10 +513,10 @@ class _Fiche(QFrame):
 
 
 class PageAvecFiche(QWidget):
-    """Une page de lignes (Jeu, Difficulté) et, à sa droite, la même fiche que la page Image (audit UI
-    reg20 : l'explication était tantôt à droite, tantôt derrière un « ? »). Trop étroite pour la fiche,
-    la page la remplace par l'infobulle de chaque ligne. Posée vide, puis remplie (règle 143) : ses
-    lignes arrivent par `suivre` ; sans ligne (Langue, Fichiers), la fiche reste cachée."""
+    """Une page de lignes (Jeu, Difficulté) et, à sa droite, la même fiche que la page Image. Trop
+    étroite pour la fiche, la page la remplace par l'infobulle de chaque ligne. Posée vide, puis
+    remplie (règle 143) : ses lignes arrivent par `suivre` ; sans ligne (Langue, Fichiers), la fiche
+    reste cachée."""
 
     def __init__(self, contenu: QWidget) -> None:
         super().__init__()
@@ -585,7 +575,7 @@ class PageAvecFiche(QWidget):
 def _html_fiche(reglage: Reglage, aide: str, declares: Mapping[str, Reglage], note_affichee: bool = False) -> str:
     """La description, puis ce que la ligne ne dit pas : se voit, bêta, dépendances. Quand la ligne
     est grisée, sa note dit déjà de quoi elle dépend : la fiche la répétait mot pour mot à
-    400 px (audit UI f95)."""
+    400 px."""
     e = html.escape
     paragraphes = [e(aide)]
     if reglage.se_voit:
@@ -634,10 +624,10 @@ class _LigneImage(QFrame):
         self.setStyleSheet(themed(_STYLE_LIGNE))
         self.ident = ident
         self.controle = controle
-        # La fiche de droite est-elle là ? Alors l'infobulle répéterait sa description (Ludo,
-        # 2026-11-13 : « inutile ») ; sous 860 px, sans fiche, elle reste le seul endroit du texte.
+        # La fiche de droite est-elle là ? Alors l'infobulle répéterait sa description ;
+        # sous 860 px, sans fiche, elle reste le seul endroit du texte.
         self.fiche_ouverte: Callable[[], bool] = lambda: False
-        # 48 px au moins : à 40, les lignes de « Qualité » se marchaient dessus (audit UI reg22).
+        # 48 px au moins : à 40, les lignes de « Qualité » se marchaient dessus.
         self.setMinimumHeight(48)
         v = QVBoxLayout(self)
         v.setContentsMargins(14 + (22 if retrait else 0), 6, 12, 6)
@@ -661,7 +651,7 @@ class _LigneImage(QFrame):
             h.addWidget(_etiquette_beta(), alignment=Qt.AlignmentFlag.AlignVCenter)
         niveau = max((n for _r, n in reglage.cout), default=0) if reglage is not None else 0
         # Le coût faible ne se dit pas sur la ligne : même un PC très modeste n'y voit pas de
-        # différence. Orange et rouge seulement (refonte B, Ludo 2026-11-13) ; la fiche le dit.
+        # différence. Orange et rouge seulement (refonte B) ; la fiche le dit.
         niveau = niveau if niveau >= 2 else 0
         self.points = _Points(niveau)
         if niveau and reglage is not None:
@@ -710,8 +700,8 @@ class _LigneImage(QFrame):
 
     def eventFilter(self, objet: QObject | None, event: QEvent | None) -> bool:  # noqa: N802 (Qt)
         # Un focus que la personne a donné (clavier, clic), pas celui que la fenêtre rend en
-        # revenant d'Alt+Tab ou qu'un menu rend en se fermant : la fiche sautait sur le
-        # contrôle au focus alors que la souris lisait une autre ligne (audit UI f123).
+        # revenant d'Alt+Tab ou qu'un menu rend en se fermant : la fiche sauterait sur le
+        # contrôle au focus alors que la souris lit une autre ligne.
         if isinstance(event, QFocusEvent) and event.reason() not in (
                 Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason):
             if event.type() == QEvent.Type.FocusIn:
@@ -730,7 +720,7 @@ class _LigneImage(QFrame):
 
 
 class _Onglet(QPushButton):
-    """Une catégorie en haut de la page (sans pastille de compte : Ludo, 2026-11-13, « inutile et moche »)."""
+    """Une catégorie de la liste (sans pastille de compte)."""
 
     def __init__(self, nom: str) -> None:
         super().__init__(nom)
@@ -740,15 +730,13 @@ class _Onglet(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFont(police(14))
         self.nom = nom
-        # Une ligne de la liste de gauche (maquette B, Ludo 2026-11-13) : en onglets, les sept catégories
-        # de HP6 passaient sur deux lignes (Ludo, 2026-11-15, « moche »). Jamais rognée : la colonne
-        # prend la largeur de la plus longue.
+        # Une ligne de la liste de gauche. Jamais rognée : la colonne prend la largeur de la plus longue.
         self.setMinimumWidth(self.fontMetrics().horizontalAdvance(nom) + 28 + 4)
 
 
 def _bulle(aide: str) -> str:
     """L'aide d'une ligne en paragraphe de 420 px : sans la fiche, elle passait en infobulle sur
-    une seule bande de 1 336 px qui cachait les lignes voisines (audit UI v51)."""
+    une seule bande de 1 336 px qui cachait les lignes voisines."""
     return f"<qt><table width='420'><tr><td>{html.escape(aide)}</td></tr></table></qt>"
 
 
@@ -871,7 +859,7 @@ class PageImage(QWidget):
     def rafraichir(self) -> None:
         """Après une remise à l'origine : tout reprend ce que porte le fichier, et la résolution
         revient sur « Remplir l'écran ». Elle restait sur 1600 × 1024 alors que la confirmation
-        annonçait l'Image remise (audit UI v49, 2026-11-13)."""
+        annonçait l'Image remise."""
         self._relire_tout(self.reglages.values())
         if self._resolution:
             self.liste_resolution.setCurrentIndex(0)
@@ -880,16 +868,15 @@ class PageImage(QWidget):
     # ── construction ──
 
     def _construire(self) -> None:
-        # Maquette B (Ludo, 2026-11-13) : la recherche et les catégories en liste à GAUCHE, les lignes au
-        # milieu, la fiche à droite. En onglets au-dessus, les sept catégories de HP6 passaient sur deux
-        # lignes (Ludo, 2026-11-15, « moche »).
+        # La recherche et les catégories en liste à GAUCHE, les lignes au milieu, la fiche à droite. En
+        # onglets au-dessus, les sept catégories de HP6 passaient sur deux lignes.
         racine = QHBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(24)
         tete = QWidget()
         transparent(tete, "teteImage")
         # Posée dans la page AVANT d'être rendue visible : sans parent, `setVisible(True)` la montrait
-        # comme une fenêtre à part, un quart de seconde à l'ouverture (Ludo, 2026-11-15, 1.3.4 publiée).
+        # comme une fenêtre à part, un quart de seconde à l'ouverture.
         racine.addWidget(tete, alignment=Qt.AlignmentFlag.AlignTop)
         haut = QVBoxLayout(tete)
         haut.setContentsMargins(0, 0, 0, 0)
@@ -900,7 +887,7 @@ class PageImage(QWidget):
         self.recherche.setClearButtonEnabled(True)
         self.recherche.setFont(police(13))
         self.recherche.textChanged.connect(self._chercher)
-        # Échap vide d'abord le champ ; il fermait toute la page des réglages (audit UI v46).
+        # Échap vide d'abord le champ ; il fermait toute la page des réglages.
         self.recherche.installEventFilter(self)
         haut.addWidget(self.recherche)
         rangee = QWidget()
@@ -1012,8 +999,8 @@ class PageImage(QWidget):
 
     def _ordre_de_tab(self, page: QWidget) -> None:
         """Une catégorie bâtie à son premier affichage finit au bout de la chaîne du focus : Tab
-        passait par la fiche et « Revenir à l'installation » avant le premier réglage (audit UI
-        v47). Ses contrôles reprennent leur place, juste après la recherche."""
+        passait par la fiche et « Revenir à l'installation » avant le premier réglage. Ses contrôles
+        reprennent leur place, juste après la recherche."""
         precedent: QWidget = self.recherche
         for w in page.findChildren(QWidget):
             if w.focusPolicy() & Qt.FocusPolicy.TabFocus and not isinstance(w, QScrollArea):
@@ -1061,7 +1048,7 @@ class PageImage(QWidget):
         v.addStretch()
 
     def _bouton_fins(self, carte: QFrame, reglages: tuple[Reglage, ...]) -> QPushButton:
-        """Le titre du groupe replié (Ludo, 2026-11-20) : un clic montre ou cache ses dosages. Fermé à
+        """Le titre du groupe replié : un clic montre ou cache ses dosages. Fermé à
         chaque ouverture de la fenêtre ; la recherche trouve ses lignes, qu'il soit ouvert ou non."""
         b = QPushButton(tr("Réglages fins").upper())
         b.setObjectName("deplierFins")
@@ -1085,15 +1072,14 @@ class PageImage(QWidget):
     def _page_prereglages(self) -> QWidget:
         """Leur propre page, en tête de la liste : un préréglage règle d'un coup plusieurs catégories.
         Elle nomme ces catégories, et le préréglage survolé ou au focus montre AVANT le clic chaque
-        réglage qu'il changera, avec sa catégorie : rien n'est écrasé sans qu'on le voie (Ludo,
-        2026-11-16)."""
+        réglage qu'il changera, avec sa catégorie : rien n'est écrasé sans qu'on le voie."""
         contenu = QWidget()
         transparent(contenu)
         v = QVBoxLayout(contenu)
         v.setContentsMargins(0, 0, 8, 0)
         v.setSpacing(0)
         # « Sur mesure » à côté du titre quand aucun préréglage ne correspond, comme le
-        # sceau de la Difficulté (audit UI reg9) : la carte qui le disait est partie (f45).
+        # sceau de la Difficulté : la carte qui le disait est partie.
         tete = QHBoxLayout()
         tete.setContentsMargins(0, 0, 0, 0)
         tete.setSpacing(10)
@@ -1118,7 +1104,7 @@ class PageImage(QWidget):
         v.addWidget(self._bloc_prereglages())
         v.addSpacing(18)
         # Le jeu d'origine contre le préréglage, pris en jeu : il reste quand la souris quitte la carte, pour
-        # que l'on puisse en tirer le trait (Ludo, 2026-12-03).
+        # que l'on puisse en tirer le trait.
         self.image_prereglage = Comparateur(_LARGEUR_FICHE)
         v.addWidget(self.image_prereglage)
         v.addSpacing(12)
@@ -1143,7 +1129,7 @@ class PageImage(QWidget):
     def _bloc_prereglages(self) -> QWidget:
         """Les préréglages sur une rangée (empilés sous 190 px chacun). Plus de carte
         « Sur mesure » : elle prenait une demi-rangée pour dire qu'aucune n'est cochée,
-        et à 980 × 660 les cartes mangeaient 62 % de la zone (audit UI f45)."""
+        et à 980 × 660 les cartes mangeaient 62 % de la zone."""
         self._groupe_prereglages = QButtonGroup(self)
         self._groupe_prereglages.setExclusive(True)
         cartes = []
@@ -1220,7 +1206,7 @@ class PageImage(QWidget):
             valeur.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             valeur.setStyleSheet(themed("color: #f4e2a8; background: transparent;"))
             # Le pictogramme « remettre » des autres boutons de la fenêtre : le « ↺ » sortait
-            # d'une police de secours, plus fin, et tournait dans l'autre sens (audit UI f72).
+            # d'une police de secours, plus fin, et tournait dans l'autre sens.
             retour = QPushButton()
             retour.setObjectName("retourAccio")
             retour.setIcon(icone_de_bouton("replay", 14, accent_qcolor()))
@@ -1442,9 +1428,9 @@ class PageImage(QWidget):
             retour.setVisible(not rc.meme_valeur(v, self._accio.get(r.ident)))
 
     def _maj_dependances(self) -> None:
-        """Ce qu'un réglage éteint prive d'effet se replie sous lui dans sa catégorie (audit UI reg22 :
-        grisé avec sa phrase, il restait une ligne de plus à lire). Dans la recherche, où on l'a
-        demandé, il reste là, grisé, et DIT lequel le prive d'effet. La valeur n'est jamais réécrite."""
+        """Ce qu'un réglage éteint prive d'effet se replie sous lui dans sa catégorie. Dans la recherche,
+        où on l'a demandé, il reste là, grisé, et DIT lequel le prive d'effet. La valeur n'est jamais
+        réécrite."""
         trouvees = {id(ligne) for _n, _a, ligne in (self._trouvables or {}).values()}
         for ident, lignes in self._lignes.items():
             r = self.reglages.get(ident)
@@ -1506,7 +1492,7 @@ class PageImage(QWidget):
     def _marquer(self) -> None:
         """Avec la fiche, la ligne qu'elle décrit ; sans elle, seulement celle sous la souris ou au
         focus : la première ligne d'une catégorie s'ouvrait marquée, et la dernière survolée le
-        restait, comme une ligne choisie (audit UI f57)."""
+        restait, comme une ligne choisie."""
         cible = self._actif if self._fiche_ouverte() else self._sous_la_main
         for i, lignes in self._lignes.items():
             for ligne in lignes:
@@ -1540,7 +1526,7 @@ class PageImage(QWidget):
             f.bouton_jeu.setEnabled(False)
             return
         if r is None:
-            # Une recherche sans résultat : la fiche ne parle plus du réglage d'avant (v45).
+            # Une recherche sans résultat : la fiche ne parle plus du réglage d'avant.
             for champ in (f.titre, f.texte, f.valeurs, f.notes):
                 champ.setText("")
             f.bouton_accio.setEnabled(False)
@@ -1562,7 +1548,7 @@ class PageImage(QWidget):
 
     def _nom_livree(self, ident: str) -> str:
         """Le nom du côté livré de l'avant/après : « D'origine » quand Accio y laisse le jeu tel quel, sinon
-        l'image la moins belle portait le nom d'Accio (Ludo, 2026-12-03)."""
+        l'image la moins belle portait le nom d'Accio."""
         jeu = self._jeu.get(ident)
         return tr("D'origine") if jeu is not None and rc.meme_valeur(self._accio.get(ident), jeu) else "Accio"
 
@@ -1581,10 +1567,10 @@ class PageImage(QWidget):
     # ── recherche ──
 
     def _chercher(self, texte: str) -> None:
-        """Les résultats sont bâtis UNE fois, à la première lettre, puis montrés ou cachés : chaque
-        lettre jetait et rebâtissait ~240 contrôles, 0,8 s figées pour « ombres » (audit UI v21).
-        La Résolution, qui n'est pas un réglage du correctif, se trouve aussi (v45) ; pendant la
-        recherche, aucun onglet n'est souligné et la fiche ne parle que d'un réglage trouvé."""
+        """Les résultats sont bâtis UNE fois, à la première lettre, puis montrés ou cachés : rebâtir
+        ~240 contrôles à chaque lettre figeait 0,8 s. La Résolution, qui n'est pas un réglage du
+        correctif, se trouve aussi ; pendant la recherche, aucun onglet n'est souligné et la fiche ne
+        parle que d'un réglage trouvé."""
         if not texte.strip():
             self._vider_resultats()
             self.montrer(self._rang)

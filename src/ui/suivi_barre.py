@@ -1,10 +1,9 @@
 """Ce qu'affiche la barre du bas, et la progression sur l'icône de la barre des tâches.
 
-Extrait de `main_window` (plafond de lignes, et un bloc qui ne touchait aucun
-objet de la fenêtre). La barre suit DEUX sources, jamais en même temps : les
-opérations de jeu (mise à jour, réparation) et, sous Linux, la
-préparation de Wine. Tant qu'une préparation l'occupe, les changements d'état
-des opérations ne la reprennent pas (la fiche refuse d'ailleurs d'en lancer une).
+La barre suit DEUX sources, jamais en même temps : les opérations de jeu (mise à
+jour, réparation) et, sous Linux, la préparation de Wine. Tant qu'une préparation
+l'occupe, les changements d'état des opérations ne la reprennent pas (la fiche
+refuse d'ailleurs d'en lancer une).
 """
 
 from PyQt6.QtCore import QObject

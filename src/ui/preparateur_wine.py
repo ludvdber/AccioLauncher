@@ -1,9 +1,8 @@
 """Cycle de vie de la préparation du préfixe Wine (Linux).
 
-Même contrat que `UpdateDispatcher` et `TrailerStore` : **ici, rien qui se
-voie**. Ce module fait tourner `PreparationWine`, compose le texte d'état à
-poser dans la barre de statut et dit quand c'est fini ; la fiche de jeu décide
-du reste — rafraîchir le bandeau, lancer le jeu, ou expliquer un échec.
+**Ici, rien qui se voie** : ce module fait tourner `PreparationWine`, compose le
+texte d'état à poser dans la barre de statut et dit quand c'est fini ; la fiche
+de jeu décide du reste (rafraîchir le bandeau, lancer le jeu, expliquer un échec).
 
 Une seule préparation à la fois : deux winetricks dans le même préfixe se
 marcheraient dessus.
@@ -125,12 +124,11 @@ class PreparateurWine(QObject):
                 fil.preparation_terminee.disconnect(self._on_terminee)
             except TypeError:
                 pass
-            # `preparation_terminee` part de run() JUSTE AVANT son retour : le
-            # détruire tout de suite abandonnait le processus (qFatal, code 134,
-            # CI Linux du 2026-09-24, une exécution sur deux).
+            # `preparation_terminee` part de run() JUSTE AVANT son retour : détruire
+            # le fil tout de suite abandonne le processus (qFatal, code 134).
             liberer_apres_fin(fil)
         # La barre de statut portait l'étape : sans ce mot, elle restait sur
-        # « installation de Visual C++ » jusque dans le jeu (Ludo, 2026-09-30).
+        # « installation de Visual C++ » jusque dans le jeu.
         if reussie:
             self.message.emit(tr("Wine est prêt."))
         elif raison != ANNULEE:

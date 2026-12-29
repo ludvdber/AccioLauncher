@@ -1,9 +1,8 @@
 """Dire au joueur quels fichiers essentiels manquent à son jeu, et quoi faire.
 
-À part de `game_detail_handlers` (plafond de lignes) : la vérification vit
-dans `src.core.fichiers_essentiels`, ici seulement la boîte. Appelé par
-« Vérifier / réparer les fichiers » et après un lancement raté, jamais avant
-de lancer : un mod qui remplace un fichier ne doit rien bloquer.
+La vérification vit dans `src.core.fichiers_essentiels`, ici seulement la boîte.
+Appelé par « Vérifier / réparer les fichiers » et après un lancement raté, jamais
+avant de lancer : un mod qui remplace un fichier ne doit rien bloquer.
 """
 
 import logging
@@ -77,10 +76,8 @@ def signaler_fichiers_manquants(view: GameDetailView, game: GameData) -> bool:
 def ouvrir_dossier_du_jeu(view: GameDetailView, game: GameData) -> None:
     """Ouvre le dossier où le jeu est RÉELLEMENT installé.
 
-    Le dossier de l'exécutable, pas la racine d'installation : depuis que HP7
-    range ses fichiers dans un sous-dossier `pc`, les deux ont divergé, et
-    c'est celui qui contient le jeu qu'on veut voir. Ici depuis le 2026-10-09 :
-    la boîte des fichiers manquants y renvoie, et l'hôte touchait son plafond.
+    Le dossier de l'exécutable, pas la racine d'installation : HP7 range ses
+    fichiers dans un sous-dossier `pc`.
     """
     dossier = (view.manager.config.install_path
                / Path(game.executable.replace(chr(92), "/")).parent)

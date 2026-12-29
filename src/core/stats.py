@@ -1,33 +1,18 @@
 """Journal des sessions de jeu, et tout ce qui s'en déduit.
 
-**Un journal, pas une collection de compteurs.** Le launcher savait déjà deux
-choses par jeu : un temps cumulé et une date de dernière partie
-(`config.playtime_seconds` / `config.last_played`). C'est le strict minimum, et
-surtout c'est un cul-de-sac : « durée moyenne d'une session » ne se déduit pas
-d'un cumul, « série de jours consécutifs » non plus, ni l'heure à laquelle
-quelqu'un joue. Chaque nouvelle statistique aurait demandé son propre compteur,
-donc sa propre écriture, sa propre migration, et son propre risque de dériver
-des autres.
-
-On enregistre donc l'ÉVÉNEMENT — une session : quel jeu, quand, combien de
-temps — et tout le reste est un calcul sur cette liste. Une statistique qu'on
-n'a pas encore imaginée sera calculable rétroactivement sur l'historique déjà
-constitué ; c'est exactement ce qui manquait ici.
+**Un journal, pas une collection de compteurs.** On enregistre l'ÉVÉNEMENT (quel
+jeu, quand, combien de temps) et tout le reste se calcule sur cette liste : une
+statistique imaginée plus tard vaut aussi pour l'historique déjà constitué.
 
 **L'histoire d'avant le journal n'est pas perdue.** À sa création, le journal
-prend un instantané des cumuls déjà en config (`herite`). Ce temps-là compte
-dans les totaux — il a réellement été joué — mais dans RIEN d'autre : il n'a ni
-date, ni durée de session, ni heure. La séparation est structurelle et non un
-drapeau posé sur chaque entrée : `Historique.sessions` ne contient que de
-vraies sessions, `Historique.herite` vit à côté, et une seule fonction
-(`temps_par_jeu`) additionne les deux. Aucune moyenne, aucune série et aucun
-histogramme ne peut donc être faussé par de l'hérité, même écrit distraitement.
+prend un instantané des cumuls déjà en config (`herite`). Ce temps compte dans les
+totaux, mais n'a ni date ni durée de session : `Historique.sessions` ne contient
+que de vraies sessions, et seul `temps_par_jeu` additionne les deux. Aucune
+moyenne ne peut donc être faussée par de l'hérité.
 
-**Le fichier vit à côté de `config.json`**, et son chemin est résolu À L'APPEL
-depuis `config.CONFIG_FILE_PATH` : c'est ce que `tests/conftest.py` redirige
-vers un dossier temporaire. Un journal à chemin figé aurait échappé à cette
-garde — or elle existe parce que des statistiques de jeu réelles ont déjà été
-écrasées par un test, le 2026-08-18.
+**Le chemin du fichier est résolu À L'APPEL** depuis `config.CONFIG_FILE_PATH`,
+que `tests/conftest.py` redirige : un chemin figé laisserait un test écraser les
+vraies statistiques de jeu (c'est arrivé).
 """
 
 import json
@@ -45,18 +30,11 @@ log = logging.getLogger(__name__)
 
 JOURNAL_NAME = "sessions.json"
 
-# La partie EN COURS, hors du journal et dans son propre fichier. Elle y est
-# réécrite périodiquement pendant qu'on joue, pour une raison mesurée : une
-# session n'était écrite qu'à la FERMETURE du jeu, or c'est précisément
-# pendant la partie que le launcher dort dans la zone de notification — donc
-# qu'on le quitte par son menu, qu'une mise à jour Windows le tue, ou qu'il
-# plante. Plus une partie était LONGUE, plus elle avait de chances d'œtre
-# perdue : un biais silencieux qui contaminait la moyenne, le record, les
-# séries et les plages horaires à la fois.
-#
-# Le fichier est séparé pour ne pas réécrire tout le journal chaque minute, et
-# `vu_a` est une date OBSERVÉE, jamais estimée : au redémarrage, une partie
-# interrompue vaut ce qu'on a vraiment vu d'elle, pas une durée devinée.
+# La partie EN COURS, dans son propre fichier, réécrite pendant qu'on joue : si le
+# launcher est quitté ou tué en route, la partie n'est pas perdue. Plus elle était
+# longue, plus elle risquait de l'être, ce qui biaisait toutes les statistiques.
+# À part, pour ne pas réécrire tout le journal chaque minute. `vu_a` est une date
+# OBSERVÉE, jamais estimée.
 EN_COURS_NAME = "session_en_cours.json"
 
 # Une session par jour pendant 54 ans. Le plafond n'est pas là pour oublier de
@@ -68,11 +46,9 @@ _MAX_SESSIONS = 20_000
 # refuse de démarrer. `GameManager.add_playtime` le lit ici : en dessous, le
 # lancement est consigné comme TENTATIVE (`enregistrer_tentative`).
 DUREE_MINIMALE = 10
-# Un jeu qui a écrit un arrêt fatal (`config_cassee`) : sa boîte d'erreur le
-# garde en vie tant qu'on la regarde, voire pendant qu'on demande de l'aide sur
-# Discord. Sous ce seuil, la durée peut n'être QUE la boîte : tentative. Au-delà,
-# une partie a bien été jouée avant le plantage, et l'effacer des statistiques
-# serait un autre mensonge.
+# Un jeu qui a écrit un arrêt fatal (`config_cassee`) : sa boîte d'erreur le garde
+# en vie tant qu'on la regarde. Sous ce seuil, la durée peut n'être QUE la boîte :
+# tentative. Au-delà, une partie a bien été jouée avant le plantage.
 DUREE_MINIMALE_APRES_ARRET = 600
 
 
@@ -80,27 +56,11 @@ DUREE_MINIMALE_APRES_ARRET = 600
 class Tentative:
     """Un lancement qui n'est jamais devenu une partie.
 
-    Le launcher OBSERVAIT déjà ces événements et les jetait : `ProcessMonitor`
-    lisait le code de sortie pour le journaliser, `add_playtime` sortait avant
-    d'écrire dès que la durée était sous le seuil. Or c'est la SEULE chose que
-    cette page puisse dire à quelqu'un qu'il ne sait pas déjà — « HP7 partie 1,
-    six essais, aucun au-delà de trois secondes » est actionnable, « 4 min de
-    jeu au total » ne l'est pas.
+    Un vieux jeu sur Windows 11 échoue souvent en silence (HP7 : sortie 0 en 0,5 s,
+    aucun fichier, aucune fenêtre) : on l'enregistre au moment où on le voit.
 
-    C'est aussi la signature exacte du défaut du sous-dossier `pc` de HP7,
-    relevée dans CLAUDE.md : sortie 0 en 0,5 s, aucun fichier écrit, rien dans
-    le journal d'événements Windows, pas de fenêtre. Un jeu de 2001-2011 sur
-    Windows 11 échoue en silence ; il faut donc l'enregistrer au moment où on
-    le voit, ce moment ne revient pas.
-
-    **Liste SÉPARÉE de `sessions`, jamais un drapeau dedans.** L'invariant qui
-    fait la valeur du module — `sessions` ne contient que de vraies parties,
-    donc aucune moyenne ni série ne peut être faussée, même écrite
-    distraitement — tomberait le jour où quelqu'un oublie de filtrer. Même
-    raisonnement structurel que `herite`, appliqué une deuxième fois. Accessoire
-    et décisif : `_parse_session` REFUSE déjà au parsing une durée sous le
-    seuil, donc une tentative glissée dans `sessions` serait relue puis jetée
-    sans un mot.
+    **Liste SÉPARÉE de `sessions`, jamais un drapeau dedans**, pour la même raison
+    que `herite` ; et `_parse_session` jette de toute façon une durée sous le seuil.
     """
 
     jeu: str
@@ -116,10 +76,9 @@ class Session:
     jeu: str
     debut: datetime
     duree: int  # secondes
-    # Ce qu'une version plus récente a noté sur la partie et que celle-ci ne
-    # lit pas (le préréglage de difficulté de la 1.4, par exemple), gardé tel
-    # quel à la réécriture. Hors comparaison : deux parties restent les mêmes.
-    # Couture posée le 2026-10-29.
+    # Ce qu'une version plus récente a noté sur la partie et que celle-ci ne lit
+    # pas, gardé tel quel à la réécriture. Hors comparaison : deux parties restent
+    # les mêmes.
     autres: tuple[tuple[str, Any], ...] = field(default=(), compare=False)
 
     @property
@@ -129,11 +88,8 @@ class Session:
 
 @dataclass(frozen=True, slots=True)
 class Historique:
-    """Ce que le launcher a observé de lui-même.
-
-    `sessions` est le détail (depuis la création du journal), `herite` le temps
-    cumulé AVANT lui — voir l'en-tête du module pour la raison de la séparation.
-    """
+    """Ce que le launcher a observé : `sessions` est le détail depuis la création du
+    journal, `herite` le temps cumulé AVANT lui (en-tête du module)."""
 
     sessions: tuple[Session, ...] = ()
     herite: dict[str, int] = field(default_factory=dict)
@@ -170,7 +126,7 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
         texte = chemin.read_text(encoding="utf-8")
     except OSError as exc:
         # Pas ouvert (verrou), donc pas corrompu : ni mis de côté, ni écrasé
-        # par un journal repartant de vide (audit du 2026-10-29).
+        # par un journal repartant de vide.
         log.warning("Journal de sessions non lu (%s) — rien ne sera écrit par-dessus", exc)
         marquer_illisible(chemin)
         return {}
@@ -178,16 +134,14 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
     try:
         data = json.loads(texte)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        # Un journal illisible ne doit ni faire planter le launcher ni
-        # disparaître en silence sous la prochaine écriture : on le met de côté
-        # sous un autre nom. C'est un historique personnel, il ne se reconstruit
-        # pas.
+        # Mis de côté sous un autre nom, jamais écrasé : un historique personnel ne
+        # se reconstruit pas.
         log.warning("Journal de sessions illisible (%s) — mis de côté", exc)
         mettre_de_cote(chemin)
         return {}
     if not isinstance(data, dict):
         # JSON valide d'une autre forme (une liste) : tout aussi illisible, et
-        # la prochaine écriture l'écrasait sans copie (audit du 2026-11-16).
+        # la prochaine écriture l'écrasait sans copie.
         log.warning("Journal de sessions d'une forme inattendue (%s) — mis de côté",
                     type(data).__name__)
         mettre_de_cote(chemin)
@@ -198,9 +152,8 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
 def _date(valeur: object) -> datetime:
     """Une date du journal, en heure locale SANS fuseau ; lève ValueError ou TypeError.
 
-    Le journal s'écrit en heure locale naïve ; une date à fuseau (journal
-    retouché, importé) faisait lever le tri contre les autres, et tout le
-    journal tombait à chaque lecture (audit du 2026-11-16).
+    Une date à fuseau (journal retouché, importé) ferait lever le tri contre les
+    autres, et tout le journal tomberait.
     """
     d = datetime.fromisoformat(str(valeur))
     return d.astimezone().replace(tzinfo=None) if d.tzinfo is not None else d
@@ -259,7 +212,7 @@ def charger(chemin: Path | None = None) -> Historique:
 
     # Types vérifiés et non `or {}` : un JSON VALIDE d'un mauvais type
     # (`"herite": 5`) levait à chaque retour de partie, sans jamais être mis
-    # de côté (audit du 2026-10-29).
+    # de côté.
     herite_brut = data.get("herite")
     herite = {}
     for gid, secondes in (herite_brut.items() if isinstance(herite_brut, dict) else ()):
@@ -285,12 +238,7 @@ def charger(chemin: Path | None = None) -> Historique:
 
 
 def _ecrire_donnees(data: dict[str, Any], chemin: Path) -> None:
-    """Écriture atomique (tmp + rename), même contrat que `Config.save`.
-
-    Prend le dictionnaire déjà formé plutôt qu'un `Historique` : incrémenter
-    un compteur n'a pas à matérialiser les sessions pour les resérialiser
-    aussitôt (voir `_muter_compteur`).
-    """
+    """Écriture atomique (tmp + rename), même contrat que `Config.save`."""
     if ne_pas_ecraser(chemin):
         raise PermissionError(f"journal non lu cette session, non écrasé : {chemin}")
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -324,10 +272,8 @@ def _ecrire(hist: Historique, chemin: Path) -> None:
 def amorcer(playtime_seconds: dict[str, int], chemin: Path | None = None) -> bool:
     """Crée le journal s'il n'existe pas, en y gelant les cumuls déjà connus.
 
-    Idempotente : une fois le fichier créé, elle ne touche plus à `herite` —
-    sans quoi le temps joué depuis serait recompté à chaque démarrage.
-
-    Rend True si le journal vient d'être créé.
+    Ne touche plus à `herite` ensuite : le temps joué depuis serait recompté à
+    chaque démarrage. Rend True si le journal vient d'être créé.
     """
     chemin = chemin or chemin_journal()
     if chemin.exists():
@@ -357,14 +303,8 @@ def _muter(chemin: Path | None, transformer: Callable[[Historique], Historique])
 def _muter_compteur(chemin: Path | None, cle: str, delta: int) -> None:
     """Incrémente un des deux compteurs SANS matérialiser l'historique.
 
-    `demarrages` et `octets_telecharges` sont les seuls entiers du journal :
-    les toucher ne demande de connaître aucune session. Passer par `_muter` en
-    reconstruisait pourtant la totalité — une `datetime` par entrée, un tri,
-    puis une resérialisation — pour ajouter 1. Le coût est linéaire, et
-    `enregistrer_demarrage` le payait AVANT le premier rendu de la fenêtre :
-    mesuré sur ce poste, 105 ms au plafond de 20 000 sessions contre 43 ms
-    ici, 33 contre 18 à 5 000. Le reste du fichier est réécrit tel quel, donc
-    rien de ce qu'on ne comprend pas ne se perd en route.
+    Appelé AVANT le premier rendu de la fenêtre : 43 ms au plafond de 20 000
+    sessions, contre 105 par `_muter`. Le reste du fichier est réécrit tel quel.
     """
     chemin = chemin or chemin_journal()
     data = _lire_brut(chemin)
@@ -411,10 +351,8 @@ def enregistrer_tentative(jeu: str, debut: datetime, duree: int,
                           code: int | None = None, chemin: Path | None = None) -> None:
     """Consigne un lancement qui n'a pas donné de partie.
 
-    Rien ne l'affiche aujourd'hui, et c'est volontaire : ce qui n'est pas
-    enregistré maintenant est perdu pour toujours, alors qu'un affichage se
-    calcule rétroactivement sur l'historique déjà constitué le jour où on
-    saura quoi en montrer. C'est tout l'intérêt d'un journal d'événements.
+    Rien ne l'affiche aujourd'hui, et c'est volontaire : ce qui n'est pas noté
+    maintenant est perdu, l'affichage pourra se calculer après coup.
     """
     if not jeu or duree < 0:
         return
@@ -436,11 +374,7 @@ def ouvrir_session(jeu: str, debut: datetime, chemin: Path | None = None) -> Non
 
 
 def battre_session(vu_a: datetime, chemin: Path | None = None) -> None:
-    """Rafraîchit « dernière fois où on a vu le jeu tourner ».
-
-    Appelée périodiquement pendant la partie. C'est ce battement, et lui seul,
-    qui permet de récupérer une durée OBSERVÉE si le launcher meurt en route.
-    """
+    """Rafraîchit « dernière fois où on a vu le jeu tourner », pendant la partie."""
     chemin = chemin or chemin_en_cours()
     data = _lire_brut(chemin)
     jeu, debut = data.get("jeu"), data.get("debut")
@@ -464,11 +398,8 @@ def fermer_session(chemin: Path | None = None) -> None:
 def recuperer_session_interrompue(chemin: Path | None = None) -> Session | None:
     """Rattrape une partie que le launcher n'a pas vue se terminer.
 
-    La durée retenue est `vu_a - debut`, c'est-à-dire ce qu'on a réellement
-    OBSERVÉ — jamais une estimation de ce qui a pu se passer ensuite. C'est une
-    borne basse, et c'est la seule valeur que la règle « aucun chiffre deviné »
-    autorise ici. Le fichier est effacé dans tous les cas : une partie ne se
-    rattrape qu'une fois.
+    La durée retenue est `vu_a - debut`, ce qu'on a OBSERVÉ : une borne basse, jamais
+    une estimation. Le fichier est effacé dans tous les cas.
 
     Rend la session enregistrée, ou None s'il n'y avait rien à rattraper.
     """

@@ -10,16 +10,10 @@ from PyQt6.QtWidgets import QWidget
 from src.core import vp6_ea
 from src.ui.utils import apres_le_fil
 
-# Import AU CHARGEMENT DU MODULE, pas au premier trailer.
-#
-# Le try/except est là pour dégrader proprement si PyQt6-Multimedia manque —
-# ce comportement est conservé à l'identique, `play()` renvoie toujours False.
-# Ce qui change, c'est le MOMENT : créer un module d'extension Qt en pleine
-# session, alors que le ramasse-miettes peut passer sur des objets Qt vivants,
-# provoque un « access violation » aléatoire (constaté sur QtNetwork pendant un
-# build, voir tests/conftest.py). Ici la création se faisait au premier
-# démarrage de vidéo, donc chez l'utilisateur, fenêtre pleine.
-# Coût mesuré : +6 ms au démarrage, sur ~2 000. Rien à arbitrer.
+# Import AU CHARGEMENT DU MODULE, pas à la première vidéo : créer un module
+# d'extension Qt en pleine session, alors que le ramasse-miettes peut passer sur
+# des objets Qt vivants, provoque un « access violation » aléatoire (règle 5).
+# Sans PyQt6-Multimedia, `play()` renvoie toujours False.
 try:
     from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer, QVideoFrame, QVideoSink
     MULTIMEDIA_DISPONIBLE = True
@@ -30,19 +24,17 @@ except ImportError:                                   # pragma: no cover
 log = logging.getLogger(__name__)
 
 # Écart minimal entre deux images montées en fond, en microsecondes. Les
-# bandes-annonces sont en 1080p à 60 images/s, et CHAQUE image coûtait sa
-# conversion en QImage (8 ms, décodage logiciel) puis une peinture de toute la
-# fenêtre (2 à 8 ms selon la taille) : environ 60 % d'un cœur de bureau pour un
-# fond d'écran, bien plus sur le portable de Ludo (« le launcher consomme
-# beaucoup », 2026-09-30). Le reste de l'interface vit à 30 images/s (Ticker) :
-# une image sur deux suffit. 25 ms et non 33 : une source à 30 ou 25 images/s
-# garde toutes les siennes malgré la gigue des horodatages.
+# bandes-annonces sont en 1080p à 60 images/s, et CHAQUE image coûte sa conversion
+# en QImage (8 ms) puis une peinture de toute la fenêtre (2 à 8 ms) : environ 60 %
+# d'un cœur pour un fond. Une image sur deux suffit, comme le reste de l'interface
+# (Ticker). 25 ms et non 33 : une source à 30 ou 25 images/s garde toutes les
+# siennes malgré la gigue des horodatages.
 ECART_FOND_US = 25_000
 
 # Vitesse de l'avance rapide invisible qui rattrape le point voulu après un
-# saut dans une cinématique d'EA (`vp6_ea`) : 4 s d'écart au pire chez HP5,
-# HP6 et HP8, rattrapées en une demi-seconde (mesuré le 2026-10-27). Chez HP7
-# (jusqu'à 49 s entre deux images complètes), le rattrapage peut durer 6 s.
+# saut dans une cinématique d'EA (`vp6_ea`) : 4 s d'écart au pire chez HP5, HP6 et
+# HP8, rattrapées en une demi-seconde. Chez HP7 (jusqu'à 49 s entre deux images
+# complètes), le rattrapage peut durer 6 s.
 _RATTRAPAGE = 8.0
 
 
@@ -50,11 +42,9 @@ def dossier_des_copies() -> Path:
     """Où poser la copie d'une cinématique d'EA pour un saut : dans les données
     du launcher, résolu À L'APPEL (les tests redirigent la config).
 
-    Plus dans le /tmp partagé sous un nom fixe : sous Linux, un autre compte
-    pouvait y poser le fichier avant nous (saut cassé) ou, sans
-    `fs.protected_symlinks`, un lien vers un fichier de la victime, écrasé
-    entre l'`unlink` et l'`open` (audit du 2026-10-29). Toujours deux noms qui
-    alternent : la place reste bornée.
+    Jamais le /tmp partagé sous un nom fixe : sous Linux, un autre compte
+    pourrait y poser le fichier avant nous, ou un lien vers un fichier de la
+    victime.
     """
     from src.core.config import CONFIG_FILE_PATH
     return CONFIG_FILE_PATH.parent / "cache" / "cinematiques_saut"
@@ -174,9 +164,8 @@ class VideoPlayer(QObject):
     def pause(self) -> None:
         """Suspend la lecture SANS libérer la source (reprise instantanée).
 
-        Pendant l'avance rapide d'un saut, la pause attend le point voulu :
-        posée tout de suite, elle figeait l'image d'avant, et la bonne
-        n'apparaissait qu'à la reprise (audit du 2026-11-02).
+        Pendant l'avance rapide d'un saut, la pause attend le point voulu : posée
+        tout de suite, elle figerait l'image d'avant.
         """
         if self._player is not None and self._cible >= 0:
             self._pause_apres_saut = self._paused = True
@@ -219,13 +208,11 @@ class VideoPlayer(QObject):
 
     def _demander_saut(self, ms: int) -> None:
         """Rejoue la cinématique d'EA depuis son image complète d'avant `ms`.
-        Un saut direct décodait des pavés de couleur jusqu'à la fin (Ludo,
-        2026-10-27, HP6).
+        Un saut direct décode des pavés de couleur jusqu'à la fin.
 
-        L'index et la copie se préparent sur un fil à part : dans celui de
-        l'interface, une cinématique de HP8 la figeait 0,45 s au premier saut
-        puis 0,2 s à chacun (grand audit du 2026-11-02). Avant la deuxième
-        image complète, aucune copie : le fichier lui-même, depuis le début."""
+        L'index et la copie se préparent sur un fil à part : une cinématique de HP8
+        figerait l'interface 0,45 s au premier saut, 0,2 s à chacun. Avant la
+        deuxième image complète, aucune copie : le fichier lui-même, depuis le début."""
         self._demandes += 1
         numero, source, complet = self._demandes, self._source, self._complet
         self._attente = ms
@@ -304,12 +291,11 @@ class VideoPlayer(QObject):
 
         self._sink = QVideoSink(parent_widget)
         # Vers la carte graphique, les images passent quand même par notre récepteur :
-        # branché tout droit sur la sortie, le lecteur lui donnait ses 60 images/s et la
-        # fenêtre se recomposait 60 fois par seconde pour un fond (mesuré le 2026-11-01 :
-        # 21-26 % d'un cœur, 18-19 % en relayant une image sur deux). Relayer ne copie
-        # rien : la `QVideoFrame` reste dans la carte graphique. C'est aussi ce qui
-        # rend l'avance rapide d'une cinématique d'EA possible ici : son horodatage
-        # se lit sans convertir l'image (`_en_avance_rapide`).
+        # branché tout droit sur la sortie, le lecteur ferait recomposer la fenêtre 60
+        # fois par seconde pour un fond (21-26 % d'un cœur, 18-19 % en relayant une image
+        # sur deux). Relayer ne copie rien : la `QVideoFrame` reste dans la carte
+        # graphique, et son horodatage se lit sans convertir l'image, ce qui permet
+        # l'avance rapide d'une cinématique d'EA (`_en_avance_rapide`).
         self._relais = self._recepteur(self._sortie)
         self._sink.videoFrameChanged.connect(self._on_frame)
         self._audio = QAudioOutput(parent_widget)
@@ -322,7 +308,7 @@ class VideoPlayer(QObject):
         self._brancher_son()
         self._player.mediaStatusChanged.connect(self._on_media_status)
         # Relayés par des méthodes : un signal qint64 ne se branche pas sur un
-        # signal int (« connect() failed », vu au premier vrai lancement).
+        # signal int (« connect() failed »).
         self._player.positionChanged.connect(self._sur_position)
         self._player.durationChanged.connect(self._sur_duree)
 
@@ -344,8 +330,8 @@ class VideoPlayer(QObject):
 
     @staticmethod
     def _effacer_copies() -> None:
-        """Les copies des sauts (jusqu'à 329 Mo chacune pour HP8) ne restent
-        pas dans le cache fixe après la lecture (grand audit du 2026-11-02)."""
+        """Les copies des sauts (jusqu'à 329 Mo chacune pour HP8) ne restent pas
+        dans le cache après la lecture."""
         dossier = dossier_des_copies()
         if not dossier.is_dir():
             return
@@ -407,8 +393,7 @@ class VideoPlayer(QObject):
 
     def _brancher_son(self) -> None:
         """Muette, la lecture n'a pas de sortie audio : décoder et mixer un son que
-        personne n'entend coûtait 3 à 4 points d'un cœur (mesuré le 2026-11-01), et
-        les bandes-annonces sont muettes par défaut (`Config.mute_videos`)."""
+        personne n'entend coûte 3 à 4 points d'un cœur."""
         if self._player is not None:
             self._player.setAudioOutput(None if self._muted else self._audio)
 

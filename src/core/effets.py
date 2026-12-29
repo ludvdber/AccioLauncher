@@ -12,8 +12,7 @@ lisent sans rien mesurer :
   repos mesurés en rendu logiciel.
 
 Un « PC modeste » (puce intégrée, peu de mémoire) n'en fait PAS partie : il
-faudrait des seuils mesurés sur une vraie puce, et deviner ôterait ses effets
-à un portable qui les tient très bien.
+faudrait des seuils mesurés sur une vraie puce.
 
 Décidé UNE fois au démarrage (`decider`), comme le thème : changer le réglage
 demande de redémarrer. Les widgets lisent `animes()`.

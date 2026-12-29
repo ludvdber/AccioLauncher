@@ -1,12 +1,7 @@
 """Propriétés des fonctions pures (hypothesis) : allers-retours et invariants.
 
-Ajoutées par l'audit mutations et fuzzing du 2026-11-18 : une propriété vérifie
-des centaines d'entrées générées là où un test à exemple n'en vérifie qu'une.
-BORNÉES (`max_examples`) : ce fichier tourne en quelques secondes dans la suite.
-
-hypothesis n'est pas (encore) une dépendance du projet : sans lui, ce fichier est
-sauté en entier (un seul « s »). Pour l'activer en CI, ajouter `hypothesis` à
-.github/requirements/tests.in et regénérer tests.txt (voir le rapport).
+Une propriété vérifie des centaines d'entrées générées là où un exemple n'en vérifie qu'une. BORNÉES
+(`max_examples`) : quelques secondes dans la suite. Sans hypothesis (dépendance de dev), le fichier est sauté en entier.
 """
 
 import string

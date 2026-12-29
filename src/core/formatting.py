@@ -9,13 +9,8 @@ from src.core.i18n import decimal_separator, tr, trn
 
 
 def _nombre(valeur: float, decimales: int = 1) -> str:
-    """Formate un nombre à virgule dans la convention de la langue courante.
-
-    « 1.1 Go » dans une interface française est une faute — discrète, mais elle
-    se voit sur chaque poids de jeu, donc partout. Le séparateur vient du bloc
-    `_meta` du fichier de langue, pas d'une table codée ici : ajouter une langue
-    doit rester un fichier à déposer.
-    """
+    """Formate un nombre à virgule dans la convention de la langue courante. Le
+    séparateur vient du bloc `_meta` du fichier de langue."""
     return f"{valeur:.{decimales}f}".replace(".", decimal_separator())
 
 
@@ -29,7 +24,7 @@ def format_size(size_mb: int) -> str:
 def format_bytes(b: int) -> str:
     """Formate une taille en Mo/Go (entrée en octets). Unités traduites (GB/MB)."""
     # Le seuil sur la valeur ARRONDIE, celle qu'on affiche : 999,6 Mo donnait
-    # « 1000 Mo » au lieu de « 1,0 Go » (audit du 2026-11-16). Même chose plus bas.
+    # « 1000 Mo » au lieu de « 1,0 Go ». Même chose plus bas.
     mb = b / (1024 * 1024)
     if round(mb) >= 1000:
         return f"{_nombre(mb / 1000)} {tr('Go')}"
@@ -45,11 +40,7 @@ def format_speed(bytes_per_sec: float) -> str:
 
 
 def format_eta(seconds: float) -> str:
-    """Formate un temps restant estimé : « ~45 s », « ~3 min », « ~1 h », « ~1 h 30 ».
-
-    Une seule écriture des unités, espacées, et jamais d'heure décimale : on lisait
-    « ~45s » puis « ~3 min », et « ~1,0h » (audit UI, 2026-11-13).
-    """
+    """Formate un temps restant estimé : « ~45 s », « ~3 min », « ~1 h », « ~1 h 30 »."""
     if seconds < 0 or seconds > 86400:
         return ""
     if seconds < 60:
@@ -86,9 +77,8 @@ def morceaux_de_progression(downloaded: int, total: int, speed: float,
                             eta_seconds: float) -> tuple[int, str, str, str, str]:
     """(pourcentage, reçu, attendu, vitesse, temps restant) : les morceaux de la ligne.
 
-    La carte de progression de la fiche les pose chacun à sa place ; la barre
-    du bas les met bout à bout (`format_progress_line`). Une seule source,
-    pour que les deux ne disent jamais deux choses différentes.
+    La carte de progression de la fiche les pose chacun à sa place ; la barre du bas
+    les met bout à bout (`format_progress_line`).
     """
     pct = downloaded * 100 // total if total > 0 else 0
     return (pct, format_bytes(downloaded), format_bytes(total), format_speed(speed),
@@ -99,12 +89,8 @@ def morceaux_de_progression(downloaded: int, total: int, speed: float,
 
 def minutes_arrondies(secondes: float) -> int:
     """LA règle d'arrondi de toute durée affichée : la minute la plus proche,
-    demi-minute vers le haut.
-
-    `round()` arrondit au PAIR (2,5 min → 2) : la fiche disait « 2 min » là où
-    le Carnet, qui avait sa propre règle, disait « 3 min » pour la même partie
-    de 150 s (audit du 2026-10-29). Une seule fonction, partout.
-    """
+    demi-minute vers le haut. `round()` arrondit au PAIR (2,5 min → 2), et la fiche ne
+    disait pas la même durée que le Carnet."""
     return int(secondes / 60 + 0.5) if secondes > 0 else 0
 
 
@@ -140,8 +126,6 @@ def format_duree_compacte(seconds: int) -> str:
         return tr("{} min").format(minutes)
     heures, reste = divmod(minutes, 60)
     if reste:
-        # Minutes sur deux chiffres : « 1 h 2 min » se lit comme une coquille,
-        # « 1 h 02 min » comme une heure. C'est la convention de tout affichage
-        # horaire, et elle aligne aussi la colonne dans la grille de stats.
+        # Minutes sur deux chiffres : « 1 h 2 min » se lit comme une coquille.
         return tr("{} h {} min").format(heures, f"{reste:02d}")
     return tr("{} h").format(heures)

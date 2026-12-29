@@ -1,11 +1,6 @@
 """L'atelier des artistes, en PAGE : les métiers à gauche, leur liste à droite.
 
-Maquette « L'atelier, tous les métiers » validée par Ludo le 2026-10-14. Elle
-remplace l'encadré « Vous dessinez ? » d'À propos, qui ne parlait que des
-jaquettes et des fonds, et qu'on ne trouvait qu'en allant au bout des
-Paramètres. L'atelier s'ouvre depuis « Contribuer », dans la barre du haut (la
-pastille de la fiche, « Ce fond cherche un artiste », a été retirée le 2026-11-02 :
-Ludo, l'onglet suffit).
+Elle s'ouvre depuis « Contribuer », dans la barre du haut.
 
 Contenu : `src/core/atelier.py`. Le rail reprend celui des réglages du jeu et
 des versions (même style, même retour « Bibliothèque »).
@@ -150,15 +145,14 @@ class AtelierPage(QDialog):
         self._lignes: dict[str, _LigneMetier] = {}
         self._index: dict[str, int] = {}
 
-        # Dans la colonne centrée en plein écran (audit, 2026-11-16).
+        # Dans la colonne centrée en plein écran.
         colonne_centree(self)
         racine = QHBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(0)
         racine.addWidget(self._rail())
         # La page d'un métier se construit à sa première visite : les sept
-        # d'avance, chacune dans sa zone défilante, faisaient 550 ms
-        # d'ouverture pour n'en montrer qu'une (mesuré le 2026-10-14).
+        # d'avance, chacune dans sa zone défilante, prendraient 550 ms.
         self._details = QStackedWidget()
         transparent(self._details)
         racine.addWidget(self._details, stretch=1)
@@ -178,8 +172,8 @@ class AtelierPage(QDialog):
         lay.addSpacing(16)
         lay.addWidget(surtitre(tr("L'atelier")))
         lay.addSpacing(4)
-        # Ludo, 2026-10-14 : refaire à l'identique en meilleure qualité est aussi
-        # bienvenu que tout réinventer, cinématiques comprises.
+        # Refaire à l'identique en meilleure qualité est aussi bienvenu que tout
+        # réinventer, cinématiques comprises.
         lay.addWidget(texte(tr("Tout ce qui se voit peut être refait : à l'identique en "
                                "meilleure qualité, ou tout autrement. Choisissez votre métier."),
                             14, "#c9c7da", retour=True))
@@ -202,7 +196,7 @@ class AtelierPage(QDialog):
         page = QWidget()
         transparent(page, "pageMetier")
         # Une largeur de lecture, comme la colonne des Paramètres : à 2560 px, chaque statut
-        # « Cherche un artiste » finissait à 1 700 px de sa ligne (audit UI, 2026-11-13).
+        # « Cherche un artiste » finissait à 1 700 px de sa ligne.
         page.setMaximumWidth(_LARGEUR_LECTURE)
         lay = QVBoxLayout(page)
         lay.setContentsMargins(*MARGES_PAGE)
@@ -232,7 +226,7 @@ class AtelierPage(QDialog):
         liste.setContentsMargins(20, 8, 20, 8)
         liste.setSpacing(0)
         # Un jeu une fois, ses besoins dessous : « HP1 » écrit sur chaque
-        # ligne se répétait jusqu'à seize fois (Ludo, 2026-10-14).
+        # ligne se répétait jusqu'à seize fois.
         groupes: list[list[atelier.Besoin]] = []
         for besoin in metier.besoins:
             if groupes and groupes[-1][0].jeu == besoin.jeu:

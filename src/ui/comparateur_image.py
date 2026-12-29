@@ -2,8 +2,8 @@
 
 Les deux images d'un réglage l'une sur l'autre : l'autre valeur à gauche du trait, la valeur livrée à
 droite. Le trait ne bouge que tiré à la souris (ou d'un clic) et reste où on l'a mis, d'un réglage à
-l'autre (Ludo, 2026-12-03 : il suivait le survol et revenait seul au milieu) ; chaque côté porte son nom
-dans un coin bas. Les images sont lues à la première demande et gardées tant que la fiche vit (une
+l'autre ; chaque côté porte son nom dans un coin bas. Les images sont lues à la première demande et
+gardées tant que la fiche vit (une
 poignée de JPEG). Un réglage pris à plusieurs endroits du jeu a un petit bouton « 1 / 3 » qui passe au
 suivant, et un autre ouvre l'image sur toute la fenêtre (`_en_grand`). Sans aperçu, le widget se cache.
 """

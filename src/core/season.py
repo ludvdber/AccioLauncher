@@ -1,33 +1,19 @@
-"""L'Almanach de Poudlard — quelle ambiance, à quelle date, et à quoi elle ressemble.
+"""L'Almanach de Poudlard : quelle ambiance, à quelle date, et à quoi elle ressemble.
 
 `config.season` vaut "auto" (selon la date) ou l'identifiant d'une ambiance.
-Le changement depuis Paramètres est appliqué EN DIRECT (les particules sont
+Un changement depuis Paramètres s'applique EN DIRECT (les particules sont
 re-semées), contrairement au thème qui demande un redémarrage.
 
-**Ce module ne peint rien et n'importe pas Qt.** Il porte DEUX choses, toutes
-deux pures : le calendrier (quelle ambiance un jour donné) et le `Profil` de
-chaque ambiance — c'est-à-dire tous les nombres qui la distinguent. C'est
-`particles.py` qui sait les peindre.
-
-Le partage est délibéré. Avant l'Almanach, ces nombres vivaient dans une
-cascade de `if season == …` au milieu du constructeur des particules : deux
-ambiances y tenaient, cinq en auraient fait un mur illisible, et rien de tout
-ça n'était testable sans construire un widget. En données, ajouter un jour de
-l'Almanach est une ligne de table — et la table s'exerce sans `QApplication`.
-
-**Les quatre dates de l'Almanach** ne sont pas décoratives : ce sont celles que
-tout lecteur reconnaît sans qu'on les lui explique — le 1ᵉʳ septembre (le
-Poudlard Express part à 11 h de la voie 9¾), le 31 juillet, le 2 mai (la
-bataille de Poudlard, 1998), et la nuit du 31 octobre, que le launcher fêtait
-déjà sans le dire.
+**Ce module ne peint rien et n'importe pas Qt** : le calendrier, et le `Profil`
+de chaque ambiance (tous les nombres qui la distinguent). `particles.py` les
+peint. Ajouter une ambiance est une ligne de table, qui s'essaie sans fenêtre.
 """
 
 from dataclasses import dataclass, field
 from datetime import date
 
-# `None` dans une palette = l'accent du THÈME en cours. C'est ce qui fait que
-# les particules de base restent vertes chez Serpentard et or chez Poudlard :
-# une couleur figée ici casserait le thème de maison.
+# `None` dans une palette = l'accent du THÈME en cours : une couleur figée ici
+# casserait le thème de maison.
 Couleur = tuple[int, int, int] | None
 Palette = tuple[tuple[Couleur, float], ...]
 
@@ -37,9 +23,8 @@ class Profil:
     """Tout ce qui distingue une ambiance, en NOMBRES.
 
     Les intervalles sont des `(min, max)` tirés au hasard par particule. Les
-    valeurs par défaut décrivent l'ambiance ordinaire — une ambiance
-    saisonnière ne redéclare que ce qu'elle change, ce qui rend la table
-    lisible d'un coup d'œil et empêche un oubli de se transformer en zéro.
+    défauts décrivent l'ambiance ordinaire : une autre ne déclare que ce qu'elle
+    change.
     """
 
     nombre: int = 35
@@ -106,19 +91,11 @@ PROFILS: dict[str, Profil] = {
     ),
 
     # ── 1ᵉʳ septembre · La rentrée ──────────────────────────────────────
-    # Les lettres de Poudlard. Elles DESCENDENT en tournoyant lentement, comme
-    # celles qui inondent le salon des Dursley, et leur cachet de cire prend
-    # l'accent du thème — donc la couleur de la maison de l'utilisateur.
-    # Quelques escarbilles dorées montent derrière : la vapeur du Poudlard
-    # Express. Deux sens de déplacement dans la même scène, ce qu'aucune autre
-    # ambiance ne fait : c'est ce qui la rend reconnaissable en un regard.
-    # La taille des lettres n'est PAS un réglage d'ambiance : c'est un seuil
-    # de lisibilité. Premier essai à 3–5,5 px, rendu et regardé : les
-    # enveloppes sortaient à 5–8 px de large et se lisaient comme des grains
-    # de poussière — la forme était là, personne ne l'aurait reconnue. Une
-    # lettre demande une douzaine de pixels pour que son rabat se voie ; en
-    # contrepartie on en met MOINS, sinon la scène devient une tempête de
-    # papier.
+    # Les lettres de Poudlard DESCENDENT en tournoyant, leur cachet de cire à
+    # l'accent du thème ; quelques escarbilles dorées montent derrière. La taille
+    # est un seuil de lisibilité : à 3–5,5 px, elles se lisaient comme des grains
+    # de poussière. Il faut une douzaine de pixels pour voir le rabat ; en
+    # contrepartie on en met MOINS.
     "rentree": Profil(
         nombre=30,
         forme="enveloppe",
@@ -138,9 +115,8 @@ PROFILS: dict[str, Profil] = {
     ),
 
     # ── 31 juillet · L'anniversaire ─────────────────────────────────────
-    # Les bougies de la Grande Salle : des flammes qui flottent presque sur
-    # place, très lentement, avec un halo chaud sur PRESQUE toutes — c'est le
-    # halo qui fait la scène, pas la flamme.
+    # Les bougies de la Grande Salle : des flammes presque immobiles, avec un halo
+    # chaud sur PRESQUE toutes (c'est lui qui fait la scène).
     "anniversaire": Profil(
         nombre=28,
         forme="flamme",
@@ -163,11 +139,8 @@ PROFILS: dict[str, Profil] = {
     ),
 
     # ── 2 mai · La bataille de Poudlard ─────────────────────────────────
-    # Des cendres. Grises, froides, qui tombent lentement et dérivent
-    # beaucoup ; quelques braises mourantes, rares et sourdes. C'est une
-    # commémoration : rien n'y brille, et c'est le contraire exact d'Halloween
-    # — là des braises vives qui montent, ici des cendres éteintes qui
-    # retombent.
+    # Des cendres froides qui tombent lentement et dérivent beaucoup ; quelques
+    # braises mourantes. Une commémoration : rien n'y brille.
     "bataille": Profil(
         nombre=50,
         palette=(((168, 172, 186), 0.55), ((120, 126, 142), 0.30),
@@ -185,17 +158,14 @@ PROFILS: dict[str, Profil] = {
     ),
 }
 
-# Ordre d'affichage dans Paramètres. "auto" est résolu via `current_season()`.
-# SOURCE UNIQUE : le sélecteur des Paramètres le lit au lieu de tenir sa
-# propre liste — il en tenait une, et deux listes qu'aucun calcul ne relie
-# finissent par diverger (c'est le défaut `THUMB_H` / `CAROUSEL_HEIGHT`).
+# Ordre d'affichage dans Paramètres (le sélecteur le lit). "auto" est résolu via
+# `current_season()`.
 SEASONS = ("auto", "aucune", "halloween", "noel",
            "rentree", "anniversaire", "bataille")
 
-# Libellés du sélecteur. Ils portent la DATE, pas seulement le nom : « 2 mai »
-# ne dit rien à qui n'a pas la référence, « 2 mai — la bataille de Poudlard »
-# se comprend sans l'avoir. Résolus par `tr()` À L'APPEL, comme les noms de
-# maison — ces clés doivent donc exister dans chaque `src/data/i18n/*.json`.
+# Libellés du sélecteur. Ils portent la DATE : « 2 mai » seul ne dit rien à qui
+# n'a pas la référence. Résolus par `tr()` À L'APPEL : ces clés doivent exister
+# dans chaque `src/data/i18n/*.json`.
 SEASON_LABELS: dict[str, str] = {
     "auto": "Automatique (selon la date)",
     "aucune": "Aucune",
@@ -207,13 +177,9 @@ SEASON_LABELS: dict[str, str] = {
 }
 
 # ── L'Almanach : un MOIS, une ambiance ───────────────────────────────────
-# Chaque ambiance tient tout son mois (décision de Ludo, 2026-09-23). La
-# première version les limitait à leur jour exact — le 31 juillet, le 2 mai —
-# et c'était une erreur de conception : une ambiance qu'on ne voit qu'un jour
-# par an n'existe pas pour la plupart des gens, et celui qui la manque n'a
-# aucun moyen de savoir qu'elle a existé. Le JOUR reste ce qui compte pour le
-# fait du jour (`almanach.py`), qui lui change tous les jours ; l'ambiance,
-# elle, habille la saison.
+# Chaque ambiance tient tout son mois : limitée à son jour exact, la plupart des
+# gens ne la verraient jamais. Le JOUR ne compte que pour le fait du jour
+# (`almanach.py`).
 _MOIS: dict[int, str] = {
     5: "bataille",       # mai — la bataille de Poudlard (2 mai 1998)
     7: "anniversaire",   # juillet — l'anniversaire de Harry (31 juillet)
@@ -227,11 +193,8 @@ _NOEL_JANVIER = 6
 
 
 def profil(season: str) -> Profil:
-    """Le `Profil` d'une ambiance ; l'ordinaire si elle est inconnue.
-
-    Inconnue arrive pour de vrai : une `config.json` écrite par une version
-    plus récente du launcher peut nommer une ambiance que celui-ci n'a pas.
-    """
+    """Le `Profil` d'une ambiance ; l'ordinaire si elle est inconnue (une config
+    écrite par une version plus récente du launcher)."""
     return PROFILS.get(season, _ORDINAIRE)
 
 

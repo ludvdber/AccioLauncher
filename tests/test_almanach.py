@@ -1,14 +1,7 @@
-"""L'Almanach de Poudlard — les dates, et les profils qui les habillent.
+"""L'Almanach de Poudlard : les dates, et les profils qui les habillent.
 
-Le calendrier et les profils sont des DONNÉES PURES (`src/core/season.py`), donc
-tout ce fichier tourne sans `QApplication` sauf la dernière classe, qui vérifie
-que le rendu sait peindre ce que les données décrivent.
-
-Ce que ces tests gardent vraiment : qu'ajouter un jour à l'Almanach reste une
-ligne de table. Avant, les nombres d'une ambiance vivaient dans une cascade de
-`if season == …` au milieu du constructeur d'une particule — invérifiable sans
-construire un widget, et illisible au-delà de deux ambiances.
-"""
+Calendrier et profils sont des données pures (`src/core/season.py`) : tout tourne sans `QApplication`, sauf la
+dernière classe (le rendu). Ajouter un jour doit rester une ligne de table."""
 
 from dataclasses import fields
 from datetime import date
@@ -21,15 +14,8 @@ from src.core.season import (
 
 
 class TestLeCalendrier:
-    """Un MOIS, une ambiance.
-
-    La première version limitait l'anniversaire et la bataille à leur jour
-    exact, et la rentrée à une semaine. Ludo a tranché le 2026-09-23 : le mois
-    entier. Il a raison sur le fond — une ambiance qu'on ne voit qu'un jour par
-    an n'existe pas pour la plupart des gens, et celui qui la manque n'a aucun
-    moyen de savoir qu'elle a existé. Le JOUR reste ce qui compte pour le fait
-    du jour, qui change tous les jours ; l'ambiance habille la saison.
-    """
+    """Un MOIS, une ambiance (Ludo, 2026-09-23) : limitée à un jour ou une semaine, presque personne ne la voyait.
+    Le JOUR exact ne compte que pour le fait du jour."""
 
     def test_septembre_entier_est_la_rentree(self):
         for jour in (1, 15, 30):

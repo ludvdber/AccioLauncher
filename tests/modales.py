@@ -1,10 +1,7 @@
 """Agir sur une boîte modale ouverte par `exec()`, qui bloque le test tant qu'elle vit.
 
-Trois fichiers de tests en avaient chacun leur copie, et chacune pouvait geler la
-suite : si l'action échouait (un bouton absent, une assertion), la boîte restait
-ouverte, `exec()` ne rendait jamais la main, et le test attendait pour toujours.
-Ici, la boîte est REFUSÉE quoi qu'il arrive à l'action, et l'erreur remonte au
-test par pytest-qt ; si aucune boîte ne s'ouvre en 5 s, on cesse de la chercher.
+La boîte est REFUSÉE même si l'action échoue (bouton absent, assertion) : sinon `exec()` ne rend jamais la
+main et la suite gèle. L'erreur remonte au test par pytest-qt ; si aucune boîte ne s'ouvre en 5 s, on cesse.
 """
 
 import time

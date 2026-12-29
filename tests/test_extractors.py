@@ -175,15 +175,11 @@ class TestProgressionDu7ZipLinux:
 
     @pytest.mark.skipif(sys.platform == "win32", reason="7-Zip pour Linux, lu par descripteur")
     def test_le_releve_passe_par_le_vrai_chemin(self, tmp_path, monkeypatch):
-        """Le RELEVÉ rejoué par un faux 7-Zip, à travers `extract_7z` lui-même :
-        `Popen`, lecture du descripteur, analyse. Lu ligne à ligne, ce flux ne
-        donnait QUE le 100 % final.
+        """Le RELEVÉ rejoué par un faux 7-Zip, à travers `extract_7z` lui-même : lu ligne à ligne, ce flux ne donnait
+        QUE le 100 % final.
 
-        Pourquoi un faux et pas le vrai 7zzs : 7-Zip ne publie un pourcentage
-        qu'environ toutes les 200 ms (mesuré : 39 valeurs en 8 s). Une vraie
-        extraction assez courte pour un test finit parfois AVANT le premier —
-        la version précédente de ce test échouait une fois sur quelques-unes
-        sous charge, ce qui la rendait pire qu'une absence de test."""
+        Un faux, car le vrai ne publie un pourcentage que toutes les 200 ms environ (39 valeurs en 8 s) : une extraction
+        assez courte pour un test finit parfois AVANT le premier."""
         from src.core import extractors
         faux = tmp_path / "7zz"
         faux.write_text(

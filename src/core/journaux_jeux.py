@@ -1,8 +1,7 @@
-"""Les journaux des jeux gardés d'un lancement à l'autre, et les réglages de chaque lancement (Ludo, 2026-11-20).
+"""Les journaux des jeux gardés d'un lancement à l'autre, et les réglages de chaque lancement.
 
-Le correctif réécrit ses `<dll>_accio.log` à chaque démarrage du jeu, et les jeux UE1 leur `.log` : un joueur qui
-signalait un souci après avoir relancé le jeu n'avait plus la trace de la partie fautive, et rien ne disait quels
-réglages tournaient (#40 : « HP4 en 4K mais l'image est plus basse », sans rien d'autre).
+Le correctif réécrit ses `<dll>_accio.log` à chaque démarrage du jeu, et les jeux UE1 leur `.log` : sans copie, un
+joueur qui signale un souci après avoir relancé le jeu n'a plus la trace de la partie fautive ni de ses réglages.
 
 À chaque lancement, AVANT que le jeu ne réécrive ses journaux (`GameManager.launch_game`, tout réglage posé) :
 

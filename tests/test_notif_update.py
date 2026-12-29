@@ -1,11 +1,7 @@
-"""Bandeau de mise à jour du launcher — visibilité, persistance, vitesse.
+"""Bandeau de mise à jour du launcher : visibilité, persistance, vitesse.
 
-Trois défauts signalés sur une même capture d'écran :
-① le bouton ⚙ recouvrait la croix de fermeture du bandeau (invisible et
-incliquable) ; ② le bandeau s'effaçait au bout de 30 s, donc on le ratait ;
-③ le téléchargement de la mise à jour n'affichait qu'un pourcentage, sans
-vitesse ni temps restant, impossible de savoir s'il avançait.
-"""
+Trois défauts d'une même capture : ① le bouton ⚙ recouvrait la croix du bandeau ; ② le bandeau s'effaçait au bout de
+30 s ; ③ le téléchargement n'affichait qu'un pourcentage, sans vitesse ni temps restant."""
 
 import time
 

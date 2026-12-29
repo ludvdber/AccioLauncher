@@ -1,26 +1,12 @@
-"""Fuites win32 attrapées par le job `linux-smoke`, resté rouge depuis sa création.
+"""Trois suppositions Windows que le job Linux a trouvées (2026-08-21).
 
-Ce job tourne sur `ubuntu-latest` en `continue-on-error` : il ne bloque rien,
-et personne ne le regardait. Il échouait à CHAQUE run depuis au moins le
-2026-06-12. Reproduit le 2026-08-21 dans un conteneur Linux (`python:3.14-slim`
-+ les bibliothèques Qt du workflow) : 4 échecs, 608 passés en 47 s, quand la CI
-en met 45 — le même run.
+1. `subprocess.CREATE_NEW_PROCESS_GROUP` n'existe QUE sous Windows : `AttributeError` avant même `Popen`.
+2. « \\ » n'est pas un séparateur sous POSIX : le garde-fou anti-Zip-Slip laissait passer « ..\\..\\evil.dll », et les
+   chemins du catalogue devenaient un seul nom de fichier, donc AUCUN patch INI ne s'appliquait.
+3. `write_text` traduit le saut de ligne en `os.linesep` : le patcheur réécrivait tout le fichier du moteur sous Linux,
+   alors qu'il promet un aller-retour exact.
 
-Les quatre venaient de trois suppositions Windows :
-
-1. `subprocess.CREATE_NEW_PROCESS_GROUP` n'existe QUE sous Windows, et il était
-   nommé dans l'appel : `AttributeError` avant même d'atteindre `Popen`, donc y
-   compris dans un test qui remplace `Popen`.
-2. « \\ » n'est pas un séparateur sous POSIX. Le garde-fou anti-Zip-Slip laissait
-   donc passer « ..\\..\\evil.dll », et les chemins du catalogue (écrits à la
-   Windows) devenaient un seul nom de fichier, si bien qu'AUCUN patch INI ne
-   s'appliquait.
-3. `write_text` traduit le saut de ligne en `os.linesep` : CRLF sous Windows par
-   coïncidence de plateforme, LF sous Linux. Le patcheur réécrivait donc tout le
-   fichier du moteur, alors qu'il promet un aller-retour exact.
-
-Les tests ci-dessous tournent sur LES DEUX plateformes — c'est tout l'intérêt :
-un garde-fou qui ne s'arme que là où le défaut n'existe pas ne garde rien.
+Ces tests tournent sur LES DEUX plateformes : un garde-fou qui ne s'arme que là où le défaut n'existe pas ne garde rien.
 """
 
 import ast
@@ -142,7 +128,7 @@ class TestWorkflowCI:
     def test_le_smoke_linux_est_toujours_declare(self):
         workflow = Path(".github/workflows/tests.yml").read_text(encoding="utf-8")
         assert "linux-smoke:" in workflow
-        assert "ubuntu-latest" in workflow
+        assert "runs-on: ubuntu-" in workflow[workflow.index("  linux-smoke:"):]
 
     def test_un_blocage_dans_le_code_c_meurt_en_60_s(self):
         """Sous Linux, le délai par défaut de pytest-timeout est un signal, que

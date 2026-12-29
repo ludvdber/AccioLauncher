@@ -11,8 +11,7 @@ que l'interrupteur est mis (`actif()`). Ce que ça change :
 Le zoom et la parallaxe restent cadencés par le `Ticker` (même pas, même
 inertie, même pause fenêtre inactive) : seule la valeur part vers la scène.
 Le bandeau étendu (dernier recours, très grands écrans) se prolonge dans sa copie
-floue, comme le chemin QPainter : une couleur sombre à la place laissait du noir
-sous l'image (Ludo, 2026-11-02).
+floue, comme le chemin QPainter.
 """
 
 import logging
@@ -54,11 +53,10 @@ _QML = ASSETS_DIR / "qml" / "FondAccueil.qml"
 def actif() -> bool:
     """Le fond passe-t-il par la carte graphique ?
 
-    Oui par défaut sous Windows (mesuré en vraie fenêtre le 2026-11-01 : repos
-    22 → 11 % d'un cœur, bande-annonce 90 → 28 %, mode cinéma 125 → 15 %).
-    Pas encore sous Linux, où Qt Quick passe par OpenGL et n'a pas été essayé
-    sous Wine ni dans l'AppImage. Pas non plus sans pilote graphique : Qt Quick y
-    dessine au processeur, pas mieux que le chemin QPainter (audit UI f116).
+    Oui par défaut sous Windows (mesuré en vraie fenêtre : repos 22 → 11 % d'un
+    cœur, bande-annonce 90 → 28 %, mode cinéma 125 → 15 %). Pas sous Linux, où Qt
+    Quick passe par OpenGL et n'a pas été essayé sous Wine ni dans l'AppImage. Pas
+    non plus sans pilote graphique : Qt Quick y dessine au processeur.
     `ACCIO_FOND_GPU=0` ou `=1` force l'un ou l'autre.
     """
     if not QUICK_DISPONIBLE or not _QML.exists():
@@ -299,7 +297,7 @@ class FondGPU(QQuickWidget if QUICK_DISPONIBLE else QWidget):  # type: ignore[mi
     def begin_crossfade(self) -> None:
         """L'image courante passe en sous-couche, FIGÉE où elle est : zoom, parallaxe
         et cadrage du moment. Sans eux, elle reprenait sa place de départ pendant le
-        fondu, un saut visible à chaque changement de jeu (Ludo, 2026-11-02)."""
+        fondu, un saut visible à chaque changement de jeu."""
         self._poser("ancienneZoom", self._zoom)
         self._poser("ancienneParallaxeX", -self._parallax_cx)
         self._poser("ancienneParallaxeY", -self._parallax_cy)
@@ -326,8 +324,8 @@ class FondGPU(QQuickWidget if QUICK_DISPONIBLE else QWidget):  # type: ignore[mi
 
     def precharger(self, chemins: list[Path]) -> None:
         """Décode ces fonds d'avance et les garde : la scène retrouve aussitôt celui
-        qu'on lui demande, là où chaque changement rapide relançait un décodage de
-        JPEG 3840 px et laissait le fond vide en attendant (Ludo, 2026-11-09).
+        qu'on lui demande, au lieu de relancer un décodage de JPEG 3840 px et de
+        laisser le fond vide en attendant.
 
         Décodés à la taille du plus grand écran (`taille_de_decodage`), la MÊME que la
         couche demande : la taille fait partie de la clé du cache, comme l'adresse."""

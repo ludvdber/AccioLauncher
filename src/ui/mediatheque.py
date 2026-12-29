@@ -1,11 +1,5 @@
 """La Médiathèque : la musique et les cinématiques des jeux, et leur câblage.
 
-Demandée par Ludo le 2026-10-24 : une page pour les musiques et les vidéos,
-triées par jeu, un morceau comme fond sonore du launcher, un bouton qui coupe
-tout « sans devoir toucher à 15 menus », les morceaux qui s'ouvrent au fil de
-la partie, et une marque pour ce qui vient de s'ouvrir. Puis : un seul onglet
-pour les deux (« on n'a pas assez de place ») et des raccourcis ailleurs.
-
 Ici vit tout ce que la fenêtre aurait dû porter (plafond de `main_window`) :
 - `Mediatheque` : le lecteur de fond, l'avancement lu dans les sauvegardes,
   les nouveautés, l'enregistrement d'un morceau, l'ouverture de la page ;
@@ -43,8 +37,7 @@ log = logging.getLogger(__name__)
 
 MUSIQUE = "musique"
 CINEMATIQUES = "cinematiques"
-# Les captures d'écran (`galerie_page.py`) : troisième rubrique de l'onglet
-# Collections depuis le 2026-10-24, la Galerie n'a plus d'onglet à elle.
+# Les captures d'écran (`galerie_page.py`) : une rubrique de l'onglet Collections.
 CAPTURES = "captures"
 _LARGEUR_TITRE_MINI = 220
 
@@ -143,11 +136,9 @@ class Mediatheque(QObject):
         self._vignettes_au_lancement.start(2000)
         session.terminee.connect(self._retour_de_partie)
         QApplication.instance().aboutToQuit.connect(self.fond.arreter)
-        # Lire les sauvegardes des trois premiers jeux coûtait 0,3 s au lancement
-        # (mesuré le 2026-10-24) : c'est fait juste après l'ouverture de la fenêtre,
-        # par un minuteur POSSÉDÉ (règle 102), et sur un fil à part (grand audit du
-        # 2026-11-02 : les 0,3 s figeaient encore la fenêtre, et à chaque retour de
-        # partie). Une page ouverte avant relit d'elle-même.
+        # Lire les sauvegardes prend 0,3 s : c'est fait juste après l'ouverture de la
+        # fenêtre, par un minuteur POSSÉDÉ (règle 102), sur un fil à part. Une page
+        # ouverte avant relit d'elle-même.
         self._lecture = QTimer(self)
         self._lecture.setSingleShot(True)
         self._lecture.timeout.connect(self.actualiser_en_fond)
@@ -158,7 +149,7 @@ class Mediatheque(QObject):
     # ── Ouverture ──
 
     def ouvrir(self, rubrique: str = CAPTURES, jeu: str = "") -> None:
-        """L'onglet ouvre sur les captures (Ludo, 2026-10-24) ; la note de la fiche et
+        """L'onglet ouvre sur les captures ; la note de la fiche et
         le mini-lecteur demandent la musique."""
         from src.ui.mediatheque_page import MediathequePage
         if self._lecture.isActive() or self._en_vol:
@@ -418,7 +409,7 @@ class MiniLecteur(QWidget):
             " border-color: rgba(214, 167, 44, 0.55); }"
             "QPushButton#sonLauncher:hover {"
             " border-color: rgba(214, 167, 44, 0.55); }"
-            # Coupé, il avait déjà le cadre or du survol : rien ne bougeait (audit UI f50).
+            # Coupé, il avait déjà le cadre or du survol : rien ne bougeait.
             "QPushButton#sonLauncher[coupe=\"true\"]:hover { background: rgba(214, 167, 44, 0.28); }"))
         self._son.clicked.connect(media.fond.basculer_son)
         lay.addWidget(self._son)

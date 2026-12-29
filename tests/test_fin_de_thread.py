@@ -1,25 +1,16 @@
 """Un `QThread` ne se détruit pas depuis le slot de son propre signal de fin.
 
-Les signaux de fin nommés (`download_finished`, `import_finished`, `error`,
-`preparation_terminee`) partent de `run()` JUSTE AVANT son retour. Le slot
-s'exécute sur le thread principal, donc peut tourner pendant que le thread vit
-encore. Le détruire à ce moment — `deleteLater()`, ou la mort du parent dont il
-est resté l'enfant après qu'on a oublié sa référence — abandonne le processus :
-« QThread: Destroyed while thread is still running », qFatal, code 134. Payé en
-CI Linux le 2026-09-24 sur la préparation de Wine, une exécution sur deux.
+Les signaux de fin nommés (`download_finished`, `import_finished`, `error`, `preparation_terminee`) partent de
+`run()` JUSTE AVANT son retour : le slot peut tourner pendant que le thread vit encore. Le détruire alors
+(`deleteLater()`, ou la mort du parent après qu'on a oublié sa référence) abandonne le processus : « QThread:
+Destroyed while thread is still running », code 134 (CI Linux, 2026-09-24, une exécution sur deux).
 
-En production la fenêtre ne dure que quelques microsecondes, d'où l'aléa. Ici
-on l'ÉLARGIT : le faux thread émet puis dort 300 ms, et le propriétaire est
-détruit pendant ce sommeil. Le défaut devient déterministe.
+La fenêtre ne dure que quelques microsecondes ; ici le faux thread émet puis dort 300 ms, et le propriétaire est
+détruit pendant ce sommeil : le défaut devient déterministe. Sous-processus obligatoire (un qFatal emporterait
+pytest) ; aucun `terminate()` (règle 3).
 
-Sous-processus obligatoire : un qFatal emporterait pytest (cf.
-`test_fermeture_threads.py`). Aucun `terminate()` n'est en jeu (règle 3).
-
-Le mode « naif » rétablit l'ancien code — `deleteLater()` nu pour la file des
-bandes-annonces et la préparation de Wine, référence simplement oubliée pour
-`UpdateDispatcher` — et DOIT planter : sans cette
-contre-épreuve, ce fichier ne prouverait pas qu'il sait voir le défaut.
-"""
+Le mode « naif » rétablit l'ancien code et DOIT planter : `deleteLater()` nu pour la file des bandes-annonces et la
+préparation de Wine, référence simplement oubliée pour `UpdateDispatcher`."""
 
 import os
 import subprocess

@@ -1,17 +1,16 @@
-"""Le bandeau en tête des réglages d'un jeu (maquette B « L'En-tête », choisie par Ludo le 2026-11-13).
+"""Le bandeau en tête des réglages d'un jeu.
 
-Le fond du jeu (`assets/backgrounds/<id>_bg.jpg`, 1 240 à 1 688 px de haut et 2 653 à 3 840 px de large selon le
-jeu, sombre à gauche et les personnages à droite) en fond, fondu vers la page à gauche et en bas ; dessus, le retour vers la bibliothèque, le nom du jeu en grand et
-ses rubriques en pastilles, les mêmes que celles du Carnet et des Collections (`composants.filtre`). Il remplace
-le rail de gauche : la page gagne ses 270 px (« on reconnaît le jeu plus vite à la vue », Ludo).
+Le fond du jeu (`assets/backgrounds/<id>_bg.jpg`, sombre à gauche et les personnages à droite), fondu vers la page à
+gauche et en bas ; dessus, le nom du jeu en grand et ses rubriques en pastilles, les mêmes que celles du Carnet et des
+Collections (`composants.filtre`).
 
-Les Paramètres ont le même bandeau (maquette A « Voûte », Ludo, 2026-11-15), sur un ciel : la Voie lactée de
-l'ESO (`ciel_parametres.jpg`, CC BY 4.0, repeinte dans les bleus du thème), cadrée pour COUVRIR toute la largeur,
-fondue en bleu nuit sur ses bords (`Bandeau(couvrir=True, bords=…)`).
+Les Paramètres ont le même bandeau, sur un ciel : la Voie lactée de l'ESO (`ciel_parametres.jpg`, CC BY 4.0, repeinte
+dans les bleus du thème), cadrée pour COUVRIR toute la largeur, fondue en bleu nuit sur ses bords
+(`Bandeau(couvrir=True, bords=…)`).
 
-Deuxième tour (piste 3 « Proposée, corrigée », choisie par Ludo le 2026-12-12) : l'image s'arrête au bord droit de
-la COLONNE centrée des pages, pas de la fenêtre. Ancrée à la fenêtre, un trou noir s'ouvrait entre le nom et
-l'image dès 2 048 px. Elle couvre au moins 45 % de la colonne, les visages entiers ; le nom s'arrête à sa moitié.
+L'image s'arrête au bord droit de la COLONNE centrée des pages, pas de la fenêtre : un trou noir s'ouvrait sinon entre
+le nom et l'image dès 2 048 px. Elle couvre au moins 45 % de la colonne, les visages entiers ; le nom s'arrête à sa
+moitié.
 """
 
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -55,14 +54,12 @@ def fond_du_jeu(ident: str) -> Path:
     return ASSETS_DIR / "backgrounds" / f"{ident}_bg.jpg"
 
 
-# Le JPEG du fond (jusqu'à 3 840 × 1 240) prenait 100 à 170 ms sur le fil de l'interface, à chaque ouverture des
-# réglages d'un jeu (banc du 2026-11-19) : il se décode ici pendant que la page se bâtit, et la
-# première peinture le prend. Une QImage sur ce fil, jamais une QPixmap (fil de l'interface seul).
+# Le JPEG du fond (jusqu'à 3 840 × 1 240) prend 100 à 170 ms : il se décode sur ce fil pendant que la
+# page se bâtit, et la première peinture le prend. Une QImage ici, jamais une QPixmap (fil de l'interface seul).
 _FIL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bandeau")
 # Le dernier fond demandé (chemin → décodage, prêt ou en cours) : la fiche du jeu le demande dès
-# qu'elle montre le jeu (`precharger`), et ses réglages le trouvent prêt. Avec les rubriques bâties à la
-# demande, la page se bâtissait plus vite que le JPEG ne se décodait : la première peinture l'attendait
-# 60 à 75 ms (banc du 2026-11-19). Un seul gardé : 19 Mo pour un fond de 3 840 × 1 240.
+# qu'elle montre le jeu (`precharger`), et ses réglages le trouvent prêt. Un seul gardé : 19 Mo
+# pour un fond de 3 840 × 1 240.
 _DERNIER: dict[str, Future[QImage]] = {}
 
 
@@ -287,7 +284,7 @@ def pastille_rubrique(libelle: str, icone: str) -> QPushButton:
 
 def badge_dans_la_pastille(pastille: QPushButton, badge: QWidget) -> None:
     """« BÊTA » DANS la pastille de sa rubrique, à droite du nom. Posé à côté, entre deux pastilles, on ne savait
-    pas s'il parlait de Difficulté ou de Fichiers (Ludo, 2026-11-15). Le badge laisse passer la souris : le clic
+    pas s'il parlait de Difficulté ou de Fichiers. Le badge laisse passer la souris : le clic
     et l'infobulle sont ceux de la pastille, qui reprend son explication."""
     lay = QHBoxLayout(pastille)
     lay.setContentsMargins(0, 0, 10, 0)

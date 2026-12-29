@@ -1,9 +1,8 @@
 """Les deux questions que pose la fenêtre principale.
 
-Extrait de `main_window` (plafond de lignes). Ce sont des QUESTIONS, donc de
-vrais dialogues (les toasts sont pour ce qui n'attend rien), et toutes deux
-affichent du texte venu de l'extérieur : `FenetreMessage` et `EditionSpeciale`
-le posent toujours en texte brut. Boutons NOMMÉS, jamais `StandardButton` (règle 116, docs/claude/REGLES.md).
+Des QUESTIONS, donc de vrais dialogues (les toasts sont pour ce qui n'attend rien). Toutes deux affichent du
+texte venu de l'extérieur : `FenetreMessage` et `EditionSpeciale` le posent toujours en texte brut. Boutons
+NOMMÉS, jamais `StandardButton` (règle 116, docs/claude/REGLES.md).
 """
 
 from collections.abc import Iterable
@@ -56,13 +55,12 @@ def proposer_mise_a_jour(parent, version: str, gazette: str, auto: bool, jeux: I
 def confirmer_fermeture(parent, nom_du_jeu: str | None, phase: str) -> bool:
     """« Quitter pendant une opération ? » — True si on ferme quand même.
 
-    Le message DIFFÈRE selon la phase, parce que la perte diffère : un
-    téléchargement reprend où il s'est arrêté (`.part` + `Range`), une
-    pose est à refaire, sans retélécharger. « Êtes-vous sûr ? » sans dire ce qu'on risque fait deviner, et qui devine clique.
+    Le message DIFFÈRE selon la phase, parce que la perte diffère : un téléchargement reprend où il s'est
+    arrêté (`.part` + `Range`), une pose est à refaire, sans retélécharger.
     """
     boite = _boite(
         parent, tr("Opération en cours"),
-        # L'opération en tête : « « HP4 » est en cours » se lisait « une partie est lancée » (f11).
+        # L'opération en tête : « « HP4 » est en cours » se lisait « une partie est lancée ».
         ((tr("Le téléchargement de « {} » est en cours.") if phase == "download"
           else tr("L'installation de « {} » est en cours.")).format(nom_du_jeu) if nom_du_jeu
          else tr("Un téléchargement est en cours.") if phase == "download"

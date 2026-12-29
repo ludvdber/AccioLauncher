@@ -1,42 +1,35 @@
 """Le folio : ce qu'une sauvegarde dit de la partie (cartes, dragées, points des maisons).
 
-Maquette « Folio HP1, quatre maisons » validée par Ludo le 2026-10-14. Premier
-jeu lu : HP1 ; les huit le sont depuis le 2026-10-16, chacun avec son module
-(`folio_hp2` … `folio_hp7`, ce dernier pour les deux Reliques de la Mort).
+Ici HP1 ; les autres jeux ont chacun leur module (`folio_hp2` … `folio_hp7`, ce dernier
+pour les deux parties, et `folio_qwc`). LECTURE seule.
 
-**HP1** (relevé le 2026-10-14 sur les sauvegardes de Ludo, en LECTURE seule) :
-`Documents/Harry Potter/Save/SaveN.usa` est un paquet Unreal. L'acteur Harry
-(classe `Harry`) y porte ses propriétés binaires : c'est l'état au moment de
-la sauvegarde, et c'est lui qu'on lit (`textures_ue1.Paquet.proprietes`).
+**HP1** : `Documents/Harry Potter/Save/SaveN.usa` est un paquet Unreal. L'acteur Harry
+(classe `Harry`) y porte ses propriétés binaires : c'est l'état au moment de la
+sauvegarde, et c'est lui qu'on lit (`textures_ue1.Paquet.proprietes`).
 
 Le même fichier porte aussi, en texte clair, un bloc d'Harry :
 
     Class=HarryPotter.Harry Name=Harry0
     {
     numHousePointsHarry=155
-    numHousePointsGryffindor=155
-    numHousePointsSlytherin=173
     …
     numBeans=112
     WizardCards[0]=(bHasCard=True)
     …
     }
 
-Mais ce bloc est la « chaîne de voyage » d'Unreal, écrite au DERNIER
-CHANGEMENT DE NIVEAU : sur la partie de Ludo, 112 dragées quand l'acteur et
-le jeu en comptent 126 (relevé le 2026-10-15). Il ne sert plus qu'en repli,
-si l'acteur ne se lit pas.
+C'est la « chaîne de voyage » d'Unreal, écrite au DERNIER CHANGEMENT DE NIVEAU, donc en
+retard (112 dragées quand le jeu en compte 126). Elle ne sert qu'en repli.
 
-Unreal n'écrit que les propriétés qui diffèrent de leur valeur par défaut :
-une propriété absente vaut 0. Au tout début du jeu, Harry n'a encore rien
-(ni bloc, ni propriété) ; le folio dit alors qu'il n'y a rien encore à lire,
-il n'invente pas de zéros. `GameSaveInfoN` donne le niveau où l'on a sauvegardé.
+Unreal n'écrit que les propriétés qui diffèrent de leur valeur par défaut : une propriété
+absente vaut 0. Au tout début du jeu, Harry n'a ni bloc, ni propriété ; le folio dit qu'il
+n'y a rien encore à lire, il n'invente pas de zéros. `GameSaveInfoN` donne le niveau où
+l'on a sauvegardé.
 
-`Save9.usa` est la sauvegarde rapide (F5), que le menu du jeu ne range dans
-aucun emplacement (`sauvegardes.est_rapide`).
+`Save9.usa` est la sauvegarde rapide (F5), sans emplacement (`sauvegardes.est_rapide`).
 
-Les noms des cartes et des lieux viennent du JEU INSTALLÉ (`HPMenu.int`,
-`HPmenu.fre`…), dans sa langue : aucun texte du jeu n'est recopié ici.
+Les noms des cartes et des lieux viennent du JEU INSTALLÉ (`HPMenu.int`, `HPmenu.fre`…),
+dans sa langue : aucun texte du jeu n'est recopié ici.
 """
 
 import logging
@@ -61,22 +54,16 @@ GRYFFONDOR, SERPENTARD, SERDAIGLE, POUFSOUFFLE = (
     "gryffondor", "serpentard", "serdaigle", "poufsouffle")
 MAISONS = (GRYFFONDOR, SERPENTARD, SERDAIGLE, POUFSOUFFLE)
 
-# Les jeux dont le folio sait lire les sauvegardes, par id du catalogue : ils
-# ont leur PAGE (`ui/folio_jeux.page_folio`). Ceux de `FICHES` montrent en
-# plus la partie sur leur fiche, à la place de la description : les cartes de
-# HP1 à HP3, puis depuis le 2026-10-26 (maquette « Plan du launcher v2 », Ludo :
-# « on doit afficher le folio des cartes ou autre s'il y a quelque chose ») les
-# boucliers de HP4, la découverte de HP5 et les écussons de HP6, et depuis le
-# 2026-11-15 les missions annexes de HP7 et HP8 (Ludo : « leur encadré de folio et pas
-# juste un bouton folio souligné »), et depuis le 2026-12-29 les cartes de Quidditch. `RESUMES` reste aux trois premiers : c'est aussi la
+# Les jeux dont le folio sait lire les sauvegardes, par id du catalogue : ils ont leur
+# PAGE (`ui/folio_jeux.page_folio`). Ceux de `FICHES` montrent en plus la partie sur leur
+# fiche, à la place de la description. `RESUMES` reste aux trois premiers : c'est aussi la
 # liste de « Reprendre en un clic ».
 JEUX = ("hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a", "hp7b", "qwc")
 RESUMES = ("hp1", "hp2", "hp3")
 FICHES = (*RESUMES, "hp4", "hp5", "hp6", "hp7a", "hp7b", "qwc")
 
-# Le folio du jeu, emplacement par emplacement : `WizardCards[i]` de la
-# sauvegarde est la carte i + 1 de cette liste. Relevé le 2026-10-14 dans le
-# jeu installé, pas déduit des textes :
+# Le folio du jeu, emplacement par emplacement : `WizardCards[i]` de la sauvegarde est la
+# carte i + 1 de cette liste. Relevé dans le jeu installé, pas déduit des textes :
 # - l'ordre vient des propriétés par défaut de `baseHarry` (`HPBase.u`), où
 #   chaque `WizardCards[i]` porte l'`ID` de collection de sa carte ;
 # - l'ID mène au texte par `FEFolioPage.GetWizardText` et à l'image par
@@ -109,10 +96,8 @@ _EMPLACEMENT_RAPIDE = 10
 # Plafond de lecture : une sauvegarde HP1 pèse 1,5 à 2,4 Mo.
 _TAILLE_MAX = 16 * 1024 * 1024
 
-# Extension des fichiers de texte du jeu par langue du launcher ; `int`,
-# l'anglais, existe toujours.
-# L'espagnol des jeux UE1 est « spa » (HPmenu.spa, et la Locale du catalogue) : avec « esp »,
-# le folio de HP1 et HP2 retombait sur l'anglais en espagnol (audit UI, 2026-11-13).
+# Extension des fichiers de texte du jeu par langue du launcher ; `int`, l'anglais, existe
+# toujours. L'espagnol des jeux UE1 est « spa », pas « esp ».
 _EXTENSIONS = {"fr": "fre", "es": "spa", "de": "det", "it": "itt", "en": "int"}
 
 
@@ -214,10 +199,9 @@ def _valeurs(valeurs: dict[str, int], cartes: frozenset[int]) -> dict[str, Any]:
 def info_hp1(info: Path) -> tuple[str, int]:
     """(code du niveau, point de sauvegarde) de `GameSaveInfoN` ; ("", -1) illisible.
 
-    `GameSaveInfo.uc` : dragées, étoiles, points (3 × 4 octets), `savePointID`
-    (4), puis le niveau en chaîne Unreal (longueur sur un octet). Le point vaut
-    -1 hors d'un point de sauvegarde : l'ancienne lecture prenait ses quatre
-    `FF` pour un marqueur, et perdait le niveau dès qu'il valait autre chose.
+    `GameSaveInfo.uc` : dragées, étoiles, points (3 × 4 octets), `savePointID` (4), puis
+    le niveau en chaîne Unreal (longueur sur un octet). Le point vaut -1 hors d'un point
+    de sauvegarde.
     """
     try:
         brut = octets_gardes.lire(info, 512)
@@ -239,7 +223,7 @@ def niveau_hp1(info: Path) -> str:
 
 
 # Les niveaux de l'histoire dans l'ordre où le jeu les enchaîne : chaque
-# carte nomme la suivante (relevé le 2026-10-17 dans `Maps/*.unr`). Après
+# carte nomme la suivante (relevé dans `Maps/*.unr`). Après
 # `Lev3_Intro`, tout le reste (Lev3 à Lev5, bureau de Rogue, matchs) vient plus tard.
 _ORDRE_HP1 = ("lev_tut1", "lev_tut1b", "lev_tut2", "lev_tut3", "lev_tut3b",
               "lev2_hogfront", "lev2_inc_a", "lev2_inc_b", "lev2_hogfront_2",
@@ -264,10 +248,9 @@ def sorts_hp1(niveau: str) -> list[tuple[str, bool]] | None:
     """Les cinq sorts et s'ils sont appris, au niveau `niveau` ; None si le
     niveau est inconnu.
 
-    La sauvegarde ne les écrit pas (la baguette y est vide, relevé sur les
-    trois de Ludo) : le jeu les rend selon l'avancée dans l'histoire. Un sort
-    compte comme appris APRÈS le niveau de sa leçon : sauvegardé pendant la
-    leçon, on ne sait pas si elle est réussie, et on ne l'affirme pas.
+    La sauvegarde ne les écrit pas : le jeu les rend selon l'avancée dans l'histoire. Un
+    sort compte comme appris APRÈS le niveau de sa leçon : pendant, on ne sait pas si elle
+    est réussie.
     """
     rang = _rang_hp1(niveau)
     if rang is None:
@@ -392,12 +375,8 @@ class Resume:
 
 
 def resume_hp1(fichiers: dict[str, Path], system: Path, langue: str) -> Resume | None:
-    """La partie à reprendre, ou None : la fiche garde alors sa description.
-
-    Les LISIBLES seulement, contrairement au folio : un emplacement du tout
-    début du jeu n'a rien à montrer de plus que la description (Ludo,
-    2026-10-15 : « tant qu'on a rien on laisse la description »).
-    """
+    """La partie à reprendre, ou None : la fiche garde alors sa description (un
+    emplacement du tout début du jeu n'a rien de plus à montrer)."""
     lisibles = [r for r in emplacements_hp1(fichiers) if r.lu]
     releve = la_derniere_jouee(lisibles)
     if releve is None:
@@ -473,7 +452,7 @@ def textes_hp1(fichier: Path | None) -> tuple[dict[int, Carte], dict[str, str]]:
 
 def _sans_naissance_inconnue(dates: str) -> str:
     """« ??? - vit encore » → « Vit encore » (Harry et Dumbledore, « ???? - present »
-    en anglais) : la fiche affichait les points d'interrogation du jeu (2026-11-01)."""
+    en anglais) : la fiche affichait les points d'interrogation du jeu."""
     reste = re.sub(r"^\?+\s*-\s*", "", dates)
     return reste[:1].upper() + reste[1:] if reste != dates else dates
 
@@ -492,13 +471,11 @@ def paquet_menu(system: Path) -> Path | None:
         return None
 
 
-# Les blasons de la Coupe, dans `HPMenu.u` (128 px, relevés le 2026-10-16).
+# Les blasons de la Coupe, dans `HPMenu.u` (128 px).
 BLASONS_HP1 = {GRYFFONDOR: "FEGrifLogoMed", SERPENTARD: "FESlytLogoMed",
                SERDAIGLE: "FERaveLogoMed", POUFSOUFFLE: "FEHuffLogoMed"}
-# Les icônes des tuiles (relevées le 2026-10-17) : la petite carte de Dumbledore,
-# la première du folio, et les trois dragées du compteur du jeu. Les insignes
-# du rapport de fin d'année (`CardBadgeTexture`) posent l'objet sur un ruban :
-# rognés, ils restaient plats et petits.
+# Les icônes des tuiles : la petite carte de Dumbledore et les trois dragées du compteur du
+# jeu. Les insignes du rapport de fin d'année (`CardBadgeTexture`) restaient plats et petits.
 ICONES_HP1 = {"cartes": "WizCardDumbledoreSmallTexture", "dragees": "beans1"}
 
 

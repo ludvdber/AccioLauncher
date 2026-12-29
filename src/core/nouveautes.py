@@ -1,16 +1,12 @@
 """Les nouveautés du launcher, montrées une fois, juste après sa mise à jour.
 
-Maquette « Nouveautés du launcher » validée par Ludo le 2026-10-14. Une mise à
-jour installée en un clic ne disait rien de ce qu'elle apportait : le joueur
-voyait une barre de plus, une page refaite, et devait deviner. La page le dit
-au premier lancement de la nouvelle version, puis revient à la demande depuis
-le numéro de version d'À propos.
+La page s'ouvre au premier lancement de la nouvelle version, puis revient à la
+demande depuis le numéro de version d'À propos.
 
-Le contenu vit dans `src/data/nouveautes.json`, EMBARQUÉ : il parle de cette
-version-ci, il part avec elle, et il se lit sans réseau. Chaque texte porte
-ses traductions à côté de lui (`{"fr": …, "en": …, "es": …}`), comme le
-catalogue (règle 55) et pas dans les fichiers de langue : c'est du contenu, pas
-de l'interface. Repli sur le français, comme le catalogue.
+Le contenu vit dans `src/data/nouveautes.json`, EMBARQUÉ : il part avec la
+version dont il parle et se lit sans réseau. Chaque texte porte ses traductions
+à côté de lui (`{"fr": …, "en": …, "es": …}`), comme le catalogue (règle 55) :
+c'est du contenu, pas de l'interface. Repli sur le français.
 
 Un fichier absent, illisible ou sans entrée pour la version courante rend
 None : la page ne s'ouvre pas, rien d'autre ne change.

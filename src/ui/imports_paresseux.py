@@ -1,17 +1,12 @@
 """Imports paresseux de Python 3.15 (PEP 810), limités aux modules du launcher.
 
 Une fois `activer()` appelée, un `import` de niveau module visant `src.*` ne
-charge plus rien : le module se charge à son premier usage. La fenêtre
-principale tirait d'office À propos, la reprise, les captures, le diagnostic de
-plantage, les réglages… Mesuré le 2026-10-25 (banc muet, démarrages alternés,
-12 par configuration) : 62 modules du launcher de moins à l'ouverture,
-démarrage 711 ms au lieu de 761, mémoire privée 51,5 Mo au lieu de 56,2.
+charge rien avant le premier usage du module. Mesuré : 62 modules de moins à
+l'ouverture, démarrage 711 ms au lieu de 761, mémoire 51,5 Mo au lieu de 56,2.
 
 Limité à `src.*` : en mode global (`-X lazy_imports=all`), pytest lui-même
-tombe sur un `ImportCycleError` dans son propre mécanisme d'import ; les
-bibliothèques tierces gardent donc leurs imports tels quels. Rendre paresseux
-aussi ce que NOS modules importent (bibliothèque standard) ne gagnait rien de
-plus (708 ms).
+tombe sur un `ImportCycleError`, et rendre paresseux aussi les imports de la
+bibliothèque standard ne gagnait rien (708 ms).
 
 La syntaxe `lazy import` reste interdite : le fuzzing tourne en 3.14, qui ne
 la lit pas. La 3.14 n'a pas `sys.set_lazy_imports` : `activer()` n'y fait que
@@ -22,11 +17,10 @@ import importlib
 import sys
 
 # Règle 5 : un module d'extension Qt se crée au démarrage, jamais en pleine
-# session. Avec la paresse, le module qui l'importe ne s'exécute plus qu'à son
-# premier usage (lecteur vidéo, icône SVG, fond de l'accueil, modèles 3D) : on
-# les crée donc ici, d'office (QtQml, QtQuick et QtOpenGL : 10 ms en tout, à
-# chaud, mesuré le 2026-11-02). `tests/test_imports_qt.py` vérifie que tout
-# module d'extension importé dans `src/` figure dans cette liste.
+# session. Avec la paresse, il ne se chargerait qu'au premier usage du module qui
+# l'importe : on les crée ici, d'office (QtQml, QtQuick et QtOpenGL : 10 ms).
+# `tests/test_imports_qt.py` vérifie que tout module d'extension importé dans
+# `src/` figure dans cette liste.
 MODULES_QT_A_CHARGER_TOT = ("PyQt6.QtNetwork", "PyQt6.QtSvg", "PyQt6.QtMultimedia",
                             "PyQt6.QtQml", "PyQt6.QtQuick", "PyQt6.QtQuickWidgets",
                             "PyQt6.QtOpenGL")

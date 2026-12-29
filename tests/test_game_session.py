@@ -1,13 +1,7 @@
-"""Cycle de vie d'une partie : journal, présence Discord, ordre des signaux.
+"""Cycle de vie d'une partie : journal, présence Discord, ordre des signaux (avec un faux moniteur).
 
-Ce flux vivait dans `main_window.py` et n'était couvert par AUCUN test —
-l'exercer supposait de construire la fenêtre entière et de lui fournir un vrai
-processus. Isolé dans `GameSession`, il se teste en injectant un faux moniteur.
-
-L'invariant le plus important est un ORDRE : le temps de jeu doit être
-enregistré AVANT que `terminee` ne soit émis, sinon la fiche que la fenêtre
-rafraîchit en réponse afficherait le total d'avant la partie qui vient de finir.
-"""
+L'invariant le plus important est un ORDRE : le temps de jeu est enregistré AVANT que `terminee` ne soit émis, sinon
+la fiche rafraîchie en réponse afficherait le total d'avant la partie."""
 
 from unittest.mock import patch
 
@@ -80,13 +74,8 @@ class TestOuvertureDeSession:
         assert session.demarrages == [(proc, "HP1", True)]
 
     def test_la_session_est_ouverte_AVANT_la_fin_du_jeu(self, session):
-        """Écrite au lancement et non à la fermeture.
-
-        C'est tout l'objet du fichier de reprise : pendant la partie le
-        launcher dort dans la zone de notification, donc c'est là qu'on le
-        quitte ou qu'une mise à jour le tue. Écrire à la fin faisait perdre
-        d'autant plus souvent qu'une partie était LONGUE — un biais silencieux
-        qui contaminait moyenne, record, séries et plages horaires à la fois.
+        """Écrite au lancement et non à la fermeture : pendant la partie, le launcher dort dans la zone de notification, et
+        c'est là qu'on le quitte ou qu'une mise à jour le tue. Plus une partie était LONGUE, plus elle se perdait.
         """
         from src.core import stats
         session.demarrer(_FauxProcess(), "HP1", "hp1")
@@ -157,15 +146,9 @@ class TestExtinction:
 class TestUnLancementRateSeDitCommeTel:
     """Un jeu qui n'a jamais démarré ne doit pas s'entendre souhaiter bon jeu.
 
-    Le launcher CONSIGNAIT déjà l'échec (`stats.Tentative`, avec son code de
-    sortie) et affichait quand même « Bon jeu ! » — mesuré le 2026-08-28 sur une
-    sortie en 0,5 s, code 0 : la signature exacte du dossier `pc` de HP7. C'est
-    le cas type de ce que le launcher SAIT et jette au moment de l'afficher.
-
-    Le verdict remonte d'`add_playtime`, seul endroit qui arbitre le seuil : le
-    faire redécider par la fenêtre l'aurait mis à deux endroits, et deux seuils
-    qu'aucun calcul ne relie finissent toujours par diverger.
-    """
+    Le launcher consignait l'échec (`stats.Tentative`) et affichait quand même « Bon jeu ! » (mesuré le 2026-08-28 sur
+    une sortie en 0,5 s, code 0 : le dossier `pc` de HP7). Le verdict remonte d'`add_playtime`, seul endroit qui arbitre
+    le seuil."""
 
     def test_une_vraie_partie_annonce_une_partie(self, session, qtbot):
         session.demarrer(_FauxProcess(), "HP1", "hp1")

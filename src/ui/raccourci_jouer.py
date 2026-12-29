@@ -1,7 +1,6 @@
 """« Jouer à … » de l'icône du launcher dans la barre des tâches (`core/liste_saut`).
 
-Hors de `main_window.py` (plafond de lignes, `test_update_dispatcher`) : main.py
-branche ici l'instance unique et la fin de partie, la fenêtre n'en sait rien.
+`main.py` branche ici l'instance unique et la fin de partie, la fenêtre n'en sait rien.
 """
 from PyQt6.QtCore import QTimer
 

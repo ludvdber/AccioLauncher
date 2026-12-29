@@ -19,7 +19,7 @@ from src.ui.utils import open_url
 # Les photos de la une : décodées à 130 px de haut (`stats_releve`), nettes jusqu'à 88 px à 150 %.
 JAQUETTE_UNE = (64, 88)
 
-# Le papier et ses encres : contrastes relevés au-dessus de 4,5:1 sur le papier (revue de la maquette, 2026-11-01).
+# Le papier et ses encres : contrastes relevés au-dessus de 4,5:1 sur le papier (revue de la maquette).
 PAPIER = "#ebe3cf"
 _PAPIER_BORD = "#d6c8a8"
 ENCRE = "#1b1711"

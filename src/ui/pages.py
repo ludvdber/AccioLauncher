@@ -1,15 +1,13 @@
 """Les pages de la fenêtre : la bibliothèque, et ce qui s'ouvre à sa place.
 
-Refonte du 2026-10-09. Mes années, Paramètres et les réglages d'un jeu étaient
-des fenêtres modales posées sur le launcher : une seconde barre de titre, une
-ombre, et la fiche qui continuait de jouer sa bande-annonce derrière. Ce sont
-maintenant des PAGES : elles prennent la place de la fiche et du carrousel,
-sous la barre du haut, et leur bouton de retour ramène à la bibliothèque.
+Le Carnet, les Collections, les Paramètres et les réglages d'un jeu prennent la place
+de la fiche et du carrousel, sous la barre du haut ; leur bouton de retour ramène à la
+bibliothèque.
 
-Les classes restent des `QDialog` : `accept()`/`reject()` ferment la page,
-Échap aussi, et `done()` enregistre comme avant. Elles ont seulement cessé
-d'être des fenêtres (`Qt.WindowType.Widget`). La barre de téléchargement,
-elle, reste sous la pile : un téléchargement se suit depuis n'importe où.
+Les classes restent des `QDialog` : `accept()`/`reject()` ferment la page, Échap
+aussi, et `done()` enregistre. Elles ne sont simplement pas des fenêtres
+(`Qt.WindowType.Widget`). La barre de progression reste sous la pile : une
+opération se suit depuis n'importe où.
 """
 
 from collections.abc import Callable
@@ -74,9 +72,8 @@ class Pages(QStackedWidget):
         depuis la fiche souligne son onglet)."""
         cle = cle or str(dlg.property("onglet") or "")
         self.fermer()
-        # Parent et drapeaux d'UN geste : `setWindowFlags` rattachait la page une seconde fois,
-        # et chaque rattachement repasse la feuille de style sur tous ses widgets.
-        # Filtres globaux retirés (`filtres_globaux`) : un événement de style par widget de la page.
+        # Parent et drapeaux d'UN geste : chaque rattachement repasse la feuille de style sur
+        # tous les widgets de la page. Filtres globaux retirés (`filtres_globaux`).
         with filtres_globaux.suspendus():
             dlg.setParent(self, Qt.WindowType.Widget)
         # Ses minimums de FENÊTRE n'ont plus cours : la page défile, et la

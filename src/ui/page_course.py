@@ -1,22 +1,16 @@
-"""La page Course (1.5) : tout ce qu'il faut voir avant de partir, sur une page du jeu et non plus dans une boîte.
+"""La page Course : tout ce qu'il faut voir avant de partir.
 
-Maquette « Page Course » du canevas de la 1.5 (Ludo, 2026-11-25 : « pour le speedrun ça me semble ok ») : le
-bandeau du jeu en haut, comme ses réglages et son journal, ses catégories en pastilles dans le bandeau (celles de
-speedrun.com pour CE jeu, `course_regles`) ; à gauche ce que la catégorie demande, le départ, l'arrivée et le
-temps qui classe dits en clair, les règles détaillées repliées (un débutant lit une phrase, un habitué déplie),
-le fantôme, ce qui bloque et « Partir » ; à droite le record du joueur, sa course idéale, ses essais, et le
-classement Accio de la catégorie, visible sans clic de plus.
+Le bandeau du jeu en haut, ses catégories en pastilles dedans (celles de speedrun.com pour CE jeu, `course_regles`) ;
+à gauche ce que la catégorie demande, le départ, l'arrivée et le temps qui classe dits en clair, les règles détaillées
+repliées, le fantôme, ce qui bloque et « Partir » ; à droite le record du joueur, sa course idéale, ses essais, et le
+classement Accio de la catégorie, avec le joueur à la place que prendrait son record.
 
 « Partir » calcule l'empreinte des fichiers du jeu dans un fil (`course_ui.EmpreinteThread`), puis ferme la page
 avec un `Choix` : le départ lui-même est l'affaire de `course_ui.lancer`. Fermer la page autrement (retour,
 Échap, une autre page ouverte par-dessus) ne lance rien : `choix` reste None.
 
-Le dessin suit la maquette (pièces communes dans `course_visuel`) : le panneau sombre, les trois tuiles « Le chrono
-part », « Il s'arrête », « Le temps qui compte », les alertes rouges avec leur geste, « Dans le jeu », le grand
-bouton or ; à droite les tuiles « Votre record » et « Course idéale », puis le classement avec le joueur à la place
-que prendrait son record (« Vous (non envoyé) ») et l'envoi par le Discord. L'affichage dans le jeu (Simple ou
-Complet, coin de l'écran) n'y est PAS encore : le correctif ne sait pas le lire, et un réglage que la DLL
-ignorerait mentirait (étape 5 du plan de la 1.5).
+L'affichage dans le jeu (Simple ou Complet, coin de l'écran) n'y est PAS : le correctif ne sait pas le lire, et un
+réglage que la DLL ignore mentirait. Pièces de dessin communes dans `course_visuel`.
 """
 
 from collections.abc import Callable

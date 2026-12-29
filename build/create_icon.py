@@ -1,16 +1,8 @@
-"""Vérifie l'icône Windows du launcher — elle n'est PLUS générée.
+"""Vérifie l'icône Windows du launcher ; ne la fabrique pas. `build.bat` l'appelle avant PyInstaller.
 
-`assets/accio_launcher.ico` est désormais un **asset de marque** livré par le
-pack (`accio-launcher-site/_local/brand-pack/accio-launcher.ico`) : sept tailles
-dessinées, 16 à 256, chacune ajustée pour rester lisible. La regénérer à partir
-d'un PNG en réduisant au LANCZOS donnait un résultat nettement plus mou en 16 et
-24 px — précisément les tailles que l'utilisateur voit le plus, dans la barre
-des tâches et l'explorateur.
-
-Ce script ne fabrique donc plus rien : il vérifie que l'icône est présente et
-saine, et il explique où la reprendre si elle manque. `build.bat` l'appelle
-avant PyInstaller, qui a besoin du fichier pour la ressource de l'exécutable.
-"""
+`assets/accio_launcher.ico` vient du pack de marque (`accio-launcher-site/_local/brand-pack/`) : sept
+tailles dessinées, 16 à 256. La réduire d'un PNG donnait un résultat mou en 16 et 24 px, les tailles
+les plus vues (barre des tâches, explorateur)."""
 
 import sys
 from pathlib import Path

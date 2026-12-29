@@ -1,4 +1,4 @@
-"""Import « Apportez votre copie » (1.6) : refaire un de nos `.big` à partir de celui du disque du joueur.
+"""Import « Apportez votre copie » : refaire un de nos `.big` à partir de celui du disque du joueur.
 
 Le paquet de différences `.abd` (version 1) décrit UN fichier cible comme une suite d'opérations qui l'écrivent du
 premier au dernier octet : « copier tel morceau de telle source » (un fichier de la copie du joueur) ou « prendre la

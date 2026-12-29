@@ -1,10 +1,7 @@
 """Un petit fichier (sauvegarde, textes d'un jeu) lu UNE fois tant qu'il ne change pas.
 
-Banc de rapidité du 2026-11-16, un parcours du Carnet et des Collections : la
-sauvegarde de HP5 ouverte 9 fois (son en-tête par `sauvegardes`, son contenu
-par `folio_hp5`), celle de HP4 7 fois, chaque `GameSaveInfo` de HP1 7 fois,
-`HPMenu.fre` de HP2 7 fois. Chaque page relisait ce que la précédente venait
-de lire.
+Chaque page du Carnet et des Collections relisait ce que la précédente venait de
+lire (la sauvegarde de HP5 ouverte 9 fois sur un parcours, celle de HP4 7 fois).
 
 Les octets sont gardés par chemin, date et taille (`signature.fiable` : un
 fichier écrit il y a moins de 2 s se relit sans être gardé, le jeu peut être en

@@ -1,21 +1,11 @@
-"""Informations de diagnostic — ce qu'il faut pour dépanner quelqu'un à distance.
+"""Informations de diagnostic : ce qu'il faut pour dépanner quelqu'un à distance.
 
-Né de l'audit du 2026-09-18. Le launcher circule de main en main et l'aide
-passe par le Discord : la première question y est toujours la même (« quelle
-version, quel Windows, quel jeu ? ») et la personne ne sait pas y répondre.
-Deux défauts le rendaient pénible :
-
-- le JOURNAL ne portait ni la version du launcher ni celle de Windows — hors
-  ligne, la version n'y apparaissait jamais, puisqu'elle n'était écrite que par
-  la vérification des mises à jour ;
-- rien ne permettait de COPIER ces informations : il fallait les dicter.
-
-Ce module est pur (aucun widget) : il lit la plateforme, le catalogue, les
-stats et le journal, et rend du texte. L'interface se contente de le copier.
+L'aide passe par le Discord, et la première question est toujours la même (« quelle
+version, quel Windows, quel jeu ? »). Pur (aucun widget) : il lit la plateforme, le
+catalogue, les stats et le journal, et rend du texte à copier.
 
 Rien de personnel n'en sort : le dossier personnel est remplacé par « ~ »
-(`scrub_user_paths`), qui cachait déjà le nom d'utilisateur dans le rapport de
-plantage.
+(`scrub_user_paths`).
 """
 
 import logging
@@ -47,13 +37,9 @@ _TENTATIVES = 5
 def formes_du_dossier_personnel(home: str, resolu: str, windows: bool) -> list[str]:
     """Toutes les écritures du dossier personnel, la plus LONGUE d'abord. Pure.
 
-    Sur Bazzite (Silverblue), `/home` est un lien vers `/var/home` : `$HOME`
-    vaut `/home/ludo` alors que Proton et tout chemin résolu disent
-    `/var/home/ludo`. Remplacer la seule forme courte laissait `/var~/Games`
-    (diagnostic de Ludo, 2026-09-30). D'où les deux formes, et l'ordre : la
-    longue avant celle qu'elle contient. Hors Windows s'ajoute la forme
-    Windows que Wine donne au même dossier (`Z:\\var\\home\\ludo`), simple et
-    doublée comme dans un `.ini` ou un journal.
+    Sur Bazzite, `/home` est un lien vers `/var/home` : remplacer la seule forme courte
+    laissait `/var~/Games`. Hors Windows s'ajoute la forme Windows que Wine donne au même
+    dossier (`Z:\\var\\home\\…`), simple et doublée comme dans un `.ini` ou un journal.
     """
     racines = {home, resolu}
     for racine in list(racines):
@@ -123,8 +109,8 @@ def systeme() -> str:
 
 def _windows() -> str:
     """La même ligne que `platform.win32_ver`, `win32_edition` et `machine`,
-    sans eux : 70 à 150 ms avant la fenêtre (une requête WMI), mesurés le
-    2026-11-02 ; le numéro et le registre la donnent en moins d'1 ms."""
+    sans eux : 70 à 150 ms avant la fenêtre (une requête WMI), mesurés ;
+     le numéro et le registre la donnent en moins d'1 ms."""
     if sys.platform != "win32":      # aussi pour mypy --platform linux
         return "Windows"
     import winreg
@@ -188,12 +174,9 @@ _CLE_AFFICHAGE = (r"SYSTEM\CurrentControlSet\Control\Class"
 def version_pilote_publique(fournisseur: str, version: str, radeon: str = "") -> str:
     """Le numéro que l'utilisateur RECONNAÎT, pas celui de Windows.
 
-    Windows range « 32.0.16.1074 » là où NVIDIA affiche « 610.74 » : ce sont
-    les cinq derniers chiffres des deux derniers blocs. AMD range son numéro
-    public (« 25.8.1 ») dans une valeur à part. Intel affiche le numéro Windows
-    tel quel. Demander « quelle version de pilote ? » à quelqu'un qui lit
-    610.74 dans son panneau NVIDIA et voir 32.0.16.1074 ici, c'est deux
-    réponses qu'on ne sait pas raccorder.
+    Windows range « 32.0.16.1074 » là où NVIDIA affiche « 610.74 » : ce sont les cinq
+    derniers chiffres des deux derniers blocs. AMD range son numéro public (« 25.8.1 »)
+    dans une valeur à part. Intel affiche le numéro Windows tel quel.
     """
     fournisseur = fournisseur.lower()
     if "nvidia" in fournisseur:
@@ -271,10 +254,9 @@ def _memoire() -> str:
 def _cartes_graphiques() -> list[str]:
     """Une ligne par adaptateur d'affichage : nom, pilote, date, mémoire.
 
-    Lu dans le REGISTRE, en lecture seule, et non par `wmic` (retiré de
-    Windows 11 24H2) ni PowerShell (une seconde de démarrage pour trois
-    valeurs). Les adaptateurs virtuels (Parsec, écran distant…) sont gardés et
-    signalés : ils sont justement une cause classique de plein écran raté.
+    Lu dans le REGISTRE : `wmic` a quitté Windows 11 24H2 et PowerShell prend une
+    seconde. Les adaptateurs virtuels (Parsec, écran distant…) sont gardés et signalés :
+    une cause classique de plein écran raté.
     """
     if sys.platform.startswith("linux"):
         return cartes_graphiques_linux()
@@ -348,11 +330,8 @@ def carte_virtuelle(nom: str) -> bool:
 
 def sans_pilote_graphique(cartes: list[str] | None = None) -> bool:
     """Vrai si AUCUNE carte n'a de pilote : seul l'adaptateur de base de Microsoft
-    répond, et tout ce qui s'affiche est dessiné par le processeur (audit UI f116).
-
-    Une liste vide (registre illisible, système inconnu) répond non : sans
-    savoir, on ne retire rien.
-    """
+    répond, et tout ce qui s'affiche est dessiné par le processeur. Une liste vide
+    (registre illisible, système inconnu) répond non."""
     lignes = _cartes_graphiques() if cartes is None else cartes
     return bool(lignes) and all("microsoft basic" in ligne.lower() for ligne in lignes)
 
@@ -523,12 +502,8 @@ def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str 
             tentatives: Iterable[Tentative] | None = None, prerequis: dict[str, bool] | None = None,
             machine: list[str] | None = None, documents: str | None = None,
             compatibilite: str | None = None) -> str:
-    """Le bloc à coller sur le Discord.
-
-    `tentatives`, `prerequis`, `machine` et `compatibilite` sont injectables
-    pour les tests ; par défaut ils sont lus (journal des sessions, contrôles
-    système mis en cache, registre en lecture seule, préfixe Wine).
-    """
+    """Le bloc à coller sur le Discord. Les paramètres facultatifs s'injectent pour les
+    tests ; par défaut ils sont lus sur la machine."""
     config = manager.config
     lignes = [identite()]
     langue = getattr(config, "langue", "?")
@@ -616,11 +591,9 @@ def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str 
 
 
 # ── Le rapport COMPLET ──────────────────────────────────────────────────────
-# Demande de Ludo (2026-10-01) : « les gens oublient où ils installent le
-# jeu, c'est terrible pour demander des logs ». Le bloc ci-dessus tient dans
-# un message Discord ; le rapport complet, non — il part en FICHIER, avec le
-# journal du launcher ET ceux que les jeux écrivent chez eux (correctif,
-# manette, moteur UE1), que personne ne saurait retrouver.
+# Il part en FICHIER : trop long pour un message Discord. Avec le journal du launcher ET
+# ceux que les jeux écrivent chez eux (correctif, manette, moteur UE1), que personne ne
+# saurait retrouver.
 
 # Octets gardés de la FIN de chaque journal : c'est la fin qui raconte la
 # panne, et un journal du correctif peut grossir sans limite.

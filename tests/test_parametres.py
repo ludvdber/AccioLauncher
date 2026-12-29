@@ -151,6 +151,18 @@ class TestChangerLeDossier:
         changer = next(b for b in dialogue.findChildren(QPushButton) if b.text() == "Changer…")
         assert changer.objectName() == "secondaire"
 
+    def test_refuse_pendant_une_operation(self, dialogue, monkeypatch):
+        """Un import en cours finit dans l'ancien dossier : le jeu passait pour installé dans le nouveau."""
+        def jamais(*_a, **_k):
+            raise AssertionError("aucun dossier à choisir pendant une opération")
+        monkeypatch.setattr("src.ui.settings_panel.QFileDialog.getExistingDirectory", jamais)
+        dits = []
+        monkeypatch.setattr("src.ui.settings_panel.avertir", lambda _p, titre, texte: dits.append(titre))
+        dialogue._occupe = lambda: True
+        avant = dialogue.config.install_path
+        dialogue._on_change_path()
+        assert dits == ["Opération en cours"] and dialogue.config.install_path == avant
+
     def test_annuler_ne_change_rien(self, dialogue, monkeypatch, tmp_path):
         _un_jeu_installe(dialogue, monkeypatch, 8)
         vu = {}

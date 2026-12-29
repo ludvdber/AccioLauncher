@@ -1,16 +1,12 @@
-"""Pendant une partie, le launcher se fait oublier (audit du 2026-11-13, règle 141).
-
-Hors de `main_window.py` (plafond de lignes, `test_update_dispatcher`) : la fenêtre appelle `brancher` en
-construisant sa session, et n'en sait pas plus.
+"""Pendant une partie, le launcher se fait oublier (règle 141).
 
 - les fonds préchargés de la fiche (≈ 106 Mo pour les huit) sont rendus au jeu au lancement, et reviennent dès
-  qu'on rouvre le launcher, ou au retour (Ludo, 2026-11-15) ;
+  qu'on rouvre le launcher, ou au retour ;
 - la question « Mise à jour disponible » ne s'ouvre pas par-dessus le jeu (`_propose_launcher_update` se tait tant
   qu'un jeu tourne) : elle est reposée au retour, sauf après un arrêt fatal, dont la boîte passe d'abord.
 
-Au lancement, `GameSession.demarrer` appelle `liberer_les_caches` : paquets des jeux, folios, jaquettes
-et fonds décodés lus par l'accueil, le Carnet et les Collections. Tout se relit à la demande au retour
-(audit UI f113 : le launcher pesait 205 Mo pendant la partie au lieu de 144).
+Au lancement, `GameSession.demarrer` appelle `liberer_les_caches` : tout se relit à la demande au retour
+(144 Mo pendant la partie au lieu de 205).
 """
 from typing import TYPE_CHECKING
 

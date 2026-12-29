@@ -1,7 +1,6 @@
 """Les cinématiques : les vidéos livrées avec les jeux, lues dans la copie du joueur.
 
-Demandé par Ludo le 2026-10-24, avec la musique, dans la Médiathèque. Relevé
-sur les jeux installés (atelier, fiches `HPx.md`, « Musique et cinématiques ») :
+Relevé sur les jeux (atelier, fiches `HPx.md`, « Musique et cinématiques ») :
 
 - **HP1 et HP2** n'ont AUCUN fichier vidéo : leurs cinématiques sont jouées
   par le moteur (scripts), rien à lister.
@@ -12,24 +11,20 @@ sur les jeux installés (atelier, fiches `HPx.md`, « Musique et cinématiques �
   dans `Movies/English`, et la VOIX à part, une `.asf` par langue
   (`Movies/French/…`). Les deux se jouent ensemble.
 - **HP5 et HP6** : VP6 dans `movies.big`, image seule (blocs MV0K/MV0F, aucun
-  bloc son). HP5 range la narration de ses douze transitions de chapitre
-  dans `movies.big` : `events/chapter_transition/<langue>_s.sdt`, douze flux
-  SCHl (EALayer3) bout à bout, dans l'ordre ALPHABÉTIQUE des noms que liste
-  `data.big › events/chapter_transition.str` (DL03, GP01… UH13). Vérifié par
-  les durées : chaque fiche du `.str` porte celle de son son en millisecondes
-  (85 179, 40 190…), égales à celles que mesure vgmstream. C'est la
-  `Banque` ; converti en WAV par `vgmstream`. HP6 a la même banque (16
-  langues, 12 flux) : cinq séquences E3 sans vidéo, puis ns01, ns02, ns08,
-  ns09, ns14, ns15 et pensieve, durées vérifiées contre les en-têtes VP6
-  (2026-10-25). Le son des onze autres de HP6 vit dans la banque du
-  chapitre (`Chapitre`, relié le 2026-10-25) : le `.str` neutre du chapitre
-  nomme chaque son (« …\\Seed\\ns03.map ») et sa fiche porte un hachage ;
-  l'index de chaque langue (`chapters/hogwarts/fr-fr.str`, bloc ATAD :
-  position, durée en ms, hachage) donne sa position dans la banque de cette
-  langue. Durées vérifiées contre les vidéos (ns03 44,56 s pour 44,51,
-  générique 120,04 pour 120,15 ; ns11 33,00 pour 26,49 : le son déborde).
-  La bande-annonce est dans celle du menu (`chapters/frontend`, 91,80 s
-  pour 91,79). Celui des cinématiques de HP5 (`occ_*`) : pas encore relié.
+  bloc son). La narration des douze transitions de chapitre de HP5 est dans
+  `movies.big` : `events/chapter_transition/<langue>_s.sdt`, douze flux SCHl
+  (EALayer3) bout à bout, dans l'ordre ALPHABÉTIQUE des noms que liste
+  `data.big › events/chapter_transition.str` (DL03, GP01… UH13). C'est la
+  `Banque`, convertie en WAV par `vgmstream`. HP6 a la même banque (16 langues,
+  12 flux) : cinq séquences E3 sans vidéo, puis ns01, ns02, ns08, ns09, ns14,
+  ns15 et pensieve. Durées vérifiées pour les deux jeux.
+  Le son des onze autres de HP6 vit dans la banque du chapitre (`Chapitre`) : le
+  `.str` neutre du chapitre nomme chaque son (« …\\Seed\\ns03.map ») et sa fiche
+  porte un hachage ; l'index de chaque langue (`chapters/hogwarts/fr-fr.str`,
+  bloc ATAD : position, durée en ms, hachage) donne sa position dans la banque
+  de cette langue (durées vérifiées ; le son de ns11 déborde, 33,00 s pour
+  26,49). La bande-annonce est dans la banque du menu (`chapters/frontend`).
+  Le son des cinématiques de HP5 (`occ_*`) n'est pas encore relié.
 - **HP7 et HP8** (`hp7a`, `hp7b`) : VP6 1280 × 720 dans `pc/`, sans piste son
   (le son est dans des paquets Wwise).
 
@@ -52,7 +47,7 @@ log = logging.getLogger(__name__)
 
 # Les copies sorties des archives (jusqu'à 329 Mo pour une cinématique de HP8) :
 # au-delà, les moins récemment vues partent d'abord. Sans plafond, le cache
-# grossissait de chaque vidéo regardée (grand audit du 2026-11-02).
+# grossissait de chaque vidéo regardée.
 PLAFOND_CACHE = 1 << 30
 
 

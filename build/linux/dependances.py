@@ -1,31 +1,19 @@
-"""Dépendances ELF du launcher gelé sous Linux : ce que l'AppImage embarque,
-et ce qu'elle laisse à la machine.
+"""Dépendances ELF du launcher gelé sous Linux : ce que l'AppImage embarque, ce qu'elle laisse à la machine.
 
-PyInstaller copie dans le dossier gelé toute bibliothèque que `ldd` lui
-montre sur la machine de BUILD. Deux défauts en découlent, relevés sur un
-premier build (2026-09-24) :
+PyInstaller copie toute bibliothèque que `ldd` lui montre sur la machine de BUILD. Deux défauts, relevés
+sur un premier build (2026-09-24) :
 
-- des bibliothèques qu'une AppImage ne doit JAMAIS porter : `libstdc++`,
-  `libgcc_s`, fontconfig, freetype, X11… Embarquées depuis Ubuntu 22.04, elles
-  passent AVANT celles de la machine ; or les pilotes Mesa de la machine
-  (chargés par libEGL/libGL, qui eux viennent bien de la machine) exigent la
-  `libstdc++` de LEUR distribution. D'où la liste d'exclusion de la
-  communauté AppImage, reprise telle quelle ci-dessous ;
-- le greffon `platformthemes/libqgtk3.so` tirait toute la pile GTK 3
-  (23 bibliothèques, 14,9 Mo) — une GTK de 22.04 qui lirait les thèmes et les
-  modules de la machine. L'interface est entièrement peinte par le launcher :
-  ce greffon ne lui apporte rien. `_JAMAIS_ATTEINTS` (spec) l'écarte, et
-  `elaguer` retire ce qui ne servait qu'à lui.
+- `libstdc++`, `libgcc_s`, fontconfig, X11… venues d'Ubuntu 22.04 passent AVANT celles de la machine, or
+  ses pilotes Mesa exigent la `libstdc++` de LEUR distribution. D'où la liste d'exclusion de la communauté
+  AppImage, reprise telle quelle ci-dessous ;
+- le greffon `platformthemes/libqgtk3.so` tirait toute la pile GTK 3 (23 bibliothèques, 14,9 Mo) pour rien :
+  le launcher peint toute son interface. Le spec l'écarte (`_JAMAIS_ATTEINTS`), `elaguer` retire sa suite.
 
-`elaguer` ne se fonde sur AUCUNE liste de noms à tenir à jour pour ce second
-point : une bibliothèque système n'est gardée que si un module Python, un
-greffon Qt ou une bibliothèque de Qt y MÈNE par ses dépendances (`NEEDED`).
-Ce qui n'est plus atteint s'en va tout seul.
+`elaguer` ne tient aucune liste de noms pour ce second point : une bibliothèque système reste seulement si
+un module Python, un greffon ou une bibliothèque de Qt y MÈNE par ses dépendances (`NEEDED`).
 
-Utilisé par `accio_launcher.spec` (élagage) et par `build/linux/appimage.py`
-(vérification du dossier final). `elaguer` est pur (lecteur injecté) ; `besoins`,
-`est_elf` et `verifier_dossier` lisent le disque.
-"""
+Utilisé par `accio_launcher.spec` (élagage) et `build/linux/appimage.py` (vérification finale). `elaguer`
+est pur (lecteur injecté) ; `besoins`, `est_elf` et `verifier_dossier` lisent le disque."""
 
 from __future__ import annotations
 

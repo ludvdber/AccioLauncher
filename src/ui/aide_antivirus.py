@@ -1,11 +1,9 @@
 """« Que faire ? » : protéger le dossier des jeux de l'antivirus.
 
 Ouverte par le lien du bandeau quand le catalogue nomme l'aide `antivirus`
-(HP7 partie 2, dont Paul.dll part en quarantaine). L'ancienne mise en garde
-disait « restaurez ce fichier depuis la quarantaine » : un remède après coup,
-à refaire après chaque réinstallation. Une exclusion du dossier des jeux règle
-la question une fois pour toutes, et pour les huit jeux (refonte du 2026-10-09,
-maquette « piste A, HP8 »).
+(HP7 partie 2, dont Paul.dll part en quarantaine). Une exclusion du dossier des
+jeux règle la question une fois pour toutes, et pour tous les jeux ; restaurer le
+fichier serait à refaire après chaque réinstallation.
 
 Les étapes nomment les menus de Sécurité Windows. Sous Linux, pas de bouton
 « Ouvrir Sécurité Windows » : la phrase générale suffit.
@@ -57,9 +55,8 @@ class AideAntivirus(QDialog):
         entree_suit_le_focus(self)
         self.setWindowTitle(tr("Protéger le dossier des jeux"))
         self.setMinimumWidth(460)
-        # La surface et les boutons des autres boîtes, qui suivent la maison (audit UI
-        # f16, f41 : bleu nuit #11111f hors palette, boutons de 29 px d'un autre dessin).
-        # L'ambre de l'avertissement reste, sur les pastilles et le bouton d'action.
+        # La surface et les boutons des autres boîtes, qui suivent la maison. L'ambre de
+        # l'avertissement reste, sur les pastilles et le bouton d'action.
         self.setStyleSheet(themed(
             "QDialog { background: #0d0d1a; }"
             "QLabel { color: #d4d1e3; background: transparent; }"

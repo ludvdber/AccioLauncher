@@ -1,13 +1,7 @@
 """Le Choixpeau : quatre questions, une maison.
 
-Pourquoi ici et pas dans l'interface : la répartition est une RÈGLE, pas un
-écran. Elle se teste sans Qt, elle se relit, et le jour où l'on voudra la
-rejouer depuis les Paramètres, il n'y aura rien à déplacer.
-
-**Aucun hasard.** Un Choixpeau qui tire au sort serait un bouton « thème
-aléatoire » déguisé, et quelqu'un qui recommence en répondant pareil doit
-retomber sur la même maison — sinon le moment ne veut rien dire. `repartir`
-est une fonction PURE de ses réponses.
+**Aucun hasard** : répondre pareil doit rendre la même maison. `repartir` est une
+fonction PURE de ses réponses.
 
 Les textes passent par `tr()` À L'APPEL et non à l'import : la langue est
 choisie à l'écran 1 de l'assistant, donc APRÈS le chargement de ce module.
@@ -107,15 +101,11 @@ def verdict(maison: str) -> tuple[str, str]:
 def repartir(choix: Sequence[int]) -> str:
     """Rend la maison correspondant aux réponses données, dans l'ordre.
 
-    `choix[i]` est l'index de la réponse retenue à la question `i`. Les
-    réponses manquantes ou hors bornes sont IGNORÉES plutôt que refusées :
-    l'assistant doit pouvoir répartir quelqu'un qui s'arrête en route, et
-    lever une exception au milieu du premier lancement serait la pire façon
-    de commencer.
+    `choix[i]` est l'index de la réponse retenue à la question `i`. Les réponses
+    manquantes ou hors bornes sont IGNORÉES : l'assistant doit pouvoir répartir
+    quelqu'un qui s'arrête en route.
 
-    **Égalité** : la maison choisie le PLUS TÔT l'emporte. C'est la seule
-    règle qui reste explicable à voix haute — « votre premier réflexe a
-    tranché » — et elle est déterministe, contrairement à un tirage.
+    **Égalité** : la maison choisie le PLUS TÔT l'emporte.
     """
     points = dict.fromkeys(MAISONS, 0)
     premier_vote: dict[str, int] = {}
