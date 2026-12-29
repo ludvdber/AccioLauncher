@@ -1,6 +1,82 @@
 {
   "versions": [
     {
+      "version": "1.6.3",
+      "nom": "Finite Incantatem",
+      "depuis": "1.6.2",
+      "annonce": {
+        "titre": {
+          "fr": "Accio part maintenant de votre copie du jeu",
+          "en": "Accio now starts from your own copy of the game",
+          "es": "Accio parte ahora de tu copia del juego"
+        },
+        "paragraphes": [
+          {
+            "fr": "Accio ne distribue plus aucun jeu. Apportez le vôtre : CD, DVD, image de disque, archive ou dossier déjà installé. Le launcher le reconnaît, le corrige pour les PC d'aujourd'hui et ne télécharge que les correctifs et les langues qui manquent.",
+            "en": "Accio no longer distributes any games. Bring your own: CD, DVD, disc image, archive or a folder you already installed. The launcher recognises it, fixes it for today's PCs and only downloads the fixes and languages that are missing.",
+            "es": "Accio ya no distribuye ningún juego. Trae el tuyo: CD, DVD, imagen de disco, archivo comprimido o carpeta ya instalada. El launcher lo reconoce, lo corrige para los PC de hoy y solo descarga las correcciones y los idiomas que faltan."
+          },
+          {
+            "fr": "Vos jeux déjà installés ne bougent pas : ils se lancent, se réparent et reçoivent les mises à jour comme avant.",
+            "en": "The games you already installed don't change: they launch, get repaired and receive updates as before.",
+            "es": "Los juegos que ya tienes instalados no cambian: se inician, se reparan y reciben las actualizaciones como antes."
+          },
+          {
+            "fr": "Il vous manque un jeu, ou votre copie n'est pas reconnue ? Venez sur le Discord : on vous aide à trouver où l'acheter et à l'importer.",
+            "en": "Missing a game, or your copy isn't recognised? Come to the Discord: we help you find where to buy it and how to import it.",
+            "es": "¿Te falta un juego o no se reconoce tu copia? Ven al Discord: te ayudamos a encontrar dónde comprarlo y a importarlo."
+          }
+        ],
+        "appel": {
+          "fr": "Rejoignez le Discord : c'est là qu'on s'entraide.",
+          "en": "Join the Discord: that's where we help each other.",
+          "es": "Únete al Discord: allí nos ayudamos entre todos."
+        },
+        "discord": true
+      },
+      "points_forts": [
+        {
+          "icone": "disque",
+          "titre": {
+            "fr": "Votre copie, prête à jouer",
+            "en": "Your copy, ready to play",
+            "es": "Tu copia, lista para jugar"
+          },
+          "texte": {
+            "fr": "Le bouton principal d'un jeu qui n'est pas installé ouvre maintenant l'import. Votre copie n'est jamais modifiée : le launcher prépare la sienne, avec ses correctifs et ses langues.",
+            "en": "The main button of a game that isn't installed now opens the import. Your copy is never modified: the launcher prepares its own, with its fixes and languages.",
+            "es": "El botón principal de un juego que no está instalado abre ahora la importación. Tu copia nunca se modifica: el launcher prepara la suya, con sus correcciones e idiomas."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Les morceaux d'anciens téléchargements inachevés sont effacés au démarrage : jusqu'à plusieurs Go de libérés.",
+            "en": "Leftovers from old unfinished downloads are deleted at startup, freeing up to several GB.",
+            "es": "Los restos de antiguas descargas sin terminar se borran al iniciar: hasta varios GB liberados."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Chaque bande-annonce téléchargée est vérifiée, même quand GitHub ne répond pas.",
+            "en": "Every downloaded trailer is checked, even when GitHub does not respond.",
+            "es": "Cada tráiler descargado se comprueba, aunque GitHub no responda."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Si vous fermez le launcher pendant une opération, le message dit exactement ce qui est gardé.",
+            "en": "If you close the launcher during an operation, the message says exactly what is kept.",
+            "es": "Si cierras el launcher durante una operación, el mensaje dice exactamente qué se conserva."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.6.2",
       "nom": "Periculum",
       "depuis": "1.6.1",

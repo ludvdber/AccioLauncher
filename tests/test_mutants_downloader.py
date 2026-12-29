@@ -127,17 +127,14 @@ class TestDossiers:
 class TestMultiParts:
     URLS = ["https://x.test/a.7z.001", "https://x.test/a.7z.002"]
 
-    def test_deux_parts_annoncees_et_terminees(self, tmp_path, reseau, qtbot):
-        """L326, L360 : « part 1/2 », « part 2/2 », puis la PREMIÈRE part émise."""
+    def test_deux_parts_puis_la_premiere_livree(self, tmp_path, reseau, qtbot):
+        """L360 : la PREMIÈRE part est émise, 7-Zip lit les suivantes."""
         reseau()
         dest = tmp_path / "a.7z"
         dl = Downloader(url=None, destination=dest, parts=self.URLS,
                         expected_sha256_parts=[PAYLOAD_SHA, PAYLOAD_SHA])
-        annonces: list[tuple[int, int]] = []
-        dl.part_info.connect(lambda i, n: annonces.append((i, n)))
         with qtbot.waitSignal(dl.download_finished, timeout=5000) as fin:
             dl.run()
-        assert annonces == [(1, 2), (2, 2)]
         assert fin.args == [str(tmp_path / "a.7z.001")]
 
     def test_parts_deja_presentes_rien_a_telecharger(self, tmp_path, reseau, qtbot):

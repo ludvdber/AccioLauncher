@@ -192,8 +192,7 @@ def _mesure(langue: str, scenario: str = "nominal") -> list[str]:
         for _ in range(n):
             app.processEvents()
 
-    etats = [GameState.NOT_INSTALLED, GameState.INSTALLED,
-             GameState.DOWNLOADING, GameState.INSTALLING]
+    etats = [GameState.NOT_INSTALLED, GameState.INSTALLED, GameState.DOWNLOADING]
     anomalies: list[str] = []
     vus: set[tuple[str, str]] = set()
     info = win._detail._info

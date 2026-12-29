@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from src.core.config import get_documents_dir
-from src.core.win_utils import remove_zone_identifier
 
 log = logging.getLogger(__name__)
 
@@ -109,11 +108,6 @@ def ranger_dans_sous_dossier(dossier_jeu: Path, nom: str) -> int:
     if deplaces:
         log.info("%d élément(s) rangé(s) dans %s/", deplaces, nom)
     return deplaces
-
-
-def unblock_extracted(extracted_dirs: list[Path]) -> int:
-    """Supprime le flag NTFS Zone.Identifier des fichiers extraits."""
-    return sum(remove_zone_identifier(d) for d in extracted_dirs)
 
 
 def _rendre_remplacable(chemin: Path) -> None:

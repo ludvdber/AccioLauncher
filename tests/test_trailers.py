@@ -226,7 +226,7 @@ class TestOutilDeSynchronisation:
     """
 
     ASSETS = [
-        {"name": "hp1_video.mp4", "size": 85_715_815,
+        {"name": "hp1_video.mp4", "size": 85_715_815, "digest": "sha256:" + "ab" * 32,
          "browser_download_url": "https://github.com/x/y/releases/download/trailers-v1/hp1_video.mp4"},
         {"name": "notes.txt", "size": 12, "browser_download_url": "https://x/notes.txt"},
     ]
@@ -264,6 +264,7 @@ class TestOutilDeSynchronisation:
         relus = _parse_trailers(bloc)
         assert [t.game_id for t in relus] == ["hp1"]
         assert relus[0].filename == "hp1_video_v1.0.mp4"
+        assert relus[0].sha256 == "ab" * 32
 
     def test_ecriture_idempotente_et_mise_en_forme_preservee(self, tmp_path):
         """Le catalogue distant est en CRLF indenté à 4 espaces : le reformater

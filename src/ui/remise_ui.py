@@ -24,13 +24,6 @@ if TYPE_CHECKING:
 _NOMS_AFFICHES = 6
 
 
-def par_paquets(game: GameData) -> bool:
-    if game.import_ is None:
-        return False
-    from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
-    return import_preparation.par_paquets(game)
-
-
 def jeu_ouvert(view: GameDetailView) -> bool:
     """Refuse d'un toast tant qu'un jeu tourne : Windows tient ses fichiers, l'échange échouerait."""
     en_cours = view.partie_en_cours()
@@ -42,24 +35,14 @@ def jeu_ouvert(view: GameDetailView) -> bool:
 # ── Les phrases de « Vérifier / réparer » ──
 
 def phrase_reparer(game: GameData) -> str:
-    if par_paquets(game):
-        return tr("Chaque fichier de {} va être comparé à l'original. Rien n'est remplacé sans votre accord.\n\n"
-                  "Les sauvegardes et vos réglages ne sont pas touchés.").format(game.name)
-    return tr("{} va être retéléchargé puis réinstallé par-dessus.\n\n"
-              "Les sauvegardes et la configuration ne sont pas touchées.").format(game.name)
+    return tr("Chaque fichier de {} va être comparé à l'original. Rien n'est remplacé sans votre accord.\n\n"
+              "Les sauvegardes et vos réglages ne sont pas touchés.").format(game.name)
 
 
-def bouton_reparer(game: GameData) -> str:
-    return tr("Vérifier les fichiers") if par_paquets(game) else tr("Retélécharger le jeu")
-
-
-def phrase_si_fichiers(game: GameData) -> str:
+def phrase_si_fichiers() -> str:
     """La fin de « Remettre la configuration » : quoi faire si le problème vient des fichiers du jeu."""
-    if par_paquets(game):
-        return tr("Si le problème vient des fichiers du jeu, « Vérifier les fichiers » compare chacun à l'original "
-                  "et remplace ceux qui sont abîmés.")
-    return tr("Si le problème vient des fichiers du jeu, « Retélécharger le jeu » télécharge à nouveau l'archive "
-              "et la réinstalle par-dessus.")
+    return tr("Si le problème vient des fichiers du jeu, « Vérifier les fichiers » compare chacun à l'original "
+              "et remplace ceux qui sont abîmés.")
 
 
 # ── La mise à jour ──
@@ -67,14 +50,13 @@ def phrase_si_fichiers(game: GameData) -> str:
 def accepte_la_mise_a_jour(view: GameDetailView, game: GameData) -> bool:
     if jeu_ouvert(view):
         return False
-    visee = view.manager.version_visee(game)
+    visee = game.version_importee
     ver = game.get_version(visee)
     changes = "\n".join(f"• {c}" for c in ver.changes) if ver is not None else ""
     texte = tr("Mettre à jour de v{} vers v{} ?").format(view.manager.installed_version(game.id) or "?", visee)
     if changes:
         texte += "\n\n" + tr("Changements :\n{}").format(changes)
-    texte += "\n\n" + (tr("Seuls les fichiers qui changent sont téléchargés.") if par_paquets(game) else
-                       tr("La version actuelle sera remplacée une fois le téléchargement terminé."))
+    texte += "\n\n" + tr("Seuls les fichiers qui changent sont téléchargés.")
     return message(view, QMessageBox.Icon.Question, tr("Mise à jour disponible"), texte,
                    (tr("Mettre à jour"), tr("Plus tard")), 1) == 0
 

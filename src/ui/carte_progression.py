@@ -1,4 +1,4 @@
-"""La fiche d'un jeu PENDANT son téléchargement et son installation (2026-10-09).
+"""La fiche d'un jeu PENDANT sa mise à jour ou sa réparation (2026-10-09).
 
 Avant : une barre de 400 px avec « 42% » écrit en blanc sur l'or, une ligne
 grise de tirets (« 42% — 1,2 Go / 2,8 Go — 17,6 Mo/s — ~1 min restantes »)
@@ -6,7 +6,7 @@ et un « Annuler » sans cadre, perdu à droite ; à l'installation, le texte de
 la barre chevauchait son remplissage. La carte dit les mêmes choses, chacune
 à sa place :
 
-- l'étape, combien il en reste (« Étape 1 sur 4 · Téléchargement »), et le
+- l'étape, combien il en reste (« Étape 1 sur 2 · Téléchargement »), et le
   pourcentage à droite ;
 - une barre fine, sans rien écrit dessus ;
 - le volume, la vitesse et le temps restant, puis « Annuler » en vrai bouton.
@@ -26,8 +26,7 @@ from src.ui.fonts import cinzel
 from src.ui.theme import accent_qcolor, themed
 
 # Les phases de `GameOperations`, dans l'ordre du parcours.
-ETAPES = ("download", "verify", "install", "finalize")
-_SANS_CHIFFRE = ("verify", "finalize")
+ETAPES = ("download", "install")
 # Comparer les fichiers du jeu, avant une mise à jour ou une réparation par les paquets : il n'y a pas toujours de
 # suite, donc pas de numéro d'étape.
 CONTROLE = "controle"
@@ -35,26 +34,19 @@ _LARGEUR = 460
 
 
 def _libelle(phase: str) -> str:
-    return {"download": tr("Téléchargement"), "verify": tr("Vérification"),
-            "install": tr("Installation"), "finalize": tr("Finalisation")}[phase]
+    return {"download": tr("Téléchargement"), "install": tr("Installation")}[phase]
 
 
 class _Barre(QWidget):
-    """Barre fine, peinte : le remplissage seul, aucun texte dessus.
-
-    Sans chiffre (vérification, finalisation), elle reste pleine et pâle :
-    une barre immobile à un pourcentage faux serait pire qu'aucune.
-    """
+    """Barre fine, peinte : le remplissage seul, aucun texte dessus."""
 
     def __init__(self) -> None:
         super().__init__()
         self.setFixedHeight(8)
         self.valeur = 0
-        self.sans_chiffre = False
 
-    def regler(self, valeur: int, sans_chiffre: bool = False) -> None:
+    def regler(self, valeur: int) -> None:
         self.valeur = max(0, min(100, valeur))
-        self.sans_chiffre = sans_chiffre
         self.update()
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt)
@@ -64,17 +56,14 @@ class _Barre(QWidget):
         rect = QRectF(self.rect())
         p.setBrush(QColor(255, 255, 255, 22))
         p.drawRoundedRect(rect, 4, 4)
-        if self.sans_chiffre:
-            p.setBrush(accent_qcolor(70))
-            p.drawRoundedRect(rect, 4, 4)
-        elif self.valeur:
+        if self.valeur:
             p.setBrush(accent_qcolor())
             p.drawRoundedRect(QRectF(0, 0, max(8.0, rect.width() * self.valeur / 100), rect.height()), 4, 4)
         p.end()
 
 
 class CarteProgression(QWidget):
-    """Ce que fait le launcher pour ce jeu, tant qu'il le télécharge ou l'installe."""
+    """Ce que fait le launcher pour ce jeu, tant qu'il le met à jour ou le répare."""
 
     annuler = pyqtSignal()
 
@@ -118,7 +107,6 @@ class CarteProgression(QWidget):
         self.bouton_annuler.clicked.connect(self.annuler)
         pied.addWidget(self.bouton_annuler)
         lay.addLayout(pied)
-        self._partie = ""
         self.regler_phase(phase)
 
     def regler_phase(self, phase: str) -> None:
@@ -130,13 +118,7 @@ class CarteProgression(QWidget):
                                  n=ETAPES.index(phase) + 1, total=len(ETAPES), etape=_libelle(phase))).upper())
         # Annuler ne vaut que tant que rien n'est extrait : une installation
         # arrêtée en route laisserait un jeu à moitié posé.
-        self.bouton_annuler.setVisible(phase in (CONTROLE, "download", "verify"))
-        if phase in _SANS_CHIFFRE:
-            self.pourcentage.setText("")
-            self.detail.setText(tr("Vérification de l'archive…") if phase == "verify"
-                                else tr("Finalisation de l'installation…"))
-            self._barre.regler(100, sans_chiffre=True)
-            return
+        self.bouton_annuler.setVisible(phase in (CONTROLE, "download"))
         self.pourcentage.setText(tr("{} %").format(0))
         self._barre.regler(0)
         if phase == CONTROLE:
@@ -152,11 +134,8 @@ class CarteProgression(QWidget):
         pct, fait, attendu, debit, temps = morceaux_de_progression(recu, total, vitesse, reste)
         self.pourcentage.setText(tr("{} %").format(pct))
         volume = tr("{fait} sur {attendu}").format(fait=fait, attendu=attendu)
-        self.detail.setText(" · ".join(m for m in (volume, debit, temps, self._partie) if m))
+        self.detail.setText(" · ".join(m for m in (volume, debit, temps) if m))
         self._barre.regler(pct)
-
-    def regler_parties(self, courante: int, total: int) -> None:
-        self._partie = tr("partie {n} sur {total}").format(n=courante, total=total) if total > 1 else ""
 
     def regler_installation(self, pct: int) -> None:
         if self.phase not in ("install", CONTROLE):

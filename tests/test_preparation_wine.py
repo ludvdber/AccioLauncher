@@ -417,17 +417,12 @@ class TestAucuneOperationPendantUnePreparation:
     barre, dont « Annuler » aurait arrêté la préparation et non l'opération."""
 
     @pytest.mark.parametrize("porte", [
-        lambda gdh, vue: gdh.on_download(vue),
         lambda gdh, vue: gdh.on_update_clicked(vue),
         lambda gdh, vue: gdh.on_repair(vue),
-        lambda gdh, vue: gdh.on_install_local(vue),
-    ], ids=["telecharger", "mettre_a_jour", "reparer", "archive_locale"])
+    ], ids=["mettre_a_jour", "reparer"])
     def test_refusee_avant_toute_question(self, monkeypatch, jeu_hp7a, porte):
         from src.ui import game_detail_handlers as gdh
         monkeypatch.setattr(gdh, "_boite", lambda *a, **k: pytest.fail("question posée"))
-        # Le nom du MODULE, pas la classe Qt (règle 12 de CLAUDE.md).
-        monkeypatch.setattr(gdh, "QFileDialog", SimpleNamespace(
-            getOpenFileName=lambda *a, **k: pytest.fail("archive demandée")))
         vue = _Vue(jeu_hp7a, en_cours=True)
         vue._ops = _OpsInterdites()
         porte(gdh, vue)
@@ -440,7 +435,7 @@ class TestAucuneOperationPendantUnePreparation:
         from pathlib import Path
         source = Path(__file__).parents[1] / "src" / "ui" / "game_detail_handlers.py"
         arbre = ast.parse(source.read_text(encoding="utf-8"))
-        operations = {"download", "mettre_a_jour", "repair", "install"}
+        operations = {"mettre_a_jour", "repair"}
         portes, sans_garde = [], []
         for fonction in arbre.body:
             if not isinstance(fonction, ast.FunctionDef):
@@ -456,7 +451,7 @@ class TestAucuneOperationPendantUnePreparation:
             for garde in ("_preparation_bloque", "_occupe"):
                 if not any(isinstance(f, ast.Name) and f.id == garde for f in appels):
                     sans_garde.append((fonction.name, garde))
-        assert len(portes) >= 5, f"le balayage ne voit plus les portes : {portes}"
+        assert len(portes) >= 2, f"le balayage ne voit plus les portes : {portes}"
         assert not sans_garde
 
 

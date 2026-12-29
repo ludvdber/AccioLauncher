@@ -19,7 +19,7 @@ from src.core.config import LAUNCHER_DIR_NAME, Config
 from src.core import archives_ea, pre_launch
 from src.core import game_registry as registre
 from src.core.chemins import chemin_relatif_sur as _est_relatif_sur
-from src.core.extractors import check_path_traversal, is_unsafe_entry
+from src.core.extractors import is_unsafe_entry
 from src.core.game_data import _JETON_SUR, GameData, _parse_catalog
 
 # Une ligne de valeur d'un .reg : "nom"="chaîne" ou "nom"=dword:xxxxxxxx, où
@@ -81,11 +81,8 @@ def catalogue(raw: object) -> None:
             for raw in chemins:
                 assert isinstance(raw, str) and raw, raw
                 chemin_pre_lancement(raw, jeu, _CONFIG)
-        for version in jeu.versions:
-            if version.download_url is not None:
-                assert _https(version.download_url), version.download_url
-            for part in version.download_parts or ():
-                assert _https(part), part
+        if jeu.import_ is not None:
+            assert _https(jeu.import_.table), jeu.import_.table
 
         sv = jeu.sauvegardes
         if sv is not None:
@@ -192,7 +189,7 @@ def entree_archive(destination: Path, nom: str) -> None:
         # 7z ne liste jamais d'octet nul, et `Path` le refuse avant tout usage.
         return
     if not is_unsafe_entry(nom):
-        assert check_path_traversal(destination, nom), nom
+        assert (destination / nom.replace("\\", "/")).resolve().is_relative_to(destination.resolve()), nom
 
 
 _JEU_MINIMAL = {"id": "x", "name": "X", "year": 2001, "description": "",

@@ -6,20 +6,20 @@
 [![Sécurité](https://img.shields.io/github/actions/workflow/status/ludvdber/AccioLauncher/security.yml?branch=main&style=for-the-badge&label=s%C3%A9curit%C3%A9&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/ludvdber/AccioLauncher?style=for-the-badge&label=openssf%20scorecard&labelColor=0d0d1a)](https://scorecard.dev/viewer/?uri=github.com/ludvdber/AccioLauncher)
 [![OpenSSF Best Practices](https://img.shields.io/cii/summary/14714?style=for-the-badge&label=openssf%20best%20practices&labelColor=0d0d1a)](https://www.bestpractices.dev/projects/14714)
-[![Version](https://img.shields.io/badge/version-1.6.2-d6a72c?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.6.3-d6a72c?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
 [![Téléchargements](https://img.shields.io/github/downloads/ludvdber/AccioLauncher/total?style=for-the-badge&label=t%C3%A9l%C3%A9chargements&color=d6a72c&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases)
 [![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=for-the-badge&labelColor=0d0d1a)](https://github.com/ludvdber/AccioLauncher/releases/latest)
 [![Python 3.15](https://img.shields.io/badge/Python-3.15-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0d0d1a)](https://www.python.org/downloads/)
 [![Discord](https://img.shields.io/badge/Discord-rejoindre-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=0d0d1a)](https://discord.gg/TNwDQd7KGe)
 
-**Les huit jeux Harry Potter PC, téléchargés, installés et lancés en un clic.**
+**Rejouez à vos jeux Harry Potter PC, corrigés pour les PC d'aujourd'hui.**
 
 ### [Télécharger Accio Launcher](https://github.com/ludvdber/AccioLauncher/releases/latest)
 
 Gratuit · Windows 10 et 11 · [Linux](#linux--bazzite) · [Site](https://acciolauncher.be/) · [Discord](https://discord.gg/TNwDQd7KGe)
 
-*Les jeux restent la propriété de Warner Bros. et d'Electronic Arts : pour y jouer
-légalement, il faut en posséder une copie originale (CD, DVD ou achat numérique).*
+*Les jeux appartiennent à Warner Bros. et Electronic Arts. Vous devez en posséder
+une copie légale. Accio ne distribue aucun jeu : il corrige le vôtre pour Windows 10, 11 et Linux.*
 
 </div>
 
@@ -31,9 +31,8 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 
 - **Les huit jeux de la saga**, de *l'École des Sorciers* (2001) aux deux parties des *Reliques de la Mort* (2011), prêts à jouer sur un PC récent.
 - **La *Coupe du Monde de Quidditch*** (2003), à la taille et au format de votre écran, en onze langues.
-- **Un clic pour télécharger et installer.** Une connexion qui coupe ? Le téléchargement reprend là où il s'est arrêté, et chaque fichier est vérifié à l'arrivée.
-- **Apportez votre copie** : CD, DVD, image de disque, archive ou dossier déjà installé, le launcher reconnaît votre jeu, reprend tout ce qui est bon et ne télécharge que ce qui manque. Votre copie n'est jamais modifiée, et le jeu arrive prêt à jouer, avec ses correctifs et ses langues.
-- **Tout se gère au même endroit**, depuis une barre en haut (Bibliothèque, Carnet, Collections, Paramètres) : mises à jour des jeux, réparation d'une installation abîmée, journal des changements de chaque version. Un jeu qui ne démarre plus après un changement dans ses options graphiques est reconnu à son retour, et retrouve sa configuration en un clic, sans rien retélécharger.
+- **Apportez votre copie** : CD, DVD, image de disque, archive ou dossier déjà installé, le launcher reconnaît votre jeu, reprend tout ce qui est bon et n'y ajoute que les correctifs, les fichiers de compatibilité et les langues qui manquent. Votre copie n'est jamais modifiée, et le jeu arrive prêt à jouer, avec ses correctifs et ses langues.
+- **Tout se gère au même endroit**, depuis une barre en haut (Bibliothèque, Carnet, Collections, Paramètres) : mises à jour des jeux, réparation d'une installation abîmée, journal des changements de chaque version. Un jeu qui ne démarre plus après un changement dans ses options graphiques est reconnu à son retour, et retrouve sa configuration en un clic.
 - **Un plantage expliqué** : quand un jeu s'arrête brutalement, le launcher lit ce que Windows a noté et dit où chercher (pilote graphique, programme qui s'incruste, fichier du jeu, fichier retiré par l'antivirus), avec un détail à copier pour demander de l'aide.
 - **La difficulté à votre mesure**, de *l'École des Sorciers* au *Prince de Sang-Mêlé* : Détendu, Normal, Difficile ou Hardcore, Récit dans *l'Ordre du Phénix*, et « Sur mesure » pour régler chaque modificateur à part. Pour les plus courageux, **une seule vie** : la première mort termine la partie, jouée dans son propre dossier sans jamais toucher à vos sauvegardes. Encore en test : vos retours sont attendus sur Discord.
 - **Le mode course** (en bêta) : chronométrez vos parties en Any%, 100 % ou Glitchless, temps sans les chargements, carnet de vos courses et export LiveSplit. Un fantôme vous donne l'écart à votre record à chaque niveau.
@@ -56,28 +55,26 @@ légalement, il faut en posséder une copie originale (CD, DVD ou achat numériq
 
 ## Les jeux
 
-| Jeu | Année | Téléchargement | Espace installé |
-|-----|:-----:|:--------------:|:---------------:|
-| Harry Potter à l'École des Sorciers | 2001 | 274 Mo | 466 Mo |
-| Harry Potter et la Chambre des Secrets | 2002 | 403 Mo | 664 Mo |
-| Harry Potter : Coupe du Monde de Quidditch | 2003 | 861 Mo | 861 Mo |
-| Harry Potter et le Prisonnier d'Azkaban | 2004 | 977 Mo | 1,8 Go |
-| Harry Potter et la Coupe de Feu | 2005 | 1,1 Go | 2,5 Go |
-| Harry Potter et l'Ordre du Phénix | 2007 | 3,3 Go | 5,8 Go |
-| Harry Potter et le Prince de Sang-Mêlé | 2009 | 2,0 Go | 4,3 Go |
-| Harry Potter et les Reliques de la Mort, partie 1 | 2010 | 6,6 Go | 6,9 Go |
-| Harry Potter et les Reliques de la Mort, partie 2 | 2011 | 7,3 Go | 7,5 Go |
-
-Pendant l'installation, l'archive et le jeu cohabitent un moment : prévoyez la
-somme des deux colonnes. Le launcher fait le calcul et vous prévient avant de
-commencer si la place manque.
+| Jeu | Année | Espace installé |
+|-----|:-----:|:---------------:|
+| Harry Potter à l'École des Sorciers | 2001 | 466 Mo |
+| Harry Potter et la Chambre des Secrets | 2002 | 664 Mo |
+| Harry Potter : Coupe du Monde de Quidditch | 2003 | 861 Mo |
+| Harry Potter et le Prisonnier d'Azkaban | 2004 | 1,8 Go |
+| Harry Potter et la Coupe de Feu | 2005 | 2,5 Go |
+| Harry Potter et l'Ordre du Phénix | 2007 | 5,8 Go |
+| Harry Potter et le Prince de Sang-Mêlé | 2009 | 4,3 Go |
+| Harry Potter et les Reliques de la Mort, partie 1 | 2010 | 6,9 Go |
+| Harry Potter et les Reliques de la Mort, partie 2 | 2011 | 7,5 Go |
 
 ## Installer
 
 1. Téléchargez **AccioLauncher.exe** depuis la [dernière version](https://github.com/ludvdber/AccioLauncher/releases/latest).
 2. Lancez-le. Aucune installation n'est nécessaire.
 3. Choisissez votre langue et le dossier des jeux. Le launcher repère ceux que vous avez déjà.
-4. Choisissez un jeu et cliquez sur **Installer**.
+4. Choisissez un jeu et apportez votre copie : le CD ou DVD, une image ISO, une archive ou un dossier déjà installé.
+
+Il vous manque un jeu, ou l'import coince ? Sur le [Discord](https://discord.gg/TNwDQd7KGe), on vous aide à trouver où l'acheter et à l'importer.
 
 ### « Windows a protégé votre ordinateur »
 
@@ -286,12 +283,10 @@ le fichier concerné : il est retiré sous 48 heures, sans discussion.
 
 ## Avertissement légal
 
-Accio Launcher **ne contient aucun fichier de jeu**. Les archives qu'il installe
-sont publiées dans le dépôt [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games)
-pour remplacer des supports d'origine abîmés, perdus ou illisibles sur un PC
-récent. Elles sont destinées aux personnes qui possèdent une copie originale de
-chaque jeu installé ; en installer un sans le posséder se fait sous votre seule
-responsabilité.
+Accio Launcher part de **votre copie** de chaque jeu, et vous devez la posséder
+légalement. Accio ne distribue aucun jeu : le launcher
+n'ajoute à votre copie que les correctifs, les fichiers de compatibilité et les
+langues qui manquent. Sans votre copie, impossible de jouer.
 
 Harry Potter et les jeux associés sont la propriété de Warner Bros.
 Entertainment Inc. et d'Electronic Arts Inc. Ce projet n'est ni affilié, ni
@@ -305,9 +300,9 @@ est fourni « tel quel », sans garantie.
 
 <br>
 
-**Accio Launcher** puts all eight Harry Potter PC games (2001–2011) one click
-away: download, install and play, on Windows 10 and 11. Downloads resume after
-a dropped connection and every file is checked on arrival. Game updates,
+**Accio Launcher** brings your own copies of the Harry Potter PC games (2001–2011)
+back to life on Windows 10 and 11. Bring a CD, a DVD, an ISO image, an archive or an
+installed folder: Accio imports it, fixes it and starts it. Game updates,
 repair and a changelog for every version are built in, along with your
 playtime and a log of your sessions, a folio for every game read from your
 saves (cards, beans, house points, shields, crests and badges), achievements
@@ -317,8 +312,8 @@ English, French and Spanish.
 
 **Get started:** download `AccioLauncher.exe` from the
 [latest release](https://github.com/ludvdber/AccioLauncher/releases/latest),
-run it, pick your language and games folder, then choose a game and click
-Install. Windows SmartScreen will warn you because the launcher is not
+run it, pick your language and games folder, then choose a game and bring your
+own copy. Windows SmartScreen will warn you because the launcher is not
 code-signed: click *More info*, then *Run anyway*.
 
 **Support:** a coffee on [Ko-fi](https://ko-fi.com/ludovic01) helps pay for what the launcher and
@@ -343,11 +338,9 @@ AppImage bring their own Python: players install nothing.
 covered: fork and modify freely, but publish your version under another name —
 see [TRADEMARKS.md](TRADEMARKS.md).
 
-**You must own the games.** The launcher contains no game files. The archives
-it installs, published in [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games),
-replace original discs that are damaged, lost or unreadable on a modern PC, and
-are meant for people who own an original copy (CD, DVD or digital purchase) of
-each game they install. Harry Potter is a trademark of Warner Bros.
+**You must own the games.** Accio starts from your own legal copy of each game. It
+does not distribute any games: the launcher only adds the fixes, the
+compatibility files and the missing languages to your copy. Harry Potter is a trademark of Warner Bros.
 Entertainment Inc.; this project is not affiliated with Warner Bros., Electronic
 Arts or J.K. Rowling.
 

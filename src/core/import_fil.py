@@ -380,5 +380,5 @@ class ImportCopie(QThread):
         if echec or not recu:
             log.warning("Téléchargement de %s : %s", paquet.nom, echec[0][0] if echec else "interrompu")
             detail = echec[0][1] if echec and isinstance(echec[0][1], Echec) else Echec()
-            raise RefusDit(explication(detail, avec_reste=False))
+            raise RefusDit(explication(detail))
         return Path(recu[0])

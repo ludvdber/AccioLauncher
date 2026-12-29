@@ -16,11 +16,11 @@ from src.core import captures, compat, demarrage, incrustation_wine, manette
 from src.core.chemins import chemin_relatif_sur
 from src.core import game_language as langue
 from src.core import copies_sauvegardes, memoire_4go, reglages_correctif, reprise, resolution_jeu, stats
-from src.core import journaux_jeux, mode_course, qualite_rendu, texte_ue1, une_vie
+from src.core import journaux_jeux, mode_course, qualite_rendu, restes_archives, texte_ue1, une_vie
 from src.core.catalogue_blocs import GameLanguage, LangueFichiers, Trailer
 from src.core.config import Config, cache_pour
 from src.core.game_registry import Confirmer
-from src.core.game_data import Catalog, GameData, GameVersion, load_catalog, dossier_de
+from src.core.game_data import Catalog, GameData, load_catalog, dossier_de
 from src.core.pre_launch import (
     besoin_de_documents,
     documents_inutilisable,
@@ -45,16 +45,11 @@ else:
 # ERROR_ELEVATION_REQUIRED : CreateProcess refuse un exe qui exige l'administrateur.
 ERREUR_ELEVATION = 740
 
-# Au-delà, l'archive n'attend plus que son installation : ce n'est plus une
-# reprise. Un seul seuil pour le bouton et la vignette (règle 98).
-REPRISE_SEUIL = 0.99
-
 
 class GameState(StrEnum):
     """États possibles d'un jeu."""
     NOT_INSTALLED = auto()
     DOWNLOADING = auto()
-    INSTALLING = auto()
     INSTALLED = auto()
 
 
@@ -68,8 +63,7 @@ class GameManager:
     """Gère le catalogue de jeux et leur état (installé, non installé, etc.)."""
 
     __slots__ = ("config", "_catalog", "_games", "_index", "_states", "_new_game_ids",
-                 "_download_counts", "_asset_digests", "_digests_lower",
-                 "_asset_sizes", "_sizes_lower")
+                 "_download_counts")
 
     def __init__(self, config: Config) -> None:
         self.config = config
@@ -84,15 +78,10 @@ class GameManager:
         }
         # Jeux apparus via un reload de catalogue pendant la session (badge « NOUVEAU »)
         self._new_game_ids: set[str] = set()
-        # Remplis en arrière-plan par l'UpdateChecker, vides tant que l'API
-        # GitHub n'a pas répondu : téléchargements cumulés, empreintes SHA-256
-        # et tailles réelles par URL d'asset (sinon `size_mb` du catalogue).
+        # Les téléchargements cumulés, remplis en arrière-plan par l'UpdateChecker : vides tant que GitHub n'a pas répondu.
         self._download_counts: dict[str, int] = {}
-        self._asset_digests: dict[str, str] = {}
-        self._digests_lower: dict[str, str] = {}
-        self._asset_sizes: dict[str, int] = {}
-        self._sizes_lower: dict[str, int] = {}
         self._backfill_missing_versions()
+        restes_archives.nettoyer(self.config.cache_path, self._index)
         # Gèle les cumuls d'avant le journal des sessions : cet historique ne
         # se reconstruit pas.
         stats.amorcer(self.config.playtime_seconds)
@@ -143,10 +132,10 @@ class GameManager:
 
         Nécessaire après un changement d'install_path : les états en mémoire
         pointent sinon vers l'ancien dossier. Préserve les états transitoires
-        (téléchargement/installation en cours) pour ne pas casser une opération.
+        (mise à jour ou réparation en cours) pour ne pas casser une opération.
         """
         for g in self._games:
-            if self._states.get(g.id) in (GameState.DOWNLOADING, GameState.INSTALLING):
+            if self._states.get(g.id) == GameState.DOWNLOADING:
                 continue
             self._states[g.id] = self._detect_state(g)
         self._backfill_missing_versions()
@@ -235,22 +224,16 @@ class GameManager:
         return self.config.installed_versions.get(game_id)
 
     def has_update(self, game_id: str) -> bool:
-        """Vérifie si une mise à jour est disponible pour un jeu installé
-        (règle unique : `version_utils.update_disponible`)."""
-        if not self.is_installed(game_id):
-            return False
+        """Une mise à jour attend ce jeu installé (règle unique : `import_preparation.mise_a_jour_proposee`)."""
         game = self._index.get(game_id)
-        if game is None:
+        if game is None or not self.is_installed(game_id):
             return False
-        return update_disponible(self.installed_version(game_id), self.version_visee(game))
-
-    def version_visee(self, game: GameData) -> str:
-        """La version vers laquelle ce jeu se met à jour : celle des paquets de l'import quand elle existe. La table
-        ne se lit que si elle peut changer la réponse."""
-        if game.import_ is None or self.installed_version(game.id) == game.import_.version == game.recommended_version:
-            return game.recommended_version
+        posee = self.installed_version(game_id)
+        # La version d'abord : la table et le lecteur Rust ne se chargent que s'il y a une mise à jour à proposer.
+        if game.import_ is None or not update_disponible(posee, game.import_.version):
+            return False
         from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
-        return import_preparation.version_visee(game)
+        return import_preparation.mise_a_jour_proposee(game, posee)
 
     def set_game_state(self, game_id: str, state: GameState) -> None:
         if game_id not in self._index:
@@ -544,167 +527,11 @@ class GameManager:
         """Téléchargements GitHub cumulés (0 si inconnu / fetch non abouti)."""
         return self._download_counts.get(game_id, 0)
 
-    def set_asset_digests(self, digests: dict[str, str]) -> None:
-        """Reçoit les empreintes publiées par GitHub (thread principal).
-
-        Index insensible à la casse en plus : le catalogue écrit « hp6.7z.001 »,
-        l'API ne publie que « HP6.7z.001 », et ces versions perdaient sinon
-        leur vérification sans bruit.
-        """
-        self._asset_digests = dict(digests)
-        lower: dict[str, str] = {}
-        ambigus: set[str] = set()
-        for url, digest in self._asset_digests.items():
-            cle = url.lower()
-            if cle in lower and lower[cle] != digest:
-                ambigus.add(cle)
-            lower[cle] = digest
-        for cle in ambigus:
-            # Deux assets ne différant que par la casse : impossible de trancher.
-            # Mieux vaut ne pas vérifier que vérifier contre la mauvaise empreinte.
-            log.warning("Empreintes ambiguës (casse) pour %s — ignorées", cle)
-            del lower[cle]
-        self._digests_lower = lower
-
-    def set_asset_sizes(self, sizes: dict[str, int]) -> None:
-        """Reçoit les tailles réelles publiées par GitHub (thread principal).
-
-        Même index insensible à la casse que les empreintes ; une ambiguïté
-        est ignorée plutôt que devinée.
-        """
-        self._asset_sizes = dict(sizes)
-        lower: dict[str, int] = {}
-        ambigus: set[str] = set()
-        for url, taille in self._asset_sizes.items():
-            cle = url.lower()
-            if cle in lower and lower[cle] != taille:
-                ambigus.add(cle)
-            lower[cle] = taille
-        for cle in ambigus:
-            log.warning("Tailles ambiguës (casse) pour %s — ignorées", cle)
-            lower.pop(cle, None)
-        self._sizes_lower = lower
-
-    def _size_for(self, url: str | None) -> int:
-        """Taille publiée pour cette URL, en octets (0 si inconnue)."""
-        if not url:
-            return 0
-        return self._asset_sizes.get(url) or self._sizes_lower.get(url.lower(), 0)
-
-    def archive_size_mb(self, version: GameVersion) -> int:
-        """Poids RÉEL du téléchargement, en Mo — 0 si GitHub ne l'a pas dit.
-
-        Pas `version.size_mb`, la taille INSTALLÉE (1,77 à 2,30 fois plus,
-        règle 86). Multi-parts : tout ou rien — une somme partielle ferait
-        couper un téléchargement sain par le garde-fou de taille.
-        """
-        if version.download_parts:
-            tailles = [self._size_for(url) for url in version.download_parts]
-            return round(sum(tailles) / 1024 / 1024) if all(tailles) else 0
-        octets = self._size_for(version.download_url)
-        return round(octets / 1024 / 1024) if octets else 0
-
-    def octets_deja_telecharges(self, game_id: str, version: GameVersion) -> int:
-        """Ce qui attend déjà dans le cache pour cette version, en octets.
-
-        Sert à DIRE que la reprise existe (sinon on croit avoir tout perdu à
-        80 % et on abandonne). Compté au disque : le fait survit à la fermeture.
-        Le préfixe couvre fichier unique et volumes (`.7z.001.part`).
-        """
-        dossier = self.config.cache_path
-        if not dossier.is_dir():
-            return 0
-        prefixe = self.chemin_archive(game_id, version).name
-        total = 0
-        for fichier in dossier.glob(prefixe + "*"):
-            try:
-                total += fichier.stat().st_size
-            except OSError:
-                continue        # supprimé entre le glob et le stat : il ne compte pas
-        return total
-
-    def reprise(self, game: GameData) -> tuple[float, float] | None:
-        """Téléchargement INTERROMPU qui attend dans le cache.
-
-        Rend `(part reçue de 0 à 1, Mo restants)`, ou None s'il n'y a rien à
-        reprendre. Calcul unique pour le bouton ET la vignette (règle 98).
-        """
-        version = game.current_download
-        if version is None:
-            return None
-        # Poids RÉEL publié par GitHub, sinon la taille installée du catalogue.
-        poids = self.archive_size_mb(version) or version.size_mb
-        if not poids:
-            return None
-        deja_mo = self.octets_deja_telecharges(game.id, version) / 1_048_576
-        if not 0 < deja_mo < poids * REPRISE_SEUIL:
-            return None
-        return deja_mo / poids, poids - deja_mo
-
-    def chemin_archive(self, game_id: str, version: GameVersion) -> Path:
-        """Ou atterrit l'archive de cette version dans le cache.
-
-        SOURCE UNIQUE du nom (téléchargement, résidus, reprise). Il porte la
-        VERSION : deux releases de HP5 publient le même `hp5.7z.001`, et une
-        part restée en cache s'installait sous l'autre numéro (règle 83).
-        """
-        return self.config.cache_path / f"{game_id}_v{version.version}.7z"
-
-    def _digest_for(self, url: str | None) -> str:
-        """Empreinte publiée pour cette URL ("" si inconnue)."""
-        if not url:
-            return ""
-        return self._asset_digests.get(url) or self._digests_lower.get(url.lower(), "")
-
-    def expected_hashes(self, version: GameVersion) -> tuple[str | None, list[str]]:
-        """Empreintes à vérifier pour une version : (sha256 simple, sha256 des parts).
-
-        Le catalogue d'abord (seule option hors GitHub), puis les empreintes
-        publiées par GitHub (règle 75). (None, []) sans source : vérification
-        sautée, jamais un échec.
-        """
-        if version.download_parts:
-            catalogue = list(version.sha256_parts)
-            if len(catalogue) == len(version.download_parts) and all(catalogue):
-                return None, catalogue
-            depuis_github = [self._digest_for(url) for url in version.download_parts]
-            # Tout ou rien : une liste trouée décalerait les empreintes d'un cran
-            # par rapport aux parts et ferait échouer une archive pourtant saine.
-            if all(depuis_github):
-                return None, depuis_github
-            return None, []
-
-        if version.sha256:
-            attendu = self._digest_for(version.download_url)
-            if attendu and attendu != version.sha256.lower():
-                log.warning(
-                    "Empreinte du catalogue (%s…) différente de celle publiée par "
-                    "GitHub (%s…) pour %s — le catalogue fait foi",
-                    version.sha256[:12], attendu[:12], version.download_url)
-            return version.sha256, []
-
-        return self._digest_for(version.download_url) or None, []
-
     # ──────────────────── Bandes-annonces ────────────────────
 
     def trailers(self) -> tuple[Trailer, ...]:
         """Bandes-annonces déclarées par le catalogue (vide s'il n'en déclare pas)."""
         return self._catalog.trailers
-
-    def trailer_hash(self, trailer: Trailer) -> str | None:
-        """Empreinte à vérifier pour cette bande-annonce, ou None.
-
-        Mêmes sources et même ordre que `expected_hashes`.
-        """
-        return trailer.sha256 or self._digest_for(trailer.url) or None
-
-    def trailer_size_mb(self, trailer: Trailer) -> int:
-        """Poids réel de la bande-annonce en Mo, sinon celui du catalogue.
-
-        Même chiffre pour le garde-fou du téléchargeur et le libellé du bouton.
-        """
-        octets = self._size_for(trailer.url)
-        return round(octets / 1024 / 1024) if octets else trailer.size_mb
 
     def last_played_game_id(self) -> str | None:
         """Id du jeu joué le plus récemment (None si aucune session enregistrée).
@@ -737,18 +564,11 @@ class GameManager:
         self.config.installed_versions[game_id] = ver
         self.config.save()
 
-    def uninstall_game(self, game_id: str) -> bool:
-        """Supprime le dossier du jeu. Retourne True si succès.
-
-        En trois temps, pour que la fiche efface sur un fil à part
-        (`ui/desinstallation_jeu`) : le dossier vérifié, effacé, puis l'état."""
-        dossier = self.dossier_a_desinstaller(game_id)
-        if dossier is None:
-            return False
-        return self.finir_desinstallation(game_id, self.effacer_dossier(dossier))
-
     def dossier_a_desinstaller(self, game_id: str) -> Path | None:
-        """Le dossier du jeu, s'il existe et vit bien sous le dossier des jeux."""
+        """Le dossier du jeu, s'il existe et vit bien sous le dossier des jeux.
+
+        Une désinstallation se fait en trois temps, pour que la fiche efface sur un fil à part
+        (`ui/desinstallation_jeu`) : le dossier vérifié, effacé, puis l'état."""
         game_path = self.get_game_path(game_id)
         game = self._index.get(game_id)
         if game is None or game_path is None or not game_path.exists():

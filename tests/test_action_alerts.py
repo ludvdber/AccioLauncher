@@ -62,8 +62,8 @@ def _disque(monkeypatch, free_mb):
     monkeypatch.setattr("src.core.game_manager.shutil.disk_usage", _fake)
 
 
-def _jeu_telechargeable(manager):
-    """Premier jeu téléchargeable du catalogue, SANS mise en garde.
+def _jeu_importable(manager):
+    """Premier jeu importable du catalogue, SANS mise en garde.
 
     L'avertissement est RETIRÉ ici, et les tests qui en veulent un le posent
     eux-mêmes (`dataclasses.replace`). Sans ça, ces tests dépendraient du
@@ -73,15 +73,15 @@ def _jeu_telechargeable(manager):
     """
     import dataclasses
     for entry in manager.get_games():
-        dl = entry.game.current_download
-        if dl is not None and dl.is_available and dl.size_mb > 0:
+        version = entry.game.version_recommandee
+        if entry.game.importable and version is not None and version.size_mb > 0:
             return dataclasses.replace(entry.game, warning="", warning_url="")
-    pytest.skip("aucun jeu téléchargeable dans le catalogue embarqué")
+    pytest.skip("aucun jeu importable dans le catalogue embarqué")
 
 
 def _prepare(panel_fixture, state):
     widget, manager = panel_fixture
-    game = _jeu_telechargeable(manager)
+    game = _jeu_importable(manager)
     manager.set_game_state(game.id, state)
     widget.set_game(game)
     widget.refresh()
@@ -127,12 +127,11 @@ class TestEspaceDisque:
         with qtbot.waitSignal(widget.settings_requested, timeout=500):
             widget._alert._on_lien("settings")
 
-    def test_le_seuil_est_celui_de_la_verification_au_clic(self, panel, monkeypatch):
+    def test_le_seuil_est_la_taille_du_jeu(self, panel, monkeypatch):
         """Juste au-dessus du besoin → silence ; juste en dessous → bandeau."""
-        from src.core.system_checks import needed_space_mb
         widget, manager = panel
-        game = _jeu_telechargeable(manager)
-        besoin = needed_space_mb(game.current_download.size_mb)
+        game = _jeu_importable(manager)
+        besoin = game.version_recommandee.size_mb
 
         _disque(monkeypatch, besoin)
         _prepare(panel, GameState.NOT_INSTALLED)
@@ -159,8 +158,8 @@ class TestHorsLigne:
         assert "Hors ligne" in widget._alert.text()
         boutons = [widget._action_layout.itemAt(i).widget()
                    for i in range(widget._action_layout.count())]
-        telecharger = [b for b in boutons if b is not None and b.objectName() == "btnDownload"]
-        assert telecharger and not telecharger[0].isEnabled()
+        importer = [b for b in boutons if b is not None and b.objectName() == "btnImport"]
+        assert importer and not importer[0].isEnabled()
 
     def test_le_retour_en_ligne_reactive_tout(self, panel, monkeypatch):
         widget, manager = panel
@@ -171,8 +170,8 @@ class TestHorsLigne:
         assert widget._alert.isHidden()
         boutons = [widget._action_layout.itemAt(i).widget()
                    for i in range(widget._action_layout.count())]
-        telecharger = [b for b in boutons if b is not None and b.objectName() == "btnDownload"]
-        assert telecharger and telecharger[0].isEnabled()
+        importer = [b for b in boutons if b is not None and b.objectName() == "btnImport"]
+        assert importer and importer[0].isEnabled()
 
     def test_pas_de_mention_hors_ligne_sur_un_jeu_installe(self, panel, monkeypatch):
         """Il reste parfaitement jouable : le dire serait du bruit."""
@@ -311,13 +310,13 @@ class TestAvertissementDuCatalogue:
     def _prepare(panel_fixture, state, **champs):
         import dataclasses
         widget, manager = panel_fixture
-        game = dataclasses.replace(_jeu_telechargeable(manager), **champs)
+        game = dataclasses.replace(_jeu_importable(manager), **champs)
         manager.set_game_state(game.id, state)
         widget.set_game(game)
         widget.refresh()
         return widget
 
-    def test_visible_avant_telechargement(self, panel, monkeypatch):
+    def test_visible_avant_l_import(self, panel, monkeypatch):
         _disque(monkeypatch, 900_000)
         widget = self._prepare(panel, GameState.NOT_INSTALLED, warning=self._TEXTE)
         assert "quarantaine" in widget._alert.text()
@@ -336,7 +335,7 @@ class TestAvertissementDuCatalogue:
         assert widget._alert.isHidden()
         assert widget.alert_height() == 0
 
-    def test_muet_pendant_le_telechargement(self, panel, monkeypatch):
+    def test_muet_pendant_une_operation(self, panel, monkeypatch):
         """Prévenir pendant l'opération n'aide plus : c'est trop tard, et la
         zone d'action est déjà occupée par la barre et le stepper."""
         _disque(monkeypatch, 900_000)
@@ -513,7 +512,7 @@ class TestPlafondDuBandeau:
     def _pose(panel_fixture, texte, url=""):
         import dataclasses
         widget, manager = panel_fixture
-        game = dataclasses.replace(_jeu_telechargeable(manager),
+        game = dataclasses.replace(_jeu_importable(manager),
                                    warning=texte, warning_url=url)
         manager.set_game_state(game.id, GameState.NOT_INSTALLED)
         widget.set_game(game)
@@ -650,7 +649,7 @@ class TestBalisageDuCatalogue:
     def _pose(panel_fixture, texte, url=""):
         import dataclasses
         widget, manager = panel_fixture
-        game = dataclasses.replace(_jeu_telechargeable(manager),
+        game = dataclasses.replace(_jeu_importable(manager),
                                    warning=texte, warning_url=url)
         manager.set_game_state(game.id, GameState.NOT_INSTALLED)
         widget.set_game(game)

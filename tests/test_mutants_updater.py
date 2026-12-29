@@ -21,6 +21,7 @@ import pytest
 
 from src.core import liens, updater
 from src.core.config import APP_VERSION
+from src.core.game_data import load_catalog
 from src.core.updater import UpdateChecker, extract_release_notes
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -103,9 +104,9 @@ class _Reseau:
         monkeypatch.setitem(sys.modules, "httpx", mod)
 
 
-def _verificateur(catalogue: str = "", version: str = "0.0.1", urls=None) -> UpdateChecker:
+def _verificateur(catalogue: str = "", version: str = "0.0.1") -> UpdateChecker:
     checker = UpdateChecker.__new__(UpdateChecker)
-    UpdateChecker.__init__(checker, catalogue, version, {}, urls)
+    UpdateChecker.__init__(checker, catalogue, version, {})
     checker._contact = False
     checker._transport_errors = 0
     return checker
@@ -201,11 +202,11 @@ class TestEnLigne:
         """L502 et L388 : le launcher a répondu ; les compteurs, eux, sont demandés et injoignables."""
         reponses = {updater._LAUNCHER_API: _release("v" + APP_VERSION)}
         reseau = _Reseau(monkeypatch, reponses)
-        reponses[updater._GAMES_RELEASES_API] = reseau.mod.TransportError("injoignable")
-        checker = _verificateur(urls={"hp1": [["https://x/hp1.7z"]]})
+        reponses[liens.RELEASES_PAQUETS_API] = reseau.mod.TransportError("injoignable")
+        checker = _verificateur()
         checker._check_launcher()
         checker._check_download_counts()
-        assert updater._GAMES_RELEASES_API in reseau.requetes
+        assert liens.RELEASES_PAQUETS_API in reseau.requetes
         assert checker._transport_errors == 1
         assert checker.is_online is True
 
@@ -240,22 +241,11 @@ class TestAssetsPublies:
                                                    {"browser_download_url": "https://x/b.7z", "digest": "md5:x"},
                                                    bon]}]
         assert updater.extract_asset_digests(releases) == {"https://x/a.7z": "ab" * 32}
-        assert updater.extract_asset_sizes(releases) == {"https://x/a.7z": 1}      # L211 : 1 octet compte
 
     def test_asset_de_la_plateforme_apres_un_asset_douteux(self):
         """L285."""
         assets = ["x", {"name": "AccioLauncher.exe", "browser_download_url": "https://x/AccioLauncher.exe"}]
         assert updater.asset_de_la_plateforme(assets, "win32")["name"] == "AccioLauncher.exe"
-
-    def test_compteur_absent_vaut_zero(self):
-        """L229 : sans `download_count`, 0 (et le jeu n'apparaît pas)."""
-        releases = [{"assets": [{"browser_download_url": "https://x/hp1.7z"}]}]
-        assert updater.aggregate_download_counts(releases, {"hp1": [["https://x/hp1.7z"]]}) == {}
-
-    def test_compteurs_sommes(self):
-        releases = [{"assets": [{"browser_download_url": "https://x/hp1.7z", "download_count": 3}]}]
-        assert updater.aggregate_download_counts(releases, {"hp1": [["https://x/hp1.7z"]]}) == {"hp1": 3}
-
 
 class TestEncorePlus:
     def test_meme_version_du_catalogue_pas_rechargee_par_defaut(self, monkeypatch, tmp_path):
@@ -272,15 +262,14 @@ class TestEncorePlus:
         assert recu == [] and not (tmp_path / "c.json").exists()
 
     def test_les_compteurs_d_une_vraie_liste_sont_emis(self, monkeypatch):
-        """L399 (une liste valide n'est pas écartée) ; L258 (un seul téléchargement compte)."""
-        releases = [{"assets": [{"browser_download_url": "https://x/hp1.7z", "download_count": 1}]}]
-        _Reseau(monkeypatch, {updater._GAMES_RELEASES_API: releases, liens.RELEASES_PAQUETS_API: [
+        """Une liste valide n'est pas écartée."""
+        _Reseau(monkeypatch, {liens.RELEASES_PAQUETS_API: [
             {"assets": [{"browser_download_url": "https://x/ambre-noyau-1.10.7z", "download_count": 4}]}]})
-        checker = _verificateur(urls={"hp1": [["https://x/hp1.7z"]]})
+        checker = _verificateur()
         recu = []
         checker.download_counts.connect(recu.append)
         checker._check_download_counts()
-        assert recu == [{"hp1": 5}]     # l'archive, et le paquet de l'import
+        assert len(recu) == 1 and recu[0]["hp1"] == 4 + load_catalog().games[0].telechargements_archives
 
     def test_un_double_tiret_n_arrete_pas_les_notes(self):
         """L131 : « -- » est trop court pour un trait : sauté, la suite reste."""

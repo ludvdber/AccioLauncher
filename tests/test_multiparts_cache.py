@@ -1,18 +1,10 @@
-"""Cache des archives multi-volumes : nommage, provenance, nettoyage.
+"""Un fichier en plusieurs volumes : nommage, volumes gardés dans le cache, empreintes.
 
-Trois défauts prouvés le 2026-08-21, tous nés du même geste — la part était
-rangée sous le nom de son asset (« hp5.7z.001 »), qui ne porte pas la version :
+Le 2026-08-21, la part était rangée sous le nom de son asset (« hp5.7z.001 »), qui ne porte pas la version : une part de
+la v1.0 restée en cache était servie pour la v1.1. Les volumes portent depuis le nom de la destination.
 
-1. les deux versions de HP5 publient des assets de MÊME NOM, donc une part de la
-   v1.0 restée en cache était servie pour la v1.1, et l'ancien jeu s'installait
-   sous le numéro du nouveau, en silence ;
-2. `cancel_download` supprimait `hp5_v1.1.7z.part`, un fichier qui n'existe
-   jamais dans le chemin multi-parts — annuler HP5 après la première part
-   laissait 2 Go dans le cache (`hp5.7z.001` pèse 2 097 152 000 octets) ;
-3. et rien ne pouvait plus distinguer un fichier hérité fiable d'un périmé.
-
-Le faux httpx sert un corps DIFFÉRENT par URL, sans quoi on ne verrait pas la
-différence entre l'ancienne et la nouvelle version — c'est tout l'enjeu.
+Le faux httpx sert un corps DIFFÉRENT par URL, sans quoi on ne verrait pas la différence entre l'ancienne et la nouvelle
+version : c'est tout l'enjeu.
 """
 
 import hashlib
@@ -154,33 +146,6 @@ class TestVersionPerimee:
             "la part de la version précédente a été servie pour la nouvelle")
 
 
-class TestPartHeritee:
-    """Un fichier resté sous l'ancien nom : adopté s'il est prouvé, sinon effacé."""
-
-    def test_adoptee_quand_son_empreinte_le_prouve(self, tmp_path, qtbot, monkeypatch):
-        """Épargne jusqu'à 2 Go de retéléchargement — mais seulement sur preuve."""
-        heritee = tmp_path / "hp7a.7z.001"
-        heritee.write_bytes(CORPS_V2[V2[0]])
-        empreintes = [hashlib.sha256(CORPS_V2[u]).hexdigest() for u in V2]
-
-        _installer_httpx(monkeypatch, CORPS_V2)
-        _telecharger(tmp_path, "hp7a_v1.1.7z", V2, expected_sha256_parts=empreintes)
-
-        assert not heritee.exists(), "le fichier hérité aurait dû être renommé"
-        assert (tmp_path / "hp7a_v1.1.7z.001").read_bytes() == CORPS_V2[V2[0]]
-
-    def test_effacee_quand_sa_provenance_est_inconnue(self, tmp_path, qtbot, monkeypatch):
-        """La réutiliser serait rejouer le défaut ; la garder, encombrer le cache."""
-        heritee = tmp_path / "hp7a.7z.001"
-        heritee.write_bytes(CORPS_V1[V1[0]])
-
-        _installer_httpx(monkeypatch, CORPS_V2)
-        _telecharger(tmp_path, "hp7a_v1.1.7z", V2)
-
-        assert not heritee.exists()
-        assert (tmp_path / "hp7a_v1.1.7z.001").read_bytes() == CORPS_V2[V2[0]]
-
-
 class TestEmpreinteDesParts:
     """Audit des tests, 2026-11-15 : la vérification part par part (HP5 : huit parts,
     4,6 Go) n'était exécutée par aucun test, ni une part corrompue en route, ni une
@@ -204,7 +169,7 @@ class TestEmpreinteDesParts:
         dl.run()
         assert livres == [], "une archive à la part corrompue a été livrée"
         assert len(erreurs) == 1 and "2/2" in erreurs[0][0]
-        assert erreurs[0][1].cause == "empreinte" and erreurs[0][1].conserves == len(CORPS_V2[V2[0]]), "la part 1, juste, est gardée et dite"
+        assert erreurs[0][1].cause == "empreinte", "la part 1, juste, est gardée"
         assert sorted(p.name for p in tmp_path.iterdir()) == ["hp7a_v1.1.7z.001"]
 
     def test_une_part_abimee_en_cache_est_retelechargee(self, tmp_path, qtbot, monkeypatch):
@@ -213,32 +178,3 @@ class TestEmpreinteDesParts:
         livre = _telecharger(tmp_path, "hp7a_v1.1.7z", V2, expected_sha256_parts=self.EMPREINTES)
         assert livre is not None
         assert (tmp_path / "hp7a_v1.1.7z.001").read_bytes() == CORPS_V2[V2[0]]
-
-
-class TestNettoyageAnnulation:
-    """Ce que `cancel_download` doit balayer — et ce qu'il ne doit pas toucher."""
-
-    def test_les_volumes_et_leurs_part_partent(self, tmp_path):
-        from src.ui.game_operations import _supprimer_residus
-
-        dest = tmp_path / "hp5_v1.1.7z"
-        for nom in ("hp5_v1.1.7z.001", "hp5_v1.1.7z.002", "hp5_v1.1.7z.002.part",
-                    "hp5_v1.1.7z.part"):
-            (tmp_path / nom).write_bytes(b"x" * 10)
-        voisin = tmp_path / "hp1_v1.0.7z.001"
-        voisin.write_bytes(b"y" * 10)
-
-        assert _supprimer_residus(dest) == 4
-        assert voisin.exists(), "un autre jeu ne doit jamais être emporté"
-
-    def test_l_archive_complete_est_epargnee(self, tmp_path):
-        """Elle n'existe qu'après un succès, et l'installateur a sa propre règle."""
-        from src.ui.game_operations import _supprimer_residus
-
-        dest = tmp_path / "hp1_v1.1.7z"
-        dest.write_bytes(b"archive complete")
-        (tmp_path / "hp1_v1.1.7z.part").write_bytes(b"x")
-
-        _supprimer_residus(dest)
-        assert dest.exists()
-        assert not (tmp_path / "hp1_v1.1.7z.part").exists()

@@ -44,12 +44,6 @@ class TestReferenceFaible:
         with pytest.raises(TypeError):
             weakref.ref(manager)
 
-    def test_les_empreintes_arrivent_quand_meme_au_manager(self, qtbot, manager):
-        dispatcher = UpdateDispatcher(manager)
-        empreintes = {"https://exemple/hp1.7z": "ab" * 32}
-        dispatcher._on_asset_digests(empreintes)
-        assert manager._asset_digests == empreintes
-
     def test_les_compteurs_servent_le_manager_ET_la_fenetre(self, qtbot, manager):
         dispatcher = UpdateDispatcher(manager)
         with qtbot.waitSignal(dispatcher.download_counts, timeout=1000):
@@ -136,13 +130,6 @@ class TestLAdresseDuCatalogueNeSeRelitPas:
         dispatcher = UpdateDispatcher(manager)
         assert dispatcher._new_checker(forced=False)._catalog_url == liens.CATALOGUE_URL
         assert dispatcher.forced_checker()._catalog_url == liens.CATALOGUE_URL
-
-    def test_les_empreintes_viennent_du_depot_des_jeux(self):
-        from src.core import liens, updater
-        assert updater._GAMES_RELEASES_API == liens.RELEASES_JEUX_API
-        assert "ludvdber/accio-launcher-games" in liens.RELEASES_JEUX_API
-        assert not hasattr(updater, "_releases_api_from_catalog_url")
-
 
 class _FauxTelechargement(QObject):
     """Un téléchargeur de mise à jour qui ne part jamais sur le réseau."""
@@ -292,7 +279,7 @@ class TestFenetreAllegee:
         import src.ui.main_window as mw
         source = inspect.getsource(mw)
         for interdit in ("_build_notif_bar", "_launcher_dl", "_shutdown_checker",
-                         "_games_asset_urls", "SpeedTracker",
+                         "SpeedTracker",
                          # Extraits le 2026-08-28 — cf. le plafond ci-dessous.
                          "_edges_at", "_update_resize_cursor",
                          "DiscordPresence", "ProcessMonitor"):
@@ -487,11 +474,8 @@ class TestDemarrage:
         faux.update_counts.emit(3)
         faux.launcher_update.emit("1.3.0", "u", "a", "s", "n")
         faux.catalog_updated.emit("cat")
-        faux.asset_sizes.emit({"https://x/a.7z": 123})
-        faux.asset_digests.emit({"https://x/a.7z": "ab" * 32})
         faux.download_counts.emit({"hp1": 5})
         assert recus == {"reseau": False, "maj": 3, "launcher": "1.3.0", "catalogue": "cat"}
-        assert manager._asset_digests == {"https://x/a.7z": "ab" * 32}
         assert manager.download_count("hp1") == 5
 
     def test_relancer_arrete_l_ancien(self, qtbot, manager, monkeypatch):

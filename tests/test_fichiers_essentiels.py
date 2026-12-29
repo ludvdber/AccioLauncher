@@ -130,7 +130,7 @@ class TestBoite:
         titre, texte, boutons = boites[0]
         assert titre == "Il manque des fichiers à Harry Potter II"
         assert "• d3d11drv.dll" in texte and "antivirus" in texte and "HP2/" not in texte
-        assert boutons == ("Retélécharger le jeu", "Ouvrir le dossier du jeu", "Fermer")
+        assert boutons == ("Vérifier les fichiers", "Ouvrir le dossier du jeu", "Fermer")
         assert appels == attendu
 
     def test_pas_de_retelechargement_par_dessus_une_operation(self, h, monkeypatch, tmp_path):
@@ -155,7 +155,7 @@ class TestBoite:
         boites = self._repondre(monkeypatch, h, -1)
         vue, _ = self._vue(tmp_path, _jeu())
         h.proposer_apres_plantage(vue, vue.game, "Assertion failed: RenDev")
-        assert len(boites) == 1 and boites[0][2][0] == "Retélécharger le jeu"
+        assert len(boites) == 1 and boites[0][2][0] == "Vérifier les fichiers"
 
     def test_apres_un_arret_fatal_aussi(self, h, monkeypatch, tmp_path):
         from src.core import config_cassee
@@ -164,7 +164,7 @@ class TestBoite:
         vue, _ = self._vue(tmp_path, _jeu())
         h.signaler_arret(vue, vue.game, config_cassee.arret_fatal(
             "Critical: appError called:\r\nCritical: Assertion failed: RenDev\r\n"))
-        assert len(boites) == 1 and boites[0][2][0] == "Retélécharger le jeu"
+        assert len(boites) == 1 and boites[0][2][0] == "Vérifier les fichiers"
 
     def test_le_bouton_verifier_dit_que_tout_est_la(self, h, monkeypatch, tmp_path):
         _installer(tmp_path, "HP2/system/Game.exe", "HP2/system/d3d11drv.dll",

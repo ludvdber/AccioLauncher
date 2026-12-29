@@ -450,4 +450,4 @@ class TestLesDeuxQuestions:
         boite.reponse = "Quitter quand même"
         assert confirmer_fermeture(None, None, "install") is True
         assert "Une installation est en cours." == boite.vues[0].textes["texte"]
-        assert "refaite" in boite.vues[0].textes["detail"]
+        assert "à refaire" in boite.vues[0].textes["detail"]

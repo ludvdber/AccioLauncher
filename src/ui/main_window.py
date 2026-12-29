@@ -270,7 +270,6 @@ class MainWindow(QMainWindow):
         self._updates.update_counts.connect(self._on_update_counts)
         self._updates.tables_recues.connect(self._rafraichir_fiche)
         self._updates.download_counts.connect(self._rafraichir_fiche)
-        self._updates.asset_sizes.connect(self._rafraichir_fiche)
         self._updates.network_status.connect(self._on_network_status)
         self._updates.launcher_message.connect(self._notif_bar.set_message)
         self._updates.launcher_busy.connect(self._notif_bar.set_busy)

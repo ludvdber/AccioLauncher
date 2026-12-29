@@ -6,7 +6,6 @@ import types
 
 from src.core.updater import (
     UpdateChecker,
-    aggregate_download_counts,
     extract_asset_digests,
 )
 
@@ -17,48 +16,6 @@ def _release(*assets: tuple[str, int]) -> dict:
     return {"assets": [
         {"browser_download_url": url, "download_count": count} for url, count in assets
     ]}
-
-
-class TestAggregateDownloadCounts:
-    def test_single_file_single_version(self):
-        releases = [_release((f"{_U}/hp1-v1.1/hp1.7z", 120))]
-        games = {"hp1": [[f"{_U}/hp1-v1.1/hp1.7z"]]}
-        assert aggregate_download_counts(releases, games) == {"hp1": 120}
-
-    def test_multipart_takes_max_not_sum(self):
-        """3 parts téléchargées par les mêmes utilisateurs ≠ 3× plus de téléchargements."""
-        releases = [_release(
-            (f"{_U}/hp5-v1.0/hp5.7z.001", 80),
-            (f"{_U}/hp5-v1.0/hp5.7z.002", 78),
-            (f"{_U}/hp5-v1.0/hp5.7z.003", 75),
-        )]
-        games = {"hp5": [[
-            f"{_U}/hp5-v1.0/hp5.7z.001",
-            f"{_U}/hp5-v1.0/hp5.7z.002",
-            f"{_U}/hp5-v1.0/hp5.7z.003",
-        ]]}
-        assert aggregate_download_counts(releases, games) == {"hp5": 80}
-
-    def test_versions_are_summed(self):
-        """Plusieurs versions d'un même jeu → cumul (demande explicite de Ludo)."""
-        releases = [
-            _release((f"{_U}/hp1-v1.0/hp1.7z", 200)),
-            _release((f"{_U}/hp1-v1.1/hp1.7z", 50)),
-        ]
-        games = {"hp1": [
-            [f"{_U}/hp1-v1.0/hp1.7z"],
-            [f"{_U}/hp1-v1.1/hp1.7z"],
-        ]}
-        assert aggregate_download_counts(releases, games) == {"hp1": 250}
-
-    def test_unknown_game_absent(self):
-        releases = [_release((f"{_U}/hp1-v1.0/hp1.7z", 10))]
-        games = {"hp2": [[f"{_U}/hp2-v1.0/hp2.7z"]]}
-        assert aggregate_download_counts(releases, games) == {}
-
-    def test_empty_inputs(self):
-        assert aggregate_download_counts([], {}) == {}
-        assert aggregate_download_counts([{"assets": []}], {"hp1": [[]]}) == {}
 
 
 def _stub_checker(interrupt_after: str | None) -> tuple[UpdateChecker, list[str]]:
@@ -453,7 +410,6 @@ class TestDiagnosticReseau:
             catalog_url="https://raw.githubusercontent.com/o/r/main/games.json",
             current_catalog_version="0",
             installed_versions={},
-            games_asset_urls={"hp1": [["https://x/hp1.7z"]]},
         )
 
     def _run(self, monkeypatch, **kw):
@@ -503,25 +459,6 @@ class TestDiagnosticReseau:
         checker.network_status.connect(recu.append)
         checker.run()
         assert recu == []
-
-
-class TestCompteurInsensibleALaCasse:
-    """Catalogue « hp6.7z.001 », asset « HP6.7z.001 » : le compteur était muet."""
-
-    @staticmethod
-    def _rel(nom, n):
-        return {"assets": [{"browser_download_url":
-                            f"https://github.com/o/r/releases/download/hp6-v1.0/{nom}",
-                            "download_count": n}]}
-
-    def test_la_casse_ne_rend_plus_le_compteur_muet(self):
-        urls = {"hp6": [["https://github.com/o/r/releases/download/hp6-v1.0/hp6.7z.001"]]}
-        assert aggregate_download_counts([self._rel("HP6.7z.001", 25)], urls) == {"hp6": 25}
-
-    def test_une_ambiguite_de_casse_est_ignoree(self):
-        urls = {"hp6": [["https://github.com/o/r/releases/download/hp6-v1.0/hp6.7z.001"]]}
-        rels = [self._rel("HP6.7z.001", 25), self._rel("Hp6.7z.001", 3)]
-        assert aggregate_download_counts(rels, urls) == {}
 
 
 class TestAssetDeLaPlateforme:

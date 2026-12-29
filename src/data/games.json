@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.77",
+  "catalog_version": "0.78",
   "contributors": [
     {
       "name": "ASTeam",
@@ -45,43 +45,51 @@
     "hp1": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp1_video.mp4",
-      "size_mb": 82
+      "size_mb": 82,
+      "sha256": "3943ad41915caff5f65abaeb3d4d4ea633854baaf98d6bf08d78804bede1f64a"
     },
     "hp2": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp2_video.mp4",
-      "size_mb": 86
+      "size_mb": 86,
+      "sha256": "ef19961c9300db15e800b9426ac2269689521c17f42609a5f26d8ce00a03a569"
     },
     "hp3": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp3_video.mp4",
-      "size_mb": 22
+      "size_mb": 22,
+      "sha256": "1664328ef01648571781af5d01aaf8c44981c729071273584b714e348d4aabdf"
     },
     "hp4": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp4_video.mp4",
-      "size_mb": 88
+      "size_mb": 88,
+      "sha256": "c1f7c495cfe0db3028cedfd9ced4fa568379efebf2bd198df897b51cacc84991"
     },
     "hp5": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp5_video.mp4",
-      "size_mb": 161
+      "size_mb": 161,
+      "sha256": "bd8c0a1971ba5bd2c4374ef64f256ce5aa0d478a392459caff7c24bf244f0dd3"
     },
     "hp6": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp6_video.mp4",
       "size_mb": 267,
+      "sha256": "7935d7976e650ac528bf7bbe27a4a1433ed07c41dbf8e57930877d33cfb92a4d",
       "debut_s": 4.0
     },
     "hp7a": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp7a_video.mp4",
-      "size_mb": 192
+      "size_mb": 192,
+      "sha256": "58e667b04a0d5339b75a6bfbabadfc162d351fec3c7b01a4fb9e9b603f6f40c6"
     },
     "hp7b": {
       "version": "1.0",
       "url": "https://github.com/ludvdber/accio-launcher-games/releases/download/trailers-v1/hp7b_video.mp4",
-      "size_mb": 174
+      "size_mb": 174,
+      "sha256": "9b580cdc5175003e993055941e1447c1ec34e19a97c4d1a573071f731fab6c72"
     }
   },
   "games": [
@@ -131,7 +139,6 @@
         {
           "version": "1.10",
           "date": "2026-12-03",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.10/hp1.7z",
           "size_mb": 466,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
@@ -158,7 +165,6 @@
         {
           "version": "1.9",
           "date": "2026-11-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.9/hp1.7z",
           "size_mb": 466,
           "changes": [
             "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal"
@@ -179,7 +185,6 @@
         {
           "version": "1.8",
           "date": "2026-11-19",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.8/hp1.7z",
           "size_mb": 466,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
@@ -203,7 +208,6 @@
         {
           "version": "1.7",
           "date": "2026-11-05",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.7/hp1.7z",
           "size_mb": 466,
           "changes": [
             "Le jeu en espagnol, voix comprises"
@@ -224,7 +228,6 @@
         {
           "version": "1.6",
           "date": "2026-11-02",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.6/hp1.7z",
           "size_mb": 431,
           "changes": [
             "Manettes Xbox One et Series reconnues"
@@ -245,7 +248,6 @@
         {
           "version": "1.5",
           "date": "2026-10-27",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.5/hp1.7z",
           "size_mb": 431,
           "changes": [
             "Quidditch plus difficile (au choix)",
@@ -269,7 +271,6 @@
         {
           "version": "1.4",
           "date": "2026-10-22",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.4/hp1.7z",
           "size_mb": 431,
           "changes": [
             "F12 : capture d'écran rangée dans Images",
@@ -296,7 +297,6 @@
         {
           "version": "1.3",
           "date": "2026-10-08",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.3/hp1.7z",
           "size_mb": 431,
           "changes": [
             "Se joue à la manette : marcher, regarder, lancer un sort, sauter, voler sur le balai",
@@ -329,7 +329,6 @@
         {
           "version": "1.2",
           "date": "2026-09-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.2/hp1.7z",
           "size_mb": 431,
           "changes": [
             "1,3 Mo de fichiers inutilisés retirés : un wrapper Direct3D 9 qu'aucun fichier du jeu n'appelle, et trois de ses variantes déjà désactivées",
@@ -362,8 +361,6 @@
         {
           "version": "1.1",
           "date": "2026-03-08",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.1/hp1.7z",
-          "download_parts": null,
           "size_mb": 431,
           "changes": [
             "Des images dans le menu des sauvegardes"
@@ -384,8 +381,6 @@
         {
           "version": "1.0",
           "date": "2026-03-06",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp1-v1.0/hp1.7z",
-          "download_parts": null,
           "size_mb": 430,
           "changes": [
             "Renderer Kentie D3D11 intégré (antialiasing 4x, anisotropie 16x, bump mapping, SSAO, HDR, SSR)",
@@ -728,7 +723,8 @@
         "panneau_perfs",
         "coin_compteur",
         "couleur_compteur"
-      ]
+      ],
+      "telechargements_archives": 1446
     },
     {
       "id": "hp2",
@@ -779,8 +775,6 @@
         {
           "version": "1.12",
           "date": "2026-12-19",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Le menu Échap ne peut plus changer la résolution ni la profondeur de couleur : la page Affichage garde celles du launcher",
@@ -804,8 +798,6 @@
         {
           "version": "1.11",
           "date": "2026-12-18",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Le bouton « Options graphiques » du menu est retiré : il remettait l'ancien rendu en 640×480 et écrasait les réglages du launcher",
@@ -829,7 +821,6 @@
         {
           "version": "1.10",
           "date": "2026-12-03",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.10/hp2.7z",
           "size_mb": 664,
           "changes": [
             "À la manette, Harry avance et recule pendant que vous chargez un sort",
@@ -853,7 +844,6 @@
         {
           "version": "1.9",
           "date": "2026-12-03",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.9/hp2.7z",
           "size_mb": 664,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
@@ -880,7 +870,6 @@
         {
           "version": "1.8",
           "date": "2026-11-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.8/hp2.7z",
           "size_mb": 664,
           "changes": [
             "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal, aucune potion ne vous sauve"
@@ -901,7 +890,6 @@
         {
           "version": "1.7",
           "date": "2026-11-19",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.7/hp2.7z",
           "size_mb": 664,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
@@ -925,7 +913,6 @@
         {
           "version": "1.6",
           "date": "2026-11-05",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.6/hp2.7z",
           "size_mb": 664,
           "changes": [
             "Le jeu en anglais et en espagnol, voix comprises",
@@ -949,7 +936,6 @@
         {
           "version": "1.5",
           "date": "2026-11-02",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.5/hp2.7z",
           "size_mb": 465,
           "changes": [
             "Manettes Xbox One et Series reconnues"
@@ -970,7 +956,6 @@
         {
           "version": "1.4",
           "date": "2026-10-27",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.4/hp2.7z",
           "size_mb": 465,
           "changes": [
             "Quidditch plus difficile (au choix)",
@@ -994,7 +979,6 @@
         {
           "version": "1.3",
           "date": "2026-10-22",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.3/hp2.7z",
           "size_mb": 464,
           "changes": [
             "Lumos efface en douceur les murs qui cachent un passage",
@@ -1024,7 +1008,6 @@
         {
           "version": "1.2",
           "date": "2026-10-08",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.2/hp2.7z",
           "size_mb": 463,
           "changes": [
             "Manette : Start (Options sur PlayStation) ouvre enfin le menu du jeu",
@@ -1060,7 +1043,6 @@
         {
           "version": "1.1",
           "date": "2026-09-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.1/hp2.7z",
           "size_mb": 463,
           "changes": [
             "Détail des objets porté au maximum : il était réglé deux crans plus bas, et le fichier qui le porte était en lecture seule — le monter depuis le jeu ne servait donc à rien",
@@ -1093,8 +1075,6 @@
         {
           "version": "1.0",
           "date": "2026-03-28",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp2-v1.0/hp2.7z",
-          "download_parts": null,
           "size_mb": 463,
           "changes": [
             "Renderer D3D11 1.6.2 intégré (antialiasing 8x, anisotropie 16x, bump mapping, SSAO, SSR)",
@@ -1503,7 +1483,8 @@
         "panneau_perfs",
         "coin_compteur",
         "couleur_compteur"
-      ]
+      ],
+      "telechargements_archives": 1282
     },
     {
       "id": "hp3",
@@ -1565,8 +1546,6 @@
         {
           "version": "1.12",
           "date": "2026-12-19",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Correctif PC 2.6.12"
@@ -1587,8 +1566,6 @@
         {
           "version": "1.11",
           "date": "2026-12-18",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "La capture F12 et la fermeture propre du jeu marchent même quand le correctif rate le démarrage de l'affichage",
@@ -1612,7 +1589,6 @@
         {
           "version": "1.10",
           "date": "2026-12-03",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.10/hp3.7z",
           "size_mb": 1792,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono sans les chargements, départ et fin de speedrun.com",
@@ -1636,7 +1612,6 @@
         {
           "version": "1.9",
           "date": "2026-11-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.9/hp3.7z",
           "size_mb": 1792,
           "changes": [
             "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu par le héros joué est fatal"
@@ -1657,7 +1632,6 @@
         {
           "version": "1.8",
           "date": "2026-11-19",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.8/hp3.7z",
           "size_mb": 1792,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts reçus et infligés",
@@ -1681,7 +1655,6 @@
         {
           "version": "1.7",
           "date": "2026-11-05",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.7/hp3.7z",
           "size_mb": 1792,
           "changes": [
             "Le jeu en onze langues, voix comprises",
@@ -1708,7 +1681,6 @@
         {
           "version": "1.6",
           "date": "2026-11-02",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.6/hp3.7z",
           "size_mb": 772,
           "changes": [
             "Manettes Xbox One et Series reconnues",
@@ -1732,7 +1704,6 @@
         {
           "version": "1.5",
           "date": "2026-10-27",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.5/hp3.7z",
           "size_mb": 772,
           "changes": [
             "Son coupé en arrière-plan (au choix)"
@@ -1753,7 +1724,6 @@
         {
           "version": "1.4",
           "date": "2026-10-22",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.4/hp3.7z",
           "size_mb": 772,
           "changes": [
             "Texte français une fois et demie plus grand",
@@ -1783,7 +1753,6 @@
         {
           "version": "1.3",
           "date": "2026-10-08",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.3/hp3.7z",
           "size_mb": 775,
           "changes": [
             "Se joue à la manette : marcher, regarder, lancer un sort, sauter, changer de sort",
@@ -1813,7 +1782,6 @@
         {
           "version": "1.2",
           "date": "2026-09-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.2/hp3.7z",
           "size_mb": 775,
           "changes": [
             "Traducteur graphique mis à jour",
@@ -1840,8 +1808,6 @@
         {
           "version": "1.1",
           "date": "2026-03-06",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.1/hp3.7z",
-          "download_parts": null,
           "size_mb": 775,
           "changes": [
             "Traducteur graphique mis à jour",
@@ -1880,8 +1846,6 @@
         {
           "version": "1.0",
           "date": "2026-03-05",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp3-v1.0/hp3.7z",
-          "download_parts": null,
           "size_mb": 790,
           "changes": [
             "Version originale du jeu",
@@ -2437,7 +2401,8 @@
         "compteur_fps_hp3",
         "coin_compteur",
         "couleur_compteur"
-      ]
+      ],
+      "telechargements_archives": 1286
     },
     {
       "id": "hp4",
@@ -2606,7 +2571,6 @@
         {
           "version": "1.11",
           "date": "2026-12-06",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.11/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Réparation des plantages à la sauvegarde, réglable dans le launcher",
@@ -2633,7 +2597,6 @@
         {
           "version": "1.10",
           "date": "2026-12-03",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.10/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
@@ -2666,7 +2629,6 @@
         {
           "version": "1.9",
           "date": "2026-11-21",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.9/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
@@ -2690,7 +2652,6 @@
         {
           "version": "1.8",
           "date": "2026-11-20",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.8/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Écran à 150 % ou plus dans Windows : le jeu n'est plus dessiné en basse résolution",
@@ -2714,7 +2675,6 @@
         {
           "version": "1.7",
           "date": "2026-11-19",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.7/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts, résistance des créatures",
@@ -2738,7 +2698,6 @@
         {
           "version": "1.6",
           "date": "2026-11-15",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.6/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Plus de saccades sous la limite d'images ou avec la synchronisation verticale",
@@ -2762,7 +2721,6 @@
         {
           "version": "1.5",
           "date": "2026-11-05",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.5/hp4.7z",
           "size_mb": 2598,
           "changes": [
             "Le jeu en douze langues, dont l'anglais, voix comprises"
@@ -2783,7 +2741,6 @@
         {
           "version": "1.4",
           "date": "2026-11-02",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.4/hp4.7z",
           "size_mb": 1649,
           "changes": [
             "Manettes Xbox reconnues"
@@ -2804,7 +2761,6 @@
         {
           "version": "1.3",
           "date": "2026-10-27",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.3/hp4.7z",
           "size_mb": 1649,
           "changes": [
             "Effets visibles de plus loin",
@@ -2831,8 +2787,6 @@
         {
           "version": "1.2",
           "date": "2026-10-01",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.2/hp4.7z",
-          "download_parts": null,
           "size_mb": 1729,
           "changes": [
             "Limite à 144 images/s réellement atteinte",
@@ -2859,8 +2813,6 @@
         {
           "version": "1.1",
           "date": "2026-09-28",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.1/hp4.7z",
-          "download_parts": null,
           "size_mb": 1729,
           "changes": [
             "Nouveau correctif PC Accio : image plus nette (suréchantillonnage, FXAA, filtrage anisotrope ×16, textures fines au loin)",
@@ -2896,8 +2848,6 @@
         {
           "version": "1.0",
           "date": "2026-04-08",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/hp4-v1.0/hp4.7z",
-          "download_parts": null,
           "size_mb": 1680,
           "changes": [
             "Traducteur graphique D3D9 intégré (widescreen 1920x1080, 100 FPS, 16:9)",
@@ -2939,7 +2889,8 @@
           "description": "Afronta las pruebas del Torneo de los Tres Magos encarnando a Harry, Ron o Hermione en esta aventura de acción cooperativa. Lanza hechizos poderosos, combate criaturas temibles y supera las tres pruebas mortales del torneo hasta el enfrentamiento final con lord Voldemort. Juega en cooperativo con hasta dos amigos por primera vez en la saga."
         }
       },
-      "controller": "yes"
+      "controller": "yes",
+      "telechargements_archives": 1165
     },
     {
       "id": "hp5",
@@ -3104,11 +3055,6 @@
         {
           "version": "1.12",
           "date": "2026-12-06",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.12/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.12/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Personnages et objets détaillés à toute distance (réglable dans Image)",
@@ -3138,11 +3084,6 @@
         {
           "version": "1.11",
           "date": "2026-12-03",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.11/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.11/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
@@ -3175,11 +3116,6 @@
         {
           "version": "1.10",
           "date": "2026-11-21",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.10/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.10/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
@@ -3206,11 +3142,6 @@
         {
           "version": "1.9",
           "date": "2026-11-20",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.9/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.9/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Caméra fluide : les gestes des sorts et le bras de Harry gardent leur rythme d'origine"
@@ -3231,11 +3162,6 @@
         {
           "version": "1.8",
           "date": "2026-11-19",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.8/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.8/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts, vie de Harry, Harry invincible",
@@ -3259,11 +3185,6 @@
         {
           "version": "1.7",
           "date": "2026-11-15",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.7/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.7/hp5.7z.002"
-          ],
           "size_mb": 5909,
           "changes": [
             "Plus de saccades sous la limite d'images ou avec la synchronisation verticale",
@@ -3293,11 +3214,6 @@
         {
           "version": "1.6",
           "date": "2026-11-05",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.6/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.6/hp5.7z.002"
-          ],
           "size_mb": 5908,
           "changes": [
             "Le jeu en neuf langues, voix comprises",
@@ -3321,11 +3237,6 @@
         {
           "version": "1.5",
           "date": "2026-10-27",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.5/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.5/hp5.7z.002"
-          ],
           "size_mb": 4705,
           "changes": [
             "Ombres douces",
@@ -3352,11 +3263,6 @@
         {
           "version": "1.4",
           "date": "2026-10-22",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.4/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.4/hp5.7z.002"
-          ],
           "size_mb": 4705,
           "changes": [
             "Ombres plus nettes",
@@ -3380,11 +3286,6 @@
         {
           "version": "1.3",
           "date": "2026-10-01",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.3/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.3/hp5.7z.002"
-          ],
           "size_mb": 4600,
           "changes": [
             "Limite à 144 images/s réellement atteinte",
@@ -3411,11 +3312,6 @@
         {
           "version": "1.2",
           "date": "2026-09-28",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.2/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.2/hp5.7z.002"
-          ],
           "size_mb": 4600,
           "changes": [
             "Nouveau correctif PC Accio : plus besoin du runtime DirectX de 2010",
@@ -3451,11 +3347,6 @@
         {
           "version": "1.1",
           "date": "2026-07-07",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.1/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.1/hp5.7z.002"
-          ],
           "size_mb": 4600,
           "changes": [
             "MSAA jusqu'à 16× avec repli automatique, FXAA et netteté adaptative",
@@ -3491,11 +3382,6 @@
         {
           "version": "1.0",
           "date": "2026-04-08",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.0/hp5.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp5-v1.0/hp5.7z.002"
-          ],
           "size_mb": 4600,
           "changes": [
             "Version originale du jeu",
@@ -3540,7 +3426,8 @@
         "first": 1,
         "slots": "hp5"
       },
-      "controller": "yes"
+      "controller": "yes",
+      "telechargements_archives": 1343
     },
     {
       "id": "hp6",
@@ -3732,11 +3619,6 @@
         {
           "version": "1.9",
           "date": "2026-12-06",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.9/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.9/hp6.7z.002"
-          ],
           "size_mb": 4417,
           "changes": [
             "Personnages et objets détaillés à toute distance (réglable dans Image)",
@@ -3766,11 +3648,6 @@
         {
           "version": "1.8",
           "date": "2026-12-03",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.8/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.8/hp6.7z.002"
-          ],
           "size_mb": 4417,
           "changes": [
             "Mode course en bêta (launcher 1.5) : chrono en temps réel, départ et fin de speedrun.com",
@@ -3803,11 +3680,6 @@
         {
           "version": "1.7",
           "date": "2026-11-21",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.7/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.7/hp6.7z.002"
-          ],
           "size_mb": 4417,
           "changes": [
             "Nouveau lissage SMAA : des bords plus nets sur les lignes fines (onglet Image, préréglage Maximale)",
@@ -3831,11 +3703,6 @@
         {
           "version": "1.6",
           "date": "2026-11-20",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.6/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.6/hp6.7z.002"
-          ],
           "size_mb": 4417,
           "changes": [
             "Impardonnable et Avada Kedavra (launcher 1.4.1) : une seule vie, et le premier coup reçu est fatal"
@@ -3856,11 +3723,6 @@
         {
           "version": "1.5",
           "date": "2026-11-19",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.5/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.5/hp6.7z.002"
-          ],
           "size_mb": 4417,
           "changes": [
             "Difficulté réglable (launcher 1.4) : dégâts, réaction des ennemis",
@@ -3884,11 +3746,6 @@
         {
           "version": "1.4",
           "date": "2026-11-15",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.4/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.4/hp6.7z.002"
-          ],
           "size_mb": 4415,
           "changes": [
             "Plus de saccades sous la limite d'images ou avec la synchronisation verticale",
@@ -3918,11 +3775,6 @@
         {
           "version": "1.3",
           "date": "2026-10-27",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.3/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.3/hp6.7z.002"
-          ],
           "size_mb": 4416,
           "changes": [
             "Ciel bleu, collines vertes",
@@ -3952,11 +3804,6 @@
         {
           "version": "1.2",
           "date": "2026-10-01",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.2/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.2/hp6.7z.002"
-          ],
           "size_mb": 4414,
           "changes": [
             "Limite à 144 images/s réellement atteinte",
@@ -3989,11 +3836,6 @@
         {
           "version": "1.1",
           "date": "2026-09-28",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.1/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.1/hp6.7z.002"
-          ],
           "size_mb": 4414,
           "changes": [
             "Nouveau correctif PC Accio : plus besoin du runtime DirectX de 2010",
@@ -4029,11 +3871,6 @@
         {
           "version": "1.0",
           "date": "2026-08-17",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.0/hp6.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp6-v1.0/hp6.7z.002"
-          ],
           "size_mb": 4414,
           "changes": [
             "Wrapper graphique D3D9 refondu (pipeline de post-traitement réglable)",
@@ -4076,7 +3913,8 @@
         ],
         "files": "HPHBP?/HPHBP?"
       },
-      "controller": "yes"
+      "controller": "yes",
+      "telechargements_archives": 1029
     },
     {
       "id": "hp7a",
@@ -4157,8 +3995,6 @@
         {
           "version": "1.6",
           "date": "2026-12-17",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Nouveau, éteint au départ : garder le clic gauche ou la gâchette droite enfoncés pour lancer les sorts à la suite. La case arrive dans la prochaine version du launcher",
@@ -4182,8 +4018,6 @@
         {
           "version": "1.5",
           "date": "2026-12-16",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Les logos du démarrage peuvent être passés : réglage « Passer les logos au démarrage »",
@@ -4207,13 +4041,6 @@
         {
           "version": "1.4",
           "date": "2026-12-06",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.4/hp7.7z.004"
-          ],
           "size_mb": 7026,
           "changes": [
             "Réglages d'image dans le launcher : filtrage, lissage, netteté, halo, rayons, couleurs…",
@@ -4243,13 +4070,6 @@
         {
           "version": "1.3",
           "date": "2026-11-05",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.3/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.3/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.3/hp7.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.3/hp7.7z.004"
-          ],
           "size_mb": 7026,
           "changes": [
             "Le jeu en sept langues, voix comprises"
@@ -4270,12 +4090,6 @@
         {
           "version": "1.2",
           "date": "2026-10-27",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.2/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.2/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.2/hp7.7z.003"
-          ],
           "size_mb": 4565,
           "changes": [
             "Correctif mis à jour (cartes graphiques modestes)",
@@ -4299,12 +4113,6 @@
         {
           "version": "1.1",
           "date": "2026-10-01",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.1/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.1/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.1/hp7.7z.003"
-          ],
           "size_mb": 4445,
           "changes": [
             "Nouveau correctif PC Accio : champ de vision corrigé, réglages depuis le launcher",
@@ -4340,12 +4148,6 @@
         {
           "version": "1.0",
           "date": "2026-08-26",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.0/hp7.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.0/hp7.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp7-v1.0/hp7.7z.003"
-          ],
           "size_mb": 4445,
           "changes": [
             "Wrapper graphique D3D9 refondu",
@@ -4464,7 +4266,8 @@
           "Electronic Arts/Гарри Поттер*Часть первая"
         ],
         "files": "auto.sav"
-      }
+      },
+      "telechargements_archives": 643
     },
     {
       "id": "hp7b",
@@ -4543,8 +4346,6 @@
         {
           "version": "1.5",
           "date": "2026-12-17",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Nouveau, éteint au départ : garder le clic gauche ou la gâchette droite enfoncés pour lancer les sorts à la suite. La case arrive dans la prochaine version du launcher",
@@ -4568,13 +4369,6 @@
         {
           "version": "1.4",
           "date": "2026-12-06",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.4/hp8.7z.004"
-          ],
           "size_mb": 7701,
           "changes": [
             "Réglages d'image dans le launcher : filtrage, lissage, netteté, halo, rayons, couleurs…",
@@ -4604,13 +4398,6 @@
         {
           "version": "1.3",
           "date": "2026-10-27",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.3/hp8.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.3/hp8.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.3/hp8.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.3/hp8.7z.004"
-          ],
           "size_mb": 7701,
           "changes": [
             "Correctif mis à jour (cartes graphiques modestes)",
@@ -4634,13 +4421,6 @@
         {
           "version": "1.2",
           "date": "2026-10-01",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.2/hp8.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.2/hp8.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.2/hp8.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.2/hp8.7z.004"
-          ],
           "size_mb": 7701,
           "changes": [
             "Nouveau correctif PC Accio : champ de vision corrigé, réglages depuis le launcher",
@@ -4673,13 +4453,6 @@
         {
           "version": "1.1",
           "date": "2026-09-17",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.1/hp8.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.1/hp8.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.1/hp8.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.1/hp8.7z.004"
-          ],
           "size_mb": 7701,
           "changes": [
             "Correction des crashs pendant les cinématiques"
@@ -4700,13 +4473,6 @@
         {
           "version": "1.0",
           "date": "2026-08-26",
-          "download_url": null,
-          "download_parts": [
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.0/hp8.7z.001",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.0/hp8.7z.002",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.0/hp8.7z.003",
-            "https://github.com/ludvdber/accio-launcher-games/releases/download/hp8-v1.0/hp8.7z.004"
-          ],
           "size_mb": 7701,
           "changes": [
             "Wrapper graphique D3D9 refondu",
@@ -4829,7 +4595,8 @@
           "Electronic Arts/Гарри Поттер*Часть вторая"
         ],
         "files": "auto.sav"
-      }
+      },
+      "telechargements_archives": 694
     },
     {
       "id": "qwc",
@@ -5017,8 +4784,6 @@
         {
           "version": "1.1",
           "date": "2026-12-19",
-          "download_url": null,
-          "download_parts": null,
           "size_mb": 1,
           "changes": [
             "Capture d'écran par F12 : l'image est enregistrée en PNG dans le dossier des captures du launcher",
@@ -5042,7 +4807,6 @@
         {
           "version": "1.0",
           "date": "2026-12-18",
-          "download_url": "https://github.com/ludvdber/accio-launcher-games/releases/download/qwc-v1.0/qwc.7z",
           "size_mb": 861,
           "changes": [
             "Première version : le jeu démarre sur un Windows récent, à la taille et au format de votre écran",
@@ -5077,7 +4841,8 @@
           "name": "Harry Potter: Quidditch, Copa del Mundo",
           "description": "Monta en tu escoba en un juego dedicado por completo al Quidditch. Entrena con el equipo de tu casa, gana la Copa de Hogwarts y lleva a una de las nueve selecciones nacionales al título mundial. Pases, combinaciones y la persecución de la snitch dorada, en solitario o con un amigo en la misma pantalla."
         }
-      }
+      },
+      "telechargements_archives": 58
     }
   ]
 }

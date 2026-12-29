@@ -1,7 +1,6 @@
 """Mettre à jour et réparer un jeu par les paquets (1.6) : `import_maj`, `import_remise`, `GameOperations`, `remise_ui`.
 
-Un petit jeu fabriqué, un faux téléchargeur et une fausse extraction : ni réseau, ni 7-Zip. Aucun de ces chemins ne
-doit toucher à une archive complète (`_sans_archive`).
+Un petit jeu fabriqué, un faux téléchargeur et une fausse extraction : ni réseau, ni 7-Zip.
 """
 
 import hashlib
@@ -49,7 +48,7 @@ def _table() -> dict:
 
 JEU = {"id": "hpx", "name": "Jeu X", "year": 2002, "description": "d", "developer": "d",
        "executable": "HPX/Game.exe", "cover_image": "c.png", "recommended_version": "1.0",
-       "versions": [{"version": "1.0", "download_url": "https://x/a.7z", "size_mb": 10}],
+       "versions": [{"version": "1.0", "size_mb": 10}],
        "import": {"version": "2.0", "cible": "hpx-v2", "code": "ambre", "table": "https://raw.githubusercontent.com/x/y/main/hpx.json",
                   "table_sha256": "b" * 64}}
 
@@ -116,10 +115,6 @@ def jeu(tmp_path, monkeypatch, qtbot):
     monkeypatch.setattr(import_maj, "DOSSIER_RELEVES", tmp_path / "poses")
     monkeypatch.setattr(import_remise, "RemiseAuPropre", _Remise)
 
-    def _sans_archive(*_a, **_k):
-        raise AssertionError("une archive complète a été demandée")
-    monkeypatch.setattr(GameOperations, "download", _sans_archive)
-    monkeypatch.setattr(GameOperations, "install", _sans_archive)
     racine = _ecrire(tmp_path / "jeux" / "HPX", V1)
     config = Config(install_path=tmp_path / "jeux", cache_path=tmp_path / "cache", installed_versions={"hpx": "1.0"})
     monkeypatch.setattr(Config, "save", lambda self: None)
@@ -148,15 +143,15 @@ def _prevision(qtbot, operations, geste):
 
 def test_la_version_visee_est_celle_des_paquets(jeu):
     _operations, manager, game, _racine = jeu
-    assert manager.version_visee(game) == "2.0" and manager.has_update("hpx")
+    assert game.version_importee == "2.0" and manager.has_update("hpx")
     manager.save_installed_version("hpx", "2.0")
     assert not manager.has_update("hpx")
 
 
-def test_sans_table_la_version_visee_reste_celle_de_l_archive(jeu, monkeypatch):
+def test_sans_table_aucune_mise_a_jour_proposee(jeu, monkeypatch):
     _operations, manager, game, _racine = jeu
     monkeypatch.setattr(ip, "table_du_jeu", lambda g: None)
-    assert manager.version_visee(game) == "1.0" and not manager.has_update("hpx")
+    assert not manager.has_update("hpx")
 
 
 def test_mettre_a_jour_ne_prend_que_le_paquet_qui_change(jeu, qtbot):
@@ -422,12 +417,11 @@ def test_les_paquets_comptes_portent_les_noms_de_l_import():
     assert updater._PAQUETS_COMPTES == (import_paquets.NOYAU, import_paquets.COMPLEMENT, import_paquets.CORRECTIF)
 
 
-def test_le_nombre_fige_remplace_celui_des_archives_sans_s_y_ajouter():
+def test_les_paquets_s_ajoutent_au_nombre_releve_avant_le_retrait_des_archives():
     fige = GameData.from_dict(JEU | {"telechargements_archives": 100})
-    assert updater.compteur_par_jeu([fige], {"hpx": 90}, {"hpx": 7}) == {"hpx": 107}
-    assert updater.compteur_par_jeu([fige], {"hpx": 120}, {"hpx": 7}) == {"hpx": 127}
-    assert updater.compteur_par_jeu([fige], {}, {}) == {"hpx": 100}
-    assert updater.compteur_par_jeu([GameData.from_dict(JEU)], {}, {}) == {}
+    assert updater.compteur_par_jeu([fige], {"hpx": 7}) == {"hpx": 107}
+    assert updater.compteur_par_jeu([fige], {}) == {"hpx": 100}
+    assert updater.compteur_par_jeu([GameData.from_dict(JEU)], {}) == {}
 
 
 @pytest.mark.parametrize("valeur", [-1, True, "12", None, 1.5])
@@ -438,9 +432,7 @@ def test_un_nombre_fige_douteux_vaut_zero(valeur):
 def test_le_vrai_catalogue_donne_un_code_a_chaque_jeu():
     chemin = Path(__file__).resolve().parents[1] / "src" / "data" / "games.json"
     jeux = json.loads(chemin.read_text(encoding="utf-8"))["games"]
-    # Quidditch n'a encore que son archive : ni paquets, ni table d'import.
-    codes = [j["import"]["code"] for j in jeux if j["id"] != "qwc"]
-    assert len(set(codes)) == len(jeux) - 1 == 8
+    assert len({j["import"]["code"] for j in jeux}) == len(jeux) == 9
 
 
 # ── Chaque jeu du vrai catalogue (audit des tests du 2026-12-18) ──
@@ -504,8 +496,6 @@ def test_chaque_jeu_se_met_a_jour_par_les_paquets(game, tmp_path, monkeypatch, q
     monkeypatch.setattr(ip, "table_du_jeu", lambda g: table)
     monkeypatch.setattr(import_maj, "DOSSIER_RELEVES", tmp_path / "poses")
     monkeypatch.setattr(import_remise, "RemiseAuPropre", _RemiseIci)
-    monkeypatch.setattr(GameOperations, "download", lambda *_a, **_k: pytest.fail("archive complète demandée"))
-    monkeypatch.setattr(GameOperations, "install", lambda *_a, **_k: pytest.fail("archive complète demandée"))
     monkeypatch.setattr(Config, "save", lambda self: None)
     jeux = _ecrire(tmp_path / "jeux", v1)
     (jeux / ini).write_bytes(v1[ini].replace(b"FPSLimit=60", b"FPSLimit=144"))     # réglé par le joueur

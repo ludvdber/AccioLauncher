@@ -106,20 +106,20 @@ class TestLanguesDuCatalogue:
         assert jeu.language_files is not None and len(jeu.language_files.languages) > 1
 
 
-class TestVersionATelecharger:
+class TestVersionRecommandee:
     """Version recommandée absente de la liste → la plus RÉCENTE par numéro, pas la dernière par position (le
     catalogue distant n'ordonne pas ses versions) ; aucune → None."""
 
     def test_recommandee_absente_donne_la_plus_recente(self):
         brut = _jeu()
         jeu = GameData.from_dict(_jeu(recommended_version="99.9", versions=list(reversed(brut["versions"]))))
-        assert jeu.current_download is not None
+        assert jeu.version_recommandee is not None
         plus_recente = max((v["version"] for v in brut["versions"]), key=lambda s: [int(x) for x in s.split(".")])
-        assert jeu.current_download.version == plus_recente
+        assert jeu.version_recommandee.version == plus_recente
 
     def test_sans_version_rien(self):
         jeu = GameData.from_dict(_jeu(versions=[]))
-        assert jeu.current_download is None
+        assert jeu.version_recommandee is None
 
 
 class TestCatalogueEntier:

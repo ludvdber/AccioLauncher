@@ -95,14 +95,6 @@ def morceaux_de_progression(downloaded: int, total: int, speed: float,
             format_eta(eta_seconds))
 
 
-def append_part_info(line: str, current: int, total: int) -> str:
-    """Ajoute (ou remplace) le suffixe ' (partie X/Y)' à une ligne de statut."""
-    template = tr(" (partie {}/{})")
-    marker = template.split("{}")[0]  # ' (partie ' / ' (part '
-    base = line.split(marker)[0]
-    return base + template.format(current, total)
-
-
 # ─── Stats de jeu ───
 
 def minutes_arrondies(secondes: float) -> int:

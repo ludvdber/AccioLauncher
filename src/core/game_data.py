@@ -15,8 +15,6 @@ from src.core.config import GAMES_JSON_PATH, LAUNCHER_DIR_NAME
 from src.core.chemins import refus_de_chemin
 from src.core import course_regles
 from src.core.catalogue_blocs import (  # noqa: F401  (réexportés)
-    _https_ou_rien,
-    _sha256_valide,
     _taille_mo,
     _loc,
     ConfigFile,
@@ -108,55 +106,23 @@ AIDES_AVERTISSEMENT = frozenset({"antivirus"})
 
 @dataclass(frozen=True, slots=True)
 class GameVersion:
-    """Une version téléchargeable d'un jeu."""
+    """Une version Accio d'un jeu : sa date, sa taille une fois installée et ce qu'elle change."""
     version: str
     date: str
-    download_url: str | None
-    download_parts: list[str] | None
     size_mb: int
     changes: tuple[str, ...]
-    # Empreintes SHA-256 (hex) — optionnelles : la vérification est sautée si absentes.
-    sha256: str | None = None              # fichier final (téléchargement simple)
-    sha256_parts: tuple[str, ...] = ()     # une empreinte par part (multi-parts)
-
-    @property
-    def is_available(self) -> bool:
-        """True si cette version a réellement une archive à télécharger.
-
-        Une entrée de catalogue peut exister sans source publiée : un jeu
-        annoncé dont les archives ne sont pas encore en ligne. Sans ce
-        contrôle, le bouton « TÉLÉCHARGER » reste actif, le téléchargeur
-        échoue sur « Aucune URL de téléchargement », et l'utilisateur reçoit
-        « Vérifiez votre connexion internet » — le launcher accuse sa
-        connexion alors que c'est le catalogue qui est incomplet.
-        """
-        return bool(self.download_url or self.download_parts)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> GameVersion:
-        # Chacun sa forme : une liste en `download_url` ou une chaîne en
-        # `download_parts` (dont on itérerait les caractères) est écartée.
-        url = _https_ou_rien(data.get("download_url"))
-        parts = _https_ou_rien(data.get("download_parts"))
-        # La version finit dans un NOM DE FICHIER (`chemin_archive` :
-        # `<id>_v<version>.7z`) : « ../../x » écrivait l'archive hors du cache
-        # (audit du 2026-10-29). Même jeton que les bandes-annonces.
+        # Même jeton que les bandes-annonces.
         version = data.get("version", "1.0")
         if not isinstance(version, str) or not _JETON_SUR.match(version):
             raise ValueError(f"version non sûre : {str(version)[:40]!r}")
         return cls(
             version=version,
             date=data.get("date", ""),
-            download_url=url if isinstance(url, str) else None,
-            download_parts=parts if isinstance(parts, list) else None,
-
             size_mb=_taille_mo(data.get("size_mb", 0)),
             changes=tuple(_loc(data, "changes", [])),
-            sha256=_sha256_valide(data.get("sha256")),
-            sha256_parts=tuple(
-                h for h in (_sha256_valide(x) for x in data.get("sha256_parts", []) or ())
-                if h is not None
-            ),
         )
 
 
@@ -164,10 +130,8 @@ class GameVersion:
 def _versions(brut: object, game_id: str) -> tuple[GameVersion, ...]:
     """Les entrées `versions` du catalogue, une mauvaise ÉCARTÉE seule.
 
-    Une seule archive par jeu depuis le 2026-10-30 (Ludo, correctif 2.3.0) :
-    le launcher ne télécharge que la recommandée (`current_download`), et les
-    autres entrées ne servent plus qu'au journal des changements. Une
-    ancienne entrée mal formée ne doit donc plus faire écarter le jeu entier.
+    Elles servent au journal des changements et à la taille du jeu : une ancienne entrée mal formée ne doit pas
+    faire écarter le jeu entier.
     """
     if not isinstance(brut, list):
         return ()
@@ -378,10 +342,10 @@ class GameData:
     # Bloc `race` (1.5) : catégories, temps qui classe, départ et arrivée, version du correctif qui sait
     # chronométrer (`course_regles`). None : ce jeu n'a pas de course (HP7 parties 1 et 2).
     course: course_regles.Regles | None = None
-    # Bloc `import` (1.6) : la version par paquets du jeu. None : le jeu ne s'importe que par sa table embarquée.
+    # Bloc `import` (1.6) : la version par paquets du jeu. None : jeu annoncé, pas encore importable.
     import_: ImportJeu | None = None
-    # Téléchargements des archives d'avant l'import, figés juste avant leur retrait (une release supprimée emporte son
-    # compteur). 0 tant qu'elles sont en ligne.
+    # Téléchargements des archives d'avant l'import, relevés juste avant leur retrait (une release supprimée emporte
+    # son compteur). Le compteur du jeu y ajoute ceux des paquets (`updater.compteur_par_jeu`).
     telechargements_archives: int = 0
 
     @property
@@ -398,7 +362,7 @@ class GameData:
         return self.language_registry is None and self.language_files is not None
 
     @property
-    def current_download(self) -> GameVersion | None:
+    def version_recommandee(self) -> GameVersion | None:
         """Retourne la version recommandée (ou, si elle manque, la plus récente).
 
         « La plus récente » par numéro, pas par position : rien n'oblige le
@@ -410,16 +374,16 @@ class GameData:
         return max(self.versions, key=lambda v: _cle_de_version(v.version), default=None)
 
     @property
-    def is_downloadable(self) -> bool:
-        """True si la version que le launcher téléchargerait a une archive.
+    def importable(self) -> bool:
+        """Faux pour un jeu annoncé au catalogue dont les paquets ne sont pas encore publiés : la vignette et la fiche
+        disent « Bientôt disponible »."""
+        return self.import_ is not None
 
-        Faux pour un jeu annoncé au catalogue dont aucune archive n'est encore
-        publiée : l'UI affiche « Bientôt disponible » à la place du bouton. Lu
-        sur `current_download`, comme le bouton : la vignette et la fiche ne
-        peuvent pas se contredire.
-        """
-        version = self.current_download
-        return version is not None and version.is_available
+    @property
+    def version_importee(self) -> str:
+        """Le numéro Accio de la version que l'import pose (« 1.11 »), celle vers laquelle un jeu installé se met à
+        jour. `recommended_version` reste celle de la dernière archive, que les launchers d'avant la 1.6 lisent."""
+        return self.import_.version if self.import_ is not None else self.recommended_version
 
     def get_version(self, version_str: str) -> GameVersion | None:
         """Retourne une version spécifique par son numéro."""

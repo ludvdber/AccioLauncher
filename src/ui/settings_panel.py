@@ -1,6 +1,6 @@
 """Paramètres, « la salle commune » : un ciel en bandeau, les rubriques en pastilles dessous, des cartes.
 
-Rubriques : Général (dossier et archives, langue, sauvegardes) · Son et image
+Rubriques : Général (dossier, langue, sauvegardes) · Son et image
 (maison, Almanach, effets, son et vidéos) · Intégrations (Discord, manette) ·
 À propos (numéros et « Vérifier les mises à jour »).
 
@@ -471,12 +471,6 @@ class SettingsDialog(QDialog):
             tr("Une copie de chaque sauvegarde qui a changé, à restaurer depuis les réglages du jeu."))
         sauvegardes.ajouter(ligne)
 
-        # Les archives vivent à côté des jeux : c'est la place du disque qu'il règle.
-        archives = Carte()
-        ligne, self._tgl_archives = self._reglage(
-            tr("Supprimer les archives après installation"), "delete_archives")
-        archives.ajouter(ligne)
-
         fin = Carte()
         revoir = bouton(tr("Revoir la visite"))
         revoir.clicked.connect(self.visite_demandee.emit)
@@ -495,8 +489,7 @@ class SettingsDialog(QDialog):
         return self._page(
             self._par_deux(self._bloc(tr("Dossier des jeux"), dossier),
                            self._bloc(tr("Langue du launcher"), langue)),
-            self._par_deux(self._bloc("", sauvegardes), self._bloc("", archives)),
-            fin)
+            sauvegardes, fin)
 
     def _on_desinstaller(self) -> None:
         from src.ui.desinstallation_dialog import DesinstallationDialog

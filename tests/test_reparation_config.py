@@ -136,17 +136,17 @@ def handlers(monkeypatch):
     return h
 
 
-@pytest.mark.parametrize("choix, remise, retelechargee", [(0, True, False), (1, False, True), (2, False, False)])
+@pytest.mark.parametrize("choix, remise, verifiee", [(0, True, False), (1, False, True), (2, False, False)])
 def test_la_question_propose_d_abord_la_configuration(handlers, monkeypatch, jeu, tmp_path,
-                                                       choix, remise, retelechargee):
+                                                       choix, remise, verifiee):
     game, install = jeu
     vue = _Vue(game, install)
     questions = []
     monkeypatch.setattr(handlers, "_boite", lambda *a, **k: questions.append(a[4]) or choix)
     handlers.on_repair(vue)
-    assert questions[0] == ("Remettre la configuration", "Retélécharger le jeu", "Annuler")
+    assert questions[0] == ("Remettre la configuration", "Vérifier les fichiers", "Annuler")
     assert (_documents(tmp_path) / "Game.ini").exists() is remise
-    assert bool(vue.reparations) is retelechargee
+    assert bool(vue.reparations) is verifiee
     assert bool(vue.notes) is remise
 
 

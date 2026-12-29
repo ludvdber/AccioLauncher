@@ -76,11 +76,11 @@ def etapes_launcher(carrousel: Carousel, fiche: QWidget, barre: QWidget,
                  "le clic gauche pour les sorts, le clic droit pour sauter."),
               carrousel.vignette_pour_debuter),
         Etape(tr("Jouer"),
-              tr("Le bouton principal installe le jeu, puis le lance. Pour les trois premiers jeux, "
+              tr("Le bouton principal importe votre copie du jeu, puis le lance. Pour les trois premiers jeux, "
                  "il rouvre directement votre dernière partie."),
-              # Un nouveau venu n'a souvent rien d'installé : TÉLÉCHARGER est son bouton principal.
+              # Un nouveau venu n'a souvent rien d'installé : IMPORTER est son bouton principal.
               lambda: _visible(fiche.findChild(QWidget, "btnPlay"))
-              or fiche.findChild(QWidget, "btnDownload")),
+              or fiche.findChild(QWidget, "btnImport")),
         Etape(tr("Les réglages du jeu"),
               tr("Image, réglages graphiques, touches, manette, langue : tout ce qui concerne "
                  "ce jeu est derrière l'engrenage."),

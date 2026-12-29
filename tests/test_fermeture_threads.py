@@ -71,12 +71,9 @@ def lancer():
         from src.ui.update_dispatcher import UpdateDispatcher
 
         def cancel_all(self):
-            if self._downloader is not None:
-                self._downloader.cancel()
-                self._downloader.wait(3000)
-            if self._installer is not None:
-                self._installer.cancel()
-                self._installer.wait(3000)
+            if self._remise is not None:
+                self._remise.cancel()
+                self._remise.wait(3000)
             for z in self._zombies:
                 z.wait(1000)
             self._zombies.clear()
@@ -110,7 +107,7 @@ def lancer():
     if CAS == "jeu":
         proprietaire = window._detail.ops
         faux = Bloque(proprietaire, tmp / "hp3.7z")
-        proprietaire._downloader = faux
+        proprietaire._remise = faux
     else:
         proprietaire = window._updates
         faux = Bloque(proprietaire, tmp / "maj.exe")

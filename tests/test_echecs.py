@@ -64,14 +64,6 @@ class TestExplication:
     def test_le_code_http_est_cite(self, langue_fr):
         assert "404" in explication(Echec("introuvable", code_http=404))
 
-    def test_les_octets_conserves_sont_annonces(self, langue_fr):
-        texte = explication(Echec("disque_plein", conserves=5 * 1024 * 1024))
-        assert "Le disque est plein" in texte and "conservés" in texte
-
-    def test_rien_d_annonce_sans_octets(self, langue_fr):
-        assert "conservés" not in explication(Echec("connexion"))
-
-
 @pytest.fixture
 def langue_fr():
     from src.core.i18n import get_language, set_language
@@ -79,22 +71,6 @@ def langue_fr():
     set_language("fr")
     yield
     set_language(avant)
-
-
-class TestBoiteDEchec:
-    """Bout en bout : le signal du téléchargeur jusqu'au texte de la boîte."""
-
-    def test_la_boite_dit_disque_plein(self, qtbot, langue_fr):
-        from unittest.mock import MagicMock
-
-        from src.ui.game_operations import GameOperations
-
-        ops = GameOperations(MagicMock())
-        recu = []
-        ops.operation_error.connect(lambda t, m, c: recu.append(m + c))
-        ops._on_download_error("Échec", Echec("disque_plein", conserves=2048))
-        assert recu and "Le disque est plein" in recu[0]
-        assert "connexion internet" not in recu[0]
 
 
 # ─── Installation (ACT-003) ──────────────────────────────────────────────────
@@ -152,24 +128,6 @@ class TestCauseInstallation:
         from src.core.extractors import ArchiveRefusee, SeptZipIntrouvable
         assert self._cause(ArchiveRefusee("x")) == "refusee"
         assert self._cause(SeptZipIntrouvable("x")) == "outil"
-
-
-class TestExplicationInstallation:
-    CAUSES = ("disque_plein", "antivirus", "acces_refuse", "chemin_long",
-              "refusee", "outil", "inconnu")
-
-    def test_seule_l_archive_abimee_accuse_l_archive(self, langue_fr):
-        from src.core.echecs import explication_installation
-        for cause in self.CAUSES:
-            texte = explication_installation(cause).lower()
-            assert "abîmée" not in texte and "corrompue" not in texte, cause
-            assert "télécharg" not in texte, cause
-        assert "abîmée" in explication_installation("archive")
-
-    def test_une_archive_choisie_n_est_pas_dite_supprimee(self, langue_fr):
-        from src.core.echecs import explication_installation
-        assert "supprimée" in explication_installation("archive", archive_du_launcher=True)
-        assert "supprimée" not in explication_installation("archive", archive_du_launcher=False)
 
 
 class TestFichierBloqueParLAntivirus:

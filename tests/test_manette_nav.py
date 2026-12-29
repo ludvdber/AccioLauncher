@@ -345,11 +345,11 @@ class TestDansLaVraieFenetre:
         """Le premier focus est sur l'action du jeu (audit UI, 2026-11-13) : la croix la presse."""
         panneau = fenetre_reelle._detail._action_panel
         qtbot.waitUntil(lambda: QApplication.focusWidget() is not None
-                        and QApplication.focusWidget().objectName() in ("btnPlay", "btnDownload"))
+                        and QApplication.focusWidget().objectName() in ("btnPlay", "btnImport"))
         bouton = QApplication.focusWidget()
         appels = []
         bouton.clicked.connect(lambda: appels.append(1))
-        panneau.blockSignals(True)          # le vrai téléchargement ne part pas
+        panneau.blockSignals(True)          # la page d'import ne s'ouvre pas
         try:
             nav.agir(lec.VALIDER)
         finally:

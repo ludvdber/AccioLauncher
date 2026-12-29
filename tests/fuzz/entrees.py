@@ -109,8 +109,8 @@ def reponse_github(brut: object) -> None:
     for nom, empreinte in empreintes.items():
         assert isinstance(nom, str)
         assert len(empreinte) == 64 and all(c in "0123456789abcdef" for c in empreinte), empreinte
-    for nom, taille in updater.extract_asset_sizes(releases).items():
-        assert isinstance(nom, str) and isinstance(taille, int) and taille >= 0
+    for jeu, n in updater.compter_les_paquets(releases, {"hp1": "ambre"}).items():
+        assert jeu == "hp1" and n >= 0
     for r in releases:
         assets = r.get("assets")
         if not isinstance(assets, list):

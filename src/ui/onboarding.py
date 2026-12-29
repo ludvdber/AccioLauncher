@@ -118,10 +118,8 @@ def _meme_disque(a: Path, b: Path) -> bool:
 
 def poids_installe(game: GameData) -> int:
     """Ce que pèse le jeu installé, en octets (version recommandée)."""
-    for version in game.versions:
-        if version.version == game.recommended_version:
-            return version.size_mb * 1024 * 1024
-    return 0
+    version = game.version_recommandee
+    return version.size_mb * 1024 * 1024 if version is not None else 0
 
 
 class OnboardingDialog(QDialog):

@@ -76,10 +76,6 @@ from src.ui.imports_paresseux import activer as _activer_imports_paresseux  # no
 _activer_imports_paresseux()
 
 
-def pytest_configure(config):
-    config.addinivalue_line("markers", "tables_embarquees: lit les tables d'import livrées avec le launcher")
-
-
 @pytest.fixture(autouse=True)
 def _effets_hors_de_la_machine(monkeypatch):
     """Les effets animés ne suivent pas le PC qui lance la suite (`src/core/effets.py`).
@@ -127,17 +123,10 @@ def _catalogue_hors_du_vrai_cache(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _tables_d_import_a_part(request, tmp_path, monkeypatch):
-    """Aucune table d'import par défaut, et jamais le cache RÉEL des tables (`LAUNCHER_DATA_PATH/tables`).
-
-    Sans table, la fiche d'un jeu absent montre « Installer », l'état que la plupart des tests vérifient ;
-    ceux de l'import (1.6) posent la leur (`test_import_fil.TestFiche`). Le marqueur `tables_embarquees`
-    rend les tables livrées avec le launcher à qui les contrôle.
-    """
+def _tables_d_import_a_part(tmp_path, monkeypatch):
+    """Les tables d'import livrées avec le launcher, jamais le cache RÉEL (`LAUNCHER_DATA_PATH/tables`)."""
     from src.core import import_preparation
     monkeypatch.setattr(import_preparation, "DOSSIER_TABLES", tmp_path / "tables_en_cache")
-    if request.node.get_closest_marker("tables_embarquees") is None:
-        monkeypatch.setattr(import_preparation, "IMPORT_DIR", tmp_path / "tables_embarquees")
 
 
 @pytest.fixture(autouse=True)
@@ -609,9 +598,9 @@ def make_window(qtbot, tmp_path, monkeypatch):
 
 @pytest.fixture
 def make_window_jeu_a_venir(make_window, monkeypatch):
-    """MainWindow dont le DERNIER jeu du catalogue est privé de ses sources.
+    """MainWindow dont le DERNIER jeu du catalogue n'a pas de bloc `import`.
 
-    Depuis la v0.18 du catalogue, les huit jeux sont en ligne : le cas « bientôt
+    Tous les jeux du catalogue s'importent : le cas « bientôt
     disponible » n'a plus d'illustration réelle. Le comportement reste pourtant
     du code vivant, et le prochain jeu annoncé le réactivera.
 
@@ -620,7 +609,7 @@ def make_window_jeu_a_venir(make_window, monkeypatch):
     launcher — un test qui suppose son contenu casse à chaque livraison de jeu,
     loin de la ligne de code qu'il surveille.
 
-    Retourne `(fenêtre, jeu_sans_source)`.
+    Retourne `(fenêtre, jeu_a_venir)`.
     """
     def _make(**overrides):
         import dataclasses
@@ -631,12 +620,7 @@ def make_window_jeu_a_venir(make_window, monkeypatch):
         def _catalogue_ampute(*a, **k):
             cat = vrai_load(*a, **k)
             jeux = list(cat.games)
-            sans_source = dataclasses.replace(
-                jeux[-1],
-                versions=tuple(dataclasses.replace(v, download_url=None,
-                                                   download_parts=None)
-                               for v in jeux[-1].versions))
-            jeux[-1] = sans_source
+            jeux[-1] = dataclasses.replace(jeux[-1], import_=None)
             return dataclasses.replace(cat, games=tuple(jeux))
 
         monkeypatch.setattr(game_manager, "load_catalog", _catalogue_ampute)

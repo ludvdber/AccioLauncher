@@ -11,7 +11,7 @@ qui va arriver.
 Le rail reprend celui des réglages du jeu (retour « Bibliothèque », jaquette,
 nom) : deux pages d'un même jeu se reconnaissent.
 
-Lecture seule depuis le 2026-10-30 (Ludo) : une seule archive par jeu à
+Lecture seule depuis le 2026-10-30 (Ludo) : une seule version par jeu à
 partir du correctif 2.3.0, puisque nos ajouts s'activent dans les réglages.
 Revenir à une ancienne version n'est plus proposé ; le catalogue garde ses
 versions passées pour ce journal, et la fiche met à jour vers la
@@ -176,7 +176,7 @@ class _LigneVersion(QPushButton):
 
 class VersionsDialog(QDialog):
     """Le journal des changements d'un jeu, version par version. Rien ne s'y
-    installe : on ne revient plus à une ancienne archive (2026-10-30)."""
+    installe : on ne revient plus à une ancienne version (2026-10-30)."""
 
     def __init__(self, game: GameData, manager: GameManager, parent: QWidget | None = None,
                  retour: tuple[str, Callable[[], None]] | None = None) -> None:
@@ -201,7 +201,7 @@ class VersionsDialog(QDialog):
     def _version_de_depart(self) -> str:
         """Celle qu'on a sous la main : l'installée, sinon la recommandée."""
         connues = {v.version for v in self._versions}
-        for candidate in (self._installed_version, self.game.recommended_version):
+        for candidate in (self._installed_version, self.game.version_importee):
             if candidate in connues:
                 return candidate
         return self._versions[0].version
@@ -246,7 +246,7 @@ class VersionsDialog(QDialog):
         self._groupe.setExclusive(True)
         for ver in self._versions:
             ligne = _LigneVersion(ver, ver.version == self._installed_version,
-                                  ver.version == self.game.recommended_version)
+                                  ver.version == self.game.version_importee)
             ligne.toggled.connect(lambda oui, v=ver.version: oui and self._montrer(v))
             self._groupe.addButton(ligne)
             self._lignes[ver.version] = ligne

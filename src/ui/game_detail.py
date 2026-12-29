@@ -175,7 +175,6 @@ class GameDetailView(QWidget):
         # Opérations → action panel (progression)
         self._ops.download_progress.connect(self._action_panel.update_download_progress)
         self._ops.install_progress.connect(self._action_panel.update_install_progress)
-        self._ops.part_info.connect(self._action_panel.update_part_info)
         self._ops.phase_changed.connect(self._action_panel.set_phase)
         self._action_panel.phase_courante = lambda: self._ops.phase
         self._action_panel.progression_courante = lambda: self._ops.derniere_progression
@@ -187,7 +186,6 @@ class GameDetailView(QWidget):
         self._ops.status_message.connect(self.status_message)
 
         # Action panel → handlers (délégués à game_detail_handlers)
-        self._action_panel.download_clicked.connect(lambda: handlers.on_download(self))
         self._action_panel.cancel_clicked.connect(lambda: handlers.on_cancel_download(self))
         self._action_panel.play_clicked.connect(lambda: handlers.on_play(self))
         self._action_panel.update_clicked.connect(lambda: handlers.on_update_clicked(self))

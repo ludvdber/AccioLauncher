@@ -2,7 +2,7 @@
 
 Extrait de `main_window` (plafond de lignes, et un bloc qui ne touchait aucun
 objet de la fenêtre). La barre suit DEUX sources, jamais en même temps : les
-opérations de jeu (téléchargement → installation) et, sous Linux, la
+opérations de jeu (mise à jour, réparation) et, sous Linux, la
 préparation de Wine. Tant qu'une préparation l'occupe, les changements d'état
 des opérations ne la reprennent pas (la fiche refuse d'ailleurs d'en lancer une).
 """
@@ -25,7 +25,6 @@ class SuiviBarre(QObject):
 
         ops.download_progress.connect(barre.update_download_progress)
         ops.install_progress.connect(barre.update_install_progress)
-        ops.part_info.connect(barre.update_part_info)
         ops.phase_changed.connect(barre.set_phase)
         ops.state_changed.connect(self.actualiser)
         barre.cancel_clicked.connect(ops.cancel_download)
@@ -62,7 +61,7 @@ class SuiviBarre(QObject):
         if ops.is_busy and ops.active_game is not None:
             game = ops.active_game
             state = self._manager.get_state(game.id)
-            if state in (GameState.DOWNLOADING, GameState.INSTALLING):
+            if state == GameState.DOWNLOADING:
                 self._barre.show_for_game(game, state)
                 return
         self._barre.hide_bar()

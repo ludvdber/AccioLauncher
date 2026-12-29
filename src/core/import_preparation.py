@@ -3,11 +3,11 @@
 Le moteur est dans `import_copie` (inventaire, plan, pose vérifiée à l'octet) et `import_paquets` (quoi télécharger) ;
 ce module les relie à un jeu du catalogue :
 
-- `table_du_jeu` : la table d'empreintes du jeu (schéma 1 de l'atelier, `notes/IMPORT_1.6.md` § 6), lue dans
-  `data/import/<jeu>_empreintes.json`. **Sans table, pas d'import** : la fiche ne propose rien.
-- `preparer` : la version cible est celle que la fiche installerait (`current_download`), son identifiant d'archive
-  est le nom de sa release (`hp7-v1.3`) ; les chemins de la cible perdent le dossier du jeu (`HP7/…`), posé tel quel
-  sous `install_path`.
+- `table_du_jeu` : la table d'empreintes du jeu (schéma 1 de l'atelier, `notes/IMPORT_1.6.md` § 6) que le bloc `import`
+  du catalogue épingle : celle du cache, ou l'embarquée (`data/import/<jeu>_empreintes.json`) si c'est la même à
+  l'octet. **Sans table, pas d'import.**
+- `preparer` : la version cible est celle du bloc `import` (`hp7-v1.3`) ; les chemins de la cible perdent le dossier du
+  jeu (`HP7/…`), posé tel quel sous `install_path`.
 - `analyser` : reconnaître (le jeu par `commun`, l'édition par `signature`), planifier, choisir les paquets.
 - `jeu_porte` : sur un refus « autre jeu », le jeu de la série que la copie porte (la page propose de l'y importer).
 
@@ -45,7 +45,7 @@ from src.core.import_copie import (
 )
 from src.core.import_paquets import COMPLEMENT, Paquet, charger_paquets, choisir, d_accio, utilisables
 from src.core.reglages_table import LANGUES_MENU
-from src.core.version_utils import compare_versions
+from src.core.version_utils import update_disponible
 
 # Les raisons d'un refus ; la phrase est dans l'interface.
 AUTRE_JEU = "autre_jeu"
@@ -68,10 +68,10 @@ def _sha_de(chemin: Path) -> str:
 
 
 def chemin_table(game: GameData) -> Path | None:
-    """Où lire la table du jeu. Avec un bloc `import` : celle du cache, ou l'embarquée si elle est À L'OCTET celle
-    que le catalogue épingle ; sinon (pas encore téléchargée) None. Sans bloc : l'embarquée."""
+    """Où lire la table du jeu : celle du cache, ou l'embarquée si elle est À L'OCTET celle que le catalogue épingle ;
+    sinon (pas encore téléchargée, ou jeu sans bloc `import`) None."""
     if game.import_ is None:
-        return chemin_embarque(game.id)
+        return None
     cache = chemin_en_cache(game.import_.table_sha256)
     if cache.is_file():
         return cache
@@ -96,44 +96,17 @@ def table_du_jeu(game: GameData) -> dict[str, Any] | None:
     return donnees if isinstance(donnees, dict) else None
 
 
-def _version_cible(game: GameData) -> tuple[str, str] | None:
-    """(identifiant de l'archive cible, adresse de la release de ses paquets). Bloc `import` : sa cible, et ses
-    paquets portent leurs adresses (adresse vide). Sinon, ce que la fiche installerait : le nom de la release."""
-    if game.import_ is not None:
-        return game.import_.cible, ""
-    dl = game.current_download
-    if dl is None:
-        return None
-    url = dl.download_url or (dl.download_parts[0] if dl.download_parts else "")
-    adresse = url.rsplit("/", 1)[0]
-    if not url.startswith("https://") or "/" not in adresse:
-        return None
-    return adresse.rsplit("/", 1)[1], adresse
-
-
 def disponible(game: GameData) -> bool:
-    """La fiche propose l'import : une table, qui décrit l'archive que la fiche installerait."""
+    """Le jeu s'importe, se met à jour et se répare : la table de son bloc `import` est là, et décrit sa cible."""
     table = table_du_jeu(game)
-    cible = _version_cible(game)
     archives = table.get("archives") if table is not None else None
-    return cible is not None and isinstance(archives, dict) and cible[0] in archives
+    return game.import_ is not None and isinstance(archives, dict) and game.import_.cible in archives
 
 
-def version_importee(game: GameData) -> str:
-    """Le numéro Accio de la version que l'import pose (« 1.11 »), pas toujours celle des archives."""
-    return game.import_.version if game.import_ is not None else game.recommended_version
-
-
-def par_paquets(game: GameData) -> bool:
-    """Vrai si le jeu se met à jour et se répare par les paquets : son bloc `import` est lisible, et l'archive
-    n'est pas plus récente."""
-    return (game.import_ is not None and compare_versions(game.import_.version, game.recommended_version) >= 0
-            and disponible(game))
-
-
-def version_visee(game: GameData) -> str:
-    """La version vers laquelle un jeu installé se met à jour."""
-    return version_importee(game) if par_paquets(game) else game.recommended_version
+def mise_a_jour_proposee(game: GameData, posee: str | None) -> bool:
+    """Une version plus récente que `posee` est publiée, et ses fichiers sont lisibles : on ne propose pas une mise à
+    jour qui échouerait faute de table."""
+    return update_disponible(posee, game.version_importee) and disponible(game)
 
 
 @dataclass(frozen=True)
@@ -168,10 +141,9 @@ class Preparation:
 
 def preparer(game: GameData, table: dict[str, Any]) -> Preparation:
     """ImportRefuse si la table ne décrit pas l'archive cible ou si un fichier sort du dossier du jeu."""
-    trouve = _version_cible(game)
-    if trouve is None:
-        raise ImportRefuse(f"{game.id} : pas d'archive publiée à importer")
-    version, adresse = trouve
+    if game.import_ is None:
+        raise ImportRefuse(f"{game.id} : pas encore importable")
+    version = game.import_.cible
     dossier = dossier_de(game.executable)
     prefixe = dossier.lower() + "/"
     cible: list[FichierCible] = []
@@ -180,7 +152,7 @@ def preparer(game: GameData, table: dict[str, Any]) -> Preparation:
         if not chemin.lower().startswith(prefixe):
             raise ImportRefuse(f"{f.chemin} : hors du dossier {dossier} du jeu")
         cible.append(replace(f, chemin=chemin[len(prefixe):]))
-    return Preparation(game.id, version, dossier, tuple(cible), tuple(charger_paquets(table, version, adresse)), table)
+    return Preparation(game.id, version, dossier, tuple(cible), tuple(charger_paquets(table, version)), table)
 
 
 @dataclass(frozen=True)

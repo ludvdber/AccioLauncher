@@ -590,12 +590,10 @@ class InfoPanel(QWidget):
         # studio serait interprété (et un `<img src="file:///…">` lu).
         morceaux = [escape(str(game.year), quote=False),
                     _insecable(escape(game.developer, quote=False))]
-        # La place occupée, donc une fois le jeu installé seulement : avant, le
-        # bouton porte le poids à télécharger, et « 7,0 GO » juste au-dessus de
-        # « Installer 3,4 Go » désignait autre chose sans le dire (règle 86).
-        dl = game.current_download
-        if dl is not None and self._manager.is_installed(game.id):
-            morceaux.append(_insecable(escape(format_size(dl.size_mb), quote=False)))
+        # La place occupée, donc une fois le jeu installé seulement (règle 86).
+        version = game.version_recommandee
+        if version is not None and self._manager.is_installed(game.id):
+            morceaux.append(_insecable(escape(format_size(version.size_mb), quote=False)))
 
         # La manette, fait sur le jeu, rejoint ses faits (maquette « Plan du
         # launcher v2 », 2026-10-26) ; sa nuance passe en infobulle.

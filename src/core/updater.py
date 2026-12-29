@@ -15,7 +15,7 @@ from src.core import classement, liens, reseau
 from src.core.config import APP_VERSION, LOCAL_CATALOG_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.game_data import Catalog, GameData, _parse_catalog
-from src.core.version_utils import compare_versions, update_disponible
+from src.core.version_utils import compare_versions
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +23,6 @@ log = logging.getLogger(__name__)
 # évités au démarrage — partagé avec le Downloader, le premier des deux paie).
 _TIMEOUT_KW = {"connect": 5.0, "read": 5.0, "write": 5.0, "pool": 5.0}
 _LAUNCHER_API = "https://api.github.com/repos/ludvdber/AccioLauncher/releases/latest"
-_GAMES_RELEASES_API = liens.RELEASES_JEUX_API
 _LOCAL_CATALOG_PATH = LOCAL_CATALOG_PATH
 
 
@@ -38,21 +37,14 @@ _CATALOG_MAX_BYTES = 4 * 1024 * 1024
 def _assets_publies(releases: list[dict[str, Any]]) -> Iterator[tuple[str, dict[str, Any]]]:
     """Parcourt les assets exploitables des releases : (url, asset).
 
-    Les trois extracteurs qui suivent (empreintes, tailles, compteurs) lisaient
-    la MÊME réponse GitHub avec le MÊME préambule recopié trois fois. Le
-    troisième portait même le commentaire « mêmes gardes que ci-dessus » : le
-    dédoublement était connu, documenté, et laissé en place — c'est-à-dire une
-    règle de sécurité tenue par la vigilance de qui relit.
-
-    Ces gardes ne sont pas décoratives. Sans elles, une release nulle ou un
+    Ces gardes, communes aux empreintes et aux compteurs, ne sont pas décoratives. Sans elles, une release nulle ou un
     asset non-objet levait `AttributeError`, qui n'est PAS dans le tuple
     `except` de l'appelant : l'exception sortait de `QThread.run()` et
     l'utilisateur recevait un rapport de plantage pour une réponse HTTP
     inattendue — portail captif, proxy, page d'erreur.
 
-    L'URL est exigée non vide ET de type `str` : c'est la plus stricte des trois
-    variantes d'origine, et elle évite d'indexer un dictionnaire sur un nombre
-    le jour où l'API renverrait autre chose.
+    L'URL est exigée non vide ET de type `str` : on n'indexe pas un dictionnaire sur un nombre le jour où l'API
+    renverrait autre chose.
     """
     for rel in releases:
         if not isinstance(rel, dict):
@@ -176,8 +168,7 @@ def extract_asset_digests(releases: list[dict[str, Any]]) -> dict[str, str]:
     oubliée serait pire que pas d'empreinte du tout, puisqu'elle inspirerait
     une confiance qu'elle ne mérite pas.
 
-    Aucune requête supplémentaire : la réponse est déjà téléchargée pour les
-    compteurs de téléchargement.
+    Aucune requête supplémentaire : c'est la réponse qui annonce la mise à jour.
 
     Les entrées non conformes (algorithme inconnu, longueur inattendue) sont
     ignorées silencieusement — un asset sans empreinte exploitable doit
@@ -192,79 +183,6 @@ def extract_asset_digests(releases: list[dict[str, Any]]) -> dict[str, str]:
         if len(hexa) == 64 and all(c in "0123456789abcdef" for c in hexa):
             digests[url] = hexa
     return digests
-
-
-def extract_asset_sizes(releases: list[dict[str, Any]]) -> dict[str, int]:
-    """URL d'asset → taille RÉELLE en octets, depuis les releases GitHub. Pure.
-
-    Le catalogue déclare un `size_mb` qui s'est révélé être la taille du jeu
-    UNE FOIS INSTALLÉ, pas celle de l'archive : mesuré le 2026-08-21, il vaut de
-    1,77 à 2,30 fois le téléchargement réel (HP3 annonçait « 775 Mo » pour
-    337 Mo). Le bouton promettait donc presque le double de ce que la barre de
-    progression comptait ensuite — l'interface se contredisait d'un écran à
-    l'autre.
-
-    Plutôt que de demander qu'on recopie la bonne valeur à la main dans
-    `games.json` — un chiffre saisi à la main se périme au premier réenrobage —
-    on prend celui que GitHub publie, dans la MÊME réponse que les compteurs et
-    les empreintes : aucune requête supplémentaire. Absent (API injoignable,
-    archive hébergée ailleurs) → l'appelant retombe sur `size_mb`, comme avant.
-    """
-    tailles: dict[str, int] = {}
-    for url, asset in _assets_publies(releases):
-        taille = asset.get("size")
-        # `not isinstance(taille, bool)` : en Python `True` EST un entier, et
-        # `tailles[url] = True` passerait ensuite pour une taille de 1 octet.
-        if isinstance(taille, int) and not isinstance(taille, bool) and taille > 0:
-            tailles[url] = taille
-    return tailles
-
-
-def aggregate_download_counts(
-    releases: list[dict[str, Any]], games_asset_urls: dict[str, list[list[str]]],
-) -> dict[str, int]:
-    """Compte les téléchargements GitHub par jeu, TOUTES versions confondues.
-
-    `games_asset_urls` : game_id → liste de versions → liste d'URLs d'assets
-    (download_url + download_parts). Une version multi-parts compte chaque part
-    séparément côté GitHub : on prend le MAX des parts (≈ téléchargements
-    complets de cette version), puis on SOMME les versions du jeu.
-    """
-    url_counts: dict[str, int] = {}
-    for url, asset in _assets_publies(releases):
-        try:
-            url_counts[url] = max(0, int(asset.get("download_count", 0) or 0))
-        except (TypeError, ValueError):
-            url_counts[url] = 0
-
-    # Index insensible à la casse, comme les empreintes et les tailles
-    # (`GameManager.set_asset_digests`) : le catalogue écrit « hp6.7z.001 »,
-    # l'asset s'appelle « HP6.7z.001 », et la comparaison exacte rendait le
-    # compteur de HP6 muet — 25 téléchargements réels invisibles, relevé le
-    # 2026-09-18. Une ambiguïté de casse est ignorée plutôt que devinée.
-    minuscules: dict[str, int] = {}
-    ambigus: set[str] = set()
-    for url, n in url_counts.items():
-        cle = url.lower()
-        if cle in minuscules and minuscules[cle] != n:
-            ambigus.add(cle)
-        minuscules[cle] = n
-    for cle in ambigus:
-        del minuscules[cle]
-
-    def compte(u: str) -> int:
-        return url_counts[u] if u in url_counts else minuscules.get(u.lower(), 0)
-
-    totals: dict[str, int] = {}
-    for game_id, versions in games_asset_urls.items():
-        total = 0
-        for urls in versions:
-            counts = [compte(u) for u in urls if u]
-            if counts:
-                total += max(counts)
-        if total > 0:
-            totals[game_id] = total
-    return totals
 
 
 # Un paquet de base par import, un correctif par import et par mise à jour : « on compte tout » (Ludo, 2026-12-14).
@@ -288,10 +206,9 @@ def compter_les_paquets(releases: list[dict[str, Any]], codes: dict[str, str]) -
     return totaux
 
 
-def compteur_par_jeu(games: Iterable[GameData], archives: dict[str, int], paquets: dict[str, int]) -> dict[str, int]:
-    """Archives et paquets réunis. Le nombre figé du catalogue remplace celui des archives retirées ; tant qu'elles
-    sont là, le plus grand des deux l'emporte, jamais leur somme. Pure."""
-    totaux = {g.id: max(archives.get(g.id, 0), g.telechargements_archives) + paquets.get(g.id, 0) for g in games}
+def compteur_par_jeu(games: Iterable[GameData], paquets: dict[str, int]) -> dict[str, int]:
+    """Le nombre relevé avant le retrait des archives, plus les téléchargements des paquets d'import. Pure."""
+    totaux = {g.id: g.telechargements_archives + paquets.get(g.id, 0) for g in games}
     return {jeu: n for jeu, n in totaux.items() if n}
 
 
@@ -360,13 +277,10 @@ class UpdateChecker(QThread):
     update_counts = pyqtSignal(int)             # nombre de jeux avec mise à jour dispo
     tables_recues = pyqtSignal()                # des tables d'import neuves : mises à jour et imports à relire
     download_counts = pyqtSignal(object)        # dict game_id → téléchargements GitHub cumulés
-    asset_digests = pyqtSignal(object)          # dict url_asset → sha256 hex (publié par GitHub)
-    asset_sizes = pyqtSignal(object)            # dict url_asset → taille réelle en octets
     network_status = pyqtSignal(bool)           # False = aucun serveur joignable (hors ligne)
 
     def __init__(self, catalog_url: str, current_catalog_version: str,
                  installed_versions: dict[str, str],
-                 games_asset_urls: dict[str, list[list[str]]] | None = None,
                  parent: QObject | None = None, force: bool = False) -> None:
 
         super().__init__(parent)
@@ -377,7 +291,6 @@ class UpdateChecker(QThread):
         # catalogue embarqué, et la v0.42 de Ludo était redescendue en 0.41.
         self._force = force
         self._installed_versions = dict(installed_versions)  # snapshot thread-safe
-        self._games_asset_urls = games_asset_urls or {}      # snapshot (compteur ⬇)
         # Diagnostic réseau. `_contact` passe à True dès qu'un serveur RÉPOND,
         # même par une erreur HTTP : un 403 (rate limit) ou un 404 prouvent que
         # la connexion fonctionne. Seules les erreurs de transport (DNS, connexion
@@ -438,19 +351,19 @@ class UpdateChecker(QThread):
             self._transport_errors += 1
 
     def _check_download_counts(self) -> None:
-        """Lit les releases du repo des jeux : compteurs ⬇ ET empreintes SHA-256.
-
-        Une seule requête sert les deux usages — voir `extract_asset_digests`. Une seconde compte les paquets.
-        """
+        """Les téléchargements des paquets d'import, ajoutés aux nombres relevés du catalogue. Le dépôt ne répond pas :
+        rien n'est émis, la fiche garde ce qu'elle montre."""
         import httpx  # import différé (thread) — voir en-tête de module
 
         from src.core.game_data import load_catalog
 
-        if not self._games_asset_urls:
+        games = (self._catalogue_lu or load_catalog()).games
+        codes = {g.id: g.import_.code for g in games if g.import_ is not None}
+        if not codes:
             return
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                resp = client.get(_GAMES_RELEASES_API)
+                resp = client.get(liens.RELEASES_PAQUETS_API)
                 self._contact = True
                 if resp.status_code == 403:
                     log.warning("GitHub API rate limit atteint (compteurs ⬇)")
@@ -459,47 +372,14 @@ class UpdateChecker(QThread):
                 releases = resp.json()
             if not isinstance(releases, list):
                 return
-            games = (self._catalogue_lu or load_catalog()).games
-            totals = compteur_par_jeu(games, aggregate_download_counts(releases, self._games_asset_urls),
-                                      self._compteurs_des_paquets(games))
+            totals = compteur_par_jeu(games, compter_les_paquets(releases, codes))
             if totals:
                 log.info("Compteurs de téléchargement : %s", totals)
                 self.download_counts.emit(totals)
-            # Même réponse, zéro requête de plus : les empreintes publiées par
-            # GitHub servent à vérifier l'intégrité des archives téléchargées.
-            digests = extract_asset_digests(releases)
-            if digests:
-                log.info("Empreintes SHA-256 récupérées pour %d asset(s)", len(digests))
-                self.asset_digests.emit(digests)
-            # Toujours la même réponse : la taille réelle des archives, que le
-            # catalogue ne sait pas donner (son `size_mb` est la taille une fois
-            # installé). Voir `extract_asset_sizes`.
-            tailles = extract_asset_sizes(releases)
-            if tailles:
-                log.info("Tailles réelles récupérées pour %d asset(s)", len(tailles))
-                self.asset_sizes.emit(tailles)
         except (httpx.HTTPError, json.JSONDecodeError, ValueError,
                 AttributeError, TypeError, RecursionError) as exc:
             self._note_transport_error(exc)
             log.warning("Impossible de récupérer les compteurs de téléchargement : %s", exc)
-
-    def _compteurs_des_paquets(self, games: Iterable[GameData]) -> dict[str, int]:
-        """Les téléchargements des paquets d'import ; vide si le dépôt ne répond pas (le compteur reste celui des
-        archives jusqu'à la prochaine vérification)."""
-        import httpx  # import différé (thread) — voir en-tête de module
-
-        codes = {g.id: g.import_.code for g in games if g.import_ is not None}
-        if not codes:
-            return {}
-        try:
-            with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                resp = client.get(liens.RELEASES_PAQUETS_API)
-                resp.raise_for_status()
-                releases = resp.json()
-            return compter_les_paquets(releases, codes) if isinstance(releases, list) else {}
-        except (httpx.HTTPError, ValueError, AttributeError, TypeError, RecursionError) as exc:
-            log.warning("Compteurs des paquets d'import non récupérés : %s", exc)
-            return {}
 
     def _check_tables(self) -> None:
         """Les tables d'import (1.6) que le catalogue épingle et que le launcher n'a pas encore : téléchargées,
@@ -544,7 +424,7 @@ class UpdateChecker(QThread):
             return
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                # En streaming, avec un plafond : le téléchargeur d'archives en
+                # En streaming, avec un plafond : le téléchargeur de fichiers en
                 # a un (SIZE_OVERHEAD_FACTOR), la récupération du catalogue n'en
                 # avait aucun. `client.get()` charge en mémoire tout ce que le
                 # serveur envoie, puis on l'écrivait sur disque. Le catalogue
@@ -584,10 +464,9 @@ class UpdateChecker(QThread):
                 self.catalog_updated.emit(catalog)
 
                 # Compter les mises à jour disponibles
-                # Même règle que `GameManager.has_update` — elle vit dans
-                # version_utils pour ne pas pouvoir diverger d'un site à l'autre.
-                from src.core.import_preparation import version_visee
-                count = sum(update_disponible(posee, version_visee(game)) for game in catalog.games
+                # Même règle que `GameManager.has_update` : une seule fonction pour les deux.
+                from src.core.import_preparation import mise_a_jour_proposee
+                count = sum(mise_a_jour_proposee(game, posee) for game in catalog.games
                             if (posee := self._installed_versions.get(game.id)) is not None)
                 if count > 0:
                     self.update_counts.emit(count)

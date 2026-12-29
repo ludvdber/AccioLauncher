@@ -75,7 +75,6 @@ class UpdateDispatcher(QObject):
     update_counts = pyqtSignal(int)               # nb de jeux à mettre à jour
     tables_recues = pyqtSignal()                  # tables d'import neuves
     download_counts = pyqtSignal(dict)            # compteurs ⬇ de GitHub
-    asset_sizes = pyqtSignal(dict)                # tailles réelles des archives
     network_status = pyqtSignal(bool)
 
     # ── Téléchargement de l'exe de mise à jour ──
@@ -105,16 +104,6 @@ class UpdateDispatcher(QObject):
 
     # ──────────────────── Vérifications ────────────────────
 
-    def _games_asset_urls(self) -> dict[str, list[list[str]]]:
-        """Snapshot game_id → versions → URLs d'assets (compteur ⬇, thread-safe)."""
-        return {
-            entry.game.id: [
-                [v.download_url or ""] + list(v.download_parts or [])
-                for v in entry.game.versions
-            ]
-            for entry in self._manager.get_games()
-        }
-
     def _new_checker(self, *, forced: bool) -> UpdateChecker:
         catalog = self._manager.catalog
         return UpdateChecker(
@@ -125,7 +114,6 @@ class UpdateDispatcher(QObject):
             # « 0 » d'avant acceptait tout, et rétrogradait le catalogue.
             current_catalog_version=catalog.catalog_version,
             installed_versions=self._manager.config.installed_versions,
-            games_asset_urls=self._games_asset_urls(),
             parent=self,
             force=forced,
         )
@@ -136,9 +124,7 @@ class UpdateDispatcher(QObject):
         Toujours lancée : sans réseau, ou si GitHub répond mal, chaque étape
         échoue proprement et le launcher garde ce qu'il a déjà — le catalogue
         embarqué ou le dernier téléchargé (`load_catalog` prend le plus récent
-        des deux). Il n'y a donc rien à gagner à ne pas essayer, et un réglage
-        « ne pas vérifier » ne faisait que priver l'utilisateur des empreintes
-        SHA-256 qui vérifient ses téléchargements.
+        des deux). Il n'y a donc rien à gagner à ne pas essayer.
         """
         if self._checker is not None:
             self._retirer(self._checker)
@@ -148,8 +134,6 @@ class UpdateDispatcher(QObject):
         self._checker.update_counts.connect(self.update_counts)
         self._checker.tables_recues.connect(self.tables_recues)
         self._checker.download_counts.connect(self._on_download_counts)
-        self._checker.asset_digests.connect(self._on_asset_digests)
-        self._checker.asset_sizes.connect(self._on_asset_sizes)
         self._checker.network_status.connect(self.network_status)
         self._checker.start()
 
@@ -166,42 +150,16 @@ class UpdateDispatcher(QObject):
         checker.update_counts.connect(self.update_counts)
         checker.tables_recues.connect(self.tables_recues)
         checker.download_counts.connect(self._on_download_counts)
-        checker.asset_digests.connect(self._on_asset_digests)
-        checker.asset_sizes.connect(self._on_asset_sizes)
         checker.network_status.connect(self.network_status)
         checker.finished.connect(lambda: self._forget(checker))
         return checker
 
-    def _on_asset_digests(self, digests: dict) -> None:
-        """Empreintes SHA-256 publiées par GitHub, pour vérifier les archives.
-
-        Reçues dans la même réponse que les compteurs ⬇ : aucune requête
-        supplémentaire. Voir `GameManager.expected_hashes`.
-
-        Ce détour par une méthode du dispatcher n'est pas décoratif : brancher
-        `checker.asset_digests` directement sur `manager.set_asset_digests`
-        lève `SystemError` à la connexion. PyQt garde une référence FAIBLE vers
-        le receveur d'une méthode liée, et `GameManager` déclare `__slots__`
-        sans `__weakref__` — il n'est donc pas référençable faiblement. Le
-        symptôme n'apparaît qu'au premier vrai câblage, jamais à l'import.
-        """
-        self._manager.set_asset_digests(digests)
-
-    def _on_asset_sizes(self, sizes: dict) -> None:
-        """Tailles réelles des archives, reçues dans la même réponse que le reste.
-
-        Le manager d'abord, la fenêtre ensuite : le bouton « TÉLÉCHARGER » porte
-        le poids et doit se refaire une fois le vrai chiffre connu. Même détour
-        obligatoire que pour les empreintes — `GameManager` n'est pas
-        référençable faiblement, une connexion directe lèverait `SystemError`.
-        """
-        self._manager.set_asset_sizes(sizes)
-        self.asset_sizes.emit(sizes)
-
     def _on_download_counts(self, counts: dict) -> None:
         """Le manager d'abord, la fenêtre ensuite : elle rafraîchit la fiche.
 
-        Même raison que ci-dessus pour ne pas viser le manager directement.
+        Brancher le signal directement sur le manager lèverait `SystemError` :
+        PyQt garde une référence FAIBLE vers le receveur d'une méthode liée, et
+        `GameManager` déclare `__slots__` sans `__weakref__`.
         """
         self._manager.set_download_counts(counts)
         self.download_counts.emit(counts)
@@ -227,8 +185,6 @@ class UpdateDispatcher(QObject):
                              (checker.update_counts, self.update_counts),
                              (checker.tables_recues, self.tables_recues),
                              (checker.download_counts, self._on_download_counts),
-                             (checker.asset_digests, self._on_asset_digests),
-                             (checker.asset_sizes, self._on_asset_sizes),
                              (checker.network_status, self.network_status)):
             try:
                 signal.disconnect(slot)

@@ -1,4 +1,4 @@
-"""Handlers utilisateur de GameDetailView (download / play / uninstall / update / etc.)
+"""Handlers utilisateur de GameDetailView (jouer, mettre à jour, réparer, désinstaller…)
 
 Extraits dans un module séparé pour garder la vue sous 300 lignes. Chaque fonction
 prend la vue en premier argument et utilise ses signaux + sous-systèmes.
@@ -13,8 +13,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction, QCursor
 from PyQt6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
-from src.core.formatting import format_size
-from src.core.game_data import GameData, GameVersion, composants_de_chemin, dossier_de
+from src.core.game_data import GameData, composants_de_chemin, dossier_de
 from src.core.i18n import tr
 from src.core import compat, composants_windows
 from src.core import manette
@@ -23,7 +22,7 @@ from src.core import config_cassee, copies_sauvegardes, reglages_graphiques, rep
 from src.core.game_manager import GameState
 from src.core.liens import GUIDE_LINUX_URL
 from src.core.system_checks import (
-    DLL_COMPILATEUR, DLL_DIRECTX9, PREREQUIS, VCREDIST_URL, VERBES_WINETRICKS, needed_space_mb,
+    DLL_COMPILATEUR, DLL_DIRECTX9, PREREQUIS, VCREDIST_URL, VERBES_WINETRICKS,
     prerequis_manquants,
 )
 from src.ui.about_page import enregistrer_rapport, presse_papiers, texte_diagnostic
@@ -192,37 +191,6 @@ def _occupe(view: GameDetailView) -> bool:
     view.notify.emit(tr("Téléchargement déjà en cours pour {} : un seul à la fois.").format(active.name)
                      if autre else tr("Téléchargement déjà en cours pour ce jeu."))
     return True
-
-
-def on_download(view: GameDetailView, version: GameVersion | None = None) -> None:
-    if view.game is None or _preparation_bloque(view) or _occupe(view):
-        return
-    ver = version or view.game.current_download
-    if ver is None:
-        view.status_message.emit(tr("Aucune version disponible."))
-        return
-    if not ver.is_available:
-        # Garde de dernier recours : le bouton est déjà remplacé par « Bientôt
-        # disponible », mais la touche Entrée et le menu contextuel passent ici
-        # aussi. Sans ça, l'utilisateur recevait « Vérifiez votre connexion ».
-        view.status_message.emit(
-            tr("{} n'est pas encore téléchargeable : les fichiers arrivent bientôt.")
-            .format(view.game.name)
-        )
-        return
-    # Re-vérification au clic : le bandeau d'avertissement du panneau d'actions
-    # a pu être calculé il y a plusieurs minutes, et de la place a pu être
-    # libérée entre-temps. C'est ce test-ci qui fait foi.
-    free_mb = view._ops.check_disk_space(ver)
-    if free_mb is not None:
-        view.notify.emit(
-            tr("Espace insuffisant : {} libres, il en faut environ {}.").format(
-                format_size(free_mb),
-                format_size(needed_space_mb(
-                    ver.size_mb, view.manager.archive_size_mb(ver)))))
-        return
-    view._ops.download(view.game, ver)
-    view._refresh()
 
 
 def on_cancel_download(view: GameDetailView) -> None:
@@ -548,7 +516,7 @@ def on_update_clicked(view: GameDetailView) -> None:
 
 def on_versions_clicked(view: GameDetailView, depuis_reglages: bool = False) -> None:
     """Le journal des changements, en lecture seule : plus de choix d'une
-    ancienne archive depuis le 2026-10-30 (Ludo, correctif 2.3.0).
+    ancienne version depuis le 2026-10-30 (Ludo, correctif 2.3.0).
 
     Ouvert depuis l'engrenage, son retour y ramène : `Pages.ouvrir` a fermé les
     réglages, et il fallait les rouvrir à la main pour lire un autre élément.
@@ -568,11 +536,11 @@ def on_versions_clicked(view: GameDetailView, depuis_reglages: bool = False) -> 
 
 
 def on_repair(view: GameDetailView) -> None:
-    """Vérifie / répare un jeu installé : re-téléchargement (SHA-256 si dispo) + réinstallation.
+    """Vérifie / répare un jeu installé : chaque fichier comparé à l'original, ceux qui diffèrent remplacés.
 
     Un jeu dont la configuration vit dans Documents (HP1-HP3) se voit d'abord
     proposer de la remettre : c'est elle qui casse quand on touche aux options
-    graphiques du jeu, et le re-téléchargement ne la touche pas.
+    graphiques du jeu, et la réparation ne la touche pas.
     """
     if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
@@ -605,8 +573,8 @@ def _proposer_la_configuration(view: GameDetailView, constat: str = "") -> None:
         constat + tr("Le jeu ne démarre plus après un changement dans ses options graphiques ? "
            "Remettre sa configuration ({}) suffit le plus souvent : c'est immédiat. L'ancienne est gardée "
            "de côté ; les sauvegardes ne sont pas touchées.").format(noms)
-        + "\n\n" + remise_ui.phrase_si_fichiers(game),
-        (tr("Remettre la configuration"), remise_ui.bouton_reparer(game), tr("Annuler")), 2,
+        + "\n\n" + remise_ui.phrase_si_fichiers(),
+        (tr("Remettre la configuration"), tr("Vérifier les fichiers"), tr("Annuler")), 2,
     )
     if choix == 0:
         _remettre_la_configuration(view, game)
@@ -849,19 +817,6 @@ def on_import_existing(view: GameDetailView) -> None:
     log.info("Installation importée : %s → %s", source, dest)
 
 
-def on_install_local(view: GameDetailView) -> None:
-    if view.game is None or _preparation_bloque(view) or _occupe(view):
-        return
-    path, _ = QFileDialog.getOpenFileName(
-        view, tr("Sélectionner une archive de jeu"), "", "Archives (*.7z *.zip)",
-    )
-    if not path:
-        return
-    view.status_message.emit(tr("Installation de {} depuis un fichier local…").format(view.game.name))
-    view._ops.install(view.game, Path(path), delete_archive=False)
-    view._refresh()
-
-
 def on_game_settings(view: GameDetailView, onglet: str = "") -> None:
     """Ouvre la fenêtre de réglages du jeu (engrenage à côté des boutons).
 
@@ -916,7 +871,7 @@ def _appliquer_manette(view: GameDetailView, game: GameData, oui: bool) -> bool:
 def _actions_fichiers(view: GameDetailView, game: GameData) -> list[ActionFichier]:
     """Ce que la rubrique « Fichiers » des réglages du jeu propose (le journal et la réparation
     n'étaient atteignables qu'au clic droit). Réparer et ouvrir le dossier : jeu installé seulement."""
-    # Le journal SEUL : revenir à une ancienne archive n'existe plus (2026-10-30).
+    # Le journal SEUL : revenir à une ancienne version n'existe plus (2026-10-30).
     actions = [ActionFichier(tr("Journal des changements"),
                              lambda: on_versions_clicked(view, depuis_reglages=True),
                              tr("Ce qui a changé à chaque version de ce jeu dans Accio."), tr("Ouvrir"))]
@@ -1060,9 +1015,6 @@ def show_context_menu(view: GameDetailView, pos) -> None:
     menu.addAction(act_versions)
     state = view.manager.get_state(view.game.id)
     if state == GameState.NOT_INSTALLED:
-        act_local = QAction(tr("Installer depuis un fichier local…"), view)
-        act_local.triggered.connect(lambda: on_install_local(view))
-        menu.addAction(act_local)
         act_import = QAction(tr("J'ai déjà ce jeu : localiser l'installation…"), view)
         act_import.triggered.connect(lambda: on_import_existing(view))
         menu.addAction(act_import)
@@ -1082,6 +1034,7 @@ def trigger_primary_action(view: GameDetailView) -> None:
         return
     match view.manager.get_state(view.game.id):
         case GameState.NOT_INSTALLED:
-            on_download(view)
+            from src.ui import import_copie_ui      # différé : il importe ce module
+            import_copie_ui.ouvrir(view)
         case GameState.INSTALLED:
             on_play(view)

@@ -78,10 +78,10 @@ JEU = {
     "executable": "HPX/System/Game.exe", "cover_image": "c.png",
     "latest_version": "1.2", "recommended_version": "1.2",
     "versions": [
-        {"version": "1.0", "date": "2026-01-01", "size_mb": 10, "download_url": "https://x/1.0.7z",
+        {"version": "1.0", "date": "2026-01-01", "size_mb": 10,
          "changes": ["Version <b>originale</b>"]},
-        {"version": "1.1", "date": "2026-02-01", "size_mb": 10, "download_url": "https://x/1.1.7z"},
-        {"version": "1.2", "date": "2026-03-01", "size_mb": 10, "download_url": "https://x/1.2.7z"},
+        {"version": "1.1", "date": "2026-02-01", "size_mb": 10},
+        {"version": "1.2", "date": "2026-03-01", "size_mb": 10},
         {"version": "1.3", "date": "2026-04-01", "size_mb": 10},
     ],
 }

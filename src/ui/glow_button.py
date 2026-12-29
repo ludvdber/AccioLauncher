@@ -1,7 +1,7 @@
 """Boutons entièrement peints — le bouton principal de la fiche.
 
 Deux variantes :
-- "filled" : fond plein (JOUER, INSTALLER)
+- "filled" : fond plein (JOUER, IMPORTER)
 - "outline" : fond à peine teinté + bordure colorée (actions secondaires)
 
 Le nom est historique. Le bouton portait un halo qui pulsait et un reflet qui le
@@ -21,7 +21,7 @@ vif, c'était la même grammaire que les faux boutons.
 
 from PyQt6.QtCore import Qt, QRectF
 from PyQt6.QtGui import (
-    QColor, QEnterEvent, QFont, QFontMetrics, QPainter, QPainterPath,
+    QColor, QEnterEvent, QPainter, QPainterPath,
     QPen,
 )
 from PyQt6.QtWidgets import QPushButton, QWidget
@@ -33,11 +33,6 @@ from src.ui.icon_button import pixmap_icone
 # Marge intérieure réservée au texte d'un GlowButton, en pixels logiques.
 # Elle évite que l'élision ne colle le libellé au bord arrondi.
 _MARGE_TEXTE = 20
-# Écart entre le libellé et son détail (« INSTALLER   4,6 Go »). Un espace, pas
-# un tiret cadratin : « TÉLÉCHARGER — 4,6 GO » faisait texte généré.
-ECART_DETAIL = 14
-# Le détail est lu après le libellé : même couleur, moins appuyée.
-_OPACITE_DETAIL = 0.72
 # Pictogramme devant le libellé : 18 px, le plancher du Bold de Phosphor (règle 51).
 TAILLE_ICONE = 18
 ECART_ICONE = 10
@@ -49,9 +44,6 @@ class GlowButton(QPushButton):
     Sans `glow_color` / `bg_stops` explicites, l'accent du thème actif est
     utilisé (thèmes maisons). Les couleurs passées explicitement (JOUER vert)
     ne sont pas thématisées.
-
-    `detail` : un complément plus discret à droite du libellé (le poids d'un
-    jeu à installer), dans la police du texte courant.
     """
 
     def __init__(
@@ -62,8 +54,6 @@ class GlowButton(QPushButton):
         bg_stops: tuple[str, str, str] | None = None,
         text_color: str | None = None,
         parent: QWidget | None = None,
-        detail: str = "",
-        detail_font: QFont | None = None,
         icone: str = "",
     ) -> None:
         super().__init__(text, parent)
@@ -72,8 +62,6 @@ class GlowButton(QPushButton):
             glow_color = palette.accent
         self._style = style  # "filled" or "outline"
         self._glow_color = QColor(glow_color)
-        self._detail = detail
-        self._detail_font = detail_font
         self._icone = icone
 
         # Le dégradé est parti avec l'animation (2026-10-14) : seule la
@@ -92,12 +80,6 @@ class GlowButton(QPushButton):
 
         self.setStyleSheet("QPushButton { background: transparent; border: none; }")
 
-    def detail(self) -> str:
-        return self._detail
-
-    def police_detail(self) -> QFont:
-        return self._detail_font if self._detail_font is not None else self.font()
-
     def largeur_icone(self) -> int:
         """Ce que le pictogramme ajoute devant le libellé (0 sans pictogramme)."""
         return TAILLE_ICONE + ECART_ICONE if self._icone else 0
@@ -107,7 +89,7 @@ class GlowButton(QPushButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         if not self.isEnabled():
-            # INSTALLER hors ligne : plein et doré, il avait l'air cliquable.
+            # IMPORTER hors ligne : plein et doré, il avait l'air cliquable.
             p.setOpacity(0.45)
 
         w = self.width()
@@ -138,7 +120,7 @@ class GlowButton(QPushButton):
         p.end()
 
     def _paint_texte(self, p: QPainter, couleur: QColor, rect: QRectF) -> None:
-        """Libellé, et détail à sa droite, centrés ensemble.
+        """Pictogramme et libellé, centrés ensemble.
 
         Élision — filet de sécurité. `drawText` centré ne coupe RIEN : un
         libellé plus large que le bouton déborde des DEUX côtés, hors du cadre
@@ -146,20 +128,14 @@ class GlowButton(QPushButton):
         bouton de téléchargement, qui portait alors une durée estimée). Les
         appelants dimensionnent le bouton à son contenu (cf. ActionPanel) ;
         ceci garantit qu'aucun GlowButton ne déborde en silence, quelle que
-        soit la traduction. Le détail cède sa place en premier.
+        soit la traduction.
         """
         icone = self.largeur_icone()
         dispo = max(0, int(rect.width()) - _MARGE_TEXTE - icone)
         fm = self.fontMetrics()
-        fm_detail = QFontMetrics(self.police_detail())
-        detail = self._detail
-        largeur_detail = fm_detail.horizontalAdvance(detail) if detail else 0
-        if detail and fm.horizontalAdvance(self.text()) + ECART_DETAIL + largeur_detail > dispo:
-            detail, largeur_detail = "", 0
         texte = fm.elidedText(self.text(), Qt.TextElideMode.ElideRight, dispo)
         largeur = fm.horizontalAdvance(texte)
-        ecart = ECART_DETAIL if detail else 0
-        x = rect.x() + (rect.width() - icone - largeur - ecart - largeur_detail) / 2
+        x = rect.x() + (rect.width() - icone - largeur) / 2
         if self._icone:
             pm = pixmap_icone(self._icone, TAILLE_ICONE, couleur)
             p.drawPixmap(round(x), round(rect.y() + (rect.height() - TAILLE_ICONE) / 2), pm)
@@ -169,19 +145,6 @@ class GlowButton(QPushButton):
         p.drawText(QRectF(x, rect.y(), largeur, rect.height()),
                    Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
                    | Qt.TextFlag.TextDontClip, texte)
-        if not detail:
-            return
-        p.save()
-        p.setOpacity(p.opacity() * _OPACITE_DETAIL)
-        p.setFont(self.police_detail())
-        # TextDontClip : la mesure de la police du détail peut différer d'un
-        # pixel du rendu (police en points), et un rectangle au pixel près
-        # rognait la dernière lettre (« 4,6 Gc »).
-        p.drawText(QRectF(x + largeur + ECART_DETAIL, rect.y(), largeur_detail,
-                          rect.height()),
-                   Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
-                   | Qt.TextFlag.TextDontClip, detail)
-        p.restore()
 
     def _paint_filled(self, p: QPainter, _h: int, rect: QRectF) -> None:
         """Fond UNI, mat : le survol éclaircit à peine, l'appui assombrit."""

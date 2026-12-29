@@ -19,7 +19,7 @@ KOFI_URL = "https://ko-fi.com/ludovic01"
 # Le dépôt porte le code source ET la licence : la GPL v3 et ses termes
 # additionnels exigent qu'on sache où les trouver (voir ADDITIONAL-TERMS.md).
 DEPOT_URL = "https://github.com/ludvdber/AccioLauncher"
-# Le catalogue des jeux et les releases qui portent leurs archives. Constantes
+# Le catalogue des jeux et les bandes-annonces. Constantes
 # d'ici et JAMAIS relues du catalogue lui-même (audit du 2026-10-29) : un
 # catalogue compromis une seule fois y aurait écrit sa propre adresse, et tous
 # les launchers auraient suivi la sienne pour toujours, empreintes comprises.
@@ -27,7 +27,6 @@ DEPOT_JEUX = "ludvdber/accio-launcher-games"
 CATALOGUE_URL = f"https://raw.githubusercontent.com/{DEPOT_JEUX}/main/games.json"
 # Le classement Accio (1.5, `classement.py`), à côté du catalogue et pour la même raison une constante.
 CLASSEMENT_URL = f"https://raw.githubusercontent.com/{DEPOT_JEUX}/main/classement.json"
-RELEASES_JEUX_API = f"https://api.github.com/repos/{DEPOT_JEUX}/releases?per_page=100"
 # Le dépôt des paquets de l'import : lu pour le compteur seulement, les tables portent l'adresse de chaque paquet.
 RELEASES_PAQUETS_API = "https://api.github.com/repos/ASTeamDB/asteam-ressources/releases?per_page=100"
 # Notes de chaque version du launcher, ouvertes par le numéro de version dans

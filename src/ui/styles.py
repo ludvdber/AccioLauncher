@@ -114,7 +114,7 @@ QWidget#carouselBar {{
 
 /* ---------- Boutons d'action (zone centrale) ---------- */
 
-/* btnDownload et btnPlay sont peints par GlowButton.paintEvent */
+/* btnImport et btnPlay sont peints par GlowButton.paintEvent */
 
 QPushButton#btnCancel {{
     background-color: {COLOR_ACCENT_RED};

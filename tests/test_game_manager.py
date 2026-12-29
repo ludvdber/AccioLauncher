@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from src.core.config import Config
-from src.core.game_data import GameData, GameVersion, Catalog
+from src.core.game_data import GameData, Catalog
 from src.core.game_language import detecter
 from src.core.chemins import chemin_relatif_sur
 from src.core.game_manager import GameManager, GameState
@@ -32,10 +32,11 @@ GAME_DICT = {
     "recommended_version": "1.0",
     "versions": [{
         "version": "1.0", "date": "2026-01-01",
-        "download_url": "https://example.com/game.7z",
-        "download_parts": None, "size_mb": 100, "changes": [],
+        "size_mb": 100, "changes": [],
     }],
 }
+IMPORT = {"version": "1.0", "cible": "hpt-v1.0", "code": "ambre", "table_sha256": "a" * 64,
+          "table": "https://raw.githubusercontent.com/o/r/main/t.json"}
 
 
 @pytest.fixture(autouse=True)
@@ -53,6 +54,12 @@ def _make_manager(tmp_path, games=None):
     config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")
     with patch("src.core.game_manager.load_catalog", return_value=catalog):
         return GameManager(config)
+
+
+def desinstaller(manager: GameManager, game_id: str) -> bool:
+    """Les trois temps de `ui/desinstallation_jeu`, sans son fil."""
+    dossier = manager.dossier_a_desinstaller(game_id)
+    return dossier is not None and manager.finir_desinstallation(game_id, manager.effacer_dossier(dossier))
 
 
 # ── Tests chemin_relatif_sur (la garde du manager, ACT-007) ──
@@ -108,16 +115,24 @@ class TestGameManager:
         mgr.save_installed_version("hp_test", "1.0")
         assert mgr.installed_version("hp_test") == "1.0"
 
+    @pytest.fixture
+    def _table_lue(self, monkeypatch):
+        """La table du bloc `import`, sans laquelle aucune mise à jour ne se propose."""
+        monkeypatch.setattr("src.core.import_preparation.table_du_jeu",
+                            lambda g: {"archives": {g.import_.cible: {}}})
+
+    @pytest.mark.usefixtures("_table_lue")
     def test_has_update(self, tmp_path):
         exe = tmp_path / "HPTest" / "System" / "Game.exe"
         exe.parent.mkdir(parents=True)
         exe.write_text("fake")
-        mgr = _make_manager(tmp_path)
+        mgr = _make_manager(tmp_path, [GameData.from_dict({**GAME_DICT, "import": IMPORT})])
         mgr.save_installed_version("hp_test", "0.9")
         assert mgr.has_update("hp_test") is True
         mgr.save_installed_version("hp_test", "1.0")
         assert mgr.has_update("hp_test") is False
 
+    @pytest.mark.usefixtures("_table_lue")
     def test_backfill_installed_without_version(self, tmp_path):
         """Régression d'audit : un jeu installé SANS version enregistrée (config
         réinitialisée, dossier préexistant) ne recevait JAMAIS de notification
@@ -130,7 +145,7 @@ class TestGameManager:
         assert mgr.installed_version("hp_test") == "1.0"
 
         # …et au prochain bump du catalogue, la mise à jour est bien signalée
-        new_game = GameData.from_dict({**GAME_DICT, "recommended_version": "2.0"})
+        new_game = GameData.from_dict({**GAME_DICT, "import": {**IMPORT, "version": "2.0"}})
         mgr.reload_catalog(Catalog(catalog_version="2.0", catalog_url="", games=(new_game,)))
         assert mgr.has_update("hp_test") is True
 
@@ -319,7 +334,7 @@ class TestGameManager:
         mgr = _make_manager(tmp_path)
         mgr.save_installed_version("hp_test", "1.0")
 
-        assert mgr.uninstall_game("hp_test") is True
+        assert desinstaller(mgr, "hp_test") is True
         assert not (tmp_path / "HPTest").exists()
         assert mgr.get_state("hp_test") == GameState.NOT_INSTALLED
         assert mgr.installed_version("hp_test") is None
@@ -335,7 +350,7 @@ class TestGameManager:
             (cache / dossier).mkdir(parents=True)
             (cache / dossier / "x.vp6").write_bytes(b"0")
         mgr = _make_manager(tmp_path)
-        assert mgr.uninstall_game("hp_test") is True
+        assert desinstaller(mgr, "hp_test") is True
         assert not (cache / "cinematiques" / "hp_test").exists()
         assert not (cache / "phonographe" / "hp_test").exists()
         assert (cache / "cinematiques" / "hp_autre" / "x.vp6").is_file()
@@ -350,7 +365,7 @@ class TestGameManager:
         readonly.chmod(0o444)
 
         mgr = _make_manager(tmp_path)
-        assert mgr.uninstall_game("hp_test") is True
+        assert desinstaller(mgr, "hp_test") is True
         assert not (tmp_path / "HPTest").exists()
 
     def test_launch_missing_exe(self, tmp_path):
@@ -528,129 +543,6 @@ class TestSystemChecks:
                 assert check_d3d11_feature_level() is True
         finally:
             check_d3d11_feature_level.cache_clear()
-
-
-class TestExpectedHashes:
-    """Résolution des empreintes : catalogue d'abord, sinon celles de GitHub.
-
-    L'enjeu est qu'une empreinte OUBLIÉE dans games.json ne laisse pas la
-    vérification d'intégrité dormante — GitHub publie déjà la sienne.
-    """
-
-    A = "aa" * 32
-    B = "bb" * 32
-    C = "cc" * 32
-
-    @staticmethod
-    def _version(**kw):
-        data = {"version": "1.0", "date": "2026-01-01", "size_mb": 100,
-                "changes": [], "download_url": "https://x/game.7z"}
-        data.update(kw)
-        return GameVersion.from_dict(data)
-
-    def test_catalogue_prioritaire(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/game.7z": self.B})
-        sha, parts = m.expected_hashes(self._version(sha256=self.A))
-        assert sha == self.A and parts == []
-
-    def test_repli_sur_github(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/game.7z": self.B})
-        sha, parts = m.expected_hashes(self._version())
-        assert sha == self.B and parts == []
-
-    def test_aucune_source(self, tmp_path):
-        m = _make_manager(tmp_path)
-        sha, parts = m.expected_hashes(self._version())
-        assert sha is None and parts == []
-
-    def test_url_inconnue_de_github(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://autre/ailleurs.7z": self.B})
-        sha, parts = m.expected_hashes(self._version())
-        assert sha is None and parts == []
-
-    def test_desaccord_journalise_mais_catalogue_gagne(self, tmp_path, caplog):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/game.7z": self.B})
-        with caplog.at_level("WARNING"):
-            sha, _ = m.expected_hashes(self._version(sha256=self.A))
-        assert sha == self.A
-        assert any("diff" in r.message.lower() or "GitHub" in r.message
-                   for r in caplog.records)
-
-    # ── multi-parts ──
-
-    def test_parts_depuis_github(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/a.001": self.A, "https://x/a.002": self.B})
-        v = self._version(download_url=None,
-                          download_parts=["https://x/a.001", "https://x/a.002"])
-        sha, parts = m.expected_hashes(v)
-        assert sha is None and parts == [self.A, self.B]
-
-    def test_parts_catalogue_prioritaire(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/a.001": self.A, "https://x/a.002": self.B})
-        v = self._version(download_url=None,
-                          download_parts=["https://x/a.001", "https://x/a.002"],
-                          sha256_parts=[self.C, self.C])
-        sha, parts = m.expected_hashes(v)
-        assert sha is None and parts == [self.C, self.C]
-
-    def test_parts_partielles_rejetees(self, tmp_path):
-        """Une liste trouée décalerait les empreintes d'un cran et ferait
-        échouer une archive pourtant saine — tout ou rien."""
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/a.001": self.A})  # .002 manquant
-        v = self._version(download_url=None,
-                          download_parts=["https://x/a.001", "https://x/a.002"])
-        sha, parts = m.expected_hashes(v)
-        assert sha is None and parts == []
-
-    def test_parts_catalogue_incomplet_retombe_sur_github(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/a.001": self.A, "https://x/a.002": self.B})
-        v = self._version(download_url=None,
-                          download_parts=["https://x/a.001", "https://x/a.002"],
-                          sha256_parts=[self.C])  # une seule sur deux
-        sha, parts = m.expected_hashes(v)
-        assert parts == [self.A, self.B]
-
-    # ── casse des noms d'assets ──
-
-    def test_casse_differente_trouvee(self, tmp_path):
-        """Cas réel hp6 : le catalogue dit « hp6.7z.001 », l'asset « HP6.7z.001 ».
-
-        GitHub sert les deux formes mais n'en publie qu'une : sans recherche
-        insensible à la casse, ces versions perdraient leur vérification.
-        """
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/HP6.7z.001": self.A,
-                             "https://x/HP6.7z.002": self.B})
-        v = self._version(download_url=None,
-                          download_parts=["https://x/hp6.7z.001", "https://x/hp6.7z.002"])
-        sha, parts = m.expected_hashes(v)
-        assert parts == [self.A, self.B]
-
-    def test_casse_differente_simple(self, tmp_path):
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/GAME.7z": self.A})
-        sha, _ = m.expected_hashes(self._version(download_url="https://x/game.7z"))
-        assert sha == self.A
-
-    def test_ambiguite_de_casse_ignoree(self, tmp_path):
-        """Deux assets ne différant que par la casse, empreintes distinctes :
-        ne pas vérifier vaut mieux que vérifier contre la mauvaise."""
-        m = _make_manager(tmp_path)
-        m.set_asset_digests({"https://x/Game.7z": self.A, "https://x/game.7z": self.B})
-        # L'URL exacte reste servie…
-        sha, _ = m.expected_hashes(self._version(download_url="https://x/game.7z"))
-        assert sha == self.B
-        # …mais une variante de casse non listée n'est plus devinable.
-        sha, _ = m.expected_hashes(self._version(download_url="https://x/GAME.7z"))
-        assert sha is None
 
 
 # ── Langue de jeu (registre) ──
