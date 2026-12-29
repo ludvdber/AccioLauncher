@@ -57,6 +57,7 @@ from src.ui.composants import (
     transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
+from src.ui.flow_layout import FlowLayout
 from src.ui.styles import RADIO_STYLE
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
@@ -760,8 +761,10 @@ class ImportPage(QDialog):
             return
         lay.addSpacing(10)
         lay.addWidget(surtitre(tr("Langue du jeu")))
-        rangee = QHBoxLayout()
-        rangee.setSpacing(22)
+        choix = QWidget()
+        transparent(choix, "languesImport")
+        rangee = FlowLayout(choix, spacing=10)     # à la ligne : Quidditch a onze langues
+        rangee.setContentsMargins(0, 0, 0, 0)
         groupe = QButtonGroup(self._corps)
         courant = manager.game_language(self.game)
         for langue in proposables:
@@ -773,8 +776,7 @@ class ImportPage(QDialog):
             groupe.addButton(radio)
             rangee.addWidget(radio)
             self._radios[langue.code] = radio
-        rangee.addStretch(1)
-        lay.addLayout(rangee)
+        lay.addWidget(choix)
         lay.addWidget(_phrase("infos", visuel.GRIS, tr("Par défaut, le jeu suit la langue du launcher quand il l'a.")))
 
     def _choisir_langue(self, code: str) -> None:

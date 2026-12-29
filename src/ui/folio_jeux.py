@@ -1,6 +1,6 @@
-"""Les pages du folio de HP2 à HP8, sur le modèle de celle de HP1 (`FolioPage`,
+"""Les pages du folio de HP2 à HP8 et de Quidditch, sur le modèle de celle de HP1 (`FolioPage`,
 dont elles héritent le rail des parties). Tout est lu dans les sauvegardes
-(`core/folio_hp*.py`) et dans le jeu installé ; seuls les noms des sorts de HP6
+(`core/folio_*.py`) et dans le jeu installé ; seuls les noms des sorts de HP6
 sont écrits ici (`_SORTS_HP6`). Détail : ARCHITECTURE_UI.md.
 """
 
@@ -34,6 +34,7 @@ from src.core import (
     folio_hp5,
     folio_hp6,
     folio_hp7,
+    folio_qwc,
     sauvegardes,
     sons_cartes_hp4,
 )
@@ -71,7 +72,7 @@ def page_folio(game, install_path: Path, parent: QWidget | None = None,
                integree: bool = False, config=None) -> FolioPage:
     """La page du folio qui va avec le jeu (`folio.JEUX`)."""
     classe = {"hp2": FolioPageHP2, "hp3": FolioPageHP3, "hp4": FolioPageHP4, "hp5": FolioPageHP5,
-              "hp7a": FolioPageHP7, "hp7b": FolioPageHP7,
+              "hp7a": FolioPageHP7, "hp7b": FolioPageHP7, "qwc": FolioPageQWC,
               "hp6": FolioPageHP6}.get(game.id, FolioPage)
     page = classe(game, install_path, parent, integree=integree)
     page.config = config
@@ -211,7 +212,7 @@ def _page(hote: QVBoxLayout, construire, droite: QWidget | None = None,
     corps.hide()                    # montré par `FolioPage._afficher`, une fois rempli
     hote.addWidget(corps)
     construire(lay)
-    lay.addStretch()
+    lay.addStretch(1)
     return corps, zone
 
 
@@ -1374,5 +1375,66 @@ class FolioPageHP7(FolioPage):
             g.addWidget(texte(tr(libelle), 13, ENCRE if n else ENCRE_DOUCE, retour=True), rang, 0)
             g.addWidget(texte(str(n or 0), 13, or_clair if n else ENCRE_DOUCE), rang, 1,
                         Qt.AlignmentFlag.AlignRight)
+        g.setColumnStretch(0, 1)
+        return cadre
+
+
+class FolioPageQWC(FolioPage):
+    """La Coupe du Monde de Quidditch : cartes, records, et les six défis des maisons."""
+
+    def _charger(self) -> None:
+        chemins = sorted(sauvegardes.fichiers(self.game.sauvegardes).values())
+        self.releves = [p for n, c in enumerate(chemins, 1) if (p := folio_qwc.releve(c, n)) is not None]
+
+    def _entree(self, partie) -> tuple[str, datetime | None, str]:
+        # Un fichier par langue jouée, au titre du jeu dans cette langue.
+        nom = tr("Partie") if len(self.releves) == 1 else partie.chemin.name.removeprefix("Harry Potter - ")
+        return nom, partie.ecrite, ""
+
+    def _depart(self):
+        return max(self.releves, key=lambda p: p.ecrite, default=None)
+
+    def _message_debut(self) -> str:
+        return tr("Partie tout juste commencée : rien à montrer encore.")
+
+    def _construire(self, partie) -> QWidget:
+        if partie is None or not partie.lu:
+            return super()._construire(partie)
+
+        def contenu(lay: QVBoxLayout) -> None:
+            lay.addLayout(_rangee(
+                _tuile(f"{partie.cartes} / {folio_qwc.CARTES}", tr("Cartes gagnées"),
+                       partie.cartes / folio_qwc.CARTES),
+                _tuile(str(partie.records), tr("Records battus"))))
+            if partie.defis:
+                lay.addSpacing(12)
+                lay.addWidget(self._defis(partie.defis))
+
+        corps, self._zone = _page(self._hote, contenu, largeur_max=_LARGEUR_LECTURE)
+        return corps
+
+    @staticmethod
+    def _defis(defis: tuple[folio_qwc.Defi, ...]) -> QFrame:
+        """Votre temps et les trois à battre, en or une fois battus."""
+        cadre = QFrame()
+        cadre.setObjectName("coupe")
+        g = QGridLayout(cadre)
+        g.setContentsMargins(20, 14, 20, 16)
+        g.setHorizontalSpacing(28)
+        g.setVerticalSpacing(8)
+        g.addWidget(surtitre(tr("Défis des maisons")), 0, 0)
+        droite = Qt.AlignmentFlag.AlignRight
+        g.addWidget(texte(tr("Votre temps"), 13, ENCRE_DOUCE), 0, 1, droite)
+        g.addWidget(texte(tr("Temps à battre"), 13, ENCRE_DOUCE), 0, 2, 1, 3, droite)
+        or_clair = current_theme().accent_light
+        for rang, defi in enumerate(defis, 1):
+            fait = defi.temps is not None
+            g.addWidget(texte(tr("Défi {}").format(defi.numero), 13, ENCRE if fait else ENCRE_DOUCE), rang, 0)
+            g.addWidget(texte(folio_qwc.chrono(defi.temps) if fait else "–", 13,
+                              ENCRE if fait else ENCRE_DOUCE), rang, 1, droite)
+            for colonne, temps in enumerate(reversed(defi.a_battre), 2):
+                battu = fait and defi.temps < temps
+                g.addWidget(texte(folio_qwc.chrono(temps), 13, or_clair if battu else ENCRE_DOUCE),
+                            rang, colonne, droite)
         g.setColumnStretch(0, 1)
         return cadre

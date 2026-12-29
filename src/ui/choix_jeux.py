@@ -42,8 +42,8 @@ def espacee(pixmap: QPixmap, taille: QSize, ecart: int = _ECART) -> tuple[QIcon,
 
 
 def numeros(jeux) -> dict[str, str]:
-    """id → « III », ou « VII · 2 » quand deux jeux partagent l'année ; le
-    nom du jeu pour un jeu hors des sept années."""
+    """id → « III », ou « VII · 2 » quand deux jeux partagent l'année ;
+    « QWC » pour un jeu hors des sept années."""
     par_annee: dict[int, list[str]] = {}
     for game in jeux:
         if 1 <= game.annee <= len(_ROMAINS):
@@ -52,7 +52,7 @@ def numeros(jeux) -> dict[str, str]:
     for game in jeux:
         ids = par_annee.get(game.annee)
         if not ids:
-            sortie[game.id] = game.name
+            sortie[game.id] = game.id.upper()
             continue
         romain = _ROMAINS[game.annee - 1]
         sortie[game.id] = romain if len(ids) == 1 else f"{romain} · {ids.index(game.id) + 1}"

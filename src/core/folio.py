@@ -70,7 +70,7 @@ MAISONS = (GRYFFONDOR, SERPENTARD, SERDAIGLE, POUFSOUFFLE)
 # 2026-11-15 les missions annexes de HP7 et HP8 (Ludo : « leur encadré de folio et pas
 # juste un bouton folio souligné »). `RESUMES` reste aux trois premiers : c'est aussi la
 # liste de « Reprendre en un clic ».
-JEUX = ("hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a", "hp7b")
+JEUX = ("hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a", "hp7b", "qwc")
 RESUMES = ("hp1", "hp2", "hp3")
 FICHES = (*RESUMES, "hp4", "hp5", "hp6", "hp7a", "hp7b")
 

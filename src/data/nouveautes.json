@@ -108,6 +108,22 @@
             "en": "On a game's page, the title stays in place when you expand its description.",
             "es": "En la página de un juego, el título no se mueve al desplegar su descripción."
           }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "Carnet : le Folio de la Coupe du Monde de Quidditch, avec vos cartes, vos records et vos temps aux défis des maisons.",
+            "en": "Notebook: the Quidditch World Cup Folio, with your cards, your records and your times in the house challenges.",
+            "es": "Cuaderno: el Folio de Quidditch, Copa del Mundo, con tus cartas, tus récords y tus tiempos en los desafíos de las casas."
+          }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "Si le launcher se ferme tout seul, il vous le dit au démarrage suivant et vous donne un rapport à copier.",
+            "en": "If the launcher closes on its own, it tells you the next time it starts and gives you a report to copy.",
+            "es": "Si el launcher se cierra solo, te lo dice en el siguiente inicio y te da un informe para copiar."
+          }
         }
       ]
     },

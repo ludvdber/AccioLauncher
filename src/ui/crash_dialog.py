@@ -5,6 +5,9 @@ Une exception non gérée dans un slot Qt tuerait l'application sans un mot.
 loggue l'erreur puis affiche un dialogue : « Copier le rapport », « Ouvrir le
 Discord » ou « Signaler sur GitHub » (message prérempli). Aucun envoi automatique —
 l'utilisateur voit exactement ce qui part.
+
+Un plantage de Qt, lui, échappe à tout cela : `signaler_arret_brutal` montre le même
+dialogue au démarrage suivant, avec ce que `core/arret_brutal` a gardé.
 """
 
 import logging
@@ -12,7 +15,7 @@ import sys
 import traceback
 import urllib.parse
 
-from src.core import liens
+from src.core import arret_brutal, liens
 from src.core.config import APP_VERSION
 # `scrub_user_paths` vit désormais dans `diagnostic` (le bouton « Copier les
 # informations de diagnostic » en a besoin aussi) ; réexporté ici pour les
@@ -28,22 +31,27 @@ _LOG_TAIL_LINES = 40
 _MAX_ISSUE_BODY = 1500
 
 
-def _read_log_tail() -> str:
-    """Dernières lignes du log applicatif (vide si introuvable)."""
+def _read_log_tail(session_precedente: bool = False) -> str:
+    """Dernières lignes du log applicatif (vide si introuvable) ; `session_precedente` :
+    celles d'avant l'en-tête que ce démarrage vient d'écrire (`main._setup_logging`)."""
     from src.core.config import LOG_DIR
 
     log_file = LOG_DIR / "accio_launcher.log"
     try:
         lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        if session_precedente:
+            entetes = [i for i, ligne in enumerate(lines) if " INFO: ===== " in ligne]
+            lines = lines[:entetes[-1]] if entetes else lines
         return "\n".join(lines[-_LOG_TAIL_LINES:])
     except OSError:
         return ""
 
 
-def build_crash_report(exc_text: str, log_tail: str = "") -> str:
-    """Assemble le rapport (version, OS, traceback, queue de log), chemins anonymisés."""
+def build_crash_report(exc_text: str, log_tail: str = "", qui: str = "") -> str:
+    """Assemble le rapport (version, OS, traceback, queue de log), chemins anonymisés.
+    `qui` : la version qui a planté, si ce n'est pas celle-ci."""
     parts = [
-        identite(),
+        qui or identite(),
         "",
         "── Erreur ──",
         exc_text.rstrip(),
@@ -63,8 +71,9 @@ def github_issue_url(report: str) -> str:
             f"&body={urllib.parse.quote(f'```\n{body}\n```')}")
 
 
-def construire_dialogue(report: str):
-    """Le dialogue de plantage, prêt à être `exec()`uté.
+def construire_dialogue(report: str, apres_coup: bool = False):
+    """Le dialogue de plantage, prêt à être `exec()`uté. `apres_coup` : le plantage date de la
+    session précédente, il n'y a donc rien à redémarrer.
 
     Séparé de `_show_crash_dialog` pour être construit dans un test sans le
     modal bloquant.
@@ -117,7 +126,8 @@ def construire_dialogue(report: str):
     transparent(icone)
     icone.setPixmap(pixmap_icone("attention", 26, QColor("#e0584f")))
     tete.addWidget(icone)
-    titre = texte(tr("Le launcher a rencontré une erreur"), 17, "#f4f2f8", retour=True)
+    titre = texte(tr("Le launcher s'est fermé tout seul la dernière fois") if apres_coup
+                  else tr("Le launcher a rencontré une erreur"), 17, "#f4f2f8", retour=True)
     titre.setFont(police(17, gras=True))
     tete.addWidget(titre, stretch=1)
     layout.addLayout(tete)
@@ -177,6 +187,11 @@ def construire_dialogue(report: str):
     btn_close.clicked.connect(dlg.accept)
     buttons.addWidget(btn_close)
 
+    if apres_coup:
+        layout.addLayout(buttons)
+        entree_suit_le_focus(dlg)
+        return dlg
+
     btn_restart = _bouton(tr("Redémarrer le launcher"))
 
     def _restart() -> None:
@@ -186,6 +201,7 @@ def construire_dialogue(report: str):
             # Après un crash, l'état du process n'est plus fiable : sortie franche,
             # le .bat détaché relance une instance propre.
             import os
+            arret_brutal.fermer()
             os._exit(1)
         dlg.accept()
 
@@ -199,6 +215,19 @@ def construire_dialogue(report: str):
 
 def _show_crash_dialog(report: str) -> None:
     construire_dialogue(report).exec()
+
+
+def signaler_arret_brutal(arret: arret_brutal.Arret) -> None:
+    """Le plantage de la session précédente, montré au démarrage. Ne lève jamais."""
+    try:
+        from src.ui.fonts import load_fonts
+
+        load_fonts()                     # l'écran de démarrage, qui les charge, n'est pas encore là
+        cause = "\n\n".join(p for p in (arret.windows, arret.trace) if p)
+        construire_dialogue(build_crash_report(cause, _read_log_tail(True), arret.identite),
+                            apres_coup=True).exec()
+    except Exception:  # signaler un plantage ne doit jamais empêcher de démarrer
+        log.exception("Échec de l'affichage du plantage précédent")
 
 
 # Un seul dialogue de crash dans la vie du process (voir _hook).

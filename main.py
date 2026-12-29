@@ -131,6 +131,8 @@ def _sortir(code: int):
     le dossier temporaire de l'exe est nettoyé par le processus parent de
     PyInstaller.
     """
+    from src.core import arret_brutal
+    arret_brutal.fermer()
     logging.shutdown()
     for flux in (sys.stdout, sys.stderr):
         if flux is not None:
@@ -279,6 +281,13 @@ def main():
         guard = SingleInstance()
         if not guard.try_acquire(jouer=jouer):
             _sortir(0)
+
+        # Un plantage de Qt ne laisse rien à l'écran : le dire au démarrage suivant. AVANT `MainWindow`, pour que le
+        # rapport s'ouvre aussi quand c'est elle qui plante.
+        from src.core import arret_brutal
+        if (arret := arret_brutal.ouvrir()) is not None:
+            from src.ui.crash_dialog import signaler_arret_brutal
+            signaler_arret_brutal(arret)
 
         splash = _create_splash(_cfg.faits_du_jour if _cfg is not None else True)
         splash.show()
