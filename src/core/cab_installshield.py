@@ -33,6 +33,11 @@ DRAPEAU_COMPRESSE = 4
 DRAPEAU_INVALIDE = 8
 LIEN_PRECEDENT = 1
 
+# Bien au-dessus des vrais cabinets : au-delà, l'en-tête est abîmé ou fabriqué.
+ENTETE_MAX = 1 << 24
+MAILLONS_MAX = 2_000
+NOM_MAX = 1_024
+
 
 # Un nom de fichier du jeu de cabinets (`data1.hdr`, `data2.cab`…) → son flux ouvert en lecture, ou None s'il manque.
 # La casse du nom ne compte pas : les disques l'écrivent comme ils veulent.
@@ -79,8 +84,20 @@ class _Volume:
 
 
 def _chaine(donnees: bytes, position: int) -> str:
-    fin = donnees.index(b"\0", position)
+    fin = donnees.index(b"\0", position, position + NOM_MAX)
     return donnees[position:fin].decode("cp1252")
+
+
+def _maillons(donnees: bytes, desc: int, listes: int) -> Iterator[int]:
+    """Le descripteur de chaque maillon des listes chaînées rangées en `listes`."""
+    vus = 0
+    for maillon in struct.unpack_from(f"<{NB_LISTES_GROUPES}I", donnees, listes):
+        while maillon:
+            vus += 1
+            if vus > MAILLONS_MAX:
+                raise CabinetIllisible("une liste de l'en-tête ne finit pas")
+            _nom, descripteur, maillon = struct.unpack_from("<3I", donnees, desc + maillon)
+            yield descripteur
 
 
 def ouvreur_de_dossier(dossier: Path) -> Ouvreur:
@@ -106,7 +123,7 @@ class Cabinet:
         if flux is None:
             raise CabinetIllisible(f"ni {base}1.hdr ni {base}1.cab")
         with flux:
-            donnees = flux.read()
+            donnees = flux.read(ENTETE_MAX)
         signature, version, _infos, desc, _taille = struct.unpack_from("<5I", donnees, 0)
         if signature != SIGNATURE:
             raise CabinetIllisible(f"{nom_entete} : signature {signature:#x}")
@@ -160,13 +177,10 @@ class Cabinet:
     def _groupes(donnees: bytes, desc: int) -> list[tuple[str, int, int]]:
         """(nom, premier fichier, dernier fichier) de chaque groupe de fichiers."""
         groupes: list[tuple[str, int, int]] = []
-        for tete in struct.unpack_from(f"<{NB_LISTES_GROUPES}I", donnees, desc + 0x3E):
-            maillon = tete
-            while maillon:
-                _nom, descripteur, maillon = struct.unpack_from("<3I", donnees, desc + maillon)
-                (nom_pos,) = struct.unpack_from("<I", donnees, desc + descripteur)
-                premier, dernier = struct.unpack_from("<2I", donnees, desc + descripteur + 4 + 0x12)
-                groupes.append((_chaine(donnees, desc + nom_pos), premier, dernier))
+        for descripteur in _maillons(donnees, desc, desc + 0x3E):
+            (nom_pos,) = struct.unpack_from("<I", donnees, desc + descripteur)
+            premier, dernier = struct.unpack_from("<2I", donnees, desc + descripteur + 4 + 0x12)
+            groupes.append((_chaine(donnees, desc + nom_pos), premier, dernier))
         return groupes
 
     @staticmethod
@@ -177,15 +191,12 @@ class Cabinet:
         fichiers du groupe `Component_2`, relatif au dossier `System` du jeu.
         """
         origines: dict[str, str] = {}
-        for tete in struct.unpack_from(f"<{NB_LISTES_GROUPES}I", donnees, desc + 0x3E + 4 * NB_LISTES_GROUPES):
-            maillon = tete
-            while maillon:
-                _nom, descripteur, maillon = struct.unpack_from("<3I", donnees, desc + maillon)
-                nom_pos, origine_pos = struct.unpack_from("<I24xI", donnees, desc + descripteur)
-                if nom_pos and origine_pos:
-                    nom = _chaine(donnees, desc + nom_pos).rsplit("\\", 1)[-1]
-                    origine = _chaine(donnees, desc + origine_pos).replace("\\", "/")
-                    origines[nom] = origine.removeprefix("../").strip("/")
+        for descripteur in _maillons(donnees, desc, desc + 0x3E + 4 * NB_LISTES_GROUPES):
+            nom_pos, origine_pos = struct.unpack_from("<I24xI", donnees, desc + descripteur)
+            if nom_pos and origine_pos:
+                nom = _chaine(donnees, desc + nom_pos).rsplit("\\", 1)[-1]
+                origine = _chaine(donnees, desc + origine_pos).replace("\\", "/")
+                origines[nom] = origine.removeprefix("../").strip("/")
         return origines
 
     def _volume(self, numero: int) -> _Volume:
@@ -241,10 +252,21 @@ class Cabinet:
             numero += 1
 
     def contenu(self, fichier: Fichier) -> Iterator[bytes]:
-        """Le contenu décompressé, par morceaux."""
-        if fichier.drapeaux_lien & LIEN_PRECEDENT:
-            yield from self.contenu(self.fichiers[fichier.lien_precedent])
-            return
+        """Le contenu décompressé, par morceaux ; jamais plus que la taille que l'en-tête annonce."""
+        vus = {fichier.index}
+        while fichier.drapeaux_lien & LIEN_PRECEDENT:
+            if fichier.lien_precedent in vus or fichier.lien_precedent >= len(self.fichiers):
+                raise CabinetIllisible(f"{fichier.chemin} : lien sans fichier")
+            fichier = self.fichiers[fichier.lien_precedent]
+            vus.add(fichier.index)
+        reste = fichier.taille
+        for morceau in self._decompresse(fichier):
+            reste -= len(morceau)
+            if reste < 0:
+                raise CabinetIllisible(f"{fichier.chemin} : plus long que l'en-tête ne le dit")
+            yield morceau
+
+    def _decompresse(self, fichier: Fichier) -> Iterator[bytes]:
         if fichier.drapeaux & DRAPEAU_BROUILLE:
             raise CabinetIllisible(f"{fichier.chemin} : fichier brouillé, non géré")
         if not fichier.drapeaux & DRAPEAU_COMPRESSE:
@@ -257,7 +279,10 @@ class Cabinet:
                 longueur = tampon[0] | tampon[1] << 8
                 if len(tampon) < 2 + longueur:
                     break
-                yield zlib.decompressobj(-zlib.MAX_WBITS).decompress(bytes(tampon[2 : 2 + longueur]))
+                try:
+                    yield zlib.decompressobj(-zlib.MAX_WBITS).decompress(bytes(tampon[2 : 2 + longueur]))
+                except zlib.error as erreur:
+                    raise CabinetIllisible(f"{fichier.chemin} : bloc abîmé") from erreur
                 del tampon[: 2 + longueur]
         if tampon:
             raise CabinetIllisible(f"{fichier.chemin} : {len(tampon)} octets en trop en fin de flux")

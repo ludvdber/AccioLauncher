@@ -6,6 +6,7 @@ annulation immédiate, multi-volumes (.7z.001), tous les filtres (BCJ2…). Jama
 py7zr : ni annulation, ni progression, ni BCJ2.
 """
 
+import errno
 import logging
 import os
 import queue
@@ -227,7 +228,7 @@ def liens_de_l_archive(sortie_slt: str) -> list[str]:
     return sorted(set(liens))
 
 
-def verify_archive_entries(archive: Path, exe: str) -> list[str]:
+def verify_archive_entries(archive: Path, exe: str, destination: Path | None = None) -> list[str]:
     """Refuse une archive dont une entrée sortirait du dossier de destination.
 
     AVANT extraction : c'est le seul moment où l'on peut empêcher l'écriture.
@@ -246,8 +247,23 @@ def verify_archive_entries(archive: Path, exe: str) -> list[str]:
             f"Archive refusée : {len(unsafe)} entrée(s) tentent de sortir du "
             f"dossier d'installation (première : {unsafe[0]!r})"
         )
+    if destination is not None:
+        verifier_la_place(taille_annoncee(sortie), destination)
     log.info("Contenu de l'archive validé : %d entrées, aucune évasion", len(entries))
     return entries
+
+
+def taille_annoncee(sortie_slt: str) -> int:
+    """Les octets que l'archive dit poser, d'après `7z l -slt`. Pure."""
+    return sum(int(t) for ligne in sortie_slt.splitlines()
+               if ligne.startswith("Size = ") and (t := ligne[len("Size = "):].strip()).isdecimal())
+
+
+def verifier_la_place(octets: int, destination: Path) -> None:
+    """OSError « disque plein » AVANT d'écrire : sur un disque lent, l'échec n'arrivait qu'après l'avoir rempli."""
+    dossier = next((d for d in (destination, *destination.parents) if d.exists()), None)
+    if dossier is not None and octets > shutil.disk_usage(dossier).free:
+        raise OSError(errno.ENOSPC, f"{octets} octets à extraire, place insuffisante", str(destination))
 
 
 def premiers_niveaux(entries: Iterable[str]) -> set[str]:
@@ -301,7 +317,7 @@ def extract_7z(
         )
 
     # Valider le contenu AVANT d'écrire quoi que ce soit sur le disque.
-    entries = verify_archive_entries(archive, exe)
+    entries = verify_archive_entries(archive, exe, destination)
 
     # Sous Linux, CHEMIN compris : embarqué ou système, ce n'est pas le même 7-Zip.
     outil = "7z.exe" if sys.platform == "win32" else exe
