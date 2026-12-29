@@ -367,7 +367,7 @@ def numero(rel: str, spec: Sauvegardes, nb_fichiers: int) -> int | None:
     """
     if "#" in rel:
         chiffres = rel.rsplit("#", 1)[1]
-        return int(chiffres) if chiffres.isdigit() and int(chiffres) >= 1 else None
+        return int(chiffres) if chiffres.isascii() and chiffres.isdigit() and int(chiffres) >= 1 else None
     if nb_fichiers <= 1 and "*" not in spec.fichiers:
         return None
     trouve = re.search(r"\d+", rel)

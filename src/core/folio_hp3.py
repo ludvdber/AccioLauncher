@@ -185,7 +185,7 @@ def releve(chemin: Path) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = datetime.fromtimestamp(infos.st_mtime)
+        modifie = folio.date(infos.st_mtime)
         valeurs = _valeurs(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio HP3 : %s illisible", chemin, exc_info=True)
