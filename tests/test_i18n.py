@@ -22,6 +22,7 @@ from src.core.i18n import (
 
 # Chaînes réellement identiques dans plusieurs langues (marques, gabarits nus).
 IDENTIQUES_TOLEREES = {
+    "Combos",
     # « Halloween » s'écrit pareil dans les trois langues (la citrouille qui
     # accompagnait la clé a été retirée : U+1F383 sortait en emoji couleur).
     "Discord", "Version {}", "Catalogue {}", "Catalogue", "Menus", "Versions de {}", "Versions", "Halloween",
