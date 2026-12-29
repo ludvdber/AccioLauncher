@@ -64,7 +64,7 @@ from src.ui.theme import themed
 from src.ui.utils import open_url, zone_defilable
 
 LARGEUR_COTE = 380
-FILTRE_IMAGES = "*.iso *.bin *.cue"
+FILTRE_IMAGES = "*.iso *.bin *.cue *.img"
 FILTRE_ARCHIVES = "*.7z *.7z.001 *.zip"
 DISQUE, IMAGE, ARCHIVE, DOSSIER = "disque", "image", "archive", "dossier"
 _BLEU = "#9ab8e8"
@@ -423,7 +423,7 @@ class ImportPage(QDialog):
                 (DISQUE, "disque", tr("Le disque dans le lecteur"),
                  tr("Disque trouvé : {}").format(self._disques[0].nom or self._disques[0].racine) if self._disques
                  else tr("Aucun disque trouvé.")),
-                (IMAGE, "images", tr("Une image du disque"), tr("Un fichier .iso, ou un .bin avec son .cue.")),
+                (IMAGE, "images", tr("Une image du disque"), tr("Un fichier .iso ou .img, ou un .bin avec son .cue.")),
                 (ARCHIVE, "archive", tr("Une archive du jeu"),
                  tr("Un fichier .7z ou .zip, même en plusieurs parties.")),
                 (DOSSIER, "dossier", tr("Le jeu déjà installé"),

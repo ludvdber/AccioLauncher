@@ -3,7 +3,7 @@
 Lit ce que les joueurs apportent, relevé sur les disques de HP1 à HP7 partie 1 (atelier, `notes/IMPORT_1.6.md`) :
 - `.iso` en secteurs de 2048 octets ;
 - `.bin` en secteurs bruts de 2352 octets (MODE1, données à +16 ; MODE2 forme 1, données à +24), seul ou désigné
-  par son `.cue`.
+  par son `.cue` ; le `.img` de CloneCD est fait pareil (son `.ccd` et son `.sub` ne servent pas).
 
 Rien n'est écrit : l'image est ouverte en lecture et le joueur la garde intacte. Pas de 7-Zip, pour que l'import
 marche aussi sous Linux sans dépendance. Les noms viennent de l'arbre Joliet quand le disque en a un (noms longs, en

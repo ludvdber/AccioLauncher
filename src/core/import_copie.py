@@ -40,7 +40,7 @@ from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 from src.core.i18n import tr
 
 MORCEAU = 1 << 20
-IMAGES = (".iso", ".bin", ".cue")
+IMAGES = (".iso", ".bin", ".cue", ".img")   # « .img » : CloneCD, des secteurs bruts comme un « .bin »
 ENTETES_CABINET = ("data1.hdr", "data1.cab")
 
 # (octets relevés jusqu'ici, octets à relever) ; appelé souvent, il doit rester bon marché.
@@ -214,7 +214,7 @@ class Inventaire:
             elif source.suffix.lower() in IMAGES:
                 self._image(source)
             else:
-                raise RefusDit(tr("{} : ni un dossier, ni une image de disque (.iso, .bin, .cue).").format(source.name))
+                raise RefusDit(tr("{} : ni un dossier, ni une image de disque (.iso, .bin, .cue, .img).").format(source.name))
         except BaseException:
             self._pile.close()
             raise
@@ -281,8 +281,8 @@ class Inventaire:
 
     def _images_du_dossier(self, fichiers: list[Path]) -> dict[Path, ImageDisque]:
         """Les images de disque rangées dans un dossier (ou dans l'archive du joueur) : leur contenu compte, pas elles.
-        Un `.cue` ouvre son `.bin`, qui n'est alors pas lu deux fois ; sans lui, le `.bin` s'ouvre seul. Un `.bin` qui
-        n'est pas une image est un fichier du jeu comme un autre."""
+        Un `.cue` ouvre son `.bin`, qui n'est alors pas lu deux fois ; sans lui, le `.bin` s'ouvre seul. Un `.bin`
+        ou un `.img` qui n'est pas une image est un fichier du jeu comme un autre."""
         images: dict[Path, ImageDisque] = {}
         candidats = [p for p in fichiers if p.suffix.lower() in IMAGES and not p.name.startswith("._")]   # « ._ » : macOS
         for chemin in sorted(candidats, key=lambda p: p.suffix.lower() != ".cue"):
@@ -291,7 +291,7 @@ class Inventaire:
             try:
                 image = self._pile.enter_context(ImageDisque(chemin))
             except (ImageIllisible, OSError) as erreur:
-                if chemin.suffix.lower() != ".bin":
+                if chemin.suffix.lower() not in (".bin", ".img"):
                     self.illisibles.append(f"{chemin.name} : {erreur}")
                 continue
             images[image.chemin] = image

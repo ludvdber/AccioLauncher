@@ -195,6 +195,7 @@ class TestPlan:
         (tmp_path / "Disque 1.cue").write_text('FILE "CD1.bin" BINARY\n  TRACK 01 MODE1/2352\n', encoding="latin-1")
         (tmp_path / "CD2.iso").write_bytes(faire_iso({"deux.txt": b"deux"}))
         (tmp_path / "carte.bin").write_bytes(b"un fichier du jeu")
+        (tmp_path / "icone.img").write_bytes(b"un autre fichier du jeu")
         (tmp_path / "abimee.iso").write_bytes(b"rien")
         (tmp_path / "._CD2.iso").write_bytes(b"macOS")
         with Inventaire(tmp_path) as inventaire:
@@ -203,6 +204,16 @@ class TestPlan:
             assert [p.origine for p in inventaire.pieces].count("CD1.bin → un.txt") == 1
             assert not any(p.origine in ("CD1.bin", "CD2.iso") for p in inventaire.pieces)
             assert len(inventaire.illisibles) == 1 and "abimee.iso" in inventaire.illisibles[0]
+
+    @pytest.mark.parametrize("donne", [".", "Quidditch.img"])
+    def test_une_image_clonecd_est_lue(self, tmp_path, donne):
+        """`.img` + `.ccd` + `.sub` : le CD français de Quidditch passait pour « un autre jeu » (2026-12-29)."""
+        (tmp_path / "Quidditch.img").write_bytes(en_bin(faire_iso({"un.txt": b"un"})))
+        (tmp_path / "Quidditch.ccd").write_text("[CloneCD]\nVersion=3\n", encoding="latin-1")
+        (tmp_path / "Quidditch.sub").write_bytes(bytes(96))
+        with Inventaire(tmp_path / donne) as inventaire:
+            assert sha(b"un") in {p.sha256 for p in inventaire.pieces}
+            assert not inventaire.illisibles
 
     def test_reconnaitre_par_commun_et_signature(self, tmp_path):
         source = tmp_path / "cd"

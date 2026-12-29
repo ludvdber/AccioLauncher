@@ -1,6 +1,117 @@
 {
   "versions": [
     {
+      "version": "1.6.2",
+      "nom": "Periculum",
+      "depuis": "1.6.1",
+      "annonce": {
+        "titre": {
+          "fr": "Dernier appel : les jeux complets disparaissent à la prochaine version",
+          "en": "Last call: the full games are gone in the next version",
+          "es": "Última llamada: los juegos completos desaparecen en la próxima versión"
+        },
+        "paragraphes": [
+          {
+            "fr": "C'est la dernière version d'Accio qui propose de télécharger les jeux complets. Dès la prochaine, ce sera fini, pour de bon, pour des raisons de droits d'auteur. S'il vous en manque un, installez-le maintenant.",
+            "en": "This is the last version of Accio that lets you download the full games. From the next one, it's over for good, for copyright reasons. If you are missing one, install it now.",
+            "es": "Esta es la última versión de Accio que permite descargar los juegos completos. A partir de la próxima se acabó, definitivamente, por motivos de derechos de autor. Si te falta alguno, instálalo ahora."
+          },
+          {
+            "fr": "Vos jeux déjà installés restent à vous : ils continueront de marcher et de recevoir les correctifs. Pour les autres, il faudra votre propre copie : CD, DVD, image de disque ou dossier déjà installé. Gardez-les bien.",
+            "en": "The games you have already installed stay with you: they will keep working and receiving the fixes. For the others, you will need your own copy: CD, DVD, disc image or a folder you already installed. Keep them safe.",
+            "es": "Los juegos que ya tienes instalados se quedan contigo: seguirán funcionando y recibiendo las correcciones. Para los demás necesitarás tu propia copia: CD, DVD, imagen de disco o una carpeta ya instalada. Guárdalas bien."
+          },
+          {
+            "fr": "Le Discord devient l'endroit où tout se passe : on vous aide à importer votre copie, à trouver où acheter un jeu qui vous manque, et les nouvelles d'Accio y arrivent en premier.",
+            "en": "Discord is now where everything happens: we help you import your copy and find where to buy a game you are missing, and Accio news lands there first.",
+            "es": "Discord es ahora el lugar donde pasa todo: te ayudamos a importar tu copia y a encontrar dónde comprar un juego que te falte, y las noticias de Accio llegan allí primero."
+          }
+        ],
+        "appel": {
+          "fr": "N'attendez pas d'être bloqué : rejoignez le Discord dès maintenant.",
+          "en": "Don't wait until you're stuck: join the Discord now.",
+          "es": "No esperes a quedarte atascado: únete al Discord ahora."
+        },
+        "discord": true
+      },
+      "points_forts": [
+        {
+          "icone": "disque",
+          "jeux": [
+            "qwc"
+          ],
+          "titre": {
+            "fr": "Votre CD de Quidditch s'importe",
+            "en": "Your Quidditch CD can be imported",
+            "es": "Tu CD de Quidditch se puede importar"
+          },
+          "texte": {
+            "fr": "La Coupe du Monde de Quidditch s'installe depuis votre propre copie, comme les autres jeux. Accio reconnaît cinq éditions du CD et ajoute les langues qui manquent. Les images de disque .img sont lues aussi, pour tous les jeux.",
+            "en": "Quidditch World Cup installs from your own copy, like the other games. Accio recognises five editions of the CD and adds the missing languages. Disc images in .img format are read too, for every game.",
+            "es": "Quidditch, Copa del Mundo se instala desde tu propia copia, como los demás juegos. Accio reconoce cinco ediciones del CD y añade los idiomas que faltan. También se leen las imágenes de disco .img, en todos los juegos."
+          }
+        },
+        {
+          "icone": "musique",
+          "jeux": [
+            "qwc"
+          ],
+          "titre": {
+            "fr": "La musique du Quidditch",
+            "en": "The music of Quidditch",
+            "es": "La música del Quidditch"
+          },
+          "texte": {
+            "fr": "Les 41 morceaux de la Coupe du Monde de Quidditch s'écoutent dans les Collections, des défis de Poudlard à la finale.",
+            "en": "All 41 tracks of Quidditch World Cup can be played in the Collections, from the Hogwarts challenges to the final.",
+            "es": "Las 41 piezas de Quidditch, Copa del Mundo se escuchan en las Colecciones, desde los desafíos de Hogwarts hasta la final."
+          }
+        }
+      ],
+      "changements": [
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP1 démarre aussi quand Windows force la randomisation des images (Exploit Protection).",
+            "en": "HP1 also starts when Windows forces image randomization (Exploit Protection).",
+            "es": "HP1 también arranca cuando Windows fuerza la aleatoriedad de las imágenes (Exploit Protection)."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP1, HP2 et HP3 : vos réglages s'appliquent même si leur fichier est en lecture seule ou occupé par un autre programme.",
+            "en": "HP1, HP2 and HP3: your settings apply even if their file is read-only or in use by another program.",
+            "es": "HP1, HP2 y HP3: tus ajustes se aplican aunque su archivo sea de solo lectura o lo use otro programa."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Le relevé de scolarité écrit bien le titre de chaque jeu.",
+            "en": "The School record shows the title of each game correctly.",
+            "es": "El expediente escolar muestra bien el título de cada juego."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Les rapports à envoyer sur le Discord ne contiennent plus le nom du PC ni celui de la session Windows.",
+            "en": "Reports you send on Discord no longer contain your PC name or Windows user name.",
+            "es": "Los informes que envías por Discord ya no contienen el nombre del PC ni el del usuario de Windows."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Sur la page d'un jeu, le titre reste en place quand vous dépliez sa description.",
+            "en": "On a game's page, the title stays in place when you expand its description.",
+            "es": "En la página de un juego, el título no se mueve al desplegar su descripción."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.6.1",
       "nom": "Ascendio",
       "depuis": "1.6.0",
