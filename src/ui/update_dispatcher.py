@@ -71,7 +71,7 @@ class UpdateDispatcher(QObject):
 
     # ── Résultats des vérifications ──
     catalog_updated = pyqtSignal(object)          # Catalog distant plus récent
-    launcher_update = pyqtSignal(str, str, str, str, str)  # version, url, asset, sha256, notes
+    launcher_update = pyqtSignal(str, str, str, str, str)  # version, url, asset, sha256, nouveautes.json
     update_counts = pyqtSignal(int)               # nb de jeux à mettre à jour
     tables_recues = pyqtSignal()                  # tables d'import neuves
     download_counts = pyqtSignal(dict)            # compteurs ⬇ de GitHub
@@ -93,7 +93,7 @@ class UpdateDispatcher(QObject):
         self.url: str = ""
         self.asset_url: str = ""
         self.asset_sha256: str = ""
-        self.notes: str = ""
+        self.gazette: str = ""
 
         self._download: Downloader | None = None
         self._speed = SpeedTracker()
@@ -205,7 +205,7 @@ class UpdateDispatcher(QObject):
     # ──────────────────── Mise à jour du launcher ────────────────────
 
     def remember(self, version: str, url: str, asset_url: str,
-                 asset_sha256: str, notes: str = "") -> None:
+                 asset_sha256: str, gazette: str = "") -> None:
         """Retient ce que GitHub a annoncé, pour le clic qui viendra peut-être."""
         self.version = version
         self.url = url
@@ -216,7 +216,7 @@ class UpdateDispatcher(QObject):
         # qu'on n'a pas justifiée — et le launcher affiche pourtant le
         # changelog de chaque version de JEU. Il se tenait à une exigence
         # plus basse que ce qu'il distribue.
-        self.notes = notes
+        self.gazette = gazette
 
     @property
     def can_install_itself(self) -> bool:

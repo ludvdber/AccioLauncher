@@ -422,21 +422,17 @@ def boite(monkeypatch):
 
 
 class TestLesDeuxQuestions:
-    def test_les_notes_passent_avant_la_mecanique(self, boite):
+    @pytest.mark.parametrize("gazette", ["", "{illisible"])
+    def test_sans_gazette_la_question_se_pose_quand_meme(self, boite, gazette):
         from src.ui.dialogues_fenetre import proposer_mise_a_jour
+        boite.reponse = "Mettre à jour"
+        assert proposer_mise_a_jour(None, "9.9", gazette, auto=True) is True
+        assert "9.9" in boite.vues[0].textes["texte"]
+        assert boite.vues[0].textes["detail"] == "Le launcher se met à jour et redémarre tout seul."
+        assert boite.vues[0].textes["defaut"] == "Mettre à jour"
         boite.reponse = "Plus tard"
-        assert proposer_mise_a_jour(None, "9.9", "## Corrections\n- HP6", auto=True) is False
-        detail = boite.vues[0].textes["detail"]
-        assert detail.index("Corrections") < detail.index("automatiquement")
-        assert boite.vues[0].textes["format"] == Qt.TextFormat.PlainText, (
-            "les notes viennent de GitHub : jamais interprétées")
-
-    def test_sans_notes_on_n_invente_rien(self, boite):
-        from src.ui.dialogues_fenetre import proposer_mise_a_jour
-        boite.reponse = "Mettre à jour maintenant"
-        assert proposer_mise_a_jour(None, "9.9", "  ", auto=False) is True
-        assert boite.vues[0].textes["detail"].startswith("La page de téléchargement")
-        assert boite.vues[0].textes["defaut"] == "Mettre à jour maintenant"
+        assert proposer_mise_a_jour(None, "9.9", gazette, auto=False) is False
+        assert boite.vues[1].textes["detail"].startswith("La page de téléchargement")
 
     def test_fermer_pendant_un_telechargement(self, boite):
         from src.ui.dialogues_fenetre import confirmer_fermeture

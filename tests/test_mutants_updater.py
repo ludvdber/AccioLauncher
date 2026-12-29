@@ -9,7 +9,7 @@ Ce que la mutation a montré non vérifié :
   même si un autre échoue. Un faux « hors ligne » désactive le téléchargement d'un
   joueur connecté — « le seul échec inacceptable ici » (`is_online`) ;
 - le plafond du catalogue, à l'octet ;
-- la mise au propre des notes de release (blocs de code, traits).
+- les nouveautés de la version proposée, lues à son tag.
 """
 
 import json
@@ -22,7 +22,7 @@ import pytest
 from src.core import liens, updater
 from src.core.config import APP_VERSION
 from src.core.game_data import load_catalog
-from src.core.updater import UpdateChecker, extract_release_notes
+from src.core.updater import UpdateChecker
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -57,7 +57,7 @@ class _Reseau:
 
         class _Resp:
             def __init__(self, url):
-                rep = reponses[url]
+                rep = reponses.get(url, (404, b""))
                 self.status_code, self._corps = rep if isinstance(rep, tuple) else (200, rep)
 
             def raise_for_status(self):
@@ -220,17 +220,36 @@ class TestEnLigne:
         assert checker.is_online is False
 
 
-class TestNotesDeRelease:
-    def test_un_bloc_de_code_disparait_en_entier(self):
-        """L114 : dans un bloc de code, même une ligne non vide est écartée."""
-        corps = "Nouveau\n```\nsha256 abcdef\n```\nFin"
-        assert extract_release_notes({"body": corps}) == "Nouveau\nFin"
+class TestNouveautesDeLaVersion:
+    def _gazette(self, monkeypatch, tag: str, reponse: object) -> tuple[str, list[str]]:
+        reseau = _Reseau(monkeypatch, {updater._LAUNCHER_API: _release(tag),
+                                       liens.NOUVEAUTES_URL.format(tag): reponse})
+        checker = _verificateur()
+        recu = []
+        checker.launcher_update.connect(lambda *a: recu.append(a))
+        checker._check_launcher()
+        assert len(recu) == 1, "la version se propose, nouveautés lues ou non"
+        return recu[0][4], reseau.requetes
 
-    def test_un_trait_fait_des_trois_signes_termine_les_notes(self):
-        """`<=` et non `<` : « -*_ » (les trois signes d'un trait) en est un. « = » n'en fait plus partie depuis le
-        2026-11-22 : « === » souligne un titre en Markdown, et coupait toutes les notes sous ce titre."""
-        assert extract_release_notes({"body": "A\n-*_\nB"}) == "A"
-        assert extract_release_notes({"body": "A\n-=*_\nB"}) == "A\nB"
+    def test_lues_au_tag_de_la_version_proposee(self, monkeypatch):
+        texte, requetes = self._gazette(monkeypatch, "v99.0.0", "é".encode())
+        assert texte == "é"
+        assert requetes[-1].endswith("/AccioLauncher/v99.0.0/src/data/nouveautes.json")
+
+    @pytest.mark.parametrize("reponse", [(404, b"non"), b"\xff\xfe", b"x" * (updater._NOUVEAUTES_MAX_BYTES + 1)])
+    def test_absentes_illisibles_ou_enormes(self, monkeypatch, reponse):
+        assert self._gazette(monkeypatch, "v99.0.0", reponse)[0] == ""
+
+    def test_reseau_coupe_entre_les_deux_lectures(self, monkeypatch):
+        reponses: dict[str, object] = {updater._LAUNCHER_API: _release("v99.0.0")}
+        reseau = _Reseau(monkeypatch, reponses)
+        reponses[liens.NOUVEAUTES_URL.format("v99.0.0")] = reseau.mod.TransportError("coupé")
+        assert _verificateur()._nouveautes("v99.0.0") == ""
+
+    def test_un_tag_tordu_ne_fait_pas_une_adresse(self, monkeypatch):
+        reseau = _Reseau(monkeypatch, {})
+        assert _verificateur()._nouveautes("v9/../../autre") == ""
+        assert reseau.requetes == []
 
 
 class TestAssetsPublies:
@@ -270,7 +289,3 @@ class TestEncorePlus:
         checker.download_counts.connect(recu.append)
         checker._check_download_counts()
         assert len(recu) == 1 and recu[0]["hp1"] == 4 + load_catalog().games[0].telechargements_archives
-
-    def test_un_double_tiret_n_arrete_pas_les_notes(self):
-        """L131 : « -- » est trop court pour un trait : sauté, la suite reste."""
-        assert extract_release_notes({"body": "A\n--\nB"}) == "A\nB"

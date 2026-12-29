@@ -176,6 +176,7 @@ class TestLauncherDigest:
 
     def _run(self, payload, monkeypatch):
         self._fake_httpx(payload, monkeypatch)
+        monkeypatch.setattr(UpdateChecker, "_nouveautes", lambda self, tag: "")
         checker = UpdateChecker.__new__(UpdateChecker)
         UpdateChecker.__init__(checker, "", "0.0.1", {})
         recu = []
@@ -202,7 +203,7 @@ class TestLauncherDigest:
                         "digest": f"sha256:{autre}"}],
         }, monkeypatch)
         assert len(recu) == 1
-        version, _url, asset, sha, _notes = recu[0]
+        version, _url, asset, sha, _gazette = recu[0]
         assert version == "9.9.9"
         if sys.platform == "win32":
             assert asset == "https://github.com/x/AccioLauncher.exe"

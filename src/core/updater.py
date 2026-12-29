@@ -32,6 +32,10 @@ _SHA256_PREFIX = "sha256:"
 # laisse vingt fois plus de jeux et de langues, tout en empêchant une réponse
 # aberrante de saturer la mémoire puis le disque.
 _CATALOG_MAX_BYTES = 4 * 1024 * 1024
+# 130 Ko à la 1.6.3, une entrée de plus par version.
+_NOUVEAUTES_MAX_BYTES = 2 * 1024 * 1024
+# Le tag d'une release finit dans une adresse.
+_TAG_SUR = re.compile(r"v?\d[A-Za-z0-9.-]*")
 
 
 def _assets_publies(releases: list[dict[str, Any]]) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -55,108 +59,6 @@ def _assets_publies(releases: list[dict[str, Any]]) -> Iterator[tuple[str, dict[
             url = asset.get("browser_download_url", "")
             if url and isinstance(url, str):
                 yield url, asset
-
-
-# Balisage inline rabattu par `_sans_balisage` : un lien garde son
-# libellé et perd son URL, une balise HTML disparaît. Le gras et les
-# accents de code sont retirés par simple remplacement — une expression
-# régulière pour `**gras**` mangerait les `*` d'une liste mal fermée.
-_LIEN_MD = re.compile(r"\[([^\]]+)\]\([^)]*\)")
-_BALISE_HTML = re.compile(r"<[^>]+>")
-
-
-def extract_release_notes(data: dict[str, Any], max_lignes: int = 12) -> str:
-    """Les notes de release, mises au propre pour une boîte de dialogue.
-
-    GitHub renvoie déjà le corps de la release dans la MÊME réponse que le
-    numéro de version et l'empreinte de l'asset : on ne fait pas une requête
-    de plus, on cesse simplement de jeter ce qu'on a demandé.
-
-    Le texte est du Markdown écrit à la main et **il est DISTANT** : il ne
-    peut pas voyager tel quel vers l'écran. On en garde les lignes de contenu,
-    on rabote le balisage, on coupe à `max_lignes` — une boîte plus haute que
-    la fenêtre n'a plus de bouton à cliquer —, et l'appelant l'affiche en
-    texte BRUT (`PlainText`), jamais en RichText.
-
-    **Un trait horizontal (`---`) TERMINE les notes.** Nos notes de release
-    portent, après le changelog, tout ce qui sert à les lire sur GitHub :
-    comment télécharger, l'empreinte SHA-256, la commande d'attestation, la
-    licence. Rien de tout ça n'a sa place dans la boîte — elle explique déjà
-    elle-même comment la mise à jour s'installe, et ces lignes mangeaient la
-    moitié des douze disponibles (constaté en rejouant le vrai modèle de
-    `.github/release-notes.md`). Le trait est le séparateur que Markdown
-    prévoit exactement pour ça, il se voit dans l'éditeur de GitHub, et il ne
-    demande à personne de retenir une règle.
-
-    Le balisage restant est rabattu plutôt que montré : les blocs de code
-    disparaissent (l'empreinte SHA-256 ne dit rien à qui veut savoir ce qui
-    change), le gras et les accents de code perdent leurs signes, un lien
-    garde son libellé et perd son URL, et une ligne de HTML est écartée.
-    """
-    corps = data.get("body", "")
-    if not isinstance(corps, str) or not corps.strip():
-        return ""
-    lignes: list[str] = []
-    dans_bloc_code = False
-    dans_commentaire = False
-    for brute in corps.replace("\r\n", "\n").split("\n"):
-        ligne = brute.strip()
-        # Commentaire HTML, y compris sur PLUSIEURS lignes. Ne sauter que la
-        # ligne qui commence par `<!--` laissait passer les suivantes : le
-        # commentaire qui explique le modèle de release s'affichait dans la
-        # boîte de mise à jour, amputé de sa première ligne (constaté en
-        # rejouant le vrai `.github/release-notes.md`). Lu AVANT les blocs de
-        # code : un « ``` » dans un commentaire ouvrait un bloc jamais refermé,
-        # qui avalait toutes les notes suivantes (audit du 2026-11-16).
-        if dans_commentaire:
-            dans_commentaire = "-->" not in ligne
-            continue
-        if ligne.startswith("```"):
-            dans_bloc_code = not dans_bloc_code
-            continue
-        if dans_bloc_code or not ligne:
-            continue
-        if ligne.startswith("<!--"):
-            dans_commentaire = "-->" not in ligne
-            continue
-        # Trait horizontal : fin des notes, pas une ligne à sauter. « === »
-        # n'en est pas un en Markdown : il souligne le titre qui le précède
-        # (et coupait toutes les notes sous ce titre).
-        if len(ligne) >= 3 and set(ligne) <= {"-", "*", "_"}:
-            break
-        if set(ligne) <= {"-", "=", "*", "_"}:
-            continue                      # « -- », trop court ; « === », soulignement
-        ligne = ligne.lstrip("#").strip()
-        if ligne.startswith(("- ", "* ", "+ ")):
-            ligne = "• " + ligne[2:].strip()
-        ligne = _sans_balisage(ligne)
-        if not ligne:
-            continue
-        # La coupe se décide quand une ligne de TROP arrive : douze lignes
-        # tout juste ne sont pas coupées.
-        if len(lignes) >= max_lignes:
-            lignes.append("…")
-            break
-        lignes.append(ligne)
-    return "\n".join(lignes)
-
-
-def _sans_balisage(ligne: str) -> str:
-    """Rabat le balisage INLINE d'une ligne de Markdown.
-
-    Sans ça on lisait « Téléchargez **AccioLauncher.exe** ci-dessous » dans la
-    boîte, astérisques comprises : la fonction rabotait les titres et les
-    listes, jamais le gras.
-
-    `**` et `__` sont retirés, mais PAS les `*` et `_` isolés : un nom de
-    fichier comme `hp1_video.mp4` en porte, et les mutiler serait pire que
-    laisser passer une emphase que nos notes n'emploient pas.
-    """
-    ligne = _LIEN_MD.sub(r"\1", ligne)
-    ligne = ligne.replace("**", "").replace("__", "").replace("`", "")
-    if ligne.startswith("<"):
-        return ""                        # <details>, <summary>, <sub>…
-    return _BALISE_HTML.sub("", ligne).strip()
 
 
 def extract_asset_digests(releases: list[dict[str, Any]]) -> dict[str, str]:
@@ -273,7 +175,8 @@ class UpdateChecker(QThread):
     """Vérifie les mises à jour du catalogue et du launcher en arrière-plan."""
 
     catalog_updated = pyqtSignal(object)        # Catalog
-    launcher_update = pyqtSignal(str, str, str, str, str)  # (version, url_release, url_asset_exe, sha256 hex, notes)
+    # (version, url_release, url_asset_exe, sha256 hex, texte du nouveautes.json de cette version)
+    launcher_update = pyqtSignal(str, str, str, str, str)
     update_counts = pyqtSignal(int)             # nombre de jeux avec mise à jour dispo
     tables_recues = pyqtSignal()                # des tables d'import neuves : mises à jour et imports à relire
     download_counts = pyqtSignal(object)        # dict game_id → téléchargements GitHub cumulés
@@ -496,6 +399,21 @@ class UpdateChecker(QThread):
             self._note_transport_error(exc)
             log.warning("Impossible de récupérer le classement : %s", exc)
 
+    def _nouveautes(self, tag: str) -> str:
+        """Le `nouveautes.json` de la version proposée ; vide s'il manque : la question se pose sans lui."""
+        import httpx  # import différé (thread) — voir en-tête de module
+
+        if not _TAG_SUR.fullmatch(tag):
+            return ""
+        try:
+            with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
+                with client.stream("GET", liens.NOUVEAUTES_URL.format(tag)) as resp:
+                    resp.raise_for_status()
+                    return _lire_borne(resp, _NOUVEAUTES_MAX_BYTES, "nouveautés de la version").decode("utf-8")
+        except (httpx.HTTPError, ValueError) as exc:
+            log.warning("Nouveautés de la version %s non lues : %s", tag, exc)
+            return ""
+
     def _check_launcher(self) -> None:
         """Vérifie si une nouvelle version du launcher est disponible."""
         import httpx  # import différé (thread) — voir en-tête de module
@@ -544,7 +462,7 @@ class UpdateChecker(QThread):
                 if asset_url and not asset_sha256:
                     log.warning("Aucune empreinte publiée pour %s — mise à jour non vérifiée", asset_url)
                 self.launcher_update.emit(tag.lstrip("v"), html_url, asset_url,
-                                          asset_sha256, extract_release_notes(data))
+                                          asset_sha256, self._nouveautes(tag))
             else:
                 log.info("Launcher à jour (v%s)", APP_VERSION)
 

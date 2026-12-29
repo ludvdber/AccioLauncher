@@ -32,6 +32,8 @@ RELEASES_PAQUETS_API = "https://api.github.com/repos/ASTeamDB/asteam-ressources/
 # Notes de chaque version du launcher, ouvertes par le numéro de version dans
 # À propos. La LISTE et non le tag courant : un exe lancé avant la publication
 # de sa release (essais, build locale) mènerait sinon à une page 404.
+# Ce qu'une version du launcher apporte, tel que publié avec elle (`{}` = son tag).
+NOUVEAUTES_URL = "https://raw.githubusercontent.com/ludvdber/AccioLauncher/{}/src/data/nouveautes.json"
 NOTES_VERSIONS_URL = f"{DEPOT_URL}/releases"
 # Dernière version publiée : repli de l'avis de mise à jour quand la réponse de
 # GitHub ne porte pas d'adresse sûre (`updater`).

@@ -193,10 +193,10 @@ class TestTitresDePage:
         qtbot.addWidget(titre)
         assert titre.font().pointSizeF() == 22 and titre.textFormat() == Qt.TextFormat.PlainText
         # Les réglages d'un jeu n'ont plus de grand titre (maquette B, 2026-11-15) : la pastille cochée le dit.
-        for nom in ("galerie_page", "folio_page", "atelier_page", "versions_dialog", "nouveautes_page"):
+        for nom in ("galerie_page", "folio_page", "atelier_page", "versions_dialog", "gazette"):
             source = Path(f"src/ui/{nom}.py").read_text(encoding="utf-8")
             assert "titre_page(" in source, nom
-        for nom in ("galerie_page", "folio_page", "atelier_page", "versions_dialog", "nouveautes_page",
+        for nom in ("galerie_page", "folio_page", "atelier_page", "versions_dialog", "gazette",
                     "game_settings_dialog", "bandeau_jeu"):
             source = Path(f"src/ui/{nom}.py").read_text(encoding="utf-8")
             assert not re.search(r"cinzel_decorative\(2\d\)", source), f"{nom} : un titre à part"
