@@ -36,9 +36,10 @@ def test_l_ecran_de_fin_tient_a_toutes_les_largeurs(qtbot, tmp_path, jeu):
         page.show()
         page._montrer()
         radios = getattr(page, "_radios", {})
-        # La barre de défilement arrive un tour de boucle après la page : mesurer l'écran posé, pas ce passage.
+        # La barre de défilement arrive quelques tours de boucle après la page, et la rangée des langues est écrasée
+        # entre-temps : laisser passer ce moment, puis exiger l'écran posé.
+        qtbot.wait(50)
         qtbot.waitUntil(lambda rs=radios: all(r.parentWidget().rect().contains(r.geometry()) for r in rs.values()), timeout=3000)
-        qtbot.wait(1)
         assert page.width() == largeur
         assert len(radios) == (len(langues) if len(langues) > 1 else 0)
         for radio in radios.values():

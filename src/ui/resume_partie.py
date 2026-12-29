@@ -5,7 +5,8 @@ qui a déjà joué l'a lue, et veut savoir où il en était. Un jeu dont on ne l
 rien garde sa description (`folio.FICHES` : les cartes de HP1 à HP3, et
 depuis le 2026-10-26 les boucliers de HP4, la découverte de HP5, les
 écussons de HP6, chacun avec l'icône que le jeu lui donne ; depuis le 2026-11-15
-les missions annexes de HP7 et HP8, et HP4 dès qu'une partie existe).
+les missions annexes de HP7 et HP8, et HP4 dès qu'une partie existe ; les cartes
+de Quidditch depuis le 2026-12-29).
 
 Maquette H du canevas « fiche » : la ligne « Dernière partie » sous le titre,
 puis le bouton, puis ce bloc (éventail des cartes, compte, barre, maisons et
@@ -20,7 +21,7 @@ from PyQt6.QtCore import QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from src.core import folio, folio_hp2, folio_hp3, folio_hp4, folio_hp5, folio_hp6, folio_hp7
+from src.core import folio, folio_hp2, folio_hp3, folio_hp4, folio_hp5, folio_hp6, folio_hp7, folio_qwc
 from src.core.formatting import format_relative_date
 from src.core.i18n import get_language, tr, trn
 from src.ui.fonts import body_font
@@ -122,6 +123,8 @@ def lire_resume(game, system: Path, langue: str) -> folio.Resume | None:
         return lire(sauvegardes.fichiers(game.sauvegardes), system, langue)
     if game.id in ("hp7a", "hp7b"):
         return folio_hp7.resume(sauvegardes.fichiers(game.sauvegardes))
+    if game.id == "qwc":
+        return folio_qwc.resume(sauvegardes.fichiers(game.sauvegardes))
     return None
 
 
@@ -264,6 +267,8 @@ class BlocFolio(QFrame):
         if isinstance(resume.releve, folio_hp5.Partie) and resume.releve.decouverte:
             maisons = trn(resume.releve.decouverte, "{} point de découverte",
                           "{} points de découverte").format(_nombre(resume.releve.decouverte))
+        if isinstance(resume.releve, folio_qwc.Partie) and resume.releve.records:
+            maisons = trn(resume.releve.records, "{} record battu", "{} records battus").format(resume.releve.records)
         self._detail.setText(maisons)
         self._detail.setVisible(bool(maisons))
 
@@ -310,9 +315,10 @@ _EVENTAILS_MAX = 16
 
 def cartes_eventail(game_id: str, system: Path, releve, dpr: float) -> list[QPixmap]:
     """Les trois premières cartes trouvées, en petit ; vide sans le jeu installé."""
-    if game_id not in ("hp1", "hp2", "hp3"):
+    if game_id not in ("hp1", "hp2", "hp3", "qwc"):
         return _cartes_eventail(game_id, system, releve, dpr)
-    cle = (game_id, str(system), tuple(sorted(releve.cartes)), dpr, get_language())
+    trouvees = releve.possedees if isinstance(releve, folio_qwc.Partie) else releve.cartes
+    cle = (game_id, str(system), tuple(sorted(trouvees)), dpr, get_language())
     if cle not in _EVENTAILS:
         cartes = _cartes_eventail(game_id, system, releve, dpr)
         if not cartes:
@@ -342,6 +348,10 @@ def _cartes_eventail(game_id: str, system: Path, releve, dpr: float) -> list[QPi
         cat = folio_hp3.catalogue(system, get_language())
         trouvees = [c for c in cat.cartes if c.classe in releve.cartes][:len(_EVENTAIL)]
         textures = [folio_hp3.image_carte(system, c.code, grande=False) for c in trouvees]
+    elif game_id == "qwc":
+        from src.ui.folio_page import image_bgra
+        images = folio_qwc.premieres_cartes(system, releve, len(_EVENTAIL), 4)
+        return [pix for i in images if (pix := image_bgra(i, _CARTE_H, dpr)) is not None]
     elif game_id in _ICONES:
         # Pas de cartes : l'icône que le jeu donne à ce qu'on compte, seule.
         from src.ui.folio_page import image_bgra

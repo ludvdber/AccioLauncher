@@ -16,7 +16,7 @@ from pathlib import Path
 
 import accio_lecteurs
 
-from src.core import octets_gardes
+from src.core import folio, octets_gardes
 
 log = logging.getLogger(__name__)
 
@@ -157,6 +157,20 @@ def releve(chemin: Path, emplacement: int = 1) -> Partie | None:
         return Partie(chemin, ecrite, emplacement)
     return Partie(chemin, ecrite, emplacement, True, min(gagnees or 0, CARTES), records or 0,
                   frozenset(possedees), _defis(defis))
+
+
+def resume(fichiers: dict[str, Path]) -> folio.Resume | None:
+    """La partie écrite en dernier, toutes langues : ses cartes sur 104, pour la fiche du jeu."""
+    lues = [p for chemin in fichiers.values() if (p := releve(chemin)) is not None and p.lu]
+    partie = max(lues, key=lambda p: p.ecrite, default=None)
+    return folio.Resume(partie, "", partie.cartes, CARTES, partie.ecrite) if partie is not None else None
+
+
+def premieres_cartes(jeu: Path, partie: Partie, combien: int, reduction: int) -> list[Image]:
+    """Les illustrations des premières cartes gagnées, dans l'ordre du jeu."""
+    gagnees = [cle for x in "".join(_TABLE).split() if (cle := (int(x[0], 16), int(x[1], 16))) in partie.possedees]
+    par_groupe = {groupe: images(jeu, groupe, reduction) for groupe in dict.fromkeys(g for g, _ in gagnees[:combien])}
+    return [par_groupe[groupe][rang] for groupe, rang in gagnees[:combien] if rang in par_groupe[groupe]]
 
 
 def chrono(secondes: float) -> str:

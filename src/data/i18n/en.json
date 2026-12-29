@@ -1429,6 +1429,8 @@
     "{n} créature sur {total}": "{n} of {total} creatures",
     "{n} créatures sur {total}": "{n} of {total} creatures",
     "{n} morceau sur {total}": "{n} of {total} tracks",
+    "{} record battu": "{} record beaten",
+    "{} records battus": "{} records beaten",
     "{} point de découverte": "{} discovery point",
     "Bandes-annonces : {ok}, {echecs}.": "Trailers: {ok}, {echecs}.",
     "{} téléchargée": "{} downloaded",

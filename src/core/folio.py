@@ -68,11 +68,11 @@ MAISONS = (GRYFFONDOR, SERPENTARD, SERDAIGLE, POUFSOUFFLE)
 # « on doit afficher le folio des cartes ou autre s'il y a quelque chose ») les
 # boucliers de HP4, la découverte de HP5 et les écussons de HP6, et depuis le
 # 2026-11-15 les missions annexes de HP7 et HP8 (Ludo : « leur encadré de folio et pas
-# juste un bouton folio souligné »). `RESUMES` reste aux trois premiers : c'est aussi la
+# juste un bouton folio souligné »), et depuis le 2026-12-29 les cartes de Quidditch. `RESUMES` reste aux trois premiers : c'est aussi la
 # liste de « Reprendre en un clic ».
 JEUX = ("hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a", "hp7b", "qwc")
 RESUMES = ("hp1", "hp2", "hp3")
-FICHES = (*RESUMES, "hp4", "hp5", "hp6", "hp7a", "hp7b")
+FICHES = (*RESUMES, "hp4", "hp5", "hp6", "hp7a", "hp7b", "qwc")
 
 # Le folio du jeu, emplacement par emplacement : `WizardCards[i]` de la
 # sauvegarde est la carte i + 1 de cette liste. Relevé le 2026-10-14 dans le

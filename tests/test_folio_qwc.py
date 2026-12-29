@@ -155,3 +155,26 @@ def test_la_page_sans_le_jeu(qtbot, tmp_path, monkeypatch):
     assert page._cases == []
     textes = {lab.text() for lab in page.findChildren(QLabel)}
     assert {"2 / 104", "1'29\"8", "1'59\"9"} <= textes
+
+
+def test_la_fiche_montre_la_partie_la_plus_recente(qtbot, tmp_path, jeu):
+    """Quidditch n'avait qu'une pastille « Folio » sur sa fiche (Ludo, 2026-12-29)."""
+    import os
+
+    from src.ui.resume_partie import BlocFolio, cartes_eventail, phrase_resume
+    assert "qwc" in folio.FICHES
+    vieille, neuve, abimee = (tmp_path / n for n in ("vieille", "neuve", "abimee"))
+    for rang, (chemin, contenu) in enumerate(((vieille, _partie()), (neuve, _partie()), (abimee, b"x" * 40))):
+        chemin.write_bytes(contenu)
+        os.utime(chemin, (1_000_000 + rang, 1_000_000 + rang))
+    resume = folio_qwc.resume({c.name: c for c in (neuve, vieille, abimee)})
+    assert resume is not None and resume.releve.chemin == neuve
+    assert (resume.trouvees, resume.total, phrase_resume(resume)) == (2, 104, "2 cartes sur 104")
+    assert folio_qwc.resume({"abimee": abimee}) is None
+    # Les images du groupe 14 manquent à ce jeu réduit : une seule carte, sans erreur.
+    cartes = cartes_eventail("qwc", jeu, resume.releve, 1.0)
+    assert len(cartes) == 1
+    bloc = BlocFolio()
+    qtbot.addWidget(bloc)
+    bloc.montrer(resume, cartes)
+    assert bloc.texte_compte() == "2 cartes sur 104" and bloc._detail.text() == "1 record battu"

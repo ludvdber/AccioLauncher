@@ -112,9 +112,9 @@
         {
           "genre": "nouveau",
           "texte": {
-            "fr": "Carnet : le Folio de la Coupe du Monde de Quidditch. L'album des 104 cartes, comment gagner chacune, vos records et vos temps aux six défis.",
-            "en": "Notebook: the Quidditch World Cup Folio. The album of all 104 cards, how to win each one, your records and your times in the six challenges.",
-            "es": "Cuaderno: el Folio de Quidditch, Copa del Mundo. El álbum de los 104 cromos, cómo ganar cada uno, tus récords y tus tiempos en los seis desafíos."
+            "fr": "Carnet : le Folio de la Coupe du Monde de Quidditch. L'album des 104 cartes, comment gagner chacune, vos records et vos temps aux six défis. La fiche du jeu montre aussi où vous en êtes.",
+            "en": "Notebook: the Quidditch World Cup Folio. The album of all 104 cards, how to win each one, your records and your times in the six challenges. The game's page also shows how far you are.",
+            "es": "Cuaderno: el Folio de Quidditch, Copa del Mundo. El álbum de los 104 cromos, cómo ganar cada uno, tus récords y tus tiempos en los seis desafíos. La página del juego también muestra tu progreso."
           }
         },
         {
@@ -139,6 +139,22 @@
             "fr": "Import : choisissez le dossier où est rangée votre archive, le launcher la trouve tout seul.",
             "en": "Import: choose the folder that holds your archive and the launcher finds it on its own.",
             "es": "Importación: elige la carpeta donde guardas tu archivo comprimido y el launcher lo encuentra solo."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Import : un dossier de HP6 installé depuis une ancienne version n'est plus refusé.",
+            "en": "Import: a HP6 folder from an older version is no longer refused.",
+            "es": "Importación: ya no se rechaza una carpeta de HP6 de una versión anterior."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Import : si l'antivirus retire un fichier de votre copie, le launcher le dit et vous montre comment protéger le dossier des jeux.",
+            "en": "Import: if your antivirus removes a file from your copy, the launcher tells you and shows you how to protect the games folder.",
+            "es": "Importación: si el antivirus elimina un archivo de tu copia, el launcher te lo dice y te muestra cómo proteger la carpeta de juegos."
           }
         }
       ]

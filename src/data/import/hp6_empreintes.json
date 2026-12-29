@@ -336,6 +336,24 @@
      "sources": [
       "813b9e921912507ce019c51e0fdc6a770e761851435b7cbd7a1d76c3e65ebd4c"
      ]
+    },
+    {
+     "nom": "complement",
+     "parts": [
+      {
+       "nom": "feldspath-complement-1.9.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/feldspath-1.9/feldspath-complement-1.9.7z",
+       "taille": 5230,
+       "sha256": "a0623fe0c8d81e3c3ee90d984a0819a31a10a0176b0dbdd0529e31fce60d16a9"
+      }
+     ],
+     "fichiers": [
+      "2c4bd31a67488bb4420361f3cd885c44ac1bbc936740f2d7635797ef1676084e",
+      "44ff1f36053e565b2cc8430666473521d506cf314381279d0b3f8a51ba53ac54",
+      "657145b92abfe70cccd008011dd7274e07bd43be0d389630f97f064ac2d24a61",
+      "72bb3311cad87964096a86f9c4aed1176ab3352a499b617a686da3c59b64f8dd",
+      "ad94f0a919ca7b5b00232c8d656b2c8f35fbffff41e23229c9498a19269c321c"
+     ]
     }
    ]
   }
