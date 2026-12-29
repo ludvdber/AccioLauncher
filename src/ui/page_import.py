@@ -45,6 +45,7 @@ from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION, 
 from src.core.lecteurs import ChercheDisque, Disque
 from src.core.liens import DISCORD_URL
 from src.ui import course_visuel as visuel, rapport_import
+from src.ui.aide_antivirus import AideAntivirus
 from src.ui.bandeau_jeu import bandeau_du_jeu
 from src.ui.composants import (
     MARGES_PAGE,
@@ -410,12 +411,25 @@ class ImportPage(QDialog):
             self._etapes.addWidget(etape)
         self._etapes.addStretch()
 
+    def _alerte(self, phrase: str) -> QWidget:
+        """L'échec ; quand il vient de l'antivirus, avec le geste qui le règle."""
+        if not self.session.antivirus:
+            return visuel.alerte(phrase)
+        geste = visuel.bouton_nomme(tr("Que faire ?"), "boutonCadreOr")
+        geste.clicked.connect(self._aide_antivirus)
+        return visuel.alerte(phrase, geste)
+
+    def _aide_antivirus(self) -> None:
+        aide = AideAntivirus(self.session.install_path, self.window())
+        aide.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        aide.exec()
+
     # ── Les écrans : chacun remplit le panneau et rend sa colonne ──
 
     def _ecran_apporter(self, lay: QVBoxLayout) -> QWidget:
         lay.addWidget(visuel.grand_titre(tr("D'où vient votre jeu ?"), 24, visuel.OR_CLAIR))
         if self.session.erreur:
-            lay.addWidget(visuel.alerte(self.session.erreur))
+            lay.addWidget(self._alerte(self.session.erreur))
         choix = QGridLayout()
         choix.setSpacing(12)
         groupe = QButtonGroup(self._corps)
@@ -600,7 +614,7 @@ class ImportPage(QDialog):
             tete.addWidget(visuel.libelle(tr("Une copie d'Accio"), 15, visuel.CREME))
         lay.addLayout(tete)
         if self.session.erreur:
-            lay.addWidget(visuel.alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
+            lay.addWidget(self._alerte(tr("L'import s'est arrêté, rien n'a été posé : {}").format(self.session.erreur)))
         if analyse.edition is None and not analyse.depuis_accio:
             lay.addWidget(self._edition_inconnue())
         tuiles = QGridLayout()

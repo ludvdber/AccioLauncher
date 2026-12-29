@@ -20,14 +20,16 @@ import logging
 import math
 import re
 import shutil
+import sys
 import threading
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Protocol
 
 from PyQt6.QtCore import QObject, QThread, pyqtBoundSignal, pyqtSignal
 
+from src.core.diagnostic_plantage import quarantaine
 from src.core.downloader import Downloader
 from src.core.extractors import extract_7z
 from src.core.echecs import Echec, cause_installation, explication, explication_installation
@@ -118,6 +120,14 @@ def archive_dans(dossier: Path, dossier_jeu: str) -> Path | None:
     return archives[0] if len(archives) == 1 else None
 
 
+class BloqueParAntivirus(RefusDit):
+    """L'antivirus a retiré un fichier de la copie : réessayer sans protéger le dossier des jeux échouerait pareil."""
+
+
+def bloque_par_l_antivirus() -> str:
+    return tr("Votre antivirus a bloqué un fichier du jeu.\nProtégez le dossier des jeux, puis réessayez.")
+
+
 def pour_le_joueur(exc: BaseException, install_path: Path, repli: str = "") -> str:
     """La phrase que la page montre pour un échec : la cause et le remède, traduits ; `repli`, la cause inconnue. Le détail technique part au
     journal (`ImportCopie.run`)."""
@@ -135,7 +145,9 @@ def pour_le_joueur(exc: BaseException, install_path: Path, repli: str = "") -> s
         return tr("Cette archive est abîmée ou incomplète.\nVérifiez-la, ou choisissez une autre copie.")
     if cause == "disque_plein":
         return tr("Le disque est plein.\nLibérez de la place, puis réessayez.")
-    if cause in ("antivirus", "acces_refuse", "chemin_long", "outil"):
+    if cause == "antivirus":
+        return bloque_par_l_antivirus()
+    if cause in ("acces_refuse", "chemin_long", "outil"):
         return explication_installation(cause)
     return repli or tr("L'import a échoué.\nRéessayez ; si ça recommence, le Discord peut vous aider.")
 
@@ -160,6 +172,7 @@ class ImportCopie(QThread):
         self._importer = False
         self._en_cours: _Telechargeur | None = None
         self.detail = ""      # la cause technique du dernier échec, pour le rapport
+        self.antivirus = False      # le dernier échec vient de l'antivirus : la page ouvre l'aide
         self._lecture = ""
         self._vu = ("", 0)
 
@@ -209,6 +222,7 @@ class ImportCopie(QThread):
         except (ImportRefuse, OSError, ValueError, RuntimeError) as exc:     # RuntimeError : 7-Zip a échoué
             log.warning("Import de %s : %s (%r)", self.preparation.jeu, exc, exc.__cause__)
             self.detail = f"{exc!r}, {exc.__cause__!r}"
+            self.antivirus = isinstance(exc, BloqueParAntivirus) or cause_installation(exc) == "antivirus"
             if not self._importer:
                 self.fermer()
             if not self._annule.is_set():
@@ -220,7 +234,20 @@ class ImportCopie(QThread):
     def _analyser(self) -> None:
         self._inventaire = self._ouvrir(self.source)
         self._analyse = analyser(self.preparation, self._inventaire)
+        if archive_de(self.source) is not None:
+            self._verifier_la_quarantaine(self._analyse)
         self.analyse_finished.emit(self._analyse)
+
+    def _verifier_la_quarantaine(self, analyse: Analyse) -> None:
+        """Un fichier retiré aussitôt extrait ne lève rien : la copie paraît seulement incomplète. Seuls comptent les
+        fichiers qui manquent au jeu : le journal garde aussi les détections des essais d'avant."""
+        manquants = {PurePosixPath(f.chemin).name.lower() for f in analyse.plan.a_telecharger}
+        if not manquants or sys.platform != "win32":
+            return
+        retires = [r for r in quarantaine(self.travail / EXTRAIT) if PureWindowsPath(r).name.lower() in manquants]
+        if retires:
+            log.warning("Retirés de la copie par l'antivirus : %s", retires)
+            raise BloqueParAntivirus(bloque_par_l_antivirus())
 
     def _ouvrir(self, source: Path) -> Inventaire:
         """Lit la copie du joueur ; une archive s'extrait d'abord dans le dossier de travail."""

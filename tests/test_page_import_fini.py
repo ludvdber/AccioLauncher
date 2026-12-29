@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("pytestqt")
 
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget  # noqa: E402
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget  # noqa: E402
 
 from src.core.game_data import load_catalog  # noqa: E402
 from src.core.import_copie import FichierCible, Plan  # noqa: E402
@@ -86,3 +86,16 @@ def test_un_contenu_trop_large_ne_se_recentre_pas_sans_fin(qtbot):
     qtbot.wait(1)
     assert hote.contentsMargins().left() <= 50
     assert hote.width() == composants.LARGEUR_PAGE_MAX + 100
+
+
+@pytest.mark.parametrize("antivirus", [True, False])
+def test_l_aide_antivirus_seulement_quand_c_est_lui(qtbot, tmp_path, monkeypatch, antivirus):
+    page, session = _page(qtbot, tmp_path)
+    ouvertes: list[bool] = []
+    monkeypatch.setattr(page_import.AideAntivirus, "exec", lambda _a: ouvertes.append(True))
+    session._passer(page_import.APPORTER, "Bloqué.", antivirus)
+    boutons = [b for b in page.findChildren(QPushButton) if b.text() == "Que faire ?"]
+    assert len(boutons) == antivirus
+    for b in boutons:
+        b.click()
+    assert ouvertes == [True] * antivirus

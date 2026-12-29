@@ -198,6 +198,7 @@
     "Version {}": "Version {}",
     "Temps de jeu": "Playtime",
     "Dernière partie": "Last played",
+    "Votre antivirus a bloqué un fichier du jeu.\nProtégez le dossier des jeux, puis réessayez.": "Your antivirus blocked a file of the game.\nProtect the games folder, then try again.",
     "Que faire ?": "What to do?",
     "Protéger le dossier des jeux": "Protect the games folder",
     "Certains antivirus mettent Paul.dll en quarantaine : l'installation se termine, puis le jeu ne démarre pas. Une exclusion pour le dossier des jeux règle la question une fois pour toutes, et vaut aussi pour les autres jeux.": "Some antivirus programs quarantine Paul.dll: the installation finishes, then the game does not start. An exclusion for the games folder settles it once and for all, and covers the other games too.",

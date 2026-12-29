@@ -198,6 +198,7 @@
     "Version {}": "Versión {}",
     "Temps de jeu": "Tiempo de juego",
     "Dernière partie": "Última partida",
+    "Votre antivirus a bloqué un fichier du jeu.\nProtégez le dossier des jeux, puis réessayez.": "Su antivirus ha bloqueado un archivo del juego.\nProteja la carpeta de juegos y vuelva a intentarlo.",
     "Que faire ?": "¿Qué hacer?",
     "Protéger le dossier des jeux": "Proteger la carpeta de los juegos",
     "Certains antivirus mettent Paul.dll en quarantaine : l'installation se termine, puis le jeu ne démarre pas. Une exclusion pour le dossier des jeux règle la question une fois pour toutes, et vaut aussi pour les autres jeux.": "Algunos antivirus ponen Paul.dll en cuarentena: la instalación termina y luego el juego no arranca. Una exclusión para la carpeta de los juegos lo resuelve de una vez por todas, y sirve también para los demás juegos.",

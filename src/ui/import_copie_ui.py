@@ -66,6 +66,7 @@ class SessionImport(QObject):
         self.autre_a_importer = False         # … pas encore installé, et son import est proposé
         self.pieces: list[Piece] = []         # les fichiers lus et la cause technique, pour `rapport_import`
         self.detail = ""
+        self.antivirus = False                # l'échec montré vient de l'antivirus
         self._fil: ImportCopie | None = None
 
     @property
@@ -116,8 +117,8 @@ class SessionImport(QObject):
             fil.cancel()
             arreter_a_la_fermeture(fil, "Import")
 
-    def _passer(self, etat: str, erreur: str = "") -> None:
-        self.etat, self.erreur = etat, erreur
+    def _passer(self, etat: str, erreur: str = "", antivirus: bool = False) -> None:
+        self.etat, self.erreur, self.antivirus = etat, erreur, antivirus
         self.change.emit()
 
     def _analyse_prete(self, analyse: ip.Analyse) -> None:
@@ -134,11 +135,12 @@ class SessionImport(QObject):
 
     def _echec(self, texte: str) -> None:
         self.detail = self._fil.detail if self._fil is not None else ""
+        antivirus = self._fil is not None and self._fil.antivirus
         if self.etat == IMPORT:
-            self._passer(BILAN, texte)
+            self._passer(BILAN, texte, antivirus)
             return
         self._lacher(sur_sa_fin=True)
-        self._passer(APPORTER, texte)
+        self._passer(APPORTER, texte, antivirus)
 
     def _importe(self, _chemin: str) -> None:
         self._lacher(sur_sa_fin=True)

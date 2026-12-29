@@ -6,6 +6,7 @@ réseau, aucun 7-Zip. Le moteur lui-même (inventaire, plan, pose) est testé da
 
 import functools
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -13,6 +14,7 @@ import pytest
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QLabel, QPushButton
 
+from src.core import import_fil
 from src.core import import_preparation as ip
 from src.core.game_data import GameData
 from src.core.import_copie import ImportRefuse
@@ -207,6 +209,13 @@ class TestPourLeJoueur:
         from src.core.import_fil import pour_le_joueur
         abimee = ExtractionEchouee("7z.exe a échoué (code 2)", "ERROR: Unexpected end of archive")
         assert pour_le_joueur(abimee, tmp_path).startswith("Cette archive est abîmée ou incomplète.")
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="codes de Windows")
+    def test_antivirus_lu_par_le_module_rust(self, tmp_path):
+        """Relevé sur HP7 partie 2 le 2026-12-29 : le code n'est que dans le texte."""
+        from src.core.import_fil import pour_le_joueur
+        bloque = OSError("E:\\x\\paul.dll : le fichier contient un virus. (os error 225)")
+        assert pour_le_joueur(bloque, tmp_path).startswith("Votre antivirus a bloqué un fichier du jeu.")
 
     def test_un_refus_technique_reste_au_journal(self, tmp_path):
         from src.core.import_fil import pour_le_joueur
@@ -468,6 +477,25 @@ class TestFil:
             fil.start()
         fil.wait(5000)
         assert sig.args[0].startswith("L'import a échoué.") and not (tmp_path / "cache" / "copie.extrait").exists()
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="quarantaine de Defender")
+    @pytest.mark.parametrize("ancien", [False, True])
+    def test_un_fichier_retire_en_silence_par_l_antivirus_se_dit(self, qtbot, tmp_path, monkeypatch, ancien):
+        """La détection d'un essai d'avant, sur un fichier que la copie porte, n'accuse personne."""
+        archive = tmp_path / "hpx.7z"
+        archive.write_text("copie", encoding="utf-8")
+        monkeypatch.setitem(CONTENU, "copie", {f"HPX/{c}": v for c, v in DISQUE.items()})
+        fil = _fil(tmp_path, archive)
+        manque = next(f.chemin for f in fil.preparation.cible if f.chemin not in DISQUE)
+        monkeypatch.setattr(import_fil, "quarantaine", lambda _d: ["HPX\\" + ("autre.dll" if ancien else manque)])
+        if ancien:
+            assert _analyser(qtbot, fil).refus == "" and not fil.antivirus
+        else:
+            with qtbot.waitSignal(fil.error, timeout=10_000) as sig:
+                fil.start()
+            fil.wait(5000)
+            assert fil.antivirus and sig.args[0].startswith("Votre antivirus")
+        fil.fermer()
 
     def test_une_destination_existante_est_refusee(self, qtbot, tmp_path):
         (tmp_path / "jeux" / "HPX").mkdir(parents=True)
