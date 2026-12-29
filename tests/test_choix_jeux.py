@@ -1,5 +1,7 @@
 """Les pastilles des jeux (`choix_jeux`), communes aux pages."""
 
+from types import SimpleNamespace
+
 import pytest
 
 pytest.importorskip("pytestqt")
@@ -7,7 +9,7 @@ pytest.importorskip("pytestqt")
 from PyQt6.QtCore import QSize  # noqa: E402
 from PyQt6.QtGui import QColor, QPixmap  # noqa: E402
 
-from src.ui.choix_jeux import espacee  # noqa: E402
+from src.ui.choix_jeux import espacee, numeros  # noqa: E402
 
 
 def test_une_jaquette_carree_garde_ses_proportions(qapp):
@@ -21,3 +23,9 @@ def test_une_jaquette_carree_garde_ses_proportions(qapp):
     assert image.pixelColor(int(9 * ratio), int(1 * ratio)).alpha() == 0
     assert image.pixelColor(int(9 * ratio), int(12 * ratio)).red() == 255
     assert image.pixelColor(int(1 * ratio), int(12 * ratio)).alpha() == 255
+
+
+def test_un_jeu_hors_des_annees_a_son_abreviation():
+    """« Harry Potter : Coupe du Monde de Quidditch » entier dans une pastille (Ludo, 2026-12-29)."""
+    jeux = [SimpleNamespace(id="hp1", annee=1, name="HP1"), SimpleNamespace(id="qwc", annee=0, name="Long nom")]
+    assert numeros(jeux) == {"hp1": "I", "qwc": "QWC"}

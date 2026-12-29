@@ -160,8 +160,9 @@ def _hex(texte: str) -> int | None:
 
 
 def choisir_evenement(evenements: list[dict[str, str]], exe: str, pid: int | None,
-                      code: int) -> dict[str, str] | None:
+                      code: int | None) -> dict[str, str] | None:
     """L'événement 1000 de NOTRE processus, ou None. Raison dans l'en-tête.
+    `code` None : inconnu (le launcher lui-même, `arret_brutal`), le processus suffit.
 
     Le PREMIER de ce processus, pas le dernier : un plantage en entraîne
     souvent un second pendant que le processus meurt. Relevé réel (HP8,
@@ -172,7 +173,7 @@ def choisir_evenement(evenements: list[dict[str, str]], exe: str, pid: int | Non
     for ev in reversed(evenements):
         if ev.get("AppName", "").lower() != exe.lower():
             continue
-        if _hex(ev.get("ExceptionCode", "")) != code:
+        if code is not None and _hex(ev.get("ExceptionCode", "")) != code:
             continue
         if pid is not None and _hex(ev.get("ProcessId", "")) != pid:
             continue
@@ -180,14 +181,14 @@ def choisir_evenement(evenements: list[dict[str, str]], exe: str, pid: int | Non
     return None
 
 
-def plantage(exe: str, pid: int | None, code: int, debut: datetime) -> Plantage:
+def plantage(exe: str, pid: int | None, code: int | None, debut: datetime) -> Plantage:
     """Ce que le journal Application dit du plantage de `exe` depuis `debut`."""
     requete = ("*[System[Provider[@Name='Application Error'] and (EventID=1000) and "
                f"TimeCreated[@SystemTime>='{_temps_xpath(debut - _MARGE)}']]]")
     ev = choisir_evenement(_evenements("Application", requete, 50), exe, pid, code)
     if ev is None:
-        return Plantage(code)
-    return Plantage(code, ev.get("ModuleName", ""), ev.get("ModulePath", ""),
+        return Plantage(code or 0)
+    return Plantage(code or _hex(ev.get("ExceptionCode", "")) or 0, ev.get("ModuleName", ""), ev.get("ModulePath", ""),
                     ev.get("ModuleVersion", ""), ev.get("FaultingOffset", ""))
 
 

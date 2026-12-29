@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use lecteurs_ea::ccd;
 use lecteurs_ea::dxt;
 use lecteurs_ea::empreintes;
 use lecteurs_ea::fpm::Modele;
@@ -482,6 +483,26 @@ fn partie_qwc(
     Ok((p.cartes(), p.cartes_gagnees(), p.records_battus(), defis))
 }
 
+/// Les textes d'une langue de Coupe du Monde de Quidditch (`language/*.ccd`), par empreinte.
+#[pyfunction]
+fn textes_ccd(py: Python<'_>, donnees: &[u8], empreintes: Vec<u32>) -> PyResult<Vec<Option<String>>> {
+    py.detach(|| ccd::textes(&ccd::ouvrir(donnees)?, &empreintes)).map_err(|e: lecteurs_ea::Erreur| PyValueError::new_err(e.0))
+}
+
+/// Les illustrations d'un groupe de cartes (`VCPC*.ccd`) : (nom, largeur, hauteur, B V R A), réduites `reduction` fois.
+#[pyfunction]
+#[allow(clippy::type_complexity)]
+fn images_ccd<'py>(
+    py: Python<'py>,
+    donnees: &[u8],
+    reduction: usize,
+) -> PyResult<Vec<(String, usize, usize, Bound<'py, PyBytes>)>> {
+    let images = py
+        .detach(|| ccd::images(&ccd::ouvrir(donnees)?, reduction))
+        .map_err(|e: lecteurs_ea::Erreur| PyValueError::new_err(e.0))?;
+    Ok(images.into_iter().map(|i| (i.nom, i.largeur, i.hauteur, PyBytes::new(py, &i.bvra))).collect())
+}
+
 #[pymodule]
 fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(lire_fpm, m)?)?;
@@ -497,6 +518,8 @@ fn accio_lecteurs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(tables_ue, m)?)?;
     m.add_function(wrap_pyfunction!(bgra_de_palette, m)?)?;
     m.add_function(wrap_pyfunction!(partie_qwc, m)?)?;
+    m.add_function(wrap_pyfunction!(textes_ccd, m)?)?;
+    m.add_function(wrap_pyfunction!(images_ccd, m)?)?;
     m.add_class::<Peau>()?;
     m.add_class::<Empreintes>()?;
     Ok(())

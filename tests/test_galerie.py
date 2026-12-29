@@ -162,7 +162,8 @@ class TestPage:
         _capture(HP4, "b.png", datetime(2026, 9, 4))
         page = self._page(qtbot)
         hp4, hp5, tous = page._filtres["hp4"], page._filtres["hp5"], page._filtres[""]
-        assert not any(c.isdigit() for b in (hp4, hp5, tous) for c in b.text())
+        assert (hp4.text(), hp5.text()) == ("HP4", "HP5"), "l'abréviation d'un jeu sans année, sans compte"
+        assert not any(c.isdigit() for c in tous.text())
         assert "2 captures" in hp4.toolTip() and "2 captures" in tous.toolTip()
         assert hp5.property("vide") is True and "0" not in hp5.toolTip()
 

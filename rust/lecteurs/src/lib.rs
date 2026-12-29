@@ -1,12 +1,13 @@
 //! Les lecteurs des formats des jeux, pour le launcher : modèles et textures d'EA (HP4 à HP6),
 //! tables, modèles, animations et images à palette des paquets Unreal (HP1 à HP3), et la pose des
-//! modèles à chaque image, et la partie de Coupe du Monde de Quidditch.
+//! modèles à chaque image, et la partie, les textes et les cartes de la Coupe du Monde de Quidditch.
 //!
 //! Ils lisent des fichiers venus du disque de l'utilisateur : aucune lecture ne sort du tampon (toute
 //! position passe par [`Octets`]) et un fichier mal formé donne une [`Erreur`], jamais une panique.
 //! Le module Python natif (`../python`) les expose. Une seule dépendance : `sha2`, pour les empreintes de
 //! l'import des copies ([`empreintes`]).
 
+pub mod ccd;
 pub mod dxt;
 pub mod empreintes;
 pub mod fpm;

@@ -123,3 +123,11 @@ def partie_qwc(donnees: bytes) -> tuple[
     """Une partie de Coupe du Monde de Quidditch : cartes possédées (groupe, rang ; 104 en 15
     groupes), cartes gagnées, records battus (None s'ils n'y sont pas), et les défis des maisons
     (maison, rang, état, temps du joueur, trois temps à battre) ; ValueError hors format."""
+
+def textes_ccd(donnees: bytes, empreintes: list[int]) -> list[str | None]:
+    """Les textes d'une langue de Coupe du Monde de Quidditch (`language/*.ccd`) aux empreintes demandées, dans
+    l'ordre ; None pour une empreinte absente, ValueError hors format."""
+
+def images_ccd(donnees: bytes, reduction: int) -> list[tuple[str, int, int, bytes]]:
+    """Les illustrations d'un groupe de cartes (`VCPC*.ccd`) : (nom, largeur, hauteur, B V R A opaque), réduites
+    `reduction` fois (1 à 16) ; ValueError hors format."""
