@@ -69,8 +69,13 @@ def formes_du_dossier_personnel(home: str, resolu: str, windows: bool) -> list[s
     return sorted(formes, key=len, reverse=True)
 
 
+# Le journal des jeux UE1 (HP1-HP3) nomme le PC et la session Windows en toutes lettres, hors de tout chemin.
+_NOMS_UE1 = re.compile(r"^(Init: (?:Computer|User): )[^\r\n]+", re.MULTILINE)
+
+
 def scrub_user_paths(text: str) -> str:
-    """Remplace le dossier personnel par ~ (ne pas exposer le nom d'utilisateur)."""
+    """Cache ce qui nomme la personne : le dossier personnel devient ~, comme les noms qu'écrit le journal d'UE1."""
+    text = _NOMS_UE1.sub(r"\1~", text)
     windows = sys.platform == "win32"
     home = Path.home()
     try:
