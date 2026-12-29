@@ -33,7 +33,7 @@ from src.core.extractors import extract_7z
 from src.core.echecs import Echec, cause_installation, explication, explication_installation
 from src.core.i18n import tr
 from src.core.import_copie import (
-    MORCEAU, FichierCible, ImportAnnule, ImportRefuse, Inventaire, Piece, RefusDit, poser)
+    IMAGES, MORCEAU, FichierCible, ImportAnnule, ImportRefuse, Inventaire, Piece, RefusDit, poser)
 from src.core.import_abd import reconstruire
 from src.core.import_paquets import ABD, DepuisPaquets, Paquet
 from src.core.import_preparation import Analyse, Preparation, analyser, jeu_porte
@@ -95,6 +95,27 @@ def archive_de(source: Path) -> Path | None:
                 premier.name, source.name))
         return premier
     return source if source.is_file() and source.suffix.lower() in ARCHIVES else None
+
+
+def archive_dans(dossier: Path, dossier_jeu: str) -> Path | None:
+    """L'archive du jeu dans un dossier qui ne sert qu'à la ranger ; None pour tout autre dossier.
+
+    Le sélecteur de dossiers de Windows ne montre aucun fichier : le dossier d'une archive y paraît vide, et choisi
+    quand même, il était refusé (Ludo, 2026-12-29). Un sous-dossier, un exe ou une image de disque : un jeu ou un
+    disque, à lire tel quel (les CD de HP3 portent des zips). Plusieurs archives : celle qui porte le nom du jeu."""
+    archives: list[Path] = []
+    try:
+        for p in sorted(dossier.iterdir()):
+            volume = _VOLUME.match(p.name)
+            if p.is_dir() or p.suffix.lower() in (".exe", *IMAGES):
+                return None
+            if p.suffix.lower() in ARCHIVES or (volume is not None and int(volume["rang"]) == 1):
+                archives.append(p)
+    except OSError:
+        return None
+    if len(archives) > 1:
+        archives = [p for p in archives if p.name.lower().startswith(dossier_jeu.lower())]
+    return archives[0] if len(archives) == 1 else None
 
 
 def pour_le_joueur(exc: BaseException, install_path: Path, repli: str = "") -> str:

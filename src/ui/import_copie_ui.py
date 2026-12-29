@@ -257,4 +257,6 @@ def finir(view: GameDetailView, session: SessionImport) -> None:
     view.session_import = None
     view._refresh()
     view.state_changed.emit()
-    view.notify.emit(tr("{} importé : chaque fichier a été vérifié.").format(game.name))
+    fini = tr("{} importé : chaque fichier a été vérifié.").format(game.name)
+    view.status_message.emit(fini)      # sinon la barre du bas garde le message d'avant (« … désinstallé »)
+    view.notify.emit(fini)

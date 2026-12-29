@@ -432,6 +432,29 @@ class TestFil:
         assert archive_de(tmp_path / "c.7z.003") == tmp_path / "c.7z.001"
         assert archive_de(tmp_path / "disque.iso") is None and archive_de(tmp_path) is None
 
+    def test_archive_dans_un_dossier_qui_la_range(self, tmp_path):
+        """Le sélecteur de dossiers ne montre pas les fichiers : le dossier de l'archive se choisit quand même."""
+        from src.core.import_fil import archive_dans
+        (tmp_path / "lisez.txt").write_bytes(b"x")
+        assert archive_dans(tmp_path, "HP7") is None
+        for nom in ("hp7.7z.001", "hp7.7z.002"):
+            (tmp_path / nom).write_bytes(b"x")
+        assert archive_dans(tmp_path, "HP7") == tmp_path / "hp7.7z.001"
+        (tmp_path / "hp8.7z").write_bytes(b"x")
+        assert archive_dans(tmp_path, "HP7") == tmp_path / "hp7.7z.001"
+        assert archive_dans(tmp_path, "HP1") is None, "plusieurs archives, aucune à ce nom"
+        assert archive_dans(tmp_path / "absent", "HP7") is None
+
+    @pytest.mark.parametrize("autre", ["Setup.exe", "disque.iso", "System/"])
+    def test_un_jeu_ou_un_disque_se_lit_tel_quel(self, tmp_path, autre):
+        from src.core.import_fil import archive_dans
+        (tmp_path / "compressed.zip").write_bytes(b"x")      # le CD de HP3 en porte
+        if autre.endswith("/"):
+            (tmp_path / autre).mkdir()
+        else:
+            (tmp_path / autre).write_bytes(b"x")
+        assert archive_dans(tmp_path, "HP3") is None
+
     def test_un_echec_de_7zip_se_dit(self, qtbot, tmp_path):
         """7-Zip lève une RuntimeError (archive abîmée) : elle s'affiche au lieu de tuer le fil en silence."""
         (tmp_path / "abime.7z").write_bytes(b"pas une archive")

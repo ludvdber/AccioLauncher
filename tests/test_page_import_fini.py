@@ -13,6 +13,8 @@ pytest.importorskip("pytestqt")
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget  # noqa: E402
 
 from src.core.game_data import load_catalog  # noqa: E402
+from src.core.import_copie import FichierCible, Plan  # noqa: E402
+from src.core.import_preparation import Analyse  # noqa: E402
 from src.ui import composants, page_import  # noqa: E402
 from src.ui.import_copie_ui import FINI, SessionImport  # noqa: E402
 
@@ -41,6 +43,34 @@ def test_l_ecran_de_fin_tient_a_toutes_les_largeurs(qtbot, tmp_path, jeu):
             assert radio.width() >= radio.sizeHint().width(), "un nom de langue coupé"
             assert radio.parentWidget().rect().contains(radio.geometry())
             assert radio.mapTo(page, radio.rect().topRight()).x() < largeur
+
+
+def _page(qtbot, tmp_path):
+    session = SessionImport(JEUX["qwc"], SimpleNamespace(jeu="qwc", dossier_jeu="QWC"), tmp_path, None)
+    page = page_import.ImportPage(session, None, "")
+    qtbot.addWidget(page)
+    return page, session
+
+
+def test_choisir_le_dossier_de_l_archive_retient_l_archive(qtbot, tmp_path, monkeypatch):
+    (tmp_path / "qwc.7z").write_bytes(b"x")
+    page, _session = _page(qtbot, tmp_path)
+    page.choisir(page_import.DOSSIER)
+    monkeypatch.setattr(page_import.QFileDialog, "getExistingDirectory", lambda *_a: str(tmp_path))
+    page._parcourir()
+    assert page._type == page_import.ARCHIVE and page._source == tmp_path / "qwc.7z"
+    assert page.sources[page_import.ARCHIVE].isChecked() and page.principal.isEnabled()
+
+
+def test_l_ecran_de_fin_recapitule_l_import_a_droite(qtbot, tmp_path):
+    page, session = _page(qtbot, tmp_path)
+    f = FichierCible("a.big", 2048, "0" * 64)
+    session.source = tmp_path / "qwc.7z"
+    session.analyse = Analyse(None, Plan([(f, None)], [f]), (), "", ())
+    session.etat = FINI
+    page._montrer()
+    textes = [w.text() for w in page.findChildren(QLabel)]
+    assert {"qwc.7z", "Depuis votre copie", "D'Accio", "Gardez votre copie"} <= set(textes)
 
 
 def test_un_contenu_trop_large_ne_se_recentre_pas_sans_fin(qtbot):

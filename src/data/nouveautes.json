@@ -112,9 +112,9 @@
         {
           "genre": "nouveau",
           "texte": {
-            "fr": "Carnet : le Folio de la Coupe du Monde de Quidditch, avec vos cartes, vos records et vos temps aux défis des maisons.",
-            "en": "Notebook: the Quidditch World Cup Folio, with your cards, your records and your times in the house challenges.",
-            "es": "Cuaderno: el Folio de Quidditch, Copa del Mundo, con tus cartas, tus récords y tus tiempos en los desafíos de las casas."
+            "fr": "Carnet : le Folio de la Coupe du Monde de Quidditch. L'album des 104 cartes, comment gagner chacune, vos records et vos temps aux six défis.",
+            "en": "Notebook: the Quidditch World Cup Folio. The album of all 104 cards, how to win each one, your records and your times in the six challenges.",
+            "es": "Cuaderno: el Folio de Quidditch, Copa del Mundo. El álbum de los 104 cromos, cómo ganar cada uno, tus récords y tus tiempos en los seis desafíos."
           }
         },
         {
@@ -123,6 +123,22 @@
             "fr": "Si le launcher se ferme tout seul, il vous le dit au démarrage suivant et vous donne un rapport à copier.",
             "en": "If the launcher closes on its own, it tells you the next time it starts and gives you a report to copy.",
             "es": "Si el launcher se cierra solo, te lo dice en el siguiente inicio y te da un informe para copiar."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Le launcher ne se ferme plus à la fin de l'import de la Coupe du Monde de Quidditch.",
+            "en": "The launcher no longer closes at the end of the Quidditch World Cup import.",
+            "es": "El launcher ya no se cierra al terminar de importar Quidditch, Copa del Mundo."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Import : choisissez le dossier où est rangée votre archive, le launcher la trouve tout seul.",
+            "en": "Import: choose the folder that holds your archive and the launcher finds it on its own.",
+            "es": "Importación: elige la carpeta donde guardas tu archivo comprimido y el launcher lo encuentra solo."
           }
         }
       ]

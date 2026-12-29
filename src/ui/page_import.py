@@ -41,7 +41,7 @@ from src.core import import_preparation as ip
 from src.core.formatting import format_bytes, morceaux_de_progression
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn
-from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION
+from src.core.import_fil import EXTRACTION, POSE, TELECHARGEMENT, VERIFICATION, archive_dans
 from src.core.lecteurs import ChercheDisque, Disque
 from src.core.liens import DISCORD_URL
 from src.ui import course_visuel as visuel, rapport_import
@@ -745,8 +745,23 @@ class ImportPage(QDialog):
         reglages.clicked.connect(self._reglages)
         lay.addSpacing(6)
         lay.addWidget(reglages, 0, Qt.AlignmentFlag.AlignLeft)
-        return self._colonne([], (tr("Jouer"), self._jouer),
+        return self._colonne(self._recapitulatif(), (tr("Jouer"), self._jouer),
                              (tr("Revenir au jeu"), self.accept))
+
+    def _recapitulatif(self) -> list[QWidget]:
+        """À droite de l'écran de fin : la copie, ce qui en vient, ce qu'Accio a ajouté, et pourquoi la garder."""
+        analyse = self.session.analyse
+        if analyse is None:
+            return []
+        n, m = len(analyse.plan.du_joueur), len(analyse.plan.a_telecharger)
+        faits = [self._ligne_copie(),
+                 ("coche", tr("Depuis votre copie"), trn(n, "{} fichier", "{} fichiers").format(n) + " · "
+                  + format_bytes(analyse.octets_du_joueur), "")]
+        if m:
+            faits.append(("telechargement", tr("D'Accio"), trn(m, "{} fichier", "{} fichiers").format(m) + " · "
+                          + poids(analyse.plan.octets_a_telecharger), ""))
+        return [self._carte(*faits), self._carte(
+            ("cadenas", tr("Gardez votre copie"), tr("Elle servira à réinstaller le jeu."), ""))]
 
     def _langues_du_jeu(self, lay: QVBoxLayout) -> None:
         """Avant de jouer : la langue dans laquelle le jeu démarrera, à changer d'un clic. Le disque n'en décide pas
@@ -878,7 +893,11 @@ class ImportPage(QDialog):
         else:
             chemin = QFileDialog.getExistingDirectory(self, tr("Le dossier de {}").format(self.game.name), depart)
         if chemin:
-            self._chemins[self._type] = Path(chemin)
+            choisi = Path(chemin)
+            archive = archive_dans(choisi, self.session.preparation.dossier_jeu) if self._type == DOSSIER else None
+            if archive is not None:      # le dossier ne fait que ranger l'archive : c'est elle, la copie
+                self._type, choisi = ARCHIVE, archive
+            self._chemins[self._type] = choisi
         self._source = self._chemins.get(self._type)
         self._montrer()
 

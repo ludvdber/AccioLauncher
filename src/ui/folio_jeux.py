@@ -1380,11 +1380,21 @@ class FolioPageHP7(FolioPage):
 
 
 class FolioPageQWC(FolioPage):
-    """La Coupe du Monde de Quidditch : cartes, records, et les six défis des maisons."""
+    """La Coupe du Monde de Quidditch : records, les six défis, et l'album des 104 cartes par équipe."""
+
+    _GOUTTIERE = 24    # entre deux équipes nationales, six cartes chacune
 
     def _charger(self) -> None:
         chemins = sorted(sauvegardes.fichiers(self.game.sauvegardes).values())
         self.releves = [p for n, c in enumerate(chemins, 1) if (p := folio_qwc.releve(c, n)) is not None]
+        self._cat = folio_qwc.catalogue(self._system, get_language())
+        self._images: dict[tuple[int, int], dict[int, folio_qwc.Image]] = {}
+
+    def _illustration(self, carte: folio_qwc.Carte, reduction: int) -> folio_qwc.Image | None:
+        cle = (carte.groupe, reduction)
+        if cle not in self._images:
+            self._images[cle] = folio_qwc.images(self._system, *cle)
+        return self._images[cle].get(carte.rang)
 
     def _entree(self, partie) -> tuple[str, datetime | None, str]:
         # Un fichier par langue jouée, au titre du jeu dans cette langue.
@@ -1400,36 +1410,124 @@ class FolioPageQWC(FolioPage):
     def _construire(self, partie) -> QWidget:
         if partie is None or not partie.lu:
             return super()._construire(partie)
+        self._cases = []
 
         def contenu(lay: QVBoxLayout) -> None:
+            or_ = accent_qcolor(255)
             lay.addLayout(_rangee(
                 _tuile(f"{partie.cartes} / {folio_qwc.CARTES}", tr("Cartes gagnées"),
-                       partie.cartes / folio_qwc.CARTES),
-                _tuile(str(partie.records), tr("Records battus"))))
+                       partie.cartes / folio_qwc.CARTES, pixmap_icone("images", 30, or_)),
+                _tuile(str(partie.records), tr("Records battus"), None, pixmap_icone("medaille", 30, or_)),
+                _tuile(f"{sum(d.temps is not None for d in partie.defis)} / {len(partie.defis)}",
+                       tr("Défis terminés"), None, pixmap_icone("chrono", 30, or_))))
             if partie.defis:
                 lay.addSpacing(12)
                 lay.addWidget(self._defis(partie.defis))
+            lay.addSpacing(26)
+            if not self._cat.cartes:
+                lay.addWidget(texte(tr("Les noms et les images des cartes se lisent dans le jeu "
+                                       "installé."), 14, "#c9c7da", retour=True))
+                return
+            lay.addWidget(texte(tr("Pointillés : pas encore gagnée. Cliquez dessus pour savoir comment l'obtenir."),
+                                12, ENCRE_DOUCE, retour=True))
+            lay.addSpacing(10)
+            self._groupe_cartes = QButtonGroup(self)
+            lay.addLayout(self._album(partie))
 
-        corps, self._zone = _page(self._hote, contenu, largeur_max=_LARGEUR_LECTURE)
+        if not self._cat.cartes:
+            corps, self._zone = _page(self._hote, contenu, largeur_max=_LARGEUR_LECTURE)
+            return corps
+        corps, self._zone = _page(self._hote, contenu, self._colonne_fiche())
+        self._zone.viewport().installEventFilter(self)
+        gagnee = next((c for c in self._cases if c.trouvee), self._cases[0])
+        gagnee.setChecked(True)
+        self._ajuster_cases()
         return corps
+
+    def _album(self, partie: folio_qwc.Partie) -> QGridLayout:
+        """Une maison par rangée, puis Poudlard et la Coupe du Monde, puis les équipes nationales deux par deux."""
+        grille = QGridLayout()
+        grille.setHorizontalSpacing(self._GOUTTIERE)
+        grille.setVerticalSpacing(18)
+        noms = {folio_qwc.POUDLARD: tr("Poudlard"), folio_qwc.MONDE: tr("Coupe du Monde")}
+        places = [(groupe, rang, 0) for rang, groupe in enumerate(folio_qwc.MAISONS_A_L_ECRAN)]
+        paires = [folio_qwc.MONDE, folio_qwc.POUDLARD, *range(folio_qwc.POUDLARD + 1, folio_qwc.MONDE)]
+        places += [(groupe, len(places) + k // 2, k % 2) for k, groupe in enumerate(paires)]
+        for groupe, rang, colonne in places:
+            cartes = sorted((c for c in self._cat.cartes if c.groupe == groupe), key=lambda c: c.rang)
+            gagnees = sum((c.groupe, c.rang) in partie.possedees for c in cartes)
+            bloc = QVBoxLayout()
+            bloc.setSpacing(8)
+            bloc.addLayout(en_tete(noms.get(groupe) or self._cat.equipes[groupe], None, f"{gagnees} / {len(cartes)}"))
+            cases = QGridLayout()
+            cases.setSpacing(_ECART_CASES)
+            for k, carte in enumerate(cartes):
+                gagnee = (carte.groupe, carte.rang) in partie.possedees
+                case = _CarteSorcier(carte.numero, carte, gagnee, self._illustration(carte, 4) if gagnee else None)
+                case.toggled.connect(lambda oui, n=carte.numero: oui and self._montrer_carte(n))
+                self._groupe_cartes.addButton(case)
+                cases.addWidget(case, 0, k)
+                self._cases.append(case)
+            cases.setColumnStretch(len(cartes), 1)
+            bloc.addLayout(cases)
+            bloc.addStretch()
+            grille.addLayout(bloc, rang, colonne, 1, 2 if groupe in folio_qwc.MAISONS else 1)
+        grille.setColumnStretch(0, 1)
+        grille.setColumnStretch(1, 1)
+        return grille
+
+    def _ajuster_cases(self) -> None:
+        """Une rangée pleine partout : dix cartes pour une maison, deux fois six pour les autres."""
+        marges = self._zone.widget().layout().contentsMargins()
+        dispo = self._zone.viewport().width() - marges.left() - marges.right()
+        maison = (dispo - 9 * _ECART_CASES) // 10
+        paire = (dispo - self._GOUTTIERE - 10 * _ECART_CASES) // 12
+        for case in self._cases:
+            voulu = maison if self._cat.cartes[case.numero - 1].groupe in folio_qwc.MAISONS else paire
+            cote = max(20, min(self._case_max, voulu))
+            if case.width() != cote:
+                case.setFixedSize(cote, cote)
+
+    def _montrer_carte(self, numero: int) -> None:
+        carte = self._cat.cartes[numero - 1]
+        gagnee = self.releve is not None and (carte.groupe, carte.rang) in self.releve.possedees
+        # Une carte pas gagnée ne montre pas son image ; le jeu, lui, dit comment l'obtenir.
+        image = self._illustration(carte, 1) if gagnee else None
+        self._fiche_image.setVisible(image is not None)
+        if image is not None:
+            cote = min(_IMAGE_FICHE, self._fiche.width() - 2 * _MARGE_FICHE - 1)   # 1 : le liseré
+            self._fiche_image.setFixedHeight(cote)
+            pix = image_bgra(image, cote, self.devicePixelRatioF())
+            if pix is not None:
+                self._fiche_image.setPixmap(pix)
+        self._fiche_nom.setText(carte.nom)
+        self._fiche_dates.setText(tr("Gagnée") if gagnee else tr("Pas encore gagnée"))
+        self._fiche_texte.setText(carte.comment)
+        self.carte_montree = numero
 
     @staticmethod
     def _defis(defis: tuple[folio_qwc.Defi, ...]) -> QFrame:
-        """Votre temps et les trois à battre, en or une fois battus."""
+        """Votre temps et les trois records à battre (une carte chacun), en or une fois battus."""
+        noms = (tr("Passes"), tr("Tacles et tirs"), tr("Attrapeur"), tr("Batteurs et Cognards"),
+                tr("Mouvements spéciaux"), tr("Combos"))
         cadre = QFrame()
         cadre.setObjectName("coupe")
         g = QGridLayout(cadre)
         g.setContentsMargins(20, 14, 20, 16)
-        g.setHorizontalSpacing(28)
+        g.setHorizontalSpacing(16)
         g.setVerticalSpacing(8)
-        g.addWidget(surtitre(tr("Défis des maisons")), 0, 0)
+        g.addWidget(surtitre(tr("Défis des maisons")), 0, 0, 1, 5)
         droite = Qt.AlignmentFlag.AlignRight
-        g.addWidget(texte(tr("Votre temps"), 13, ENCRE_DOUCE), 0, 1, droite)
-        g.addWidget(texte(tr("Temps à battre"), 13, ENCRE_DOUCE), 0, 2, 1, 3, droite)
+        for colonne, nom in enumerate((tr("Votre temps"), tr("Record équipe"), tr("Record maison"),
+                                       tr("Record école")), 1):
+            entete = texte(nom, 13, ENCRE_DOUCE, retour=True)
+            entete.setAlignment(droite)
+            g.addWidget(entete, 1, colonne)
         or_clair = current_theme().accent_light
-        for rang, defi in enumerate(defis, 1):
+        for rang, defi in enumerate(defis, 2):
             fait = defi.temps is not None
-            g.addWidget(texte(tr("Défi {}").format(defi.numero), 13, ENCRE if fait else ENCRE_DOUCE), rang, 0)
+            nom = noms[defi.numero - 1] if defi.numero <= len(noms) else tr("Défi {}").format(defi.numero)
+            g.addWidget(texte(nom, 14, ENCRE if fait else ENCRE_DOUCE, retour=True), rang, 0)
             g.addWidget(texte(folio_qwc.chrono(defi.temps) if fait else "–", 13,
                               ENCRE if fait else ENCRE_DOUCE), rang, 1, droite)
             for colonne, temps in enumerate(reversed(defi.a_battre), 2):
