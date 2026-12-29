@@ -34,7 +34,7 @@ from typing import Any
 
 from src.core import json_garde
 from src.core.catalogue_blocs import Sauvegardes
-from src.core.ecriture_atomique import ecrire_atomique, mettre_de_cote
+from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
 
 log = logging.getLogger(__name__)
 
@@ -282,7 +282,13 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, datet
         return {}
     try:
         data = json_garde.decoder(chemin.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        marquer_illisible(chemin, False)
+    except OSError as exc:
+        # Tenu par un autre programme, donc pas corrompu : ni mis de côté, ni écrasé par une liste vide.
+        log.warning("Succès non lus (%s) : rien ne sera écrit par-dessus", exc)
+        marquer_illisible(chemin)
+        return {}
+    except ValueError as exc:
         log.warning("Succès illisibles (%s) — mis de côté", exc)
         mettre_de_cote(chemin)
         return {}
@@ -302,7 +308,7 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, datet
         quand: datetime | None = None
         if e.get("date"):
             try:
-                quand = datetime.fromisoformat(str(e["date"]))
+                quand = json_garde.moment(e["date"])
             except ValueError:
                 quand = None
         stock.setdefault((str(jeu), str(rel)), {})[str(ident)] = quand
@@ -320,7 +326,7 @@ def remises(chemin: Path | None = None) -> dict[str, datetime]:
     sortie: dict[str, datetime] = {}
     for jeu, quand in (brut.items() if isinstance(brut, dict) else ()):
         try:
-            sortie[str(jeu)] = datetime.fromisoformat(str(quand))
+            sortie[str(jeu)] = json_garde.moment(quand)
         except ValueError:
             continue
     return sortie
@@ -345,6 +351,8 @@ def _ecrire(stock: dict[tuple[str, str], dict[str, datetime | None]], chemin: Pa
             dates_remise: dict[str, datetime] | None = None) -> None:
     """Écriture atomique (tmp + rename), même contrat que `sauvegardes.json`.
     Les remises à zéro déjà notées sont gardées."""
+    if ne_pas_ecraser(chemin):
+        raise PermissionError(f"succès non lus, non écrasés : {chemin}")
     if dates_remise is None:
         dates_remise = remises(chemin)
     lignes = [{"jeu": jeu, "sauvegarde": rel, "succes": ident,

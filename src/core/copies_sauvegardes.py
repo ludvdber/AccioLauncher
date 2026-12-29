@@ -36,6 +36,7 @@ import re
 import shutil
 import stat
 import tempfile
+import zlib
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -412,7 +413,7 @@ def _preparer(gz_source: Path, cible: Path, horodatage: float | None) -> str | N
         os.utime(tmp, (horodatage, horodatage))
         pret, tmp = tmp, None
         return pret
-    except (OSError, EOFError, gzip.BadGzipFile) as exc:
+    except (OSError, EOFError, zlib.error) as exc:     # données compressées fausses : zlib.error
         log.warning("Retour de %s impossible : %s", cible, exc)
         return None
     finally:

@@ -10,6 +10,7 @@ Un fichier écrit il y a moins de 2 s est relu sans être gardé (`signature.fia
 """
 
 import json
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,15 @@ def lire_borne(chemin: Path, maximum: int) -> Any:
     if len(brut) > maximum:
         raise ValueError(f"fichier de plus de {maximum} octets")
     return decoder(brut.decode("utf-8"))
+
+
+def moment(valeur: object) -> datetime:
+    """Une date d'un journal, en heure locale SANS fuseau ; lève ValueError ou TypeError.
+
+    Une date à fuseau (journal retouché, importé) ferait lever le tri contre les autres, et tout le journal
+    tomberait."""
+    d = datetime.fromisoformat(str(valeur))
+    return d.astimezone().replace(tzinfo=None) if d.tzinfo is not None else d
 
 
 def lire(chemin: Path) -> object:

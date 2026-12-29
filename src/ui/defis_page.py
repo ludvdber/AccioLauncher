@@ -18,6 +18,7 @@ nul ne s'écrit pas. Le niveau atteint n'y est pas : la carte que la DLL écrit 
 souvent `Save0`.
 """
 
+import logging
 from datetime import datetime
 from pathlib import Path
 
@@ -37,6 +38,8 @@ from src.ui.stats_widgets import _DISCRET, _Paragraphe, _duree, _texte
 from src.ui.succes_widgets import _jour
 from src.ui.theme import RAYON_CARTE, themed
 from src.ui.utils import BARRE_DEFILEMENT
+
+log = logging.getLogger(__name__)
 
 _MEDAILLE = 128
 _LARGEUR_DEFI = 176          # la médaille et l'air autour : quatre à sept par rangée
@@ -211,7 +214,13 @@ class DefisPage(QWidget):
             choix=(tr("Recommencer"), tr("Annuler")), defaut=1, danger=True)
         if choix != 0:
             return
-        succes.recommencer(self.game.id, datetime.now())
+        try:
+            succes.recommencer(self.game.id, datetime.now())
+        except OSError:
+            log.warning("Défis de %s non remis à zéro", self.game.id, exc_info=True)
+            message(self, QMessageBox.Icon.Warning, tr("Recommencer les défis"),
+                    tr("Le fichier n'a pas pu être écrit. Le journal du launcher en dit la raison."))
+            return
         ancienne = self._racine.takeAt(0)
         if ancienne is not None and (w := ancienne.widget()) is not None:
             w.hide()

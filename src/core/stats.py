@@ -125,21 +125,21 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
         return {}
     try:
         texte = chemin.read_text(encoding="utf-8")
+        data = json_garde.decoder(texte)
     except OSError as exc:
         # Pas ouvert (verrou), donc pas corrompu : ni mis de côté, ni écrasé
         # par un journal repartant de vide.
         log.warning("Journal de sessions non lu (%s) — rien ne sera écrit par-dessus", exc)
         marquer_illisible(chemin)
         return {}
-    marquer_illisible(chemin, False)
-    try:
-        data = json_garde.decoder(texte)
-    except ValueError as exc:
+    except ValueError as exc:      # un octet abîmé (UnicodeDecodeError) compris
         # Mis de côté sous un autre nom, jamais écrasé : un historique personnel ne
         # se reconstruit pas.
         log.warning("Journal de sessions illisible (%s) — mis de côté", exc)
+        marquer_illisible(chemin, False)
         mettre_de_cote(chemin)
         return {}
+    marquer_illisible(chemin, False)
     if not isinstance(data, dict):
         # JSON valide d'une autre forme (une liste) : tout aussi illisible, et
         # la prochaine écriture l'écrasait sans copie.
@@ -148,16 +148,6 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
         mettre_de_cote(chemin)
         return {}
     return data
-
-
-def _date(valeur: object) -> datetime:
-    """Une date du journal, en heure locale SANS fuseau ; lève ValueError ou TypeError.
-
-    Une date à fuseau (journal retouché, importé) ferait lever le tri contre les
-    autres, et tout le journal tomberait.
-    """
-    d = datetime.fromisoformat(str(valeur))
-    return d.astimezone().replace(tzinfo=None) if d.tzinfo is not None else d
 
 
 def _parse_session(brut: Any) -> Session | None:
@@ -172,7 +162,7 @@ def _parse_session(brut: Any) -> Session | None:
     if not isinstance(duree, int) or isinstance(duree, bool) or duree < DUREE_MINIMALE:
         return None
     try:
-        debut = _date(brut.get("debut"))
+        debut = json_garde.moment(brut.get("debut"))
     except (ValueError, TypeError):
         return None
     autres = tuple((k, v) for k, v in brut.items() if k not in _CLES_SESSION)
@@ -193,7 +183,7 @@ def _parse_tentative(brut: Any) -> Tentative | None:
     if not isinstance(code, int) or isinstance(code, bool):
         code = None
     try:
-        debut = _date(brut.get("debut"))
+        debut = json_garde.moment(brut.get("debut"))
     except (ValueError, TypeError):
         return None
     return Tentative(jeu=jeu, debut=debut, duree=duree, code=code)
@@ -382,7 +372,7 @@ def battre_session(vu_a: datetime, chemin: Path | None = None) -> None:
     if not isinstance(jeu, str) or not jeu or not isinstance(debut, str):
         return
     try:
-        _ecrire_en_cours(jeu, _date(debut), vu_a, chemin)
+        _ecrire_en_cours(jeu, json_garde.moment(debut), vu_a, chemin)
     except ValueError:
         return
 
@@ -411,8 +401,8 @@ def recuperer_session_interrompue(chemin: Path | None = None) -> Session | None:
     if not isinstance(jeu, str) or not jeu:
         return None
     try:
-        debut = _date(data.get("debut"))
-        vu_a = _date(data.get("vu_a"))
+        debut = json_garde.moment(data.get("debut"))
+        vu_a = json_garde.moment(data.get("vu_a"))
     except (ValueError, TypeError):
         return None
     duree = int((vu_a - debut).total_seconds())
