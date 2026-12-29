@@ -32,6 +32,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src.core import json_garde
 from src.core.catalogue_blocs import Sauvegardes
 from src.core.ecriture_atomique import ecrire_atomique, mettre_de_cote
 
@@ -280,8 +281,8 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, datet
     if not chemin.exists():
         return {}
     try:
-        data = json.loads(chemin.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+        data = json_garde.decoder(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
         log.warning("Succès illisibles (%s) — mis de côté", exc)
         mettre_de_cote(chemin)
         return {}
@@ -312,8 +313,8 @@ def remises(chemin: Path | None = None) -> dict[str, datetime]:
     """{jeu: moment où ses défis ont été remis à zéro} (`recommencer`)."""
     chemin = chemin or chemin_fichier()
     try:
-        data = json.loads(chemin.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError, UnicodeDecodeError):
+        data = json_garde.decoder(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return {}
     brut = data.get("remises") if isinstance(data, dict) else None
     sortie: dict[str, datetime] = {}

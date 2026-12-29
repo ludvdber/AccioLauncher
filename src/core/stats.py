@@ -24,6 +24,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from src.core import json_garde
 from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
 
 log = logging.getLogger(__name__)
@@ -132,8 +133,8 @@ def _lire_brut(chemin: Path) -> dict[str, Any]:
         return {}
     marquer_illisible(chemin, False)
     try:
-        data = json.loads(texte)
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        data = json_garde.decoder(texte)
+    except ValueError as exc:
         # Mis de côté sous un autre nom, jamais écrasé : un historique personnel ne
         # se reconstruit pas.
         log.warning("Journal de sessions illisible (%s) — mis de côté", exc)

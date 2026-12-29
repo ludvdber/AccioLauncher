@@ -28,6 +28,8 @@ def a_demander(window: MainWindow, jeu: str, partie: bool, arret: bool) -> bool:
     """Une vraie partie d'un jeu qui sait reprendre, une sauvegarde à rouvrir,
     et jamais posée encore."""
     config = window.manager.config
+    if window._session.nom_en_cours:       # un autre jeu relancé dans les 800 ms : après sa partie à lui
+        return False
     if arret or not partie or jeu not in reprise.JEUX or jeu in config.reprise:
         return False
     game = window.manager.get_game_by_id(jeu)

@@ -142,7 +142,7 @@ class VideoPlayer(QObject):
 
     def set_reduite(self, oui: bool) -> None:
         """Fenêtre réduite : rien ne se voit, inutile de décoder. La position est gardée."""
-        if oui and self._player is not None and not self._paused:
+        if oui and self.is_playing and not self._paused:
             self.pause()
             self._pause_reduite = True
         elif not oui and self._pause_reduite:
@@ -241,11 +241,15 @@ class VideoPlayer(QObject):
         if not isinstance(resultat, tuple):
             # Ni index ni copie : depuis le début, comme un lecteur ordinaire.
             if self._player is None:
+                pause, reduite = self._paused, self._pause_reduite
                 self._ouvrir(self._source, self._muted, self._volume)
+                if pause:
+                    self.pause()
+                self._pause_reduite = reduite
             return
         index, chemin, debut = resultat
         self._complet = index
-        pause, precedente = self._paused, self._copie
+        pause, reduite, precedente = self._paused, self._pause_reduite, self._copie
         self._liberer()
         self._ouvrir(chemin, self._muted, self._volume)
         self._copie = Path(chemin) if chemin != self._source else None
@@ -259,6 +263,7 @@ class VideoPlayer(QObject):
             self._player.setPlaybackRate(_RATTRAPAGE)
         elif pause:
             self.pause()
+        self._pause_reduite = reduite       # `_ouvrir` l'oublie : la lecture ne repartirait pas au retour
 
     def _jeter(self, chemin: str) -> None:
         """Efface une copie de saut (jamais la cinématique elle-même)."""

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
+from src.core import json_garde
 from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
 
 log = logging.getLogger(__name__)
@@ -282,7 +283,7 @@ class Config:
         """Charge la configuration depuis le fichier JSON."""
         if CONFIG_FILE_PATH.exists():
             try:
-                data = json.loads(CONFIG_FILE_PATH.read_text(encoding="utf-8"))
+                data = json_garde.decoder(CONFIG_FILE_PATH.read_text(encoding="utf-8"))
                 marquer_illisible(CONFIG_FILE_PATH, False)
                 if not isinstance(data, dict):
                     raise ValueError(f"racine JSON de type {type(data).__name__}, attendu objet")
@@ -330,7 +331,7 @@ class Config:
                     correctif_signale=_as_map(data.get("correctif_signale"), str),
                     inconnus={k: v for k, v in data.items() if k not in _CLES_CONNUES},
                 )
-            except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError) as exc:
+            except (OSError, ValueError, TypeError, AttributeError) as exc:
                 log.warning("Config corrompue, valeurs par défaut : %s", exc)
                 # Mise de côté : la prochaine sauvegarde écraserait sinon le temps
                 # de jeu et les versions installées, récupérables à la main.
@@ -472,7 +473,7 @@ def _corriger_cache_path(fichier: Path, racine: Path) -> None:
     au premier téléchargement.
     """
     try:
-        data = json.loads(fichier.read_text(encoding="utf-8"))
+        data = json_garde.decoder(fichier.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return
     # Tourne AVANT le journal et la QApplication (`main.py` n'y rattrape que

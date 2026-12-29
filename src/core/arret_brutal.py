@@ -20,7 +20,7 @@ from itertools import groupby
 from pathlib import Path
 from typing import TextIO
 
-from src.core import diagnostic_plantage
+from src.core import diagnostic_plantage, json_garde
 from src.core.config import LOG_DIR
 from src.core.diagnostic import identite
 
@@ -54,7 +54,7 @@ def precedent(chemin: Path) -> Arret | None:
     except OSError:
         return None
     try:
-        lu = json.loads(entete)
+        lu = json_garde.decoder(entete)
         pid, debut, version = int(lu["pid"]), datetime.fromisoformat(lu["debut"]), str(lu["identite"])
     except (ValueError, KeyError, TypeError):
         return None
