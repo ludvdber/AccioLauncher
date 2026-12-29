@@ -51,7 +51,7 @@ def etalon() -> float:
         source.write_text(_ETALON_C % _TOURS, encoding="utf-8")
         # Relu (S603) : gcc par son chemin, puis le programme que nous venons de compiler.
         subprocess.run(["/usr/bin/gcc", "-O1", "-o", str(binaire), str(source)], check=True)  # nosec B603  # noqa: S603
-        durees = [float(subprocess.run([str(binaire)], check=True, capture_output=True, text=True).stdout)  # nosec B603  # noqa: S603
+        durees = [float(subprocess.run([str(binaire)], check=True, capture_output=True, text=True, encoding="ascii").stdout)  # nosec B603  # noqa: S603
                   for _ in range(5)]
     return frequence_ghz(min(durees))
 
