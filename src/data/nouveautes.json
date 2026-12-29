@@ -67,6 +67,14 @@
           }
         },
         {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Les prochaines mises à jour s'annoncent à la une de la Gazette, dans votre langue.",
+            "en": "The next updates are announced on the front page of the Gazette, in your language.",
+            "es": "Las próximas actualizaciones se anuncian en la portada de la Gaceta, en tu idioma."
+          }
+        },
+        {
           "genre": "corrige",
           "texte": {
             "fr": "Si vous fermez le launcher pendant une opération, le message dit exactement ce qui est gardé.",

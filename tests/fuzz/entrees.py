@@ -22,7 +22,7 @@ from functools import cache
 from pathlib import Path
 
 from src.core import (compteur_morts, folio, folio_hp2, folio_hp3, folio_hp4, folio_hp5,
-                      folio_hp6, folio_hp7, i18n, lecture_ini, partage_sauvegardes,
+                      folio_hp6, folio_hp7, i18n, lecture_ini, nouveautes, partage_sauvegardes,
                       pre_launch, reglages_conserves, reglages_correctif, updater, version_utils)
 from src.core.config import Config
 from src.core.game_data import GameData, IniPatch, _parse_catalog
@@ -102,9 +102,6 @@ def reponse_github(brut: object) -> None:
     de LA plateforme, avec une empreinte au bon format, et ne jamais lever."""
     releases = brut if isinstance(brut, list) else [brut]
     releases = [r for r in releases if isinstance(r, dict)]
-    for r in releases:
-        notes = updater.extract_release_notes(r)
-        assert isinstance(notes, str)
     empreintes = updater.extract_asset_digests(releases)
     for nom, empreinte in empreintes.items():
         assert isinstance(nom, str)
@@ -120,6 +117,18 @@ def reponse_github(brut: object) -> None:
             if choisi is not None:
                 nom = choisi.get("name") if isinstance(choisi, dict) else None
                 assert isinstance(nom, str) and nom.endswith(suffixe), (plateforme, choisi)
+
+
+def nouveautes_en_ligne(brut: object) -> None:
+    """Le `nouveautes.json` d'une version proposée : illisible → None ; lisible → une une qui a toujours un titre."""
+    versions_lues = [brut] if isinstance(brut, dict) else brut
+    texte = json.dumps({"versions": versions_lues})
+    for entree in versions_lues if isinstance(versions_lues, list) else []:
+        version = entree.get("version") if isinstance(entree, dict) else None
+        contenu = nouveautes.lire(texte, version, "fr") if isinstance(version, str) else None
+        if contenu is not None:
+            une = nouveautes.la_une(contenu)
+            assert une.titre and len(une.breves) <= 4
 
 
 def versions(a: str, b: str) -> None:

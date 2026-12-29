@@ -1,7 +1,7 @@
 """Fuzzing de la réponse de GitHub (releases, assets, empreintes) et des versions.
 
 La réponse est du JSON distant ; les versions viennent du catalogue distant et des
-étiquettes de release. Deux moitiés : du JSON quelconque pour `reponse_github`,
+étiquettes de release. Deux moitiés : du JSON quelconque pour `reponse_github` et `nouveautes_en_ligne`,
 deux chaînes pour `versions`.
 """
 
@@ -28,6 +28,7 @@ def test_un(data: bytes) -> None:
         except (UnicodeDecodeError, ValueError, RecursionError):
             return
         entrees.reponse_github(brut)
+        entrees.nouveautes_en_ligne(brut)
     except Exception as exc:
         if connu(exc):
             return

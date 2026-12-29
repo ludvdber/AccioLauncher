@@ -325,11 +325,11 @@ class MainWindow(QMainWindow):
         log.info("UI rafraîchie après mise à jour du catalogue")
 
     def _on_launcher_update(self, version: str, url: str, asset_url: str = "",
-                            asset_sha256: str = "", notes: str = "") -> None:
+                            asset_sha256: str = "", gazette: str = "") -> None:
         """Nouvelle version du launcher disponible."""
         if self.config.dismissed_launcher_version == version:
             return
-        self._updates.remember(version, url, asset_url, asset_sha256, notes)
+        self._updates.remember(version, url, asset_url, asset_sha256, gazette)
         self._notif_bar.announce(version, auto=self._updates.can_install_itself)
         self._propose_launcher_update()
 
@@ -341,8 +341,8 @@ class MainWindow(QMainWindow):
             return
         self._launcher_update_asked = True
         if dialogues_fenetre.proposer_mise_a_jour(
-                self, self._updates.version, self._updates.notes,
-                self._updates.can_install_itself):
+                self, self._updates.version, self._updates.gazette, self._updates.can_install_itself,
+                [entry.game for entry in self.manager.get_games()]):
             self._on_notif_download()
 
     def _on_update_counts(self, count: int) -> None:

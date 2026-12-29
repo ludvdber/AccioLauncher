@@ -16,7 +16,7 @@ from src.core.i18n import tr, trn
 def verifier(checker, dlg, *, sur_catalogue, sur_launcher, en_ligne, url_launcher) -> None:
     """Lance `checker` et rend compte à `dlg`.
 
-    `sur_catalogue(catalogue)` et `sur_launcher(version, url, asset, sha, notes)`
+    `sur_catalogue(catalogue)` et `sur_launcher(version, url, asset, sha, gazette)`
     sont ceux de la fenêtre ; `en_ligne()` et `url_launcher()` sont LUS à la
     fin, pas avant : `network_status` est la dernière instruction de `run()`.
     """
@@ -39,11 +39,11 @@ def verifier(checker, dlg, *, sur_catalogue, sur_launcher, en_ligne, url_launche
         if vivant():
             dlg.update_catalog_version(nouveau.catalog_version)
 
-    def launcher(version, url, asset_url="", asset_sha256="", notes="") -> None:
+    def launcher(version, url, asset_url="", asset_sha256="", gazette="") -> None:
         # Tous les arguments sont DÉCLARÉS : PyQt tronque en silence ceux qu'un
         # slot n'a pas, et l'empreinte SHA-256 partait vide — l'exe d'auto-update
         # était installé sans être vérifié (tests/test_notif_update.py).
-        sur_launcher(version, url, asset_url, asset_sha256, notes)
+        sur_launcher(version, url, asset_url, asset_sha256, gazette)
         etat["launcher"] = version
 
     def jeux(nombre: int) -> None:

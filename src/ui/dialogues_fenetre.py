@@ -2,13 +2,18 @@
 
 Extrait de `main_window` (plafond de lignes). Ce sont des QUESTIONS, donc de
 vrais dialogues (les toasts sont pour ce qui n'attend rien), et toutes deux
-affichent du texte venu de l'extérieur : `FenetreMessage` les pose toujours en
-texte brut. Boutons NOMMÉS, jamais `StandardButton` (règle 116, docs/claude/REGLES.md).
+affichent du texte venu de l'extérieur : `FenetreMessage` et `EditionSpeciale`
+le posent toujours en texte brut. Boutons NOMMÉS, jamais `StandardButton` (règle 116, docs/claude/REGLES.md).
 """
+
+from collections.abc import Iterable
 
 from PyQt6.QtCore import Qt
 
+from src.core import nouveautes
+from src.core.game_data import GameData
 from src.core.i18n import tr
+from src.ui.edition_speciale import EditionSpeciale
 from src.ui.fenetre_message import FenetreMessage
 
 
@@ -23,31 +28,29 @@ def _boite(parent, titre: str, texte: str, detail: str, conserve: str = "") -> F
     return boite
 
 
-def proposer_mise_a_jour(parent, version: str, notes: str, auto: bool) -> bool:
-    """« Mettre à jour maintenant ? » — True si accepté.
+def proposer_mise_a_jour(parent, version: str, gazette: str, auto: bool, jeux: Iterable[GameData] = ()) -> bool:
+    """« Mettre à jour ? » : True si accepté.
 
-    Ce que la version APPORTE passe AVANT la façon dont elle s'installe : on
-    demande d'accepter de remplacer un exécutable, la première chose à dire est
-    donc ce qui change. Absent (release sans notes, hors ligne, API limitée) →
-    on n'invente rien et on se tait. Aucun en-tête « Nouveautés : » ajouté :
-    les notes portent DÉJÀ leur titre, et la boîte de la 1.0.6 l'affichait
-    deux fois de suite.
+    On demande de remplacer un exécutable : ce que la version APPORTE passe avant la façon dont elle s'installe.
+    `gazette` est le `nouveautes.json` de cette version (`updater`). Absent ou illisible, la question se pose
+    sans lui, dans la fenêtre de message ordinaire : on n'invente rien.
     """
-    mecanique = (
-        tr("La mise à jour est téléchargée et installée automatiquement ; "
-           "le launcher redémarre ensuite.")
-        if auto else
-        tr("La page de téléchargement va s'ouvrir dans votre navigateur."))
-    notes = notes.strip()
+    mecanique = (tr("Le launcher se met à jour et redémarre tout seul.") if auto
+                 else tr("La page de téléchargement va s'ouvrir dans votre navigateur."))
+    libelle = tr("Mettre à jour") if auto else tr("Télécharger")
+    contenu = nouveautes.lire(gazette, version) if gazette else None
+    if contenu is not None:
+        edition = EditionSpeciale(parent, contenu, mecanique, libelle, jeux)
+        accepte = edition.exec() == EditionSpeciale.DialogCode.Accepted
+        edition.deleteLater()
+        return accepte
     boite = _boite(parent, tr("Mise à jour disponible"),
-                   tr("Accio Launcher v{} est disponible !").format(version),
-                   f"{notes}\n\n{mecanique}" if notes else mecanique)
-    maintenant = boite.addButton(tr("Mettre à jour maintenant"),
-                                 FenetreMessage.ButtonRole.AcceptRole)
+                   tr("Accio Launcher v{} est disponible !").format(version), mecanique)
+    accepter = boite.addButton(libelle, FenetreMessage.ButtonRole.AcceptRole)
     boite.addButton(tr("Plus tard"), FenetreMessage.ButtonRole.RejectRole)
-    boite.setDefaultButton(maintenant)
+    boite.setDefaultButton(accepter)
     boite.exec()
-    return boite.clickedButton() is maintenant
+    return boite.clickedButton() is accepter
 
 
 def confirmer_fermeture(parent, nom_du_jeu: str | None, phase: str) -> bool:

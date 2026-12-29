@@ -270,9 +270,9 @@ class TestPage:
         assert "À LA UNE" in [lbl.text() for lbl in cartes[0].findChildren(QLabel)]
 
     def test_chaque_changement_a_sa_ligne(self, qtbot):
-        from src.ui.nouveautes_page import _LigneChangement
+        from src.ui.gazette import LigneChangement
         page = self._page(qtbot)
-        assert len(page.findChildren(_LigneChangement)) == len(page.nouveautes.changements)
+        assert len(page.findChildren(LigneChangement)) == len(page.nouveautes.changements)
 
     def test_le_retour_ferme_la_page(self, qtbot):
         from PyQt6.QtWidgets import QPushButton
@@ -288,7 +288,7 @@ class TestPage:
         from PyQt6.QtWidgets import QLabel
         from src.core.liens import NOTES_VERSIONS_URL
         ouverts = []
-        monkeypatch.setattr("src.ui.nouveautes_page.open_url", ouverts.append)
+        monkeypatch.setattr("src.ui.gazette.open_url", ouverts.append)
         page = self._page(qtbot)
         lien = page.findChild(QLabel, "toutesLesVersions")
         lien.linkActivated.emit(NOTES_VERSIONS_URL)

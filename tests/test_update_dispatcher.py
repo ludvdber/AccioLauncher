@@ -367,14 +367,8 @@ class TestFenetreAllegee:
           remplacement de son propre exécutable en n'annonçant que le numéro
           et la mécanique — alors qu'il affiche le changelog de chaque version
           de JEU : il se tenait à une exigence plus basse que ce qu'il
-          distribue. Le texte est DÉJÀ téléchargé (même réponse GitHub que le
-          numéro et l'empreinte), il était simplement jeté.
-
-          Ce qui pouvait descendre est descendu : la mise au propre du
-          Markdown est une fonction PURE dans `src/core/updater.py`
-          (`extract_release_notes`, testée sans Qt). La fenêtre ne gagne que
-          la composition de la boîte et le `PlainText` qui la protège — le
-          texte vient de GitHub, donc de l'extérieur.
+          distribue. Depuis la 1.6.3, c'est la une de la Gazette de cette
+          version (`edition_speciale.py`) ; la fenêtre ne fait que la demander.
 
         La vraie garde semantique est le test voisin, qui verifie que les
         chaines de l'UpdateDispatcher ne sont pas revenues ici : c'est LUI qui

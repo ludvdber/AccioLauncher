@@ -80,6 +80,13 @@ class TestInvariants:
     def test_reponses_github_tordues(self, brut):
         entrees.reponse_github(brut)
 
+    @pytest.mark.parametrize("brut", [
+        [], {}, 3, [1, {"version": 3}], [{"version": "1", "nom": [], "annonce": [], "points_forts": {}, "changements": 1}],
+        [{"version": "1", "points_forts": [1, {"titre": {"fr": 3}, "texte": [], "jeux": "hp1"}]}],
+        [{"version": "1", "changements": [{"genre": [], "texte": "a"}, {"genre": "nouveau", "texte": " . A. "}]}]])
+    def test_nouveautes_tordues(self, brut):
+        entrees.nouveautes_en_ligne(brut)
+
     @pytest.mark.parametrize("a,b", [("1.2.3", "1.10"), ("v1", "1.0.0"), ("", "."), ("1.beta.5", "1.0.5"),
                                      ("١.٢", "1.2"), ("-1", "1")])
     def test_versions(self, a, b):

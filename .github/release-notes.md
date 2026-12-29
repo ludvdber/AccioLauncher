@@ -1,6 +1,6 @@
 <!-- Brouillon créé par le workflow « release ». Écrivez les nouveautés, puis « Publish release ».
-     Ces lignes sont de l'INTERFACE : le launcher les affiche dans sa boîte de mise à
-     jour. Pas d'emoji dans les titres (Windows les rend en couleur, hors palette), et
+     Ces lignes sont de l'INTERFACE : les launchers jusqu'à la 1.6.2 les affichent dans leur
+     boîte de mise à jour (les suivants lisent `src/data/nouveautes.json`). Pas d'emoji dans les titres (Windows les rend en couleur, hors palette), et
      des phrases courtes — douze lignes au plus arrivent à l'écran. -->
 
 ## Nouveautés
