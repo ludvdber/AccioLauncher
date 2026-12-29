@@ -23,15 +23,10 @@ _FORBIDDEN_DEST_SUFFIXES = frozenset({
 def allowed_config_roots() -> list[Path]:
     """Dossiers dans lesquels un `config_file` du catalogue peut écrire.
 
-    Volontairement PLUS étroit que le home : `~/AppData/Roaming/Microsoft/
-    Windows/Start Menu/Programs/Startup` est sous le home, et une entrée de
-    catalogue empoisonnée y déposerait un fichier exécuté à chaque ouverture de
-    session — qui survivrait à la désinstallation du jeu. Tous les jeux du
-    catalogue écrivent dans `~/Documents/<jeu>/` ; « Saved Games » est ajouté
-    parce que c'est l'autre emplacement standard des sauvegardes Windows.
-
-    Sous Linux, les deux sont ceux du PRÉFIXE Wine : c'est là que le jeu les
-    cherchera. Le dossier personnel de l'utilisateur n'est jamais une racine.
+    Plus ÉTROIT que le home : le dossier de démarrage de Windows y est, et une entrée
+    de catalogue empoisonnée y déposerait un fichier exécuté à chaque session. Les
+    jeux écrivent dans `~/Documents/<jeu>/` ; « Saved Games » est l'autre emplacement
+    standard. Sous Linux, ceux du PRÉFIXE Wine, jamais le dossier personnel.
     """
     return [get_documents_dir(), _profil_windows() / "Saved Games"]
 
@@ -68,18 +63,12 @@ def config_dest_error(dest: Path, roots: list[Path]) -> str | None:
 def ranger_dans_sous_dossier(dossier_jeu: Path, nom: str) -> int:
     """Déplace le contenu de `dossier_jeu` dans `dossier_jeu/nom`. Rend le compte.
 
-    HP7 partie 1 et 2 ne démarrent QUE si leurs fichiers vivent dans un
-    sous-dossier `pc` sous la clé `Install Dir` du registre — relevé dans les
-    binaires (`Install Dir` suivi de `pc`) puis vérifié en lançant le jeu : à
-    plat il sort en 0,5 s avec le code 0, sans un mot, par le chemin
-    « insérez le disque ». Le NOM compte : `zz` échoue comme `à plat`.
+    HP7 parties 1 et 2 ne démarrent QUE si leurs fichiers vivent dans un sous-dossier
+    `pc` sous la clé `Install Dir` du registre : à plat, sortie en 0,5 s avec le code
+    0, sans un mot. Le NOM compte : `zz` échoue aussi. L'import pose les fichiers à
+    plat ; les ranger est un renommage, instantané.
 
-    Les archives publiées, elles, posent les fichiers à plat. Plutôt que de
-    republier 12 Go, on range après extraction — un renommage sur le même
-    volume, donc instantané quelle que soit la taille du jeu.
-
-    Idempotent : rejoué (réparation, mise à jour), il ne fait que redescendre
-    ce que la nouvelle extraction a reposé à plat, en écrasant l'ancien.
+    Idempotent : rejoué, il ne redescend que ce qui est à plat, en écrasant l'ancien.
     """
     if not nom or not dossier_jeu.is_dir():
         return 0
@@ -92,10 +81,8 @@ def ranger_dans_sous_dossier(dossier_jeu: Path, nom: str) -> int:
         destination = cible / entree.name
         try:
             if destination.exists():
-                # Réparation : l'archive vient de reposer un fichier à plat
-                # par-dessus une installation déjà rangée. `os.replace` écrase
-                # en une opération ; sans ça le déplacement échouerait et on
-                # garderait l'ANCIEN fichier tout en croyant l'avoir remplacé.
+                # Un fichier reposé à plat par-dessus un jeu déjà rangé : sans
+                # effacer l'ancien, le déplacement échouerait et on le garderait.
                 if destination.is_dir():
                     shutil.rmtree(destination)
                 else:
@@ -113,12 +100,8 @@ def ranger_dans_sous_dossier(dossier_jeu: Path, nom: str) -> int:
 def _rendre_remplacable(chemin: Path) -> None:
     """Retire la lecture seule d'un fichier qu'on s'apprête à remplacer.
 
-    Le `User.ini` de HP2 est livré en LECTURE SEULE dans l'archive, et
-    `copy2` recopie cet attribut. Sa copie dans Documents, puis sa sauvegarde
-    `.bak`, l'étaient donc aussi : à la réinstallation suivante, `copy2` levait
-    `PermissionError` et la config n'était plus jamais rafraîchie (relevé dans
-    le journal de Ludo, 2026-08-22 et 2026-09-19). L'attribut, lui, repart
-    avec la nouvelle copie : on ne change pas ce que l'archive a voulu.
+    Le `User.ini` de HP2 est livré en LECTURE SEULE, et `copy2` recopie cet attribut
+    dans Documents : la copie suivante levait `PermissionError`.
     """
     try:
         chemin.chmod(chemin.stat().st_mode | stat.S_IWRITE)
@@ -127,13 +110,9 @@ def _rendre_remplacable(chemin: Path) -> None:
 
 
 def destination_config(dest_tilde: str) -> Path:
-    """Chemin réel d'une destination `config_files` (« ~/Documents/… »).
-
-    Une seule règle, partagée par l'installation qui COPIE et par le
-    lancement qui vérifie que la copie est toujours là
-    (`pre_launch.restaurer_configs_manquantes`) : deux résolutions jumelles
-    finiraient par ne plus désigner le même fichier.
-    """
+    """Chemin réel d'une destination `config_files` (« ~/Documents/… »), pour
+    l'installation comme pour le lancement
+    (`pre_launch.restaurer_configs_manquantes`)."""
     # Le PRÉFIXE seul : enchaîner deux `replace` réécrivait aussi le « ~ » d'un
     # nom court 8.3 (« LUDOVI~1 ») que le premier venait d'insérer.
     if dest_tilde.startswith("~/Documents"):
@@ -149,12 +128,9 @@ def apply_config_files(
 ) -> None:
     """Copie les fichiers de configuration vers Documents (avec backup .bak).
 
-    `garder_existants` (l'installation) : une config déjà là est celle du
-    joueur, réglée par lui (touches, résolution) ; une réinstallation ou un
-    changement de version la remettait à zéro (relevé le 2026-10-14). Elle
-    reste. Ce que le jeu exige est reposé au lancement (`ini_patches`), et
-    « Remettre la configuration d'origine » (`reparation_config`) écrase
-    toujours, c'est son rôle.
+    `garder_existants` (l'installation) : une config déjà là est celle du joueur, elle
+    reste. Ce que le jeu exige est reposé au lancement (`ini_patches`) ; « Remettre
+    la configuration d'origine » (`reparation_config`) écrase toujours.
     """
     if not config_files:
         return

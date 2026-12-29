@@ -1,6 +1,6 @@
 """L'écran branché sur la puce graphique du processeur alors qu'une vraie carte est là.
 
-Cas réel (2026-11-18) : PC de bureau, GTX 970 + i7-6700 (Intel HD 530) sur une
+Cas réel : PC de bureau, GTX 970 + i7-6700 (Intel HD 530) sur une
 carte mère qui a ses propres sorties vidéo ; HP1 et HP2 à 5 images/s, les autres
 jeux corrects. Le câble de l'écran était sur la carte mère : tout passait par la
 puce Intel, et la GTX 970 ne dessinait rien.

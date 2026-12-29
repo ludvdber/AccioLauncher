@@ -3,7 +3,7 @@
 Le principe du « jumeau visuel » : les `CarouselItem` restent la seule source de
 vérité (signaux, clics, survol, géométrie, tests) et ne se peignent plus ; la
 scène `assets/qml/CarrouselAccueil.qml`, posée SOUS eux avec les étoiles, dessine
-leur double à la même géométrie. Mesuré avant (2026-11-01) : au changement de
+leur double à la même géométrie. Mesuré avant : au changement de
 jeu, l'animation des vignettes prenait 12 points d'un cœur sur 46.
 
 À chaque sélection, les widgets prennent leur taille finale d'un coup (une seule

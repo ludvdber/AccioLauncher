@@ -1,8 +1,7 @@
 """Téléchargement des bandes-annonces, une par une, en arrière-plan.
 
-Séparé de `GameOperations` volontairement : une bande-annonce ne s'installe pas, ne change pas l'état d'un jeu et ne doit
-jamais occuper la barre de téléchargement, qui affiche les étapes d'une opération sur un jeu. Elle a donc sa propre
-surface, dans les Paramètres, et un toast quand c'est fini.
+Séparé de `GameOperations` : une bande-annonce ne s'installe pas, ne change pas l'état d'un jeu et n'occupe pas la barre
+de progression d'un jeu. Elle a sa propre surface, dans les Paramètres, et un toast quand c'est fini.
 """
 
 import logging
@@ -17,12 +16,10 @@ from src.core.thread_utils import arreter_a_la_fermeture, liberer_apres_fin
 
 log = logging.getLogger(__name__)
 
-# Un téléchargement de jeu passe AVANT : au premier lancement, quelqu'un qui
-# accepte les bandes-annonces va aussi lancer un jeu de 4 Go dans la minute, et
-# se partager la bande passante ralentirait précisément ce qu'il attend. On
-# repasse plus tard plutôt que d'entrer en concurrence.
+# Une opération sur un jeu passe AVANT : partager la bande passante ralentirait ce
+# que le joueur attend. On repasse plus tard.
 _ATTENTE_MS = 30_000
-# Reprise au demarrage : la fenetre d'abord, la connexion ensuite.
+# Reprise au démarrage : la fenêtre d'abord, la connexion ensuite.
 _DELAI_RATTRAPAGE_MS = 4_000
 
 
@@ -66,9 +63,8 @@ class TrailerStore(QObject):
     def start(self, trailers) -> None:
         """Met en file les bandes-annonces absentes et démarre.
 
-        Fait le ménage des versions périmées AVANT de télécharger : c'est le
-        moment où l'on sait ce que le catalogue attend, et le seul où l'espace
-        libéré profite au téléchargement qui suit.
+        Les versions périmées sont supprimées AVANT : leur place profite au
+        téléchargement qui suit.
         """
         if self.is_busy:
             return
@@ -84,9 +80,8 @@ class TrailerStore(QObject):
             self.job_finished.emit(0, 0)
             return
         self.state_changed.emit()
-        # Prévenir AVANT de commencer : ce sont plusieurs centaines de Mo, et
-        # rien d'autre à l'écran ne disait qu'ils arrivaient. Un toast, pas un
-        # modal — il n'y a rien à décider, l'utilisateur vient de l'accepter.
+        # Prévenir AVANT de commencer : plusieurs centaines de Mo arrivent. Un toast,
+        # pas un modal : l'utilisateur vient de l'accepter.
         self.status_message.emit(
             tr("Les bandes-annonces se téléchargent en arrière-plan."))
         self._suivante()
@@ -94,9 +89,8 @@ class TrailerStore(QObject):
     def cancel(self) -> None:
         """Arrête le téléchargement en cours et vide la file.
 
-        Émet `job_finished` comme une fin ordinaire (sans l'annoncer) : la barre
-        du bas restait figée sur « Bandes-annonces : 3/8 (40 %) » (audit du
-        2026-11-02).
+        Émet `job_finished` comme une fin ordinaire (sans l'annoncer), sinon la
+        barre du bas reste figée sur « Bandes-annonces : 3/8 (40 %) ».
         """
         occupe = self.is_busy
         self._attente.stop()
@@ -133,27 +127,18 @@ class TrailerStore(QObject):
     def armer_rattrapage(self, config) -> None:
         """Programme la reprise d'un téléchargement laissé en plan.
 
-        C'est tout l'intérêt d'avoir PERSISTÉ le choix (`trailers_optin`) plutôt
-        que de le traiter comme une réponse jetable : une fermeture ou une
-        coupure réseau au milieu laissait sinon trois vidéos sur huit,
-        définitivement, sans que rien à l'écran ne relie l'une à l'autre.
-
-        Différé : au premier démarrage on veut la fenêtre à l'écran avant
-        d'ouvrir une connexion.
+        Le choix est PERSISTÉ (`trailers_optin`) : sans reprise, une coupure au
+        milieu laisserait trois vidéos sur huit, définitivement. Différé : la
+        fenêtre d'abord, la connexion ensuite.
         """
         if not config.trailers_optin:
             return
         QTimer.singleShot(_DELAI_RATTRAPAGE_MS, self._rattraper)
 
     def rattraper_apres_catalogue(self, config) -> None:
-        """Le catalogue vient de changer : une bande-annonce a pu être
-        ajoutée ou révisée.
-
-        Sans ce rappel il fallait DEUX lancements pour la voir arriver —
-        un pour recevoir le catalogue, un pour le rattrapage du démarrage
-        — et entre les deux la fiche du jeu perdait sa vidéo : `present()`
-        cherche déjà le nom de la NOUVELLE version. Ici la fenêtre est
-        debout, donc pas de délai : on part tout de suite.
+        """Le catalogue vient de changer : une bande-annonce a pu être ajoutée ou
+        révisée. Tout de suite, sinon la fiche perdrait sa vidéo jusqu'au prochain
+        démarrage : `present()` cherche déjà le nom de la NOUVELLE version.
         """
         if config.trailers_optin:
             self._rattraper()
@@ -172,13 +157,12 @@ class TrailerStore(QObject):
             self._annoncer_la_fin()
             self.job_finished.emit(self._faites, self._echecs)
             return
-        # Un jeu qui se télécharge passe devant : on repasse plus tard.
+        # Une opération sur un jeu passe devant : on repasse plus tard.
         if self._ops is not None and self._ops.is_busy:
             self._attente.start(_ATTENTE_MS)
             return
 
-        # Même garde que `GameOperations.download` : une bande-annonce annulée
-        # dont le fil n'est pas encore sorti tient son `.part`.
+        # Une bande-annonce annulée dont le fil n'est pas encore sorti tient son `.part`.
         if any(z.destination == store.chemin_local(self._file[0]) for z in self._zombies):
             self._attente.start(_ATTENTE_MS)
             return
@@ -212,8 +196,7 @@ class TrailerStore(QObject):
         log.warning("Bande-annonce %s non téléchargée : %s", jeu, message)
         self._echecs += 1
         self._liberer()
-        # On continue : une bande-annonce qui manque n'est pas une raison
-        # d'abandonner les sept autres.
+        # On continue : une qui manque n'est pas une raison d'abandonner les autres.
         self._suivante()
 
     def _liberer(self) -> None:
@@ -222,9 +205,9 @@ class TrailerStore(QObject):
         self._courante = None
         if dl is not None:
             self._deconnecter(dl)
-            # Appelé depuis `download_finished` / `error`, qui partent de run()
-            # JUSTE AVANT son retour : un `deleteLater()` nu détruisait un
-            # thread peut-être encore vivant (qFatal). Cf. `liberer_apres_fin`.
+            # Appelé depuis `download_finished` / `error`, qui partent de run() JUSTE
+            # AVANT son retour : un `deleteLater()` nu détruirait un thread peut-être
+            # vivant (qFatal). Cf. `liberer_apres_fin`.
             liberer_apres_fin(dl)
 
     def _reap(self, dl: Downloader) -> None:
@@ -242,9 +225,7 @@ class TrailerStore(QObject):
             pass
 
     def _annoncer_la_fin(self) -> None:
-        """Un toast, pas un modal : rien à décider, et un échec n'en est pas
-        vraiment un — une bande-annonce qui manque laisse un fond fixe, pas un
-        launcher cassé. Il se dit donc sans alarmer."""
+        """Un toast, pas un modal : un échec laisse un fond fixe, rien de cassé."""
         if self._faites == 0 and self._echecs == 0:
             return
         if self._echecs:

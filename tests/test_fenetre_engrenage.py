@@ -230,14 +230,9 @@ class TestEngrenageReglagesDuJeu:
 
     def test_la_rubrique_affichage_previent_du_piege_du_menu_du_jeu(
             self, make_window_multilingue):
-        """HP1 a HP3 ne livrent qu'UNE carte de rendu (`d3d11drv.dll` ; ni
-        SoftDrv, ni D3DDrv, ni OpenGLDrv - verifie le 2026-09-20 sur une vraie
-        installation). Le menu video du moteur, lui, les propose toutes : en
-        choisir une autre donne `RenDev` nul, donc « Assertion failed: RenDev
-        [WinViewport.cpp:351] » a chaque demarrage suivant.
-
-        Cette rubrique est justement ou va celui qui cherche la resolution.
-        """
+        """HP1 à HP3 ne livrent qu'UNE carte de rendu (`d3d11drv.dll`), mais le menu vidéo du moteur les propose toutes :
+        en choisir une autre donne « Assertion failed: RenDev [WinViewport.cpp:351] » à chaque démarrage suivant
+        (vérifié le 2026-09-20). Cette rubrique est celle où va qui cherche la résolution."""
         import dataclasses
 
         from PyQt6.QtWidgets import QLabel

@@ -25,10 +25,8 @@ class TrayManager(QObject):
         self._tray.setIcon(icon)
         self._tray.setToolTip("Accio Launcher")
 
-        # Parenté à la fenêtre : sans parent, un QMenu est une fenêtre à part
-        # entière que seule une référence Python garde en vie, détruite quand
-        # le ramasse-miettes le décide (`setContextMenu` n'en prend pas la
-        # propriété).
+        # Parenté à la fenêtre : `setContextMenu` ne prend pas la propriété du
+        # menu, que le ramasse-miettes détruirait quand il le décide.
         menu = QMenu(parent)
         act_restore = QAction(tr("Restaurer Accio Launcher"), parent)
         act_restore.triggered.connect(self.restore_requested.emit)
@@ -42,22 +40,13 @@ class TrayManager(QObject):
         self._tray.activated.connect(self._on_activated)
 
     def _on_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
-        """Clic gauche SIMPLE ou double : on restaure.
+        """Clic gauche SIMPLE ou double : on restaure (convention de Windows).
 
-        Le simple clic manquait — seul `DoubleClick` était écouté —, et c'est
-        la convention de la zone de notification sous Windows : Steam, Discord,
-        Spotify et Teams rouvrent tous au PREMIER clic. Il fallait donc soit
-        deviner qu'un double-clic était exigé là où tout le reste du système
-        n'en demande pas, soit passer par « Restaurer » du menu contextuel.
-        Signalé par Ludo le 2026-08-30.
+        Le clic DROIT n'est pas listé : Qt le sert par `setContextMenu`, et le
+        faire restaurer ouvrirait la fenêtre EN MÊME TEMPS que le menu.
 
-        Le clic DROIT n'est volontairement pas listé : Qt le sert déjà par
-        `setContextMenu`, et le faire restaurer ouvrirait la fenêtre EN MÊME
-        TEMPS que le menu. `MiddleClick` non plus — il n'a pas de sens établi.
-
-        Un vrai double-clic émet `Trigger` PUIS `DoubleClick`, donc restaure
-        deux fois : sans conséquence, `_restore_from_tray` étant idempotente
-        (`Ticker.resume` est gardé par `isActive`).
+        Un double-clic émet `Trigger` PUIS `DoubleClick`, donc restaure deux
+        fois : sans conséquence, `_restore_from_tray` est idempotente.
         """
         if reason in (QSystemTrayIcon.ActivationReason.Trigger,
                       QSystemTrayIcon.ActivationReason.DoubleClick):
@@ -67,8 +56,7 @@ class TrayManager(QObject):
     def disponible() -> bool:
         """Une zone de notification existe-t-elle pour y ranger la fenêtre ?
 
-        Toujours vrai sous Windows, sans même demander : le comportement y
-        reste celui d'avant. Sous Linux, pas sur GNOME sans l'extension
+        Toujours vrai sous Windows. Sous Linux, pas sur GNOME sans l'extension
         AppIndicator ni sur certains compositeurs Wayland : y « ranger » la
         fenêtre la ferait disparaître sans icône pour la rappeler.
         """

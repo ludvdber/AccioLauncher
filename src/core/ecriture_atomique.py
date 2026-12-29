@@ -4,9 +4,6 @@ Un arrêt au milieu (plantage, coupure, disque plein) laisse l'ancien fichier
 entier ou le nouveau entier, jamais un JSON tronqué qui ferait perdre la config
 ou l'historique de jeu. Le temporaire naît dans le MÊME dossier : entre deux
 volumes, un renommage devient une copie et n'est plus atomique.
-
-La même dizaine de lignes vivait recopiée dans `config`, `stats`, `succes`,
-`sauvegardes` et `discographie` (réunie le 2026-10-25).
 """
 
 import contextlib
@@ -43,7 +40,7 @@ def _remplacer(tmp: str, chemin: Path) -> None:
     """`os.replace`, sans s'arrêter à ce qui bloque un fichier sous Windows.
 
     Le `User.ini` d'un joueur, dans un Documents synchronisé, refusait chaque
-    lancement (WinError 5, 2026-12-28) : Windows répond ainsi pour un fichier
+    lancement (WinError 5) : Windows répond ainsi pour un fichier
     en lecture seule comme pour un fichier qu'un autre programme tient ouvert.
     La lecture seule est levée le temps du remplacement, puis remise ; un
     fichier tenu est réessayé. Lève la dernière `PermissionError` sinon.
@@ -71,12 +68,10 @@ def _remplacer(tmp: str, chemin: Path) -> None:
 def ecrire_octets_atomique(chemin: Path, octets: bytes, suffixe: str = ".tmp") -> None:
     """Comme `ecrire_atomique`, pour des octets (un exécutable, `memoire_4go`).
 
-    Fichiers du JEU (exe, INI) : on garde leurs droits et leurs liens.
-    `mkstemp` crée en 0600 et `os.replace` mettait ces droits-là à la place de
-    ceux d'origine (exe 0755 → 0600 après le drapeau 4 Go) ; et sur un lien
-    symbolique, il remplaçait le LIEN par un fichier, sans toucher la cible
-    (audit Linux du 2026-11-17, C2). `ecrire_atomique` (config, statistiques)
-    garde son 0600 : c'est voulu.
+    Fichiers du JEU (exe, INI) : on garde leurs droits et leurs liens. `mkstemp`
+    crée en 0600 et `os.replace` mettrait ces droits à la place de ceux d'origine
+    (exe 0755) ; sur un lien symbolique, il remplacerait le LIEN par un fichier.
+    `ecrire_atomique` (config, statistiques) garde son 0600 : c'est voulu.
     """
     chemin = Path(os.path.realpath(chemin))
     fd, tmp = tempfile.mkstemp(dir=chemin.parent, suffix=suffixe)
@@ -99,8 +94,8 @@ def mettre_de_cote(chemin: Path) -> Path | None:
     """Renomme un fichier illisible en `<nom>.<date>.corrompu`, sans écraser.
 
     Le nom était fixe (`.corrompu`) : une seconde corruption, des mois plus
-    tard, détruisait la première copie, celle qui portait l'historique complet
-    (audit du 2026-10-29). Rend le nouveau chemin, ou None si le renommage a
+    tard, détruisait la première copie, celle qui portait l'historique complet.
+    Rend le nouveau chemin, ou None si le renommage a
     échoué (le fichier est peut-être verrouillé : ce n'est alors pas une
     corruption, voir `marquer_illisible`).
     """
@@ -122,7 +117,7 @@ def mettre_de_cote(chemin: Path) -> Path | None:
 # Fichiers qu'une lecture n'a pas pu OUVRIR (verrou d'un antivirus, d'une
 # synchronisation) pendant cette session. Les repartir de vide puis les
 # sauvegarder remplaçait la vraie config ou le vrai journal par des valeurs
-# par défaut, définitivement (audit du 2026-10-29). Une lecture réussie les
+# par défaut, définitivement. Une lecture réussie les
 # retire.
 _ILLISIBLES: set[Path] = set()
 

@@ -1,11 +1,9 @@
-"""Import « Apportez votre copie » (1.6) : ce que le joueur possède déjà de notre jeu, et ce qui reste à télécharger.
+"""Import « Apportez votre copie » : ce que le joueur possède déjà de notre jeu, et ce qui reste à télécharger.
 
-La règle (Ludo, 2026-11-18 ; atelier `notes/IMPORT_1.6.md` § 6) : **le jeu importé est, fichier par fichier et à
-l'octet, celui que nous avons essayé.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible ;
-sinon il est ignoré et le nôtre se télécharge. Aucun fichier d'une autre édition n'entre donc dans le jeu, pas même son
-programme : celui du joueur ne sert que s'il est le nôtre, sinon le complément le fournit. Sa source n'est jamais modifiée.
+La règle (atelier `notes/IMPORT_1.6.md` § 6) : **le jeu importé est, fichier par fichier et à l'octet, celui que nous
+avons essayé.** Un fichier du joueur ne sert QUE s'il a le SHA-256 d'un fichier de la cible, programme compris ; sinon
+il est ignoré et le nôtre se télécharge. Sa source n'est jamais modifiée.
 
-Trois temps :
 1. `Inventaire(source)` ouvre ce qu'on lui donne (dossier : CD monté, jeu installé, copie ; `.iso` ; `.bin` + `.cue`)
    et relève le SHA-256 de chaque fichier, y compris ceux des cabinets InstallShield (HP1, HP2) et des zips (HP3 à
    HP5) qu'il contient.
@@ -13,9 +11,9 @@ Trois temps :
 3. `poser(plan, destination, telecharger)` bâtit le jeu dans un dossier provisoire à côté de la destination, revérifie
    chaque fichier contre la cible, refuse s'il en manque un ou s'il en reste un en trop, puis seulement le met en place.
 
-Les fichiers d'un dossier, et la vérification de chaque fichier posé, prennent leur SHA-256 en Rust sur plusieurs cœurs
-(`accio_lecteurs.Empreintes`, sans le GIL : cinq fois plus vite que `hashlib` sur un fil, IMPORT_1.6 § 13) ; le contenu
-des images, des cabinets et des zips se lit encore ici.
+Les SHA-256 d'un dossier et des fichiers posés se calculent en Rust sur plusieurs cœurs (`accio_lecteurs.Empreintes`,
+sans le GIL : cinq fois plus vite que `hashlib` sur un fil) ; le contenu des images, des cabinets et des zips se lit
+encore ici.
 """
 
 import hashlib
@@ -36,6 +34,7 @@ import accio_lecteurs
 
 from src.core import memoire_4go, reglages_graphiques
 from src.core.cab_installshield import Cabinet, CabinetIllisible
+from src.core.chemins import chemin_relatif_sur
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 from src.core.i18n import tr
 
@@ -125,7 +124,7 @@ def charger_cible(table: dict[str, Any] | Path, version: str) -> list[FichierCib
         if not sha:
             raise ImportRefuse(f"{f['chemin']} : la table n'a pas son SHA-256")
         chemin = PurePosixPath(f["chemin"])
-        if chemin.is_absolute() or ".." in chemin.parts:
+        if not chemin_relatif_sur(f["chemin"]):
             raise ImportRefuse(f"{f['chemin']} : chemin hors du jeu dans la table")
         if chemin.name == reglages_graphiques.NOM_DES_TABLES:
             chemin = chemin.with_name(reglages_graphiques.NOM)

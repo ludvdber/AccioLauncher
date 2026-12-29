@@ -1,26 +1,23 @@
-"""Import « Apportez votre copie » (1.6) : de la fiche d'un jeu à ce que l'import fera, avant de rien poser.
+"""Import « Apportez votre copie » : de la fiche d'un jeu à ce que l'import fera, avant de rien poser.
 
 Le moteur est dans `import_copie` (inventaire, plan, pose vérifiée à l'octet) et `import_paquets` (quoi télécharger) ;
 ce module les relie à un jeu du catalogue :
 
-- `table_du_jeu` : la table d'empreintes du jeu (schéma 1 de l'atelier, `notes/IMPORT_1.6.md` § 6) que le bloc `import`
-  du catalogue épingle : celle du cache, ou l'embarquée (`data/import/<jeu>_empreintes.json`) si c'est la même à
-  l'octet. **Sans table, pas d'import.**
+- `table_du_jeu` : la table d'empreintes que le bloc `import` du catalogue épingle : celle du cache, ou l'embarquée
+  (`data/import/<jeu>_empreintes.json`) si c'est la même à l'octet. **Sans table, pas d'import.**
 - `preparer` : la version cible est celle du bloc `import` (`hp7-v1.3`) ; les chemins de la cible perdent le dossier du
   jeu (`HP7/…`), posé tel quel sous `install_path`.
 - `analyser` : reconnaître (le jeu par `commun`, l'édition par `signature`), planifier, choisir les paquets.
 - `jeu_porte` : sur un refus « autre jeu », le jeu de la série que la copie porte (la page propose de l'y importer).
 
-**Le programme du jeu est un fichier comme les autres** (Ludo, 2026-12-04, atelier `notes/IMPORT_1.6.md` § 0) : celui
-de la copie est repris s'il est, à l'octet, celui de notre archive (drapeau 4 Go retiré pour un dossier Accio,
-`import_copie.Inventaire`) ; sinon le complément fournit l'exécutable autorisé. L'exe d'un disque protégé (SafeDisc,
-SecuROM), qui ne démarre plus sur Windows 10 et 11, n'est donc jamais posé.
+**Le programme du jeu est un fichier comme les autres** : celui de la copie est repris s'il est, à l'octet, celui de la
+cible (drapeau 4 Go retiré pour un dossier Accio, `import_copie.Inventaire`) ; sinon le complément fournit l'exécutable
+autorisé. L'exe d'un disque protégé, qui ne démarre plus sur Windows 10 et 11, n'est donc jamais posé.
 
-**Toutes les langues** (Ludo, 2026-12-10) : la cible porte toutes les langues de notre archive, les paquets qui les
-portent sont pris comme les autres ; aucun choix de langue à l'import.
+**Toutes les langues** : la cible les porte toutes ; aucun choix de langue à l'import.
 
-**Pas de pourcentage** (I8, 2026-11-26) : l'import est refusé quand il manque un fichier qu'aucun paquet ne porte (les
-cartes, les musiques : l'essentiel du jeu ne se télécharge pas).
+**Pas de pourcentage** : l'import est refusé quand il manque un fichier qu'aucun paquet ne porte (les cartes, les
+musiques : l'essentiel du jeu ne se télécharge pas).
 """
 
 from collections.abc import Mapping
@@ -191,8 +188,7 @@ def analyser(preparation: Preparation, inventaire: Inventaire) -> Analyse:
         return Analyse(edition, plan, (), AUTRE_JEU, illisibles)
     paquets = utilisables(preparation.paquets, frozenset(p.sha256 for p in inventaire.pieces))
     # Une copie d'Accio n'a besoin que du noyau (correctif à jour) et des paquets de langues ; un disque, même d'une
-    # édition inconnue, a toujours besoin du complément (ce qu'aucun disque ne porte). Mesuré sur HP3 : la copie
-    # anglaise d'Accio ne manque que de 45 fichiers de langues, un disque de 7 fichiers que seul le complément porte.
+    # édition inconnue, a toujours besoin du complément (ce qu'aucun disque ne porte).
     noyau = frozenset().union(*(p.contenu for p in preparation.paquets if d_accio(p.nom))) or None
     hors_complement = frozenset().union(*(p.contenu for p in paquets if p.nom != COMPLEMENT))
     depuis_accio = (edition is None and noyau is not None and bool(plan.du_joueur)

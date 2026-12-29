@@ -69,9 +69,6 @@ class TestFormatEta:
 
 
 class TestFormatProgressLine:
-    def test_returns_empty_for_zero_total(self):
-        assert format_progress_line(0, 0, 0.0, -1.0) == ""
-
     def test_negative_total(self):
         assert format_progress_line(100, -1, 1024.0, 5.0) == ""
 

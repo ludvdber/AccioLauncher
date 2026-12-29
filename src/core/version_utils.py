@@ -8,20 +8,14 @@ _CHIFFRES = re.compile(r"[0-9]{1,18}")
 def compare_versions(a: str, b: str) -> int:
     """Compare deux versions sémantiques. Retourne >0 si a > b, <0 si a < b, 0 si égales.
 
-    Une pré-version (« 1.3.6-beta.1 ») vient AVANT sa version (« 1.3.6 ») et
-    après la précédente (« 1.3.5 »), comme en SemVer. Lue chiffre à chiffre,
-    « 6-beta » valait 0 : la bêta passait pour une 1.3.0.1, et son launcher
-    proposait de « mettre à jour » vers la 1.3.5 (2026-11-18).
+    Une pré-version (« 1.3.6-beta.1 ») vient AVANT sa version (« 1.3.6 ») et après la
+    précédente (« 1.3.5 »), comme en SemVer.
     """
     def _parts(v: str) -> list[int]:
-        # Un composant non numérique vaut 0 au lieu d'être SUPPRIMÉ. Le
-        # supprimer décalait tous les suivants d'un cran : « 1.beta.5 » se
-        # réduisait à [1, 5] et ressortait donc plus récent que « 1.0.5 »
-        # (mesuré : +5). Le catalogue étant mis à jour à distance, une coquille
-        # de ce genre ne doit pas inverser une comparaison de versions.
-        # Les chiffres ASCII EN TÊTE du composant (audit du 2026-11-16) :
-        # « 5rc1 » valait 0, donc « 1.0.5rc1 » < « 1.0.4 » ; et « ² »
-        # passe `isdigit()` mais fait lever `int()`.
+        # Un composant non numérique vaut 0 au lieu d'être SUPPRIMÉ, ce qui décalerait
+        # les suivants : « 1.beta.5 » passerait pour plus récent que « 1.0.5 ». Les
+        # chiffres ASCII EN TÊTE du composant : « 5rc1 » vaut 5, et « ² » passe
+        # `isdigit()` mais fait lever `int()`.
         return [int(m[0]) if (m := _CHIFFRES.match(x)) else 0 for x in v.split(".")]
     noyau_a, tiret_a, pre_a = a.strip().lstrip("v").partition("+")[0].partition("-")
     noyau_b, tiret_b, pre_b = b.strip().lstrip("v").partition("+")[0].partition("-")
@@ -61,21 +55,10 @@ def _nombre(champ: str) -> bool:
 def update_disponible(installee: str | None, recommandee: str) -> bool:
     """True si `recommandee` est STRICTEMENT plus récente que `installee`.
 
-    Source unique de la règle « une mise à jour est disponible ». Elle était
-    écrite deux fois — `GameManager.has_update` et `UpdateChecker._check_catalog`
-    — et les deux fois en comparaison de CHAÎNES (`installee != recommandee`),
-    alors que ce module existe justement pour comparer des NOMBRES. Deux
-    conséquences, l'une et l'autre visibles par l'utilisateur :
-
-    - « 1.0 » et « 1.0.0 » sont textuellement différents et numériquement
-      identiques : le jour où le catalogue écrit l'un et la config l'autre, une
-      mise à jour fantôme s'affichait en permanence, avec un lien qui
-      re-téléchargeait la même version ;
-    - un retour en arrière du catalogue (recommandée < installée) était
-      présenté comme une mise à jour.
-
-    Sans version installée connue, on ne propose rien : c'est le rôle du
-    backfill de `GameManager` de lui en attribuer une.
+    Source unique de cette règle, et jamais une comparaison de CHAÎNES : « 1.0 » et
+    « 1.0.0 » sont la même version, et un retour en arrière du catalogue n'est pas une
+    mise à jour. Sans version installée connue, on ne propose rien (`GameManager` lui
+    en attribue une).
     """
     if not installee or not recommandee:
         return False

@@ -71,9 +71,6 @@ class TestCredits:
             "hp7a": ("James Hannigan", 2010), "hp7b": ("James Hannigan", 2011),
             "qwc": ("Jeremy Soule", 2003)}
 
-    def test_illisible_rend_vide(self, tmp_path):
-        assert discographie.charger_credits(tmp_path / "absent.json") == {}
-
 
 class TestSeuil:
     def test_une_sauvegarde_au_seuil_suffit(self):

@@ -1,17 +1,12 @@
 """Fermer le launcher pendant un téléchargement bloqué ne doit pas tuer le processus.
 
-Ce défaut ne peut pas se tester en direct : il ne lève rien, il **abandonne le
-processus** (`0xC0000409` sous Windows, SIGABRT ailleurs). Un test ordinaire
-emporterait pytest avec lui, et le rapport ne dirait même pas quel test a fauté.
-D'où le sous-processus, comme pour `test_rendu_dpi.py`.
+Ce défaut ne lève rien, il **abandonne le processus** (`0xC0000409` sous Windows, SIGABRT ailleurs) : d'où le
+sous-processus, qui laisse pytest en vie.
 
-Le programme rejoue la séquence de `main.py` — `app.exec()`, fermeture, sortie
-par `os._exit` — et détruit en plus la fenêtre, explicitement, avant de sortir.
-C'est cette destruction qui compte : `window.close()` seul ne détruit rien, et
-une sonde qui s'arrêtait là concluait à tort que tout allait bien.
+Le programme rejoue la séquence de `main.py` (`app.exec()`, fermeture, `os._exit`) et détruit en plus la fenêtre
+avant de sortir : `window.close()` seul ne détruit rien, et une sonde qui s'arrêtait là ne voyait pas le défaut.
 
-Le cas « naif » rejoue l'ancien code (attente dont on jette le résultat) et doit
-ÉCHOUER : sans lui, ce fichier ne prouverait pas qu'il sait détecter le défaut.
+Le cas « naif » rejoue l'ancien code (attente dont on jette le résultat) et doit ÉCHOUER : c'est la contre-épreuve.
 """
 
 import os
@@ -204,15 +199,10 @@ class TestArretBorne:
     def test_un_thread_sourd_est_tue_plutot_que_laisse_vivant(self):
         """Le chemin de secours. Le laisser tourner, c'est le plantage à la fermeture.
 
-        En SOUS-PROCESSUS, obligatoirement : `terminate()` tue un thread qui
-        exécute du Python, et sa pile reste inscrite dans l'interpréteur. Joué
-        dans pytest, le GC de Python 3.14 (qui parcourt les piles de TOUS les
-        threads) finissait par lire cette pile libérée — violation d'accès
-        plusieurs fichiers plus loin, au hasard (CI Windows du 2026-09-18,
-        plantage dans `_peindre_discord`, le thread mort visible dans le
-        faulthandler avec `<invalid frame>`). En production c'est sans
-        conséquence : le processus s'en va aussitôt.
-        """
+        En SOUS-PROCESSUS, obligatoirement : `terminate()` tue un thread qui exécute du Python, et sa pile reste inscrite
+        dans l'interpréteur. Joué dans pytest, le GC de Python 3.14 finissait par lire cette pile libérée : violation
+        d'accès plusieurs fichiers plus loin, au hasard (CI Windows du 2026-09-18). En production, le processus s'en va
+        aussitôt."""
         programme = (
             f"import sys; sys.path.insert(0, {str(RACINE)!r})\n"
             "from PyQt6.QtCore import QThread\n"

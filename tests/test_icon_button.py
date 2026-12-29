@@ -1,11 +1,7 @@
-"""Pictogrammes des boutons : SVG Phosphor et logos officiels des marques.
+"""Pictogrammes des boutons : SVG Phosphor et logos officiels des marques (`assets/icons/`), teintés au rendu.
 
-Ils étaient d'abord des caractères posés dans des `QPushButton` — le
-haut-parleur était U+1F50A, un EMOJI, que Windows rendait bleu au milieu d'une
-interface or et blanche. Puis des tracés faits main, que Ludo a jugés trop
-artisanaux (2026-09-19) : « je veux pas du fait maison je veux du vrai design ».
-Ce sont désormais des SVG de `assets/icons/`, teintés au rendu.
-"""
+Pas de caractères (Windows rendait U+1F50A en emoji bleu) ni de tracés faits main (Ludo, 2026-09-19 : « je veux du
+vrai design »)."""
 
 import hashlib
 import pathlib
@@ -147,11 +143,7 @@ class TestLeSurvolPrendLaCouleurDeLaMaison:
 
 
 class TestPlusAucunEmojiDansLaBarre:
-    """Garde-fou de la règle maison : pas de pictogramme à présentation emoji.
-
-    Elle est écrite dans CLAUDE.md depuis longtemps, et la barre audio la
-    violait quand même — parce que rien ne la VÉRIFIAIT.
-    """
+    """Pas de pictogramme à présentation emoji : la barre audio violait la règle parce que rien ne la VÉRIFIAIT."""
 
     @pytest.mark.parametrize("fichier", ["src/ui/audio_bar.py",
                                          "src/ui/icon_button.py"])
@@ -175,20 +167,14 @@ class TestPlusAucunEmojiDansLaBarre:
 
 
 class TestDiscordResteLeLogoOfficiel:
-    """Les règles de Discord : « ne pas modifier, déformer, recolorer ni
-    reconfigurer le logo » ; seuls le blanc, le noir et le Blurple sont permis.
+    """Les règles de Discord : « ne pas modifier, déformer, recolorer ni reconfigurer le logo » ; seuls le blanc, le noir
+    et le Blurple sont permis.
 
-    Le Clyde tracé à la main avait demandé trois itérations et se lisait encore
-    comme une tête d'ours. C'est désormais le fichier du kit officiel, et ces
-    tests gardent ce qui casserait EN SILENCE : un fichier retouché, une teinte
-    appliquée par erreur (or sur or au survol, donc Clyde sans visage), ou des
-    proportions écrasées par un cadrage.
+    C'est le fichier du kit officiel ; ces tests gardent ce qui casserait EN SILENCE : un fichier retouché, une teinte
+    appliquée par erreur (or sur or au survol), des proportions écrasées.
 
-    **`qtbot` est demandé même quand aucun widget n'est créé** : `QPixmap` exige
-    une `QApplication`, et sans elle Qt appelle `qFatal` — le processus est
-    ABANDONNÉ (0xC0000409), sans trace ni sortie pytest. Invisible en jouant le
-    fichier entier, fatal en jouant cette classe seule.
-    """
+    **`qtbot` est demandé même sans widget** : sans `QApplication`, `QPixmap` abandonne le processus (0xC0000409), sans
+    trace ; invisible en jouant le fichier entier, fatal en jouant cette classe seule."""
 
     # Empreintes des fichiers du kit de marque de Discord, tels que téléchargés
     # depuis discord.com/branding le 2026-09-18. Aucun saut de ligne dedans :

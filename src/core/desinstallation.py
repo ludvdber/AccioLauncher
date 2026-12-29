@@ -1,4 +1,4 @@
-"""Désinstaller le launcher, en gardant les jeux ou non (Ludo, 2026-10-09).
+"""Désinstaller le launcher, en gardant les jeux ou non.
 
 Rien ne s'efface tant que le launcher tourne : ses journaux sont ouverts, et
 le programme ne peut pas se supprimer lui-même. Un script détaché attend la

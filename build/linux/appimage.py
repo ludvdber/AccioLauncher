@@ -1,21 +1,11 @@
-"""Range le dossier gelé (`dist/AccioLauncher`) dans une AppImage.
+"""Range le dossier gelé (`dist/AccioLauncher`) dans une AppImage : étape 6/6 de `build.sh`.
 
-Étape 6/6 de `build.sh`. Sortie : `dist/AccioLauncher-x86_64.AppImage`.
+Sortie : `dist/AccioLauncher-x86_64.AppImage`. Un seul fichier, dans la même release que l'exe Windows,
+sans installation, que `self_update` remplace sur place (docs/LINUX.md § 4.8). Son nom ne porte donc PAS
+la version : un « AccioLauncher-1.0.7 » qui contiendrait la 1.0.9 mentirait.
 
-Pourquoi une AppImage (et pas d'abord un Flatpak) : un seul fichier, qui se
-télécharge depuis la même release que l'exe Windows, s'exécute sans
-installation et SE MET À JOUR TOUT SEUL par le mécanisme du launcher
-(`self_update` remplace `$APPIMAGE`). Un Flatpak passerait par Flathub — une
-revue, un manifeste à tenir, et un bac à sable où lancer Wine, umu et les
-jeux demanderait des autorisations larges. Voir docs/LINUX.md § 4.8.
-
-Le nom ne porte PAS la version : l'auto-mise à jour remplace le fichier sur
-place, et un « AccioLauncher-1.0.7 » qui contiendrait la 1.0.9 mentirait.
-
-Les deux outils d'AppImage sont ÉPINGLÉS par version et par empreinte, comme
-les actions de la CI : un build ne doit pas changer parce qu'un « continuous »
-a bougé en amont.
-"""
+Les deux outils d'AppImage sont ÉPINGLÉS par version et par empreinte : un build ne doit pas changer
+parce qu'un « continuous » a bougé en amont."""
 
 from __future__ import annotations
 

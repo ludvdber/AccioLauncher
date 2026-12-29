@@ -1,35 +1,31 @@
 """Réglages graphiques de HP3, lus et écrits dans le fichier de son traducteur D3D8.
 
-Demandé par Ludo le 2026-10-07 : « pourquoi ne pas mettre ce paramètre dans
-l'engrenage du jeu », puis « les autres paramètres également ». Le déclencheur :
-un joueur sur puce Intel UHD dont HP3 s'arrête à chaque lancement sur
+Un joueur sur puce Intel UHD voyait HP3 s'arrêter à chaque lancement sur
 « SetRenderTarget failed » en dessinant l'ombre de Harry (`notes/HP3.md` du
-correctif). L'hypothèse est l'antialiasing 8x livré en v1.2, imposé jusqu'aux
-textures de rendu : sans réglage, la seule issue était d'éditer ce fichier au
-Bloc-notes.
+correctif) : sans réglage, la seule issue était d'éditer ce fichier à la main.
 
-Le correctif d'Accio de HP3 (`dinput8.dll`) ne règle pas l'image : elle passe par un traducteur D3D8 → D3D11 livré avec le jeu,
-dont la qualité se règle dans `system\\dgVoodoo.conf`, à côté de l'exe. Ce n'est
-pas le `d3d9.ini` de `reglages_correctif` : clés alignées (« Clé = valeur »),
-booléens `true`/`false`, et une même clé dans plusieurs sections
-(`ForceVerticalSync` est dans `[Glide]` ET `[DirectX]`) — d'où une édition
-toujours bornée à SA section. La présentation, elle, est la même (`Reglage`).
+Le correctif de HP3 (`dinput8.dll`) ne règle pas l'image : elle passe par un
+traducteur D3D8 → D3D11 dont la qualité se règle dans `system\\dgVoodoo.conf`, à
+côté de l'exe. Ce n'est pas le `d3d9.ini` de `reglages_correctif` : clés
+alignées (« Clé = valeur »), booléens `true`/`false`, et une même clé dans
+plusieurs sections (`ForceVerticalSync` est dans `[Glide]` ET `[DirectX]`), d'où
+une édition toujours bornée à SA section. La présentation est la même (`Reglage`).
 
-Mêmes règles que pour le correctif : une édition EN PLACE (seule la valeur de
-la ligne change, alignement, commentaires et fins de ligne gardés), une copie
-d'origine avant la première retouche, et jamais plus de 60 images/s (au-delà,
-diablotin figé et portraits qui ne s'ouvrent plus : `notes/HP3.md`).
+Une édition EN PLACE (seule la valeur de la ligne change), une copie d'origine
+avant la première retouche, et jamais plus de 60 images/s (au-delà, diablotin
+figé et portraits qui ne s'ouvrent plus : `notes/HP3.md`).
 
-Windows seulement : sous Linux, Proton rend HP3 sans ce traducteur (2026-10-01),
-et ces clés ne seraient lues par personne.
+Windows seulement : sous Linux, Proton rend HP3 sans ce traducteur, et ces clés
+ne seraient lues par personne.
 
-Laissé hors du launcher (inventaire du 2026-11-19, `notes/HP3.md` de l'atelier) : ce qui fait
-marcher le jeu (sortie, carte simulée, mémoire vidéo, modes d'écran, profondeur, tramage,
-`Mipmapping`, `SmoothedDepthSampling`), ce qui ne doit jamais changer (filigrane, Alt+Entrée,
-`FPSLimit` au-delà de 60), et ce qu'aucun essai n'a encore vu (`Brightness`, `Color`, `Contrast`,
-`PhongShadingWhenPossible`, `Bilinear2DOperations`, `ScalingMode`). Les clés d'image de
-`hppoa.ini` (`[D3DDrv.D3DRenderDevice]`, détails de `[WinDrv.WindowsClient]`) sont livrées au
-plus haut, et le traducteur force déjà le filtrage et la synchronisation.
+Laissé hors du launcher (`notes/HP3.md` de l'atelier) : ce qui fait marcher le
+jeu (sortie, carte simulée, mémoire vidéo, modes d'écran, profondeur, tramage,
+`Mipmapping`, `SmoothedDepthSampling`), ce qui ne doit jamais changer
+(filigrane, Alt+Entrée, `FPSLimit` au-delà de 60), et ce qu'aucun essai n'a vu
+(`Brightness`, `Color`, `Contrast`, `PhongShadingWhenPossible`,
+`Bilinear2DOperations`, `ScalingMode`). Les clés d'image de `hppoa.ini`
+(`[D3DDrv.D3DRenderDevice]`, `[WinDrv.WindowsClient]`) sont livrées au plus
+haut, et le traducteur force déjà le filtrage et la synchronisation.
 """
 
 import logging
@@ -335,7 +331,7 @@ def repli_apres_echec(conf: Path, intel: bool = False) -> tuple[Reglage, object,
 
     `intel` : une puce Intel est présente. Les ombres et reflets passent alors
     EN PREMIER : sur Intel UHD, c'est ce réglage qui a fait cesser le plantage
-    au lancement, pas l'anticrénelage (cas signalé, Ludo, 2026-10-15).
+    au lancement, pas l'anticrénelage (cas signalé).
     """
     aa = REGLAGES["graph_antialiasing"]
     rendu = REGLAGES["graph_textures_rendu"]

@@ -107,15 +107,8 @@ def _tr_literals(path: str) -> list[str]:
 
 
 def _source_files() -> list[str]:
-    """Tous les fichiers qui peuvent appeler `tr()`.
-
-    **`main.py` en fait partie** et était absent de ce balayage : il portait
-    alors les étapes de l'écran de démarrage — « Initialisation », « Prêt »… —,
-    c'est-à-dire le tout premier texte que voit un utilisateur. Elles se
-    trouvaient traduites (vérifié le 2026-08-28, aucune manquante), donc ce
-    n'était pas un défaut vivant ; mais rien n'obligeait la suivante à l'être.
-    Un filet qui laisse passer la première impression n'en est pas un.
-    """
+    """Tous les fichiers qui peuvent appeler `tr()`, **`main.py` compris** : il porte les étapes de l'écran de démarrage,
+    le tout premier texte que voit un utilisateur."""
     return glob.glob("src/**/*.py", recursive=True) + ["main.py"]
 
 
@@ -195,25 +188,12 @@ class TestCouverture:
 
 
 class TestPasDeClesOrphelines:
-    """Aucune clé de traduction ne doit survivre au texte qu'elle traduisait.
+    """Aucune clé de traduction ne doit survivre au texte qu'elle traduisait : un traducteur bénévole la traduirait pour
+    rien (34 clés mortes trouvées le 2026-08-28).
 
-    **34 clés mortes s'étaient accumulées** (audit du 2026-08-28) : l'ancien
-    tableau de bord des statistiques, le réglage « vérifier au démarrage »
-    supprimé, et une dizaine de formulations remplacées. Rien ne les voyait —
-    `TestCouverture` vérifie le sens INVERSE (toute chaîne du code est
-    traduite), et ce sens-là ne dit jamais qu'une clé ne sert plus.
-
-    Le coût n'est pas le poids du fichier : c'est qu'un traducteur bénévole
-    traduit ces lignes-là aussi. Lui faire dépenser son temps sur des chaînes
-    que personne ne verra est la meilleure façon de ne pas en recevoir une
-    seconde contribution.
-
-    La clé doit apparaître comme LITTÉRAL quelque part dans `src/`, pas
-    forcément dans un `tr()` : certaines sont résolues dynamiquement — les noms
-    de maison (`tr(palette.nom)`) et les formes singulier/pluriel du compteur
-    de téléchargements. Chercher dans le TEXTE des sources ne marcherait pas :
-    les commentaires citent « Serpentard » ou « Gryffondor » sans les employer.
-    """
+    La clé doit apparaître comme LITTÉRAL dans `src/`, pas forcément dans un `tr()` : certaines sont résolues
+    dynamiquement (noms de maison, singulier/pluriel). Chercher dans le TEXTE des sources ne marcherait pas : les
+    commentaires citent « Serpentard » sans l'employer."""
 
     @staticmethod
     def _litteraux_du_code() -> set:

@@ -1,14 +1,11 @@
 """La question d'après la première partie de HP1 à HP3 : ouvrir directement la partie ?
 
-Ludo, 2026-10-27 : « j'aime pas trop que lancer HP1 skip le menu, si quelqu'un
-voulait lancer une autre save ou une nouvelle partie ». « Reprendre » passe
-donc par le menu du jeu tant que la personne n'a rien choisi ; après sa
-première partie de chacun de ces jeux, une seule question pour CE jeu, et la
-réponse se change dans ses réglages, rubrique Jeu (« Reprendre ouvre la dernière
-partie », par jeu depuis le 2026-10-31).
+« Reprendre » passe par le menu du jeu tant que la personne n'a rien choisi : elle
+peut vouloir une autre sauvegarde ou une nouvelle partie. Après sa première partie
+de chacun de ces jeux, une seule question pour CE jeu ; la réponse se change dans
+ses réglages, rubrique Jeu (« Reprendre ouvre la dernière partie »).
 
-Hors de `main_window.py` (plafond de lignes) : main.py la branche sur la fin
-de partie, la fenêtre n'en sait rien.
+`main.py` la branche sur la fin de partie, la fenêtre n'en sait rien.
 """
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QMessageBox

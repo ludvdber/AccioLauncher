@@ -1,46 +1,31 @@
 """Les sauvegardes d'un jeu : où elles sont, et quelle partie a nourri laquelle.
 
-**Le principe : on regarde AVANT et APRÈS.** Au lancement, le launcher relève
-les sauvegardes du jeu (nom et date de modification) ; à la fermeture, il
-relève à nouveau. Celle qui a changé est celle dans laquelle on vient de
-jouer : elle reçoit la partie (date et durée). On ne lit RIEN du contenu des
-fichiers — seulement leurs dates — et on n'y écrit jamais.
+**On regarde AVANT et APRÈS.** Au lancement, le launcher relève les sauvegardes
+(nom et date de modification) ; à la fermeture, il relève à nouveau. Celle qui a
+changé reçoit la partie (date et durée) ; s'il y en a plusieurs, la plus RÉCEMMENT
+écrite. On ne lit pas le contenu des fichiers, et on n'y écrit jamais.
 
-**Une exception, déclarée par le catalogue : les emplacements rangés DANS un
-fichier** (`Sauvegardes.emplacements`). HP4 garde ses trois parties dans un
-seul `HPGOF` (vu à l'écran « Sélectionnez un emplacement », 2026-09-30) : ses
-dates de fichier ne disent pas QUELLE partie a bougé. On lit alors son EN-TÊTE,
-et seulement lui — la date et l'heure que le jeu y écrit pour chaque emplacement
-— pour en faire trois sauvegardes distinctes, `HPGOF#1` à `#3`. Toujours en
-lecture seule.
+**Une exception : les emplacements rangés DANS un fichier**
+(`Sauvegardes.emplacements`). HP4 garde ses trois parties dans un seul `HPGOF` :
+on lit la date que son EN-TÊTE porte pour chacune, d'où trois sauvegardes
+distinctes, `HPGOF#1` à `#3`.
 
-**Un fichier à part, `_Launcher/sauvegardes.json`**, et non un champ de
-`sessions.json` : le journal des sessions reste la seule source du temps de
-jeu. Une attribution perdue, fausse ou effacée ne peut donc jamais faire
-baisser le total d'un jeu ; au pire une sauvegarde affiche moins que le jeu.
+**Un fichier à part, `_Launcher/sauvegardes.json`** : le journal des sessions
+reste la seule source du temps de jeu. Une attribution perdue ou fausse ne peut
+pas faire baisser le total d'un jeu.
 
-**Ce qui ne se devine pas n'est pas affiché.** Une sauvegarde qui existait
-avant ce relevé a une date de création et une date de dernière écriture —
-vraies, le disque les porte — mais aucun temps : on n'a vu aucune de ses
-parties. Elle affiche « — », jamais une estimation.
+**Ce qui ne se devine pas n'est pas affiché.** Une sauvegarde d'avant ce relevé
+a ses dates, mais « — » comme temps, jamais une estimation.
 
-Si plusieurs sauvegardes changent pendant une même partie (on en a chargé
-une autre en route), la partie va à la plus RÉCEMMENT écrite : c'est là que
-le joueur s'est arrêté, donc là qu'il reprendra.
+**Une nouvelle aventure dans un même emplacement** : à chaque attribution, on note
+où en est la sauvegarde (`progression.mesure` : cartes, étape de l'histoire…). Si
+ces compteurs ont BAISSÉ, ce n'est plus la même aventure : la date est ajoutée à
+`nouvelles`, et ce qui précède est résumé, pas effacé.
 
-**Une nouvelle aventure dans un même emplacement** : à chaque attribution,
-on note où en est la sauvegarde (`progression.mesure` : cartes, étape de
-l'histoire…). Si ces compteurs ont BAISSÉ depuis la fois précédente, ce n'est
-plus la même aventure : la date est ajoutée à `nouvelles`, et la carte de
-l'emplacement ne montre plus que ce qui la suit. Rien n'est effacé : les
-parties d'avant restent dans le fichier et sont résumées en une ligne.
-
-**Le preset tenu depuis le début** (`prereglage`, 1.4) : le preset de
-difficulté que tenait chaque partie (`difficulte_presets.au_lancement`). Une
-sauvegarde NÉE pendant une partie, ou une aventure qui recommence, prend celui
-de la partie ; une partie sous un autre preset (ou sur mesure) le perd pour de
-bon (""). Une sauvegarde d'avant ce suivi n'en a aucun. Les médailles
-« Terminé en … » le demandent (`succes`).
+**Le preset tenu depuis le début** (`prereglage`) : une sauvegarde NÉE pendant une
+partie, ou une aventure qui recommence, prend le preset de difficulté de la partie
+(`difficulte_presets.au_lancement`) ; une partie sous un autre preset le perd pour
+de bon (""). Les médailles « Terminé en … » le demandent (`succes`).
 """
 
 import fnmatch
@@ -63,10 +48,8 @@ log = logging.getLogger(__name__)
 
 FICHIER = "sauvegardes.json"
 
-# Clé des parties OBSERVÉES qui n'ont écrit aucune sauvegarde. Elles sont
-# notées explicitement, et non déduites par soustraction : une soustraction
-# compterait aussi les parties jouées AVANT ce relevé, et dirait « 13 min sans
-# sauvegarde » d'un jeu dont on ne sait simplement rien.
+# Clé des parties OBSERVÉES qui n'ont écrit aucune sauvegarde. Notées, et non
+# déduites par soustraction, qui compterait les parties d'AVANT ce relevé.
 SANS_SAUVEGARDE = ""
 
 # Un dossier de sauvegardes raisonnable en porte une dizaine. Le plafond borne
@@ -112,14 +95,11 @@ def racines() -> dict[str, Path | None]:
     """Les racines que le catalogue a le droit de désigner.
 
     Fonction et non constante : `tests/conftest.py` la remplace, sans quoi la
-    suite lirait les VRAIES sauvegardes de la machine qui la fait tourner.
+    suite lirait les VRAIES sauvegardes de la machine.
 
-    **C'est le SEUL endroit qui change pour Linux**, sur le modèle de
-    `game_registry.disponible()`. Le catalogue ne contient aucun chemin
-    Windows : il nomme une racine abstraite et donne des motifs RELATIFS en
-    « / ». Sous Linux, le jeu tourne dans Wine, qui range ses Documents et son
-    AppData dans le préfixe (`drive_c/users/<profil>/…`) : les deux racines y
-    pointent, sans rien toucher au catalogue ni au reste de ce module.
+    Le SEUL endroit qui change pour Linux : le catalogue nomme une racine abstraite
+    et des motifs RELATIFS en « / » ; sous Wine, Documents et AppData sont dans le
+    préfixe (`drive_c/users/<profil>/…`).
     """
     from src.core.config import get_documents_dir
     if sys.platform != "win32":
@@ -133,11 +113,9 @@ def racines() -> dict[str, Path | None]:
 def dossier(spec: Sauvegardes) -> Path | None:
     """Le dossier où l'on a joué en DERNIER, parmi ceux que déclare le catalogue.
 
-    HP7 nomme le sien d'après la langue JOUÉE (« … – Deuxième Partie »,
-    « … – Parte 2 »…, relevé dans les exe) : qui a changé de langue en a
-    plusieurs. Le premier motif qui existe n'était donc pas forcément celui de
-    la partie en cours. On prend le dossier qui porte la sauvegarde la plus
-    récemment écrite ; sans sauvegarde nulle part, le premier trouvé.
+    HP7 nomme le sien d'après la langue JOUÉE : qui a changé de langue en a
+    plusieurs. On prend celui qui porte la sauvegarde la plus récemment écrite ;
+    sans sauvegarde nulle part, le premier trouvé.
     """
     base = racines().get(spec.racine)
     if base is None or not base.is_dir():
@@ -287,12 +265,10 @@ def fiches_hp4(entete: bytes) -> list[FicheHP4]:
     en-tête : les statistiques (`emplacements_hp4`) et le folio (`folio_hp4.lire`)
     passent par lui.
 
-    Relevé sur une vraie sauvegarde (2026-09-30) : magie `20CM`, puis trois
-    fiches de 0xAC octets. Dans chacune, le nom à +0x0C, la date « 28/09/2026 »
-    à +0x6C, l'heure « 12:23:58 » à +0x8C, et deux entiers à +0xAC (rang,
-    boucliers, VUS contre l'écran) qui valent -1 et -1 pour un emplacement vide
-    (« Vide » dans le jeu). Tout écart de format rend une liste vide, jamais une
-    exception.
+    Magie `20CM`, puis trois fiches de 0xAC octets. Dans chacune, le nom à +0x0C,
+    la date « 28/09/2026 » à +0x6C, l'heure « 12:23:58 » à +0x8C, et deux entiers à
+    +0xAC (rang, boucliers) qui valent -1 et -1 pour un emplacement vide. Tout
+    écart de format rend une liste vide, jamais une exception.
     """
     if len(entete) < _ENTETE_HP4 or entete[:4] != b"20CM":
         return []
@@ -327,13 +303,11 @@ def emplacements_hp4(entete: bytes) -> list[Emplacement]:
 def emplacements_hp5(entete: bytes) -> list[Emplacement]:
     """HP5 : (numéro, horodatage écrit par le jeu, pourcentage) de chaque partie.
 
-    Relevé sur la sauvegarde de Ludo le 2026-10-15 et VU contre l'écran
-    « Continuer aventure » (14 % le 01/10/26 à 16:08, 6 %, 1 %) : magie
-    `20CM`, puis trois fiches de 0x178 octets à partir de 0x20. Dans chacune,
-    le nom interne du lieu (« Hogwarts »), puis à +0x40 des entiers 32 bits :
-    année, mois, jour de la semaine, jour, heure, minute, seconde ; le
-    pourcentage à +0x70. Une fiche sans lieu ou sans date plausible n'est pas
-    une partie (l'emplacement vide n'a pas encore été vu) : elle est sautée.
+    Magie `20CM`, puis trois fiches de 0x178 octets à partir de 0x20. Dans chacune,
+    le nom interne du lieu (« Hogwarts »), puis à +0x40 des entiers 32 bits : année,
+    mois, jour de la semaine, jour, heure, minute, seconde ; le pourcentage à +0x70.
+    Une fiche sans lieu ou sans date plausible est sautée (l'emplacement vide n'a
+    pas encore été vu).
     """
     if len(entete) < 0x20 + 3 * 0x178 or entete[:4] != b"20CM":
         return []
@@ -362,10 +336,9 @@ _EMPLACEMENTS = {"hp4": emplacements_hp4, "hp5": emplacements_hp5}
 def modifiee(avant: dict[str, Etat], apres: dict[str, Etat]) -> str | None:
     """La sauvegarde dans laquelle on vient de jouer, ou None.
 
-    Nouvelle ou réécrite ; s'il y en a plusieurs, la plus récemment écrite.
-    Un emplacement resté sans date à lui (`date_du_fichier` avant et après)
-    n'a pas changé : seule la date du fichier qu'il partage a bougé, parce
-    qu'un AUTRE emplacement y a été écrit (audit du 2026-11-16).
+    Nouvelle ou réécrite ; s'il y en a plusieurs, la plus récemment écrite. Un
+    emplacement sans date à lui (`date_du_fichier` avant et après) n'a pas changé :
+    c'est un AUTRE emplacement du même fichier qui a été écrit.
     """
     changees = [(etat.modifie, rel) for rel, etat in apres.items()
                 if rel not in avant
@@ -375,8 +348,8 @@ def modifiee(avant: dict[str, Etat], apres: dict[str, Etat]) -> str | None:
 
 
 # La sauvegarde rapide (F5) par jeu : un fichier à part, que le menu du jeu ne
-# range dans aucun emplacement. HP1 l'écrit dans `Save9.usa` (relevé en jeu le
-# 2026-10-15), HP3 aussi (essai Q4, même jour) ; sans ce nom, elle s'affichait « Emplacement 10 ».
+# range dans aucun emplacement. HP1 l'écrit dans `Save9.usa` (relevé en jeu),
+# HP3 aussi (essai Q4, même jour) ; sans ce nom, elle s'affichait « Emplacement 10 ».
 _RAPIDES = {"hp1": "save9.usa", "hp3": "save9.usa"}
 
 
@@ -387,14 +360,10 @@ def est_rapide(jeu: str, rel: str) -> bool:
 def numero(rel: str, spec: Sauvegardes, nb_fichiers: int) -> int | None:
     """L'emplacement, compté à partir de 1, d'après le PREMIER nombre du nom.
 
-    « Save0.usa » → 1 si le jeu numérote à partir de 0 ; « Slot1/Save0.usa »
-    → 1 si c'est « Slot » qui porte le numéro à partir de 1. Un jeu à
-    sauvegarde unique (HP7) n'a pas de numéro : « Emplacement 1 » sur
-    une seule carte laisserait croire qu'il en existe d'autres.
-
-    Un emplacement lu dans un fichier (`HPGOF#2`) porte son numéro après le
-    « # » : le jeu en montre toujours trois, donc « Emplacement 2 » est vrai
-    même seul.
+    « Save0.usa » → 1 si le jeu numérote à partir de 0 ; « Slot1/Save0.usa » → 1 si
+    « Slot » porte le numéro à partir de 1. Un jeu à sauvegarde unique (HP7) n'a pas
+    de numéro. Un emplacement lu dans un fichier (`HPGOF#2`) porte le sien après
+    le « # », même seul : le jeu en montre toujours trois.
     """
     if "#" in rel:
         chiffres = rel.rsplit("#", 1)[1]
@@ -525,18 +494,14 @@ def attribuer(jeu: str, avant: dict[str, Etat], apres: dict[str, Etat],
               prereglage: str = "") -> str | None:
     """Donne la partie qui vient de finir à la sauvegarde qu'elle a écrite.
 
-    Rend le fichier retenu, ou None si aucune sauvegarde n'a bougé : on a joué
-    sans sauvegarder, et la partie est notée sous `SANS_SAUVEGARDE` pour que
-    la page puisse le dire. Un échec d'écriture ne remonte jamais — même règle
-    que le journal.
+    Rend le fichier retenu, ou None si aucune sauvegarde n'a bougé : la partie est
+    alors notée sous `SANS_SAUVEGARDE`. Un échec d'écriture ne remonte jamais.
 
-    `mesurer(rel)` dit où en est la sauvegarde (`progression.mesure`) : si
-    elle a reculé depuis l'attribution précédente, cette partie ouvre une
-    nouvelle aventure dans l'emplacement. La sauvegarde rapide n'en ouvre
-    jamais : elle prend ce qu'on vient de charger, d'où qu'il vienne.
+    `mesurer(rel)` dit où en est la sauvegarde (`progression.mesure`) : si elle a
+    reculé, cette partie ouvre une nouvelle aventure dans l'emplacement. La
+    sauvegarde rapide n'en ouvre jamais : elle prend ce qu'on vient de charger.
 
-    `prereglage` : le preset que tenait la partie ("" : aucun), suivi depuis
-    la naissance de la sauvegarde ou de son aventure (en-tête du module).
+    `prereglage` : le preset que tenait la partie ("" : aucun).
     """
     if duree <= 0:
         return None

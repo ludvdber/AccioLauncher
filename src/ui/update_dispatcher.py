@@ -1,26 +1,18 @@
 """Cycle de vie des vérifications de mise à jour, et téléchargement de l'exe.
 
-Extrait de `main_window.py`, qui portait la création des `UpdateChecker`, leur
-arrêt propre, la re-tentative hors ligne, l'état de la mise à jour du launcher
-et le téléchargement de son exe — soit deux cents lignes qui ne touchaient aucun
-widget.
+**Ici, rien qui se voie** : le dispatcher fait tourner des threads et émet des
+signaux, `MainWindow` décide ce que ça affiche (bandeau, toast, statut, dialogue).
 
-Le partage avec la fenêtre suit une règle simple : **ici, rien qui se voie**.
-Le dispatcher fait tourner des threads et émet des signaux ; c'est `MainWindow`
-qui décide ce que ça affiche (bandeau, toast, statut, dialogue). Un
-`QMessageBox` posé depuis ce module aurait ramené la fenêtre dans le fichier
-qu'on vient d'en sortir.
+Trois précautions non négociables :
 
-Trois précautions non négociables sont conservées telles quelles :
-
-- **Aucun `QThread` n'est remplacé pendant qu'il tourne** — il resterait enfant
-  de la fenêtre et mourrait avec elle (« QThread: Destroyed while thread is
-  still running », abandon du process, « le launcher plante quand on le ferme »).
+- **Aucun `QThread` n'est remplacé pendant qu'il tourne** : enfant de la fenêtre,
+  il mourrait avec elle (« QThread: Destroyed while thread is still running »,
+  abandon du process).
 - **Un checker encore bloqué sur un read réseau est déparenté**, pas détruit :
   il survit à la fenêtre et se nettoie sur son `finished` natif.
 - **La re-tentative hors ligne est ré-armée à CHAQUE échec**, pas seulement à la
-  transition — sinon un seul essai serait fait, et rebrancher son câble
-  laisserait « Télécharger » grisé jusqu'au prochain démarrage.
+  transition : sinon un câble rebranché après le premier essai ne se verrait
+  qu'au prochain démarrage.
 """
 
 import logging
@@ -43,19 +35,16 @@ from src.ui.utils import open_url
 
 log = logging.getLogger(__name__)
 
-# Délai avant de re-tester le réseau quand plus rien ne répond. Assez court pour
-# qu'un câble rebranché se voie tout de suite, assez long pour ne pas marteler
-# l'API GitHub — et de toute façon sans coût quand on est réellement hors ligne
-# (les requêtes échouent au premier DNS).
+# Délai avant de re-tester le réseau quand plus rien ne répond : assez court pour
+# qu'un câble rebranché se voie vite, assez long pour ne pas marteler l'API GitHub.
 OFFLINE_RETRY_MS = 45_000
 
-# Taille maximale de l'exe téléchargé (Mo, avant la marge du Downloader). Les
-# builds pèsent 56 Mo (Windows) et 71 Mo (AppImage), plafonds tenus par les tests
-# du build : quatre fois plus laisse grandir le launcher sans remplir un disque.
+# Taille maximale de l'exe téléchargé (Mo, avant la marge du Downloader) : environ
+# quatre fois les builds actuels (56 Mo sous Windows, 71 Mo pour l'AppImage).
 PLAFOND_MISE_A_JOUR_MO = 300
 
-# Checkers encore actifs à la fermeture : déparentés de la fenêtre et gardés
-# vivants ici jusqu'à leur fin réelle. Même contrat que GameOperations._zombies.
+# Checkers encore actifs à la fermeture, gardés vivants jusqu'à leur fin réelle.
+# Même contrat que `GameOperations._zombies`.
 _orphaned_checkers: list[UpdateChecker] = []
 
 
@@ -107,11 +96,9 @@ class UpdateDispatcher(QObject):
     def _new_checker(self, *, forced: bool) -> UpdateChecker:
         catalog = self._manager.catalog
         return UpdateChecker(
-            # L'adresse du catalogue est une constante, jamais celle que porte
-            # le catalogue lui-même (audit du 2026-10-29, `liens.CATALOGUE_URL`).
+            # Une constante, jamais l'adresse que porte le catalogue lui-même.
             catalog_url=liens.CATALOGUE_URL,
-            # Forcé : la même version se recharge, une plus ancienne jamais. Le
-            # « 0 » d'avant acceptait tout, et rétrogradait le catalogue.
+            # Forcé : la même version se recharge, une plus ancienne jamais.
             current_catalog_version=catalog.catalog_version,
             installed_versions=self._manager.config.installed_versions,
             parent=self,
@@ -119,13 +106,8 @@ class UpdateDispatcher(QObject):
         )
 
     def start(self) -> None:
-        """Lance la vérification de fond.
-
-        Toujours lancée : sans réseau, ou si GitHub répond mal, chaque étape
-        échoue proprement et le launcher garde ce qu'il a déjà — le catalogue
-        embarqué ou le dernier téléchargé (`load_catalog` prend le plus récent
-        des deux). Il n'y a donc rien à gagner à ne pas essayer.
-        """
+        """Lance la vérification de fond. Sans réseau, chaque étape échoue
+        proprement et le launcher garde le catalogue qu'il a déjà."""
         if self._checker is not None:
             self._retirer(self._checker)
         self._checker = self._new_checker(forced=False)
@@ -140,10 +122,8 @@ class UpdateDispatcher(QObject):
     def forced_checker(self) -> UpdateChecker:
         """Crée et câble un checker forcé, puis le RETOURNE — sans le démarrer.
 
-        L'appelant y branche ses propres slots (`catalog_updated`,
-        `launcher_update`, retour dans le dialogue des Paramètres) avant de le
-        lancer : la durée de vie de ce dialogue ne regarde pas ce module. Le
-        retrait de la liste des checkers en cours est déjà branché ici.
+        L'appelant y branche ses propres slots avant de le lancer : la durée de
+        vie du dialogue des Paramètres ne regarde pas ce module.
         """
         checker = self._new_checker(forced=True)
         self._extra_checkers.append(checker)
@@ -167,17 +147,15 @@ class UpdateDispatcher(QObject):
     def _forget(self, checker: UpdateChecker) -> None:
         if checker in self._extra_checkers:
             self._extra_checkers.remove(checker)
-            # Retiré de la liste, il restait enfant du dispatcher jusqu'à la
-            # fermeture : un par clic sur « Vérifier » (audit du 2026-10-29).
+            # Sans ça, il resterait enfant du dispatcher jusqu'à la fermeture.
             # Appelé depuis son `finished` : il vit peut-être encore (règle 133).
             liberer_apres_fin(checker)
 
     def _retirer(self, checker: UpdateChecker) -> None:
         """Remplace le checker de fond : l'ancien est arrêté, débranché, détruit.
 
-        Hors ligne, `_offline_retry` relance `start()` toutes les 45 s, et
-        chaque ancien checker restait enfant du dispatcher, branché, jusqu'à la
-        fermeture : 25 après 20 relances (audit du 2026-10-29).
+        Hors ligne, `start()` repart toutes les 45 s : sans ce nettoyage, chaque
+        ancien checker resterait enfant du dispatcher, et branché.
         """
         self.shutdown_checker(checker)
         for signal, slot in ((checker.catalog_updated, self.catalog_updated),
@@ -211,11 +189,7 @@ class UpdateDispatcher(QObject):
         self.url = url
         self.asset_url = asset_url
         self.asset_sha256 = asset_sha256
-        # Ce que la version APPORTE. Proposer de remplacer son propre
-        # exécutable sans dire ce qui change, c'est demander une confiance
-        # qu'on n'a pas justifiée — et le launcher affiche pourtant le
-        # changelog de chaque version de JEU. Il se tenait à une exigence
-        # plus basse que ce qu'il distribue.
+        # Ce que la version APPORTE : dit avant de proposer de l'installer.
         self.gazette = gazette
 
     @property
@@ -239,12 +213,9 @@ class UpdateDispatcher(QObject):
         self.launcher_busy.emit(True)
         self._speed.reset()
         self.launcher_message.emit(tr("Téléchargement de la mise à jour…"))
-        # L'empreinte vient de l'API GitHub (cf. UpdateChecker._check_launcher).
-        # Sans elle, `can_install_itself` est faux et on n'arrive pas ici : la
-        # page de release existe déjà comme repli, donc refuser ne coûte rien
-        # (ACT-008). On remplace un exécutable : on ne le fait pas à l'aveugle.
-        # Plafonné : l'empreinte ne se vérifie qu'à la fin, et un asset démesuré
-        # aurait rempli le disque avant (audit du 2026-11-16).
+        # L'empreinte vient de l'API GitHub (`UpdateChecker._check_launcher`) ; sans
+        # elle, `can_install_itself` est faux et on n'arrive pas ici. Plafonné :
+        # elle ne se vérifie qu'à la fin, un asset démesuré remplirait le disque avant.
         self._download = Downloader(
             url=self.asset_url, destination=dest,
             expected_size_mb=PLAFOND_MISE_A_JOUR_MO,
@@ -257,12 +228,7 @@ class UpdateDispatcher(QObject):
         self._download.start()
 
     def _on_progress(self, downloaded: int, total: int) -> None:
-        """Pourcentage, volume, VITESSE et temps restant — même ligne que les jeux.
-
-        Un simple pourcentage ne dit pas si le téléchargement avance ou s'il est
-        bloqué. `format_progress_line` est la source unique de cette ligne dans
-        tout le projet ; la réécrire ici la ferait diverger.
-        """
+        """Volume, vitesse et temps restant, par `format_progress_line` comme partout."""
         if total <= 0:
             return
         self._speed.update(downloaded)
@@ -299,10 +265,9 @@ class UpdateDispatcher(QObject):
     def _liberer_download(self) -> None:
         """Relâche le downloader depuis le slot de SON signal de fin.
 
-        Oublier la référence ne le détruisait pas : il restait enfant du
-        dispatcher, donc mourait avec lui — or `download_finished` précède de
-        peu la fermeture (`launcher_ready`), et ce signal part de `run()` juste
-        avant son retour. Cf. `liberer_apres_fin`.
+        Oublié sans être détruit, il resterait enfant du dispatcher et
+        mourrait avec lui, or `download_finished` part de `run()` juste avant
+        son retour et précède de peu la fermeture. Cf. `liberer_apres_fin`.
         """
         dl, self._download = self._download, None
         if dl is not None:
@@ -349,11 +314,8 @@ class UpdateDispatcher(QObject):
             self.shutdown_checker(checker)
         self._extra_checkers.clear()
         if self._download is not None:
-            # Le résultat de l'attente n'est PAS jetable : ce downloader est
-            # enfant du dispatcher, donc un thread encore vivant serait détruit
-            # avec la fenêtre — abandon du processus, sans message. Les checkers
-            # au-dessus s'en sortent par le déparentage parce qu'ils peuvent
-            # survivre à la fenêtre ; un téléchargement en cours, non.
+            # Enfant du dispatcher : un thread encore vivant serait détruit avec
+            # la fenêtre (abandon du processus). On l'attend donc vraiment.
             self._download.cancel()
             arreter_a_la_fermeture(self._download, "Mise à jour du launcher")
             self._download = None

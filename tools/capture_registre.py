@@ -1,33 +1,21 @@
-r"""Capture et compare des entrees de registre — pour trouver la cle d'un jeu.
+r"""Capture et compare des entrées de registre, pour trouver la clé d'un jeu.
 
-Pourquoi cet outil
-==================
-HP7 partie 1 lit sa LANGUE dans le registre. On ne peut ni deviner le nom de la
-valeur, ni son type, ni ce qu'elle accepte ("French" ? "FR" ? 1036 ?) : seul le
-jeu le sait. Le seul moyen fiable est de le lui faire ecrire, puis de regarder.
+On ne peut deviner ni le nom d'une valeur, ni son type, ni ce qu'elle accepte ("French" ? "FR" ? 1036 ?) : on la
+fait écrire par le jeu, puis on regarde (écrit pour la langue de HP7 partie 1).
 
-Mode d'emploi
-=============
-    1. Lancer le jeu, choisir le FRANCAIS, quitter.
+    1. Lancer le jeu, choisir le FRANÇAIS, quitter.
        python tools/capture_registre.py capture avant.json
-
     2. Relancer, choisir l'ANGLAIS, quitter.
        python tools/capture_registre.py capture apres.json
-
     3. python tools/capture_registre.py diff avant.json apres.json
 
-La difference donne exactement : la ruche, le chemin de la cle, le NOM de la
-valeur, son TYPE, et les deux valeurs. C'est tout ce qu'il manque pour finir
-`post_install.apply_registry` (valeurs nommees, REG_DWORD, vue 32 bits).
+La différence donne la ruche, la clé, le NOM de la valeur, son TYPE et les deux valeurs : ce que demande le bloc
+`language_registry` du catalogue.
 
-Options
-=======
-    --motif potter        mot-cle cherche dans les chemins (defaut : potter)
-    --cle "Software\..."  capture UNE cle precise au lieu de chercher
+    --motif potter        mot-clé cherché dans les chemins (défaut : potter)
+    --cle "Software\..."  capture UNE clé précise au lieu de chercher
 
-Les deux vues 32 et 64 bits sont lues : Python est 64 bits, un jeu 32 bits ecrit
-dans WOW6432Node, et ne lire qu'une vue laisserait passer la moitie du registre.
-"""
+Les vues 32 et 64 bits sont lues : un jeu 32 bits écrit dans WOW6432Node."""
 
 import argparse
 import json

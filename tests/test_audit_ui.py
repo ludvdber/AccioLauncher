@@ -91,22 +91,11 @@ class TestAriteDesSlots:
 
 
 class TestLesDeuxDeclarationsDeSignauxSAccordent:
-    """`UpdateChecker` et `UpdateDispatcher` déclarent les MÊMES signaux.
+    """`UpdateChecker` (`src/core`) et `UpdateDispatcher` (`src/ui`, qui réémet) déclarent les MÊMES signaux.
 
-    C'est une duplication assumée : le checker est un `QThread` de `src/core`,
-    le dispatcher un relais de `src/ui`, et le second réémet ce que le premier
-    produit. Le relais est justement ce qui permet à la fenêtre de ne pas
-    connaître le thread (règle « ici, rien qui se voie »).
-
-    Mais deux déclarations qu'aucun calcul ne relie finissent par diverger —
-    et cette divergence-là a DÉJÀ coûté : PyQt tronque en silence les
-    arguments qu'un receveur ne déclare pas, et l'empreinte SHA-256 de
-    l'auto-update a ainsi été jetée pendant des semaines, l'exe étant installé
-    sans vérification. Le filet voisin garde les SLOTS ; celui-ci garde les
-    deux déclarations l'une contre l'autre.
-
-    L'arité seule est comparée, pas les types : le checker émet `object` là où
-    le dispatcher réémet `dict`, et c'est délibéré.
+    Duplication assumée, mais une divergence a déjà coûté : PyQt tronque en silence les arguments qu'un receveur ne
+    déclare pas, et l'empreinte SHA-256 de l'auto-update a été jetée pendant des semaines, l'exe étant installé sans
+    vérification. L'arité seule est comparée : le checker émet `object` là où le dispatcher réémet `dict`, exprès.
     """
 
     @staticmethod

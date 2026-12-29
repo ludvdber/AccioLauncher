@@ -1,4 +1,4 @@
-"""Les pièces de l'assistant de premier lancement (maquette validée le 2026-10-09).
+"""Les pièces de l'assistant de premier lancement.
 
 Le rail des étapes, les cartes qui se choisissent (langue, réponse du
 Choixpeau, couleurs), la barre du disque et la ligne d'un jeu retrouvé.
@@ -171,10 +171,6 @@ class RailEtapes(QWidget):
     def regler(self, courante: int) -> None:
         for i, etape in enumerate(self.etapes):
             etape.regler(_Pion.FAITE if i < courante else _Pion.ICI if i == courante else _Pion.A_VENIR)
-
-    def repeindre(self) -> None:
-        for etape in ([self._faite] if self._faite else []) + self.etapes:
-            etape.pion.update()
 
 
 class CarteChoix(QPushButton):

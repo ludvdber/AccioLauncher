@@ -1,8 +1,8 @@
 """Le folio de HP7 et HP8 : ce que `auto.sav` des Reliques de la Mort dit de la partie.
 
-En LECTURE seule (`notes/HP7a.md` de l'atelier du correctif) : une table de noms (nombre, puis `nom\\0` suivi de l'indice du suivant, à
-partir de `LastSaveCheckpoint`), puis des valeurs typées, chacune avec
-l'indice de son nom :
+En LECTURE seule (`notes/HP7a.md` de l'atelier du correctif) : une table de
+noms (nombre, puis `nom\\0` suivi de l'indice du suivant, à partir de
+`LastSaveCheckpoint`), puis des valeurs typées, chacune avec l'indice de son nom :
 
     F32____\\0  indice (4)  réel (4)
     S32____\\0  indice (4)  entier (4)
@@ -66,7 +66,7 @@ class Partie:
         if v is None:
             return None
         # Un réel de la sauvegarde peut être NaN ou infini (fichier abîmé) :
-        # `int()` levait, et la page tombait avec (audit du 2026-11-16).
+        # `int()` levait, et la page tombait avec.
         return max(0, int(v)) if math.isfinite(v) else 0
 
 

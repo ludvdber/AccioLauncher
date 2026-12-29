@@ -25,7 +25,7 @@ class SpeedTracker:
         cutoff = now - self._window
         # Jamais moins de deux échantillons : des mises à jour espacées de
         # plus que la fenêtre (connexion lente, gros paquets) affichaient une
-        # vitesse nulle et aucun temps restant (audit du 2026-11-16).
+        # vitesse nulle et aucun temps restant.
         while len(self._samples) > 2 and self._samples[0][0] < cutoff:
             self._samples.popleft()
 

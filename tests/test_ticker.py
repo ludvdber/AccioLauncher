@@ -1,11 +1,7 @@
-"""Horloge d'animation partagée — et surtout : sa mort.
+"""Horloge d'animation partagée, et surtout sa mort.
 
-À l'extinction de l'application, Qt détruit l'objet C++ de l'horloge AVANT que
-les widgets ne reçoivent leur `hideEvent`. Le désabonnement tombait alors sur
-un objet disparu, l'exception remontait jusqu'au hook de crash, et
-l'utilisateur recevait un rapport de plantage au moment même où il fermait le
-launcher — dernière chose qu'il voit de l'application.
-"""
+À l'extinction, Qt détruit l'objet C++ de l'horloge AVANT que les widgets ne reçoivent leur `hideEvent` : le
+désabonnement tombait sur un objet disparu, et fermer le launcher affichait un rapport de plantage."""
 
 import pytest
 

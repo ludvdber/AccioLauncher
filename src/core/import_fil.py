@@ -1,4 +1,4 @@
-"""Le fil de l'import « Apportez votre copie » (1.6) : analyser ce que le joueur apporte, puis importer.
+"""Le fil de l'import « Apportez votre copie » : analyser ce que le joueur apporte, puis importer.
 
 Deux passes du MÊME fil (`start` puis, après confirmation, `importer`) : l'inventaire garde la source du joueur ouverte
 entre les deux, parce que la pose relit les fichiers retenus (`import_copie.Inventaire`).
@@ -75,12 +75,8 @@ def telechargeur(paquet: Paquet, destination: Path) -> _Telechargeur:
                       expected_sha256=volumes[0] if volumes else None)
 
 
-def extraire_7z(archive: Path, dossier: Path, progression: Callable[[int], None], annule: Callable[[], bool]) -> None:
-    extract_7z(archive, dossier, progression, annule)
-
-
 # Une archive du jeu (une des nôtres gardée, ou la copie d'un joueur) : `.7z`, `.zip`, ou en volumes `.7z.001`, `.002`…
-# Elle s'extrait d'abord dans le dossier de travail, puis se relit comme un dossier (Ludo, 2026-12-11).
+# Elle s'extrait d'abord dans le dossier de travail, puis se relit comme un dossier.
 ARCHIVES = (".7z", ".zip")
 _VOLUME = re.compile(r"^(?P<base>.+\.7z)\.(?P<rang>\d{3})$", re.IGNORECASE)
 EXTRAIT = "copie.extrait"
@@ -102,9 +98,9 @@ def archive_de(source: Path) -> Path | None:
 def archive_dans(dossier: Path, dossier_jeu: str) -> Path | None:
     """L'archive du jeu dans un dossier qui ne sert qu'à la ranger ; None pour tout autre dossier.
 
-    Le sélecteur de dossiers de Windows ne montre aucun fichier : le dossier d'une archive y paraît vide, et choisi
-    quand même, il était refusé (Ludo, 2026-12-29). Un sous-dossier, un exe ou une image de disque : un jeu ou un
-    disque, à lire tel quel (les CD de HP3 portent des zips). Plusieurs archives : celle qui porte le nom du jeu."""
+    Le sélecteur de dossiers de Windows ne montre aucun fichier : le dossier d'une archive y paraît vide, et le joueur
+    le choisit quand même. Un sous-dossier, un exe ou une image de disque : un jeu ou un disque, à lire tel quel (les
+    CD de HP3 portent des zips). Plusieurs archives : celle qui porte le nom du jeu."""
     archives: list[Path] = []
     try:
         for p in sorted(dossier.iterdir()):
@@ -129,8 +125,8 @@ def bloque_par_l_antivirus() -> str:
 
 
 def pour_le_joueur(exc: BaseException, install_path: Path, repli: str = "") -> str:
-    """La phrase que la page montre pour un échec : la cause et le remède, traduits ; `repli`, la cause inconnue. Le détail technique part au
-    journal (`ImportCopie.run`)."""
+    """La phrase que la page montre pour un échec : la cause et le remède, traduits ; `repli`, la cause inconnue. Le
+    détail technique part au journal (`ImportCopie.run`)."""
     if isinstance(exc, RefusDit):
         return str(exc)
     if isinstance(exc, ImportRefuse):
@@ -160,7 +156,7 @@ class ImportCopie(QThread):
     import_finished = pyqtSignal(str)                        # le dossier du jeu posé
 
     def __init__(self, preparation: Preparation, source: Path, install_path: Path, travail: Path,
-                 fabrique: Fabrique = telechargeur, extraire: Extraire = extraire_7z,
+                 fabrique: Fabrique = telechargeur, extraire: Extraire = extract_7z,
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.preparation, self.source = preparation, source
@@ -268,7 +264,8 @@ class ImportCopie(QThread):
         self._avance(INVENTAIRE, fait, total)
 
     def _avance(self, etape: str, fait: int, total: int) -> None:
-        if etape != self._vu[0] or fait - self._vu[1] >= _PAS or fait >= total:
+        # `fait` recule quand l'étape recommence (nouvel essai, seconde copie lue) : la barre repart avec lui.
+        if etape != self._vu[0] or not 0 <= fait - self._vu[1] < _PAS or fait >= total:
             self._vu = (etape, fait)
             self.progress.emit(etape, fait, total)
 

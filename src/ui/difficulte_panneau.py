@@ -1,21 +1,15 @@
 """L'onglet « Difficulté » des réglages d'un jeu : le cadran, les presets, et
 tout le détail en dessous (contenu : `src/core/difficulte_presets.py`).
 
-1.4, tranché par Ludo le 2026-10-30 : des presets aux noms clairs (Récit,
-Détendu, Normal, Difficile, Hardcore ; puis, à une seule vie, Réaliste,
-Impardonnable et Avada Kedavra) et « Sur mesure ». Mise en page de la maquette de l'expert UI/UX,
-validée le 2026-10-31 (atelier, `artefact_difficulte/index.html`) : cadran de
-défi (`cadran_defi.py`), cartes cliquables EN ENTIER, l'active bordée d'or avec
-un sceau « ACTIF », valeurs en or alignées à droite.
+Des presets (Récit, Détendu, Normal, Difficile, Hardcore ; puis, à une seule vie,
+Réaliste, Impardonnable et Avada Kedavra) et « Sur mesure » : cadran de défi
+(`cadran_defi.py`), cartes cliquables EN ENTIER, l'active bordée d'or avec un sceau
+« ACTIF », valeurs en or alignées à droite.
 
-UN SEUL ONGLET, plus de page à part (Ludo, 2026-10-31 : « Sur mesure ouvre le
-menu Jeu avec la difficulté tout en haut, puis Démarrage, avant de remettre la
-difficulté du Quidditch : ça n'a aucun sens ; un seul onglet Difficulté avec
-tout dedans »). Ce panneau porte le haut de l'onglet (cadran, presets, en-tête
-« Sur mesure ») ; les réglages un par un sont posés juste dessous par la
-fenêtre des réglages (`reglages_rubriques._page_difficulte`), et choisir un
-preset les remet sur ce que porte le fichier. Choisir écrit aussitôt ; rien
-n'est écrit au lancement.
+Ce panneau porte le haut de l'onglet (cadran, presets, en-tête « Sur mesure ») ; les
+réglages un par un sont posés juste dessous par la fenêtre des réglages
+(`reglages_rubriques._page_difficulte`), et choisir un preset les remet sur ce que
+porte le fichier. Choisir écrit aussitôt ; rien n'est écrit au lancement.
 
 « Une seule vie » (Réaliste, Impardonnable, Avada Kedavra) : des cartes comme les autres,
 sous les réglages, avec ce que fait le jeu à la première mort et l'état de la
@@ -256,7 +250,7 @@ def titre_section(contenu: str) -> QWidget:
 
 def pastille_beta() -> QLabel:
     """« Bêta » de la rubrique Difficulté, que la fenêtre pose DANS sa pastille : seule à gauche du cadran,
-    elle laissait 660 × 330 px vides et repoussait les préréglages sous le pli (audit UI f44, f68). Faite
+    elle laissait 660 × 330 px vides et repoussait les préréglages sous le pli. Faite
     par la fenêtre et non par le panneau : la rubrique se bâtit à sa première ouverture, sa pastille non."""
     beta = pastille(tr("Bêta"), _OR_CLAIR, "rgba(214, 167, 44, 0.5)")
     beta.setToolTip(tr("Bêta : ces réglages sont encore en essai. Ce qui ne va pas se signale sur le "

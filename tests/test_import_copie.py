@@ -265,7 +265,7 @@ class TestTable:
         with pytest.raises(ImportRefuse):
             charger_cible(table, "v1")
 
-    @pytest.mark.parametrize("chemin", ["../hors.txt", "/abs.txt"])
+    @pytest.mark.parametrize("chemin", ["../hors.txt", "/abs.txt", "HPX/..\\..\\hors.txt", "HPX/C:/hors.txt"])
     def test_chemin_hors_du_jeu_refuse(self, chemin):
         table = table_du_jeu(JEU)
         table["archives"]["v1"]["fichiers"][0]["chemin"] = chemin

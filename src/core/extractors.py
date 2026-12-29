@@ -1,12 +1,9 @@
 """Extraction des paquets d'import (.7z), avec protection Zip Slip.
 
-Indépendant de Qt — l'appelant (`import_fil`) injecte les callbacks de progression
-et le check d'annulation.
-
-7z.exe (bundlé avec l'app) est l'unique extracteur 7z : progression fine,
-annulation immédiate (kill du process), support natif des archives
-multi-volumes (.7z.001) et de tous les filtres (BCJ2…). py7zr a été retiré
-le 2026-06-10 : il ne savait ni annuler, ni progresser, ni lire BCJ2.
+Indépendant de Qt : l'appelant (`import_fil`) injecte la progression et le test
+d'annulation. 7z.exe (embarqué) est l'unique extracteur : progression fine,
+annulation immédiate, multi-volumes (.7z.001), tous les filtres (BCJ2…). Jamais
+py7zr : ni annulation, ni progression, ni BCJ2.
 """
 
 import logging
@@ -36,11 +33,9 @@ else:
 class ExtractionEchouee(RuntimeError):
     """7-Zip a rendu un code d'échec. `sortie` garde ses dernières lignes.
 
-    Sans elles, la seule chose connue était « code 2 », qui couvre aussi bien
-    une archive tronquée qu'un fichier qu'un antivirus refuse de laisser
-    écrire : la boîte d'échec accusait l'archive dans tous les cas (ACT-003).
-    Les messages propres de 7-Zip sont en anglais quelle que soit la langue de
-    Windows ; c'est sur eux que `echecs.cause_installation` s'appuie.
+    « code 2 » couvre aussi bien une archive tronquée qu'un fichier retenu par un
+    antivirus : `echecs.cause_installation` s'appuie sur ces lignes, en anglais
+    quelle que soit la langue de Windows.
     """
 
     def __init__(self, message: str, sortie: str = "") -> None:
@@ -61,9 +56,8 @@ CancelledCb = Callable[[], bool]
 
 # Délai max pour lister le contenu d'une archive avant extraction.
 _LIST_TIMEOUT_S = 120
-# Délai de récupération du process 7z APRÈS la fin de son flux de sortie.
-# Ce n'est pas une limite de durée d'extraction : à ce point-là, 7z.exe a
-# déjà fini d'écrire.
+# Délai de récupération du processus 7z APRÈS la fin de sa sortie : ce n'est pas
+# une limite de durée d'extraction.
 _REAP_TIMEOUT_S = 30
 
 
@@ -77,12 +71,11 @@ def is_unsafe_entry(name: str) -> bool:
 
 
 def find_7z_exe() -> str | None:
-    """Cherche 7z.exe : d'abord bundlé avec l'app, puis sur le système.
+    """Cherche 7z.exe : d'abord embarqué avec l'app, puis sur le système.
 
-    Sous Linux, le 7-Zip OFFICIEL pour Linux (`7zzs`, lié statiquement : il ne
-    dépend pas de la libstdc++ de la machine), embarqué comme 7z.exe l'est
-    sous Windows ; puis celui du système — `7zz` (l'officiel), `7z` et `7za`
-    (p7zip, présent dans l'image Bazzite). Jamais py7zr (règle 92).
+    Sous Linux, le 7-Zip OFFICIEL (`7zzs`, statique : il ne dépend pas de la
+    libstdc++ de la machine) ; puis celui du système, `7zz` (l'officiel), `7z` et
+    `7za` (p7zip, présent dans l'image Bazzite).
     """
     if getattr(sys, "frozen", False):
         base = Path(sys._MEIPASS)  # type: ignore[attr-defined]
@@ -101,12 +94,9 @@ def find_7z_exe() -> str | None:
     for p in candidates:
         if p.exists():
             return str(p)
-    # Sous Windows, on s'arrête là. L'ancien repli lançait « 7z » par son SEUL
-    # nom, donc cherché d'abord dans le dossier de l'exe appelant — souvent
-    # Téléchargements (cf. `win_utils.commande_systeme`) — pour un cas qui
-    # n'arrive pas : l'exe embarqué est toujours là, en mode gelé comme en
-    # développement. Sous Linux (`_find_7z_linux`), `shutil.which` rend un
-    # chemin ABSOLU trouvé dans le PATH, sans lancer quoi que ce soit.
+    # Jamais « 7z » par son SEUL nom sous Windows : il serait cherché d'abord dans
+    # le dossier de l'exe appelant, souvent Téléchargements
+    # (cf. `win_utils.commande_systeme`).
     return None
 
 
@@ -122,11 +112,9 @@ def _find_7z_linux(base: Path) -> str | None:
     return None
 
 
-# Ce que 7-Zip écrit pour revenir sur sa ligne de progression. Sous Linux, le
-# 7-Zip officiel ne passe PAS à la ligne entre deux pourcentages : il recule
-# avec des retours arrière (`\b`), relevé sur 7zzs 26.00 (« 0%\b\b\b\b 29% 1 -
-# src/f1.bin\b\b… »). Lu ligne à ligne, tout le flux d'une extraction n'était
-# qu'UNE ligne : la barre restait à 0 % jusqu'à la fin.
+# Ce que 7-Zip écrit pour revenir sur sa ligne de progression. Sous Linux, il
+# recule avec des retours arrière (`\b`) au lieu de passer à la ligne (relevé sur
+# 7zzs 26.00) : lu ligne à ligne, le flux n'est qu'UNE ligne et la barre reste à 0 %.
 _RETOURS_DE_7Z = re.compile(rb"[\r\n\x08]+")
 
 
@@ -150,10 +138,10 @@ def _segments_de_progression(flux: IO[str]) -> Iterator[str]:
         yield reste.decode("utf-8", "replace")
 
 
-# 7z.exe écrit sur une console dans la page OEM (cp850) ; lue comme ANSI, la liste
-# rendait « Ph‚nix » pour « Phénix » et perdait le tiret long : la barrière Zip Slip
-# contrôlait d'autres noms que ceux écrits sur le disque (mesuré le 2026-10-25).
-# Sous Linux, 7zz écrit déjà en UTF-8 et un 7z système ancien ne connaît pas -scc.
+# 7z.exe écrit dans la page OEM (cp850) ; lue comme ANSI, la liste rendait
+# « Ph‚nix » pour « Phénix » : la barrière Zip Slip contrôlait d'autres noms que
+# ceux écrits sur le disque. Sous Linux, 7zz écrit déjà en UTF-8 et un 7z système
+# ancien ne connaît pas -scc.
 _SORTIE_UTF8 = ("-sccUTF-8",) if sys.platform == "win32" else ()
 
 # Toutes les combien de secondes l'annulation est regardée quand 7-Zip se tait.
@@ -163,10 +151,9 @@ _VEILLE_ANNULATION_S = 0.2
 def _lu_a_part(lignes: Iterable[str]) -> queue.Queue[str | None]:
     """Les lignes de 7-Zip lues par un fil à part, None à la fin du flux.
 
-    Lire le flux dans la boucle même ne regardait l'annulation qu'à chaque ligne :
-    un 7-Zip figé (disque qui ne répond plus, antivirus qui retient un fichier)
-    n'écrit plus rien, et « Annuler » restait sans effet (ticket #64). Le fil
-    s'arrête de lui-même quand le processus est tué : son flux se ferme.
+    Lues dans la boucle même, un 7-Zip figé (disque qui ne répond plus, antivirus
+    qui retient un fichier) laissait « Annuler » sans effet. Le fil s'arrête quand
+    le processus est tué : son flux se ferme.
     """
     file: queue.Queue[str | None] = queue.Queue()
 
@@ -201,9 +188,8 @@ def _sortie_slt(archive: Path, exe: str) -> str:
     """La liste `7z l -slt` brute d'une archive.
 
     `-ba` supprime l'en-tête (sinon l'archive elle-même apparaît comme entrée),
-    `-p` fournit un mot de passe vide : sans lui, une archive à en-têtes
-    chiffrés ferait attendre 7z.exe sur une invite invisible, et le thread
-    d'installation resterait bloqué pour toujours.
+    `-p` fournit un mot de passe vide : sans lui, une archive à en-têtes chiffrés
+    ferait attendre 7z.exe pour toujours sur une invite invisible.
     """
     kwargs: dict[str, Any] = {}
     if sys.platform == "win32":
@@ -244,12 +230,9 @@ def liens_de_l_archive(sortie_slt: str) -> list[str]:
 def verify_archive_entries(archive: Path, exe: str) -> list[str]:
     """Refuse une archive dont une entrée sortirait du dossier de destination.
 
-    Contrôle AVANT extraction : c'est le seul moment où l'on peut encore
-    empêcher l'écriture. `verify_extracted_paths` ne peut pas jouer ce rôle —
-    il parcourt l'intérieur de la destination, donc un fichier écrit dehors
-    n'y apparaît par construction jamais. 7-Zip neutralise les `..` de son
-    côté, mais c'est un comportement non documenté ici et hors de notre
-    contrôle : on le vérifie explicitement.
+    AVANT extraction : c'est le seul moment où l'on peut empêcher l'écriture.
+    `verify_extracted_paths` ne parcourt que la destination : un fichier écrit
+    dehors n'y apparaît jamais. 7-Zip neutralise les `..`, mais sans le documenter.
     """
     sortie = _sortie_slt(archive, exe)
     entries = noms_des_entrees(sortie)
@@ -278,25 +261,15 @@ def premiers_niveaux(entries: Iterable[str]) -> set[str]:
 
 
 def verify_extracted_paths(destination: Path, racines: Iterable[str] | None = None) -> None:
-    """Vérifie post-extraction qu'aucun lien ne pointe hors de destination.
+    """Vérifie après extraction qu'aucun lien ne pointe hors de destination.
 
-    Complément de `verify_archive_entries` : le parcours n'énumère que
-    l'intérieur de la destination, il ne peut donc PAS détecter un fichier
-    écrit dehors — mais `resolve()` suit les liens, ce qui attrape un lien
-    symbolique ou une jonction extraits qui pointeraient ailleurs.
+    Complément de `verify_archive_entries`. Ne résout QUE les liens : un
+    `resolve()` par fichier figeait la barre à 100 % sur un gros jeu, et un fichier
+    ordinaire ne peut pas sortir de la destination.
 
-    Ne résout QUE les liens : un `resolve()` par fichier faisait des dizaines de
-    milliers d'appels système sur un jeu de plusieurs Go, barre figée à 100 %.
-    Un `is_symlink()` est un simple lstat, et un fichier ordinaire ne peut pas
-    sortir de la destination puisqu'il y a été écrit.
-
-    `racines` : les noms de premier niveau que l'archive a posés — on ne
-    parcourt QU'EUX. La destination est le dossier des jeux, qui contient
-    aussi `_Launcher/` et, sous Linux, le préfixe Wine, où `dosdevices/z:`
-    est un lien LÉGITIME vers `/`. Parcourir tout le dossier refusait donc
-    TOUTE installation une fois Wine préparé (« Path traversal détecté après
-    extraction : …/prefixes/umu/dosdevices/z: », HP2 sur Bazzite, 2026-09-30),
-    et visitait au passage les milliers de fichiers du préfixe.
+    `racines` : les noms de premier niveau que l'archive a posés, seuls parcourus.
+    Sinon, une destination qui contient le préfixe Wine, où `dosdevices/z:` est un
+    lien LÉGITIME vers `/`, refuserait toute installation (vu sur Bazzite).
     """
     dest_resolved = destination.resolve()
     if racines is None:
@@ -314,11 +287,12 @@ def verify_extracted_paths(destination: Path, racines: Iterable[str] | None = No
                 raise ArchiveRefusee(f"Path traversal détecté après extraction : {item}")
 
 
-def extract_7z_subprocess(
+def extract_7z(
     archive: Path, destination: Path,
     progress: ProgressCb, cancelled: CancelledCb,
 ) -> None:
-    """Extraction via 7z.exe — progression parsée sur stdout (-bsp1), kill sur annulation."""
+    """Extrait une archive .7z (ou multi-volumes .7z.001) : progression lue sur stdout
+    (-bsp1), processus tué sur annulation."""
     exe = find_7z_exe()
     if exe is None:
         raise SeptZipIntrouvable(
@@ -329,8 +303,7 @@ def extract_7z_subprocess(
     # Valider le contenu AVANT d'écrire quoi que ce soit sur le disque.
     entries = verify_archive_entries(archive, exe)
 
-    # Sous Linux, CHEMIN compris : embarqué ou celui du système, ce n'est pas
-    # le même 7-Zip, et c'est la première chose à savoir d'une extraction ratée.
+    # Sous Linux, CHEMIN compris : embarqué ou système, ce n'est pas le même 7-Zip.
     outil = "7z.exe" if sys.platform == "win32" else exe
     log.info("Extraction via %s : %s → %s", outil, archive, destination)
     # -snl- : ne jamais matérialiser de lien symbolique (un lien extrait pourrait
@@ -343,13 +316,9 @@ def extract_7z_subprocess(
     # Même 7z.exe absolu que ci-dessus, liste d'arguments, aucun shell.
     proc = subprocess.Popen(  # nosec B603  # noqa: S603
         cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        # stdin fermé, pour la même raison que le `-p` de `list_7z_entries` :
-        # 7z.exe peut demander un mot de passe (archive à contenu chiffré) ou
-        # une confirmation que `-y` ne couvre pas. Avec un stdin hérité d'un
-        # terminal, il attendrait une saisie que personne ne peut lui donner —
-        # la boucle de lecture ci-dessous bloque sur une invite sans retour à
-        # la ligne, donc `cancelled()` n'est plus jamais testé. Vérifié : avec
-        # DEVNULL, 7z rend la main immédiatement (code 255) au lieu d'attendre.
+        # stdin fermé : 7z.exe peut demander un mot de passe ou une confirmation que
+        # `-y` ne couvre pas, et attendrait sur un stdin hérité d'un terminal. Avec
+        # DEVNULL, il rend la main aussitôt (code 255).
         stdin=subprocess.DEVNULL,
         encoding="utf-8", errors="replace", **kwargs,
     )
@@ -390,11 +359,7 @@ def extract_7z_subprocess(
                 except (ValueError, IndexError):
                     pass
 
-        # NB : ce délai ne borne PAS la durée d'extraction — on n'arrive ici
-        # qu'une fois stdout épuisé, donc une fois 7z.exe terminé. Il ne couvre
-        # que le temps de reap du processus. C'est le bon comportement (un jeu
-        # de 8 Go doit pouvoir prendre le temps qu'il faut) ; c'est le message
-        # d'erreur qui prétendait le contraire.
+        # Ce délai ne borne PAS l'extraction : la sortie est épuisée, 7z.exe a fini.
         ret = proc.wait(timeout=_REAP_TIMEOUT_S)
         if ret != 0:
             log.error("Sortie de 7-Zip :\n%s", "\n".join(messages))
@@ -413,8 +378,3 @@ def extract_7z_subprocess(
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=10)
-
-
-def extract_7z(archive: Path, destination: Path, progress: ProgressCb, cancelled: CancelledCb) -> None:
-    """Extrait une archive .7z (ou multi-volumes .7z.001) via 7z.exe."""
-    extract_7z_subprocess(archive, destination, progress, cancelled)

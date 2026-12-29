@@ -1,16 +1,11 @@
 """Où en est la partie, sur la fiche d'un jeu dont on sait lire les sauvegardes.
 
-La description cède sa place dès qu'il y a mieux à montrer (Ludo, 2026-10-15) :
-qui a déjà joué l'a lue, et veut savoir où il en était. Un jeu dont on ne lit
-rien garde sa description (`folio.FICHES` : les cartes de HP1 à HP3, et
-depuis le 2026-10-26 les boucliers de HP4, la découverte de HP5, les
-écussons de HP6, chacun avec l'icône que le jeu lui donne ; depuis le 2026-11-15
-les missions annexes de HP7 et HP8, et HP4 dès qu'une partie existe ; les cartes
-de Quidditch depuis le 2026-12-29).
+La description cède sa place dès qu'il y a mieux à montrer : qui a déjà joué veut
+savoir où il en était. Un jeu dont on ne lit rien (`folio.FICHES`) la garde.
 
-Maquette H du canevas « fiche » : la ligne « Dernière partie » sous le titre,
-puis le bouton, puis ce bloc (éventail des cartes, compte, barre, maisons et
-temps de jeu). Le bloc entier ouvre le folio.
+La ligne « Dernière partie » sous le titre, puis ce bloc (éventail des cartes,
+compte, barre, maisons et temps de jeu), puis le bouton. Le bloc entier ouvre le
+folio.
 """
 
 from datetime import date, datetime
@@ -251,8 +246,7 @@ class BlocFolio(QFrame):
         # Opaque (règle 65), même gris que la ligne méta.
         self._detail.setStyleSheet("color: #b4b4d0; background: transparent;")
         # Une seule ligne, courte (« Serpentard mène ») : en deux, la hauteur
-        # du bloc ne suivait pas et la seconde était coupée. L'écart de points
-        # est dans le folio ; le temps de jeu, à droite de l'engrenage.
+        # du bloc ne suit pas et la seconde est coupée.
         colonne.addWidget(self._detail)
         rang.addLayout(colonne, 1)
 
@@ -306,9 +300,8 @@ _ICONES = {
 
 
 # Éventails déjà peints, par jeu, dossier, cartes, échelle et langue. Les paquets
-# du jeu sont trop gros pour rester en mémoire (`textures_ue1` les rend à la
-# fermeture d'une page ; 25 Mo pour HP2), et passer de HP1 à HP3 les relisait tous : 70 ms
-# d'analyse à chaque fiche (mesuré le 2026-11-01). Trois petites images, elles, se gardent.
+# du jeu sont trop gros pour rester en mémoire (25 Mo pour HP2), et les relire coûte
+# 70 ms à chaque fiche. Trois petites images, elles, se gardent.
 _EVENTAILS: dict[tuple, list[QPixmap]] = {}
 _EVENTAILS_MAX = 16
 

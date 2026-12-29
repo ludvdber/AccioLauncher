@@ -1,7 +1,7 @@
 """Handlers utilisateur de GameDetailView (jouer, mettre à jour, réparer, désinstaller…)
 
-Extraits dans un module séparé pour garder la vue sous 300 lignes. Chaque fonction
-prend la vue en premier argument et utilise ses signaux + sous-systèmes.
+Chaque fonction prend la vue en premier argument et utilise ses signaux et ses
+sous-systèmes.
 """
 
 import logging
@@ -47,32 +47,20 @@ def _boite(icone, view, titre: str, texte: str, choix=(), defaut: int = 0,
            conserve: str = "", *, danger: bool = False) -> int:
     """Fenêtre de message (`fenetre_message`) en texte BRUT et aux boutons NOMMÉS.
 
-    Deux règles tenues au même endroit, parce qu'elles se sont toutes les deux
-    payées ici.
+    ① **Texte brut** : les messages interpolent `game.name`, qui vient du
+    CATALOGUE distant. En `AutoText`, un nom contenant du balisage serait
+    INTERPRÉTÉ.
 
-    ① **Texte brut.** Les messages de ce module interpolent `game.name`, qui
-    vient du CATALOGUE — donc de l'extérieur, et modifiable à distance sans
-    republier l'exécutable. Or `QMessageBox` est en `AutoText` : Qt renifle le
-    contenu et bascule en rich text dès qu'il ressemble à du HTML, si bien
-    qu'un nom de jeu contenant du balisage serait INTERPRÉTÉ.
-
-    ② **Jamais de boutons standard.** `StandardButton.Yes` / `.No` ne sont pas
-    traduits par `tr()` mais par les fichiers `qtbase_<langue>.qm` de Qt —
-    que le build ÉCARTE volontairement (`_keep()` dans `accio_launcher.spec`).
-    Résultat mesuré : un launcher réglé en français affichait « Yes » et
-    « No ». Deux systèmes de traduction pour une même fenêtre, dont un que
-    `tests/test_i18n.py` ne voit pas et qu'un traducteur bénévole ne peut pas
-    corriger. Les libellés passent donc par `choix`, déjà traduits.
-
-    Et un bouton se lit mieux quand il DIT ce qu'il fait : « Désinstaller »
-    répond à la question tout seul, là où « Oui » oblige à relire l'intitulé —
-    même raison qui fait nommer la perte dans la confirmation de fermeture.
+    ② **Jamais de boutons standard** : Qt les traduit par ses `qtbase_<langue>.qm`,
+    que le build écarte (`_keep()` dans `accio_launcher.spec`), et ils
+    s'affichaient en anglais. Les libellés passent par `choix`, déjà traduits, et
+    DISENT ce qu'ils font : « Désinstaller » plutôt que « Oui ».
 
     `choix` va du plus engageant au plus neutre ; le dernier est le retrait,
-    donc celui qu'Échap déclenche. Retourne l'INDEX du bouton cliqué, ou -1 si
-    la boîte a été fermée autrement (croix, Alt+F4) — jamais 0 par défaut, ce
-    qui reviendrait à consentir à la place de quelqu'un qui n'a rien répondu.
-    Sans `choix`, la boîte est un simple constat et ne porte qu'un congé.
+    celui qu'Échap déclenche. Retourne l'INDEX du bouton cliqué, ou -1 si la
+    boîte a été fermée autrement (croix, Alt+F4) : jamais 0 par défaut, ce
+    serait consentir à la place de quelqu'un qui n'a rien répondu. Sans `choix`,
+    la boîte est un simple constat.
     """
     return message(view, icone, titre, texte, choix, defaut, conserve, danger=danger)
 
@@ -80,27 +68,18 @@ def _boite(icone, view, titre: str, texte: str, choix=(), defaut: int = 0,
 def confirmer_registre(view: GameDetailView, nom_jeu: str, au_lancement: bool = False):
     """Fabrique le rappel de prévenance affiché avant une écriture registre.
 
-    On ne touche pas au registre de quelqu'un sans le lui dire, et on lui dit
-    QUOI : le nom des valeurs, leur contenu et la clé visée. Sous HKLM, Windows
-    enchaîne sur une invite UAC — l'annoncer est la moitié utile du message,
-    car une autorisation qui surgit sans raison connue se refuse, et le jeu ne
-    démarre pas.
+    On dit QUOI : le nom des valeurs, leur contenu et la clé visée. Sous HKLM,
+    Windows enchaîne sur une invite UAC, qu'on annonce : une autorisation qui
+    surgit sans raison connue se refuse, et le jeu ne démarre pas.
 
-    Le rappel n'est appelé que lorsqu'il y a réellement quelque chose à écrire
-    (`game_registry.ecrire_valeurs` compare d'abord) : au deuxième lancement,
-    personne n'est dérangé. C'est ce qui permet de prévenir TOUJOURS sans que
-    ça devienne un nag.
+    Le rappel n'est appelé que s'il y a réellement quelque chose à écrire
+    (`game_registry.ecrire_valeurs` compare d'abord).
 
-    `ecarts` porte la valeur qui est DÉJÀ en place pour chaque entrée qu'on
-    s'apprête à écraser. On l'affiche : « le launcher va écrire ceci » ne dit
-    pas qu'on remplace un réglage existant, et c'est pourtant le cas normal —
-    l'installeur EA laisse un `Install Dir` et un `Locale` à lui. Quelqu'un qui
-    voit ce qu'il perd peut refuser en connaissance de cause ; sans ça,
-    autoriser revient à signer sans lire.
+    `ecarts` porte la valeur DÉJÀ en place pour chaque entrée écrasée, et on
+    l'affiche : l'installeur EA laisse un `Install Dir` et un `Locale` à lui.
 
     `au_lancement` : seul JOUER enchaîne sur le jeu. Depuis la fenêtre de
-    réglages (langue, manette), on écrit et c'est tout — un bouton « Écrire et
-    lancer » y faisait attendre un jeu qui ne s'ouvrait pas (Ludo, 2026-09-28).
+    réglages (langue, manette), on écrit et c'est tout.
     """
     def demander(ruche: str, cle: str, valeurs: dict, ecarts: dict | None = None) -> bool:
         ecarts = ecarts or {}
@@ -108,10 +87,9 @@ def confirmer_registre(view: GameDetailView, nom_jeu: str, au_lancement: bool = 
         for nom, valeur in valeurs.items():
             lignes.append(f"    {nom} = {valeur}")
             actuel = ecarts.get(nom, (None, None))[0]
-            # Rien à annoncer si la valeur n'existait pas : on ne remplace
-            # alors rien du tout, et « remplace : (rien) » est du bruit.
-            # L'indentation reste dans le code : une clé de traduction qui
-            # commence par huit espaces est un piège à traducteur.
+            # Rien à annoncer si la valeur n'existait pas. L'indentation reste dans
+            # le code : une clé de traduction qui commence par huit espaces est un
+            # piège à traducteur.
             if actuel is not None:
                 lignes.append("        " + tr("remplace : {}").format(actuel))
         detail = "\n".join(lignes)
@@ -142,11 +120,7 @@ def confirmer_registre(view: GameDetailView, nom_jeu: str, au_lancement: bool = 
 
 
 def nom_prerequis(identifiant: str) -> str:
-    """Nom lisible d'un prérequis, pour un message adressé à l'utilisateur.
-
-    Le catalogue manipule des identifiants (`vcredist2005_x86`) ; personne ne
-    doit lire ça dans une boîte de dialogue.
-    """
+    """Nom lisible d'un prérequis (`vcredist2005_x86`), pour un message à l'écran."""
     noms = {
         "vcredist_x86": tr("Le composant Visual C++ Redistributable x86 (2015-2022)"),
         "vcredist2005_x86": tr("Le composant Visual C++ 2005 Redistributable x86"),
@@ -188,8 +162,8 @@ def _occupe(view: GameDetailView) -> bool:
         return False
     active = view._ops.active_game
     autre = active is not None and view.game is not None and active.id != view.game.id
-    view.notify.emit(tr("Téléchargement déjà en cours pour {} : un seul à la fois.").format(active.name)
-                     if autre else tr("Téléchargement déjà en cours pour ce jeu."))
+    view.notify.emit(tr("Opération déjà en cours pour {} : une seule à la fois.").format(active.name)
+                     if autre else tr("Une opération est déjà en cours pour ce jeu."))
     return True
 
 
@@ -221,10 +195,9 @@ def on_play(view: GameDetailView, ignorer_prerequis: bool = False) -> None:
         return accepte
 
     def avertir() -> None:
-        # Un REFUS n'a rien à signaler : l'utilisateur vient de répondre non,
-        # le lui répéter serait le lui reprocher. Un ÉCHEC, si — le jeu part
-        # avec un réglage que le launcher n'a pas pu corriger, et sans ce mot
-        # personne ne fera le lien entre l'invite et le jeu qui se ferme.
+        # Un REFUS n'a rien à signaler. Un ÉCHEC, si : le jeu part avec un réglage
+        # que le launcher n'a pas pu corriger, et personne ne ferait le lien avec
+        # le jeu qui se ferme.
         if accepte:
             view.notify.emit(
                 tr("Le réglage n'a pas pu être écrit : le jeu démarre avec sa configuration actuelle."))
@@ -239,7 +212,7 @@ def on_play(view: GameDetailView, ignorer_prerequis: bool = False) -> None:
         elif str(exc).startswith("prerequis_manquant:") and (
                 sys.platform != "win32"
                 or composants_windows.paquets_pour([str(exc).split(":", 1)[1]])):
-            # Linux : préparer Wine. Windows : tout installer d'un clic (ACT-054).
+            # Linux : préparer Wine. Windows : tout installer d'un clic.
             proposer_preparation(view, view.game, puis_jouer=True)
         elif str(exc).startswith("prerequis_manquant:"):
             manquant = str(exc).split(":", 1)[1]
@@ -284,11 +257,10 @@ def on_play(view: GameDetailView, ignorer_prerequis: bool = False) -> None:
 def signaler_elevation(view: GameDetailView, exe: Path) -> None:
     """Windows exige l'administrateur pour l'exe : dire quelle case décocher.
 
-    Aucun des huit jeux ne le demande de lui-même (aucun manifeste : relevé
-    sur `Game.exe` de HP2). C'est une case de l'onglet Compatibilité, cochée à
-    la main ou par l'assistant de Windows après un premier échec. On la LIT
-    pour être affirmatif quand on la voit ; on ne la décoche pas : c'est son
-    registre, et la personne le fait en deux clics.
+    Aucun des huit jeux ne le demande de lui-même : c'est une case de l'onglet
+    Compatibilité, cochée à la main ou par l'assistant de Windows après un échec.
+    On la LIT pour être affirmatif quand on la voit ; on ne la décoche pas : c'est
+    le registre de la personne, et elle le fait en deux clics.
     """
     from src.core.win_utils import couches_de_compatibilite, exige_l_administrateur
     ruches = exige_l_administrateur(couches_de_compatibilite(exe))
@@ -311,11 +283,9 @@ def signaler_elevation(view: GameDetailView, exe: Path) -> None:
 def signaler_compat_absent(view: GameDetailView) -> None:
     """Ni umu-run ni wine : dire QUOI installer, jamais un échec muet.
 
-    Sur Bazzite, umu-launcher fait partie de l'image (relevé dans son
-    `Containerfile`) : s'il manque, c'est une image ancienne ou modifiée, et
-    la mise à jour du système le ramène. Ailleurs, le paquet de la
-    distribution. La détection est refaite au clic suivant sur JOUER : pas
-    besoin de redémarrer le launcher.
+    Sur Bazzite, umu-launcher fait partie de l'image : s'il manque, elle est
+    ancienne ou modifiée, et la mise à jour du système le ramène. Ailleurs, le
+    paquet de la distribution. La détection est refaite au clic suivant sur JOUER.
     """
     reponse = _boite(
         QMessageBox.Icon.Warning, view, tr("Wine introuvable"),
@@ -368,12 +338,11 @@ def proposer_preparation(view: GameDetailView, game: GameData | None,
 
 def _proposer_composants(view: GameDetailView, game: GameData, manquants,
                          puis_jouer: bool) -> None:
-    """Windows : TOUS les composants manquants, en un clic (ACT-054).
+    """Windows : TOUS les composants manquants, en un clic.
 
-    Une QUESTION, et l'invite administrateur ANNONCÉE avant (règle 69) : une
-    autorisation qui surgit sans raison connue se refuse. Le poids est dit
-    (une case cochée d'avance porte son poids) ; la page de Microsoft reste en
-    repli pour qui préfère installer à la main.
+    Une QUESTION, avec le poids, et l'invite administrateur ANNONCÉE avant
+    (règle 69). La page de Microsoft reste en repli pour qui préfère installer à
+    la main.
     """
     paquets = composants_windows.paquets_pour(manquants)
     if not paquets:
@@ -496,7 +465,7 @@ def on_uninstall(view: GameDetailView) -> None:
 
 
 def _ce_qui_reste(game: GameData) -> str:
-    """Ce qui reste, dit AVANT le clic (exception voulue par Ludo, test_desinstallation)."""
+    """Ce qui reste, dit AVANT le clic (exception voulue, test_desinstallation)."""
     sauv, conf = game.sauvegardes is not None, bool(game.post_install.config_files)
     if sauv and conf:
         return tr("Vos sauvegardes et la configuration du jeu sont conservées : "
@@ -515,12 +484,10 @@ def on_update_clicked(view: GameDetailView) -> None:
 
 
 def on_versions_clicked(view: GameDetailView, depuis_reglages: bool = False) -> None:
-    """Le journal des changements, en lecture seule : plus de choix d'une
-    ancienne version depuis le 2026-10-30 (Ludo, correctif 2.3.0).
+    """Le journal des changements, en lecture seule.
 
     Ouvert depuis l'engrenage, son retour y ramène : `Pages.ouvrir` a fermé les
-    réglages, et il fallait les rouvrir à la main pour lire un autre élément.
-    Sans page hôte (fiche seule), les réglages sont restés ouverts dessous."""
+    réglages. Sans page hôte (fiche seule), ils sont restés ouverts dessous."""
     if view.game is None:
         return
     retour = None
@@ -528,7 +495,7 @@ def on_versions_clicked(view: GameDetailView, depuis_reglages: bool = False) -> 
         retour = (tr("Réglages du jeu"), lambda: on_game_settings(view))
     game = view.game
     dlg = filtres_globaux.batie(lambda: VersionsDialog(game, view.manager, view, retour=retour))
-    # Une PAGE à la place de la fiche (2026-10-14), comme les réglages du jeu.
+    # Une PAGE à la place de la fiche, comme les réglages du jeu.
     if view.receivers(view.page_demandee):
         view.page_demandee.emit(dlg)
     else:
@@ -545,7 +512,7 @@ def on_repair(view: GameDetailView) -> None:
     if view.game is None or _preparation_bloque(view) or _occupe(view):
         return
     # Ce qui manque d'abord : la configuration n'aide pas un jeu privé de son
-    # pilote d'affichage (rapport du 2026-10-09).
+    # pilote d'affichage.
     if signaler_fichiers_manquants(view, view.game):
         return
     constat = constat_complet(view.game)
@@ -554,7 +521,7 @@ def on_repair(view: GameDetailView) -> None:
         return
     reply = _boite(QMessageBox.Icon.Question,
         view, tr("Vérifier / réparer les fichiers"),
-        # Ni méthode, ni « Continuer ? » sous un bouton qui le dit déjà (audit UI f96) ; les
+        # Ni méthode, ni « Continuer ? » sous un bouton qui le dit déjà ; les
         # sauvegardes restent dites : c'est la crainte d'un geste qui réécrit le jeu.
         constat + remise_ui.phrase_reparer(view.game),
         (tr("Vérifier et réparer"), tr("Annuler")), 1,
@@ -566,7 +533,7 @@ def on_repair(view: GameDetailView) -> None:
 
 def _proposer_la_configuration(view: GameDetailView, constat: str = "") -> None:
     game = view.game
-    # « Fichiers remis : » annonçait comme fait ce que le bouton n'a pas encore fait (f96).
+    # « Fichiers remis : » annonçait comme fait ce que le bouton n'a pas encore fait.
     noms = ", ".join(f.name for f in reparation_config.fichiers(game))
     choix = _boite(QMessageBox.Icon.Question,
         view, tr("Vérifier / réparer les fichiers"),
@@ -605,10 +572,9 @@ def proposer_apres_plantage(view: GameDetailView, game: GameData, ligne: str) ->
     """Le jeu vient de s'arrêter sur une erreur d'affichage (`config_cassee`).
 
     Une QUESTION, donc une boîte et pas un toast (règle 115) : la réponse
-    écrit dans Documents. La ligne du journal est montrée telle quelle — c'est
-    celle que le joueur a vue en anglais dans la boîte du jeu, et celle qu'il
-    collerait sur Discord : la reconnaître le rassure sur le diagnostic.
-    Un fichier essentiel absent passe avant (rapport du 2026-10-09).
+    écrit dans Documents. La ligne du journal est montrée telle quelle : c'est
+    celle que le joueur a vue dans la boîte du jeu. Un fichier essentiel absent
+    passe avant.
     """
     if signaler_fichiers_manquants(view, game):
         return
@@ -668,12 +634,10 @@ def signaler_arret(view: GameDetailView, game: GameData, arret) -> None:
     """Le jeu a écrit un arrêt fatal dans son journal (`config_cassee`).
 
     Une boîte et pas un toast (règle 115). La ligne est montrée telle que le
-    joueur l'a vue dans la boîte du jeu. « Copier le rapport » met le rapport
-    complet (journaux du jeu compris) dans le presse-papiers : un Ctrl+V sur le
-    Discord le joint, sans photo de l'écran prise au téléphone (audit du
-    2026-10-07, P1-007). Pour HP3, un cran de réglage graphique plus bas est
-    proposé d'abord, puis le jeu est relancé (P3-001). Un fichier essentiel
-    absent passe avant tout.
+    joueur l'a vue. « Copier le rapport » met le rapport complet (journaux du jeu
+    compris) dans le presse-papiers, à coller sur le Discord. Pour HP3, un cran de
+    réglage graphique plus bas est proposé d'abord, puis le jeu est relancé. Un
+    fichier essentiel absent passe avant tout.
     """
     if signaler_fichiers_manquants(view, game):
         return
@@ -719,9 +683,9 @@ def _reessayer_plus_bas(view: GameDetailView, game: GameData, conf: Path, reglag
 def copier_le_rapport(view: GameDetailView, en_tete: str = "") -> None:
     """Le même rapport que Paramètres → À propos : le fichier, et le résumé en texte.
 
-    Offert partout où un joueur en a besoin (ACT-068) : boîte d'arrêt, boîte de
-    plantage, clic droit de la fiche, toast « n'a pas démarré ». `en_tete` :
-    ce que la boîte vient de montrer, en tête du résumé.
+    Offert partout où un joueur en a besoin : boîte d'arrêt, boîte de plantage,
+    clic droit de la fiche, toast « n'a pas démarré ». `en_tete` : ce que la
+    boîte vient de montrer, en tête du résumé.
     """
     resume = texte_diagnostic(view.manager)
     if en_tete:
@@ -818,14 +782,7 @@ def on_import_existing(view: GameDetailView) -> None:
 
 
 def on_game_settings(view: GameDetailView, onglet: str = "") -> None:
-    """Ouvre la fenêtre de réglages du jeu (engrenage à côté des boutons).
-
-    Une FENÊTRE et pas un menu : les réglages d'un jeu vont s'étoffer
-    (résolution, qualité, mode fenêtré), et un menu qui grandit devient une
-    liste à dérouler. Une fenêtre a des rubriques, de la place pour expliquer,
-    et sait montrer ce qui n'est pas encore livré — ce que la rubrique
-    « Affichage », verrouillée, fait exprès.
-    """
+    """Ouvre la page de réglages du jeu (engrenage à côté des boutons)."""
     game = view.game
     if game is None:
         return
@@ -835,8 +792,8 @@ def on_game_settings(view: GameDetailView, onglet: str = "") -> None:
         actions=_actions_fichiers(view, game),
         parent=view,
         appliquer_manette=lambda oui: _appliquer_manette(view, game, oui), onglet=onglet))
-    # Une PAGE à la place de la fiche depuis le 2026-10-09 (`pages.py`) ; sans
-    # fenêtre pour l'accueillir (fiche seule, dans un test), une fenêtre.
+    # Une PAGE à la place de la fiche (`pages.py`) ; sans fenêtre pour
+    # l'accueillir (fiche seule, dans un test), une fenêtre.
     if view.receivers(view.page_demandee):
         view.page_demandee.emit(dlg)
     else:
@@ -871,14 +828,14 @@ def _appliquer_manette(view: GameDetailView, game: GameData, oui: bool) -> bool:
 def _actions_fichiers(view: GameDetailView, game: GameData) -> list[ActionFichier]:
     """Ce que la rubrique « Fichiers » des réglages du jeu propose (le journal et la réparation
     n'étaient atteignables qu'au clic droit). Réparer et ouvrir le dossier : jeu installé seulement."""
-    # Le journal SEUL : revenir à une ancienne version n'existe plus (2026-10-30).
+    # Le journal SEUL : revenir à une ancienne version n'existe plus.
     actions = [ActionFichier(tr("Journal des changements"),
                              lambda: on_versions_clicked(view, depuis_reglages=True),
                              tr("Ce qui a changé à chaque version de ce jeu dans Accio."), tr("Ouvrir"))]
     installe = view.manager.get_state(game.id) == GameState.INSTALLED
     if installe:
         actions.append(ActionFichier(tr("Vérifier / réparer les fichiers"), lambda: on_repair(view),
-                                     tr("Retélécharge le jeu et remplace les fichiers abîmés ou manquants."),
+                                     tr("Compare chaque fichier à l'original et remplace ceux qui sont abîmés ou manquants."),
                                      tr("Vérifier")))
         actions.append(ActionFichier(tr("Ouvrir le dossier du jeu"), lambda: _ouvrir_dossier_du_jeu(view, game),
                                      tr("Là où le jeu est installé."), tr("Ouvrir")))
@@ -889,7 +846,7 @@ def _actions_fichiers(view: GameDetailView, game: GameData) -> list[ActionFichie
                                      tr("Les copies de tes parties : revenir à une version, exporter, importer."),
                                      tr("Ouvrir")))
     if installe:
-        # Plus sur la fiche (ACT-055) : une action qu'on fait une fois. En dernier, à part.
+        # Plus sur la fiche : une action qu'on fait une fois. En dernier, à part.
         actions.append(ActionFichier(tr("Désinstaller le jeu"), lambda: on_uninstall(view),
                                      tr("Retire le jeu de ce PC. Une confirmation suit."), tr("Désinstaller"),
                                      risquee=True))
@@ -905,17 +862,15 @@ def on_language_clicked(view: GameDetailView) -> None:
 
     Le choix est écrit dans le registre TOUT DE SUITE, pas au prochain
     lancement : l'écriture peut demander une élévation (HP7 lit sa langue sous
-    HKLM), et une invite UAC est compréhensible juste après un clic délibéré,
-    beaucoup moins trois écrans plus tard au moment de jouer. Le lancement
-    revérifie de toute façon, et n'élève que si ça a réellement bougé.
+    HKLM), et une invite UAC se comprend juste après un clic délibéré. Le
+    lancement revérifie, et n'élève que si ça a réellement bougé.
     """
     game = view.game
     if game is None or game.langues is None:
         return
     courant = view.manager.game_language(game)
-    # Seules les langues que l'installation sait RÉELLEMENT faire. Une langue
-    # dont les fichiers ne sont pas là donnerait un jeu cassé, pas un jeu
-    # traduit. Si le catalogue ne déclare aucun contrôle, tout est proposé.
+    # Seules les langues dont les fichiers sont là : les autres donneraient un jeu
+    # cassé. Si le catalogue ne déclare aucun contrôle, tout est proposé.
     proposables = view.manager.langues_disponibles(game)
     if len(proposables) < 2 and courant is not None:
         # Rien à choisir : ne pas ouvrir un menu à une seule entrée grisée.
@@ -935,28 +890,21 @@ def on_language_clicked(view: GameDetailView) -> None:
 def _appliquer_langue(view: GameDetailView, code: str) -> bool:
     """Enregistre le choix, l'écrit dans le registre, rafraîchit la fiche.
 
-    Rend True si le registre porte RÉELLEMENT la nouvelle langue. La fenêtre
-    de réglages s'en sert pour remettre son bouton radio sur ce qui est vrai :
-    laisser la sélection sur un choix refusé afficherait une langue que le jeu
-    n'a pas.
+    Rend True si le registre porte RÉELLEMENT la nouvelle langue : la page de
+    réglages remet alors son bouton radio sur ce qui est vrai.
     """
     game = view.game
     if game is None or code == view.manager.game_language(game):
         return False
     if game.langues is None:
         return False
-    # Appliquer D'ABORD, persister ENSUITE. Enregistrer un choix que le registre
-    # n'a pas pris ferait annoncer à la fiche une langue que le jeu n'a pas, et
-    # surtout : chaque lancement redemanderait l'élévation pour « corriger » un
-    # écart que l'utilisateur a déjà refusé de corriger une fois.
+    # Appliquer D'ABORD, persister ENSUITE : enregistrer un choix que le registre
+    # n'a pas pris ferait annoncer une langue que le jeu n'a pas, et chaque
+    # lancement redemanderait l'élévation.
     #
-    # L'écriture peut demander une élévation, puis attendre que regedit ait
-    # réellement pris : quelques secondes pendant lesquelles la fenêtre ne
-    # répond pas. Sans curseur d'attente, ça ressemble à un plantage.
-    # Le rappel de prévenance est un DIALOGUE, pas une opération longue : on
-    # rend le curseur normal le temps de la question, sinon on lit un message
-    # et on clique un bouton avec un sablier sous la souris — la fenêtre a
-    # l'air figée au moment précis où elle attend une réponse.
+    # L'écriture peut attendre quelques secondes que regedit ait pris, d'où le
+    # curseur d'attente. On rend le curseur normal le temps du rappel de
+    # prévenance : c'est une question, la fenêtre aurait l'air figée.
     demander = confirmer_registre(view, game.name)
     accepte = True
 

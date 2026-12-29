@@ -1,14 +1,9 @@
 """La configuration réglée d'un jeu revient quand elle a disparu.
 
-Mesuré sur HP1 le 2026-09-24, avec l'exe : le dossier « Harry Potter » de
-Documents vidé, sauvegardes gardées. Le launcher sautait ses sept patchs
-faute de HP.ini (« Fichier INI introuvable, skip » sept fois au journal), le
-moteur régénérait le fichier depuis Default.ini avec Reconfig=1, et le jeu
-s'ouvrait sur son assistant de configuration — liste de cartes vidéo VIDE.
-« Commencer ! » passait ; une liste vide, elle, se lit comme un jeu cassé.
+Mesuré sur HP1 (2026-09-24), dossier de Documents vidé : le launcher sautait ses sept patchs faute de HP.ini, le
+moteur régénérait le fichier avec Reconfig=1, et le jeu s'ouvrait sur un assistant à la liste de cartes vidéo VIDE.
 
-Documents est redirigé vers tmp_path par la garde de conftest.
-"""
+Documents est redirigé vers tmp_path par la garde de conftest."""
 
 import pytest
 

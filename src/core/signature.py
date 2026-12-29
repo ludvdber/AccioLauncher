@@ -2,9 +2,9 @@
 
 (date de modification, taille) dit si un fichier a changé, SAUF s'il vient d'être écrit :
 la date n'avance qu'au tic de l'horloge du système (16 ms sous Windows, 2 s sur une clé en
-FAT32), et deux écritures de même taille dans le même tic gardent la même signature. La CI
-Windows l'a montré le 2026-11-13 : « SSAAFactor=1.5 » réécrit en « SSAAFactor=2.0 » était
-relu 1.5 (`test_un_et_demi_decimal_aller_retour`). Comme git (« racy git »), on ne se fie à
+FAT32), et deux écritures de même taille dans le même tic gardent la même signature :
+« SSAAFactor=1.5 » réécrit en « SSAAFactor=2.0 » était relu 1.5 sur la CI Windows
+(`test_un_et_demi_decimal_aller_retour`). Comme git (« racy git »), on ne se fie à
 une date qu'une fois passée d'une marge ; avant, l'appelant relit sans garder.
 """
 

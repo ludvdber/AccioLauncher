@@ -1,10 +1,5 @@
 """Exporter une sauvegarde en .zip, en importer une (.zip ou fichier seul).
-
-Demande de Ludo (2026-10-26), conception dans l'atelier
-(`notes/PARTAGE_SAUVEGARDES.md`, validée le 2026-10-24 avec sa crainte : « si
-la personne a déjà toutes les sauvegardes utilisées il faudra faire
-attention »).
-
+Conception : atelier, `notes/PARTAGE_SAUVEGARDES.md`.
 **Exporter** ne touche à rien : la sauvegarde telle qu'elle est (ou une de ses
 versions gardées par `copies_sauvegardes`) part dans un .zip avec ses fichiers
 compagnons (`GameSaveInfoN` de HP1, états de zone de HP2) et un `accio.json`
@@ -69,7 +64,7 @@ _ILLISIBLE = _erreurs_de_lecture()
 
 # Les emplacements que le menu de chaque jeu montre, à partir de `premier` :
 # six chez HP2 (VU, `Slot1` à `Slot6`), six lus chez HP1 (`SaveSlots`, probable)
-# et HP3 ; trois chez HP6 (`HPHBP0` à `HPHBP2`, VU par Ludo le 2026-11-02). Un
+# et HP3 ; trois chez HP6 (`HPHBP0` à `HPHBP2`, VU par Ludo). Un
 # import n'ouvre jamais un emplacement que le menu ne montrerait pas.
 EMPLACEMENTS_MENU = 6
 _EMPLACEMENTS_PAR_JEU = {"hp6": 3}
@@ -367,7 +362,7 @@ def _renumerotes(paquet: Paquet, spec: Sauvegardes, cible: Path) -> list[Fichier
 
     « {n} » porte le numéro de la sauvegarde : un .zip venu de l'emplacement 3
     posé dans le 5 écrivait `GameSaveInfo3`, le résumé d'une AUTRE partie, et
-    effaçait celui du 5 (grand audit du 2026-11-02). Un compagnon numéroté pour
+    effaçait celui du 5. Un compagnon numéroté pour
     une autre sauvegarde que la principale du paquet n'est pas posé.
     """
     origine = "".join(c for c in Path(paquet.principal.nom).stem if c.isdigit())

@@ -1,21 +1,13 @@
 """Le journal des changements d'un jeu, en PAGE : les versions à gauche, ce
 que chacune a changé à droite.
 
-Refaite le 2026-10-14 d'après la maquette « Versions d'un jeu » validée par
-Ludo. L'ancienne boîte de 550 × 500 empilait toutes les versions, chacune avec
-son bouton : pour lire ce qu'apporte la 1.3, il fallait faire défiler la 1.0,
-et quatre boutons « Revenir à… » se ressemblaient. Ici on choisit une version
-dans le rail ; la page dit ce qu'elle change et porte UN bouton, qui dit ce
-qui va arriver.
+On choisit une version dans le rail ; la page dit ce qu'elle change. Le rail
+reprend celui des réglages du jeu (retour « Bibliothèque », jaquette, nom) : deux
+pages d'un même jeu se reconnaissent.
 
-Le rail reprend celui des réglages du jeu (retour « Bibliothèque », jaquette,
-nom) : deux pages d'un même jeu se reconnaissent.
-
-Lecture seule depuis le 2026-10-30 (Ludo) : une seule version par jeu à
-partir du correctif 2.3.0, puisque nos ajouts s'activent dans les réglages.
-Revenir à une ancienne version n'est plus proposé ; le catalogue garde ses
-versions passées pour ce journal, et la fiche met à jour vers la
-recommandée (`GameOperations.mettre_a_jour`).
+Lecture seule : nos ajouts s'activent dans les réglages, on ne revient plus à une
+ancienne version. Le catalogue garde ses versions passées pour ce journal, et la
+fiche met à jour vers la recommandée (`GameOperations.mettre_a_jour`).
 """
 
 import html
@@ -101,8 +93,8 @@ _FORMATS_LONGS = {
 
 
 def date_courte(date_str: str) -> str:
-    """« 01/10/2026 » ; « 2026-10-01 » en anglais, où « 01/10 » se lit 10 janvier
-    (grand audit du 2026-11-02) ; la chaîne du catalogue telle quelle si elle ne se lit pas."""
+    """« 01/10/2026 » ; « 2026-10-01 » en anglais, où « 01/10 » se lit 10 janvier ;
+    la chaîne du catalogue telle quelle si elle ne se lit pas."""
     d = _jour(date_str)
     if d is None:
         return date_str
@@ -176,7 +168,7 @@ class _LigneVersion(QPushButton):
 
 class VersionsDialog(QDialog):
     """Le journal des changements d'un jeu, version par version. Rien ne s'y
-    installe : on ne revient plus à une ancienne version (2026-10-30)."""
+    installe : on ne revient plus à une ancienne version."""
 
     def __init__(self, game: GameData, manager: GameManager, parent: QWidget | None = None,
                  retour: tuple[str, Callable[[], None]] | None = None) -> None:
@@ -209,8 +201,8 @@ class VersionsDialog(QDialog):
     # ── Construction ──
 
     def _build_ui(self) -> None:
-        # Le bandeau du jeu en haut, comme ses réglages (maquette B, Ludo 2026-11-13) : le nom du jeu au
-        # même pixel d'une page à l'autre (Ludo, 2026-11-15). Les versions restent une liste, à gauche.
+        # Le bandeau du jeu en haut, comme ses réglages (maquette B) : le nom du jeu au
+        # même pixel d'une page à l'autre. Les versions restent une liste, à gauche.
         racine = QVBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(0)
@@ -218,7 +210,7 @@ class VersionsDialog(QDialog):
         rangee.addWidget(surtitre(tr("Journal des changements")))
         rangee.addStretch()
         racine.addWidget(bandeau)
-        # Le corps dans la colonne centrée, comme les réglages du jeu (audit plein écran, 2026-11-16).
+        # Le corps dans la colonne centrée, comme les réglages du jeu.
         corps = QWidget()
         transparent(corps, "corpsJournal")
         colonne_centree(corps)
@@ -229,7 +221,7 @@ class VersionsDialog(QDialog):
         self._details = QStackedWidget()
         transparent(self._details, "details")
         # Le détail d'une version se construit au premier regard : toutes à l'ouverture, la page passait 0,5 s
-        # (539 ms pour HP3, audit du 2026-12-12).
+        # (539 ms pour HP3).
         self._index: dict[str, int] = {}
         bas.addWidget(self._details, stretch=1)
         racine.addWidget(corps, stretch=1)

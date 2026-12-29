@@ -1,10 +1,4 @@
-"""La fiche d'un jeu PENDANT sa mise à jour ou sa réparation (2026-10-09).
-
-Avant : une barre de 400 px avec « 42% » écrit en blanc sur l'or, une ligne
-grise de tirets (« 42% — 1,2 Go / 2,8 Go — 17,6 Mo/s — ~1 min restantes »)
-et un « Annuler » sans cadre, perdu à droite ; à l'installation, le texte de
-la barre chevauchait son remplissage. La carte dit les mêmes choses, chacune
-à sa place :
+"""La fiche d'un jeu PENDANT sa mise à jour ou sa réparation.
 
 - l'étape, combien il en reste (« Étape 1 sur 2 · Téléchargement »), et le
   pourcentage à droite ;

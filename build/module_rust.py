@@ -1,18 +1,13 @@
 """Construit et installe `accio_lecteurs`, le module Rust du launcher (`rust/`), dans ce Python.
 
-Les lecteurs des formats des jeux (modèles FPM de HP5 et HP6, décodage DXT des textures de HP3 à
-HP6 ; pour HP1 à HP3 les tables des paquets, les modèles, les animations, les images à palette et la
-pose de la visionneuse) sont en Rust depuis le 2026-11-29 : mêmes valeurs que le Python d'avant,
-deux à quinze fois plus vite, et sans tenir le GIL. `src/core` les importe ; sans ce module, le launcher ne démarre pas
-depuis les sources et les tests échouent à l'import.
-
     python build/module_rust.py
 
-Il faut Rust (https://rustup.rs) : `rust/rust-toolchain.toml` fixe la version, que rustup pose
-au besoin. maturin construit une roue abi3 (une seule pour Python 3.14 et 3.15) avec
-`--locked` : les dépendances sont celles de `rust/Cargo.lock`, jamais d'autres. La roue va dans
-`build/rust/`, puis s'installe sans rien prendre sur le réseau. `build.bat`, `build.sh` et la CI
-l'appellent avant les tests ; refait à chaque fois, il ne recompile que ce qui a changé.
+`src/core` l'importe : sans lui, le launcher ne démarre pas depuis les sources et les tests échouent.
+Ce qu'il contient et ce qu'il a fait gagner : docs/claude/ARCHITECTURE.md, « Le module Rust ».
+
+Il faut Rust (https://rustup.rs), à la version de `rust/rust-toolchain.toml`. maturin construit une roue
+abi3 avec `--locked` (les dépendances de `rust/Cargo.lock`, jamais d'autres) dans `build/rust/`, installée
+sans réseau. `build.bat`, `build.sh` et la CI l'appellent avant les tests ; seul ce qui a changé se recompile.
 """
 
 import os
@@ -27,12 +22,9 @@ ROUES = RACINE / "build" / "rust"
 
 
 def _trouver_cargo() -> bool:
-    """Vrai si cargo est joignable ; sinon, cherche le dossier où rustup le pose et l'ajoute au PATH.
+    """Vrai si cargo est joignable ; sinon, le cherche où rustup le pose et complète le PATH, dont maturin hérite.
 
-    rustup installé sans toucher au PATH (ou un PATH réécrit depuis) laisse cargo dans
-    `CARGO_HOME/bin`, par défaut `~/.cargo/bin` : build.bat s'arrêtait là le 2026-12-02 alors que
-    Rust était bien installé. maturin, lancé ensuite, hérite du PATH complété.
-    """
+    `build.bat` s'arrêtait là le 2026-12-02, Rust pourtant installé, mais hors du PATH."""
     if shutil.which("cargo") is not None:
         return True
     maison = os.environ.get("CARGO_HOME")

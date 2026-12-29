@@ -331,30 +331,15 @@ class TestBandeauSansScrollbar:
 class TestCoutureCarrousel:
     """« Il y a une ligne de pixel bizarre juste au dessus de la liste de jeu ».
 
-    Le carrousel est un widget FRÈRE : il ne montre pas l'illustration, donc là
-    où son dégradé est transparent on voit le fond plat du conteneur. Le bas de
-    la fiche, lui, était assombri sous cette couleur par la vignette radiale
-    (rgb(3,3,8) contre rgb(6,6,17)) — un trait clair sur toute la largeur, de
-    valeur IDENTIQUE sur les 8 jeux, ce qui a permis de l'imputer au rendu et
-    non aux images.
-    """
+    Le carrousel est un widget FRÈRE : là où son dégradé est transparent, on voit le fond plat du conteneur, alors que
+    la vignette radiale assombrissait le bas de la fiche (rgb(3,3,8) contre rgb(6,6,17)) : un trait clair sur toute la
+    largeur, identique sur les 8 jeux."""
 
     def _ecart(self, win, stable):
-        """Somme |dRGB| max entre la dernière ligne de la fiche et la première
-        du carrousel, échantillonnée sur toute la largeur.
+        """Somme |dRGB| max entre la dernière ligne de la fiche et la première du carrousel, sur toute la largeur.
 
-        TOUTE la décoration animée est neutralisée avant de mesurer, parce
-        qu'elle traverse la frontière sans être ce qu'on teste :
-        - les particules, qui passent au-dessus des deux widgets ;
-        - les étoiles scintillantes du carrousel, tirées à des positions
-          ALÉATOIRES à la construction. Quand l'une tombe sur la première ligne
-          du carrousel, elle éclaircit 2 à 4 colonnes sur 1000 (pic mesuré :
-          95/765) et le test échoue pour la mauvaise raison.
-
-        Ne masquer que les particules laissait le test instable : 14 échecs sur
-        30 en reproduction directe. Le pixel du HAUT, lui, valait toujours
-        exactement bg_qcolor(255) — le raccord n'a jamais fauté, seule la
-        mesure était contaminée.
+        TOUTE la décoration animée est neutralisée : les particules, qui passent au-dessus, et les étoiles du carrousel,
+        tirées au HASARD : l'une tombant sur la première ligne faisait échouer le test 14 fois sur 30, sans défaut.
         """
         win._particles.hide()
         win._carousel._stars.clear()   # décor aléatoire : fausserait la mesure
@@ -393,17 +378,10 @@ class TestCoutureCarrousel:
 class TestRecuperationDuVideDuHaut:
     """Avant de rogner du TEXTE, la fiche récupère du VIDE.
 
-    Le retrait au-dessus du panneau vaut 10 % de la fiche (49 px à 980×660) et
-    ne porte aucune information : remonter le panneau ne coûte rien à
-    l'utilisateur, là où un cran d'accroche en moins lui coûte deux lignes.
-
-    Le cas qui l'a imposé existait AVANT le bandeau du catalogue : en espagnol,
-    à 980×660, l'avertissement d'espace disque faisait déjà défiler la fiche de
-    HP7 de 20 px. Il ne se reproduit pas ici — la suite tourne en `offscreen`,
-    où Qt substitue une autre police — donc on teste le MÉCANISME, et la mesure
-    en vraies polices est faite par `tools/audit_geometrie.py` (scénario
-    « bandeau », qui échoue si ce correctif disparaît).
-    """
+    Le retrait au-dessus du panneau (10 % de la fiche, 49 px à 980×660) ne porte aucune information ; un cran
+    d'accroche en moins coûte deux lignes. Cas d'origine : en espagnol, l'avertissement d'espace disque faisait défiler
+    la fiche de HP7 de 20 px. On teste ici le MÉCANISME ; la mesure par langue est dans `tools/audit_geometrie.py`
+    (scénario « bandeau »)."""
 
     @staticmethod
     def _force_debordement(win, pixels):
@@ -464,21 +442,11 @@ class TestRecuperationDuVideDuHaut:
 
 @pytest.mark.usefixtures("registre_atteignable")
 class TestSelecteurDeLangue:
-    """La langue du jeu N'EST PLUS dans la ligne méta (Ludo, 2026-08-26).
+    """La langue du jeu N'EST PLUS dans la ligne méta (Ludo, 2026-08-26) : c'est un ÉTAT NORMAL, et un état ne
+    s'affiche que lorsqu'il DÉVIE.
 
-    Elle y a vécu du 2026-08-21 au 2026-08-26, en segment doré cliquable. Le
-    grief est simple et il est de fond : ce segment affichait « FRANÇAIS »,
-    c'est-à-dire un ÉTAT NORMAL — la chose même que le projet s'interdit
-    partout ailleurs (« espace libre : 412 Go », « en ligne », « prérequis
-    OK »). Un état ne s'affiche que lorsqu'il DÉVIE ; celui-ci ne dévie
-    jamais. Il occupait donc en permanence la ligne la plus contrainte de la
-    fiche pour n'apprendre rien à personne.
-
-    Rien n'est perdu : l'engrenage s'affiche sous EXACTEMENT la même condition
-    (cf. `TestEngrenageReglagesDuJeu`) et nomme le réglage au lieu de le faire
-    deviner. Ces tests-ci gardent donc l'ABSENCE, et le comportement d'écriture
-    reste vérifié plus bas.
-    """
+    L'engrenage s'affiche sous la même condition (`TestEngrenageReglagesDuJeu`) et nomme le réglage. Ces tests gardent
+    l'ABSENCE ; l'écriture reste vérifiée plus bas."""
 
     def test_la_ligne_meta_ne_porte_plus_la_langue(self, make_window_multilingue):
         win, jeu = make_window_multilingue()
@@ -565,19 +533,11 @@ class TestSelecteurDeLangue:
 
 
 class TestTailleDuTitre:
-    """`_apply_title_size` était DU CODE MORT, et personne ne l'a vu.
+    """`_apply_title_size` ne changeait rien, et personne ne l'a vu.
 
-    `styles.py` pose une règle applicative `QLabel#gameTitle { font-size: 36px }`,
-    et en Qt une feuille de style l'emporte sur la police posée par `setFont` :
-    les trois paliers de la fonction ne changeaient donc rien (mesuré le
-    2026-08-21 : hauteur du titre identique AU PIXEL de 36 à 26, interligne
-    bloqué à 48).
-
-    Ces tests passent par une VRAIE MainWindow, et c'est le point : sur un
-    `InfoPanel` construit tout seul, la feuille applicative n'est pas là, le
-    `setFont` fonctionne, et le défaut ne se reproduit pas. C'est exactement
-    l'angle mort qui l'a laissé vivre.
-    """
+    `styles.py` pose `QLabel#gameTitle { font-size: 36px }`, et en Qt une feuille de style l'emporte sur `setFont`
+    (2026-08-21 : hauteur du titre identique AU PIXEL de 36 à 26). D'où une VRAIE MainWindow ici : sur un `InfoPanel`
+    seul, la feuille applicative n'est pas là et le défaut ne se reproduit pas."""
 
     @staticmethod
     def _titre(win):
@@ -641,16 +601,10 @@ class TestTailleDuTitre:
 
 
 class TestPasDeScrollDansLeCasNominal:
-    """Le garde-fou anti-scrollbar visait à côté.
+    """La fiche sans avertissement et les états transitoires, que `TestBandeauSansScrollbar` ne voit pas.
 
-    `TestBandeauSansScrollbar` balaye bien les 8 fiches à 3 tailles, mais ses
-    trois scénarios activent TOUS un bandeau d'avertissement — or un bandeau
-    raccourcit la description (3ᵉ palier du budget). Le cas d'un utilisateur
-    ordinaire, sans avertissement, n'était jamais testé, et les états
-    transitoires non plus : c'est ce qui a laissé passer une barre de
-    défilement présente pendant TOUT le téléchargement, sur les 8 jeux et à
-    toutes les tailles.
-    """
+    Ses trois scénarios activent TOUS un bandeau, qui raccourcit la description : une barre de défilement présente
+    pendant TOUT le téléchargement, sur les 8 jeux, est passée ainsi."""
 
     @staticmethod
     def _disque_large(monkeypatch):
@@ -752,17 +706,10 @@ class TestZoomSurLeTickerPartage:
 
 
 class TestBalisageDuCatalogueJamaisInterprete:
-    """Aucun texte du catalogue ne doit etre INTERPRETE comme du balisage.
+    """Aucun texte du catalogue, mis à jour À DISTANCE, ne doit être INTERPRÉTÉ comme du balisage.
 
-    Le catalogue se met a jour A DISTANCE. `QLabel` et `QMessageBox` sont en
-    `AutoText` par defaut : Qt renifle le contenu et bascule en rich text des
-    qu'il ressemble a du HTML. Un `<img src="http://...">` dans un nom de jeu
-    declenchait donc une requete reseau a l'affichage de la fiche — « qui
-    regarde quel jeu » partait chez l'hebergeur de l'image.
-
-    Ce test BALAYE tous les labels d'une vraie fenetre : il attrapera aussi le
-    prochain qu'on ajoutera sans y penser.
-    """
+    `QLabel` et `QMessageBox` sont en `AutoText` par défaut : Qt bascule en rich text dès que le contenu ressemble à du
+    HTML. Ce test BALAYE tous les labels d'une vraie fenêtre, donc aussi le prochain qu'on ajoutera."""
 
     _MARQUEUR = "<b>INJECTE</b>"
 
@@ -845,8 +792,7 @@ class TestBalisageDuCatalogueJamaisInterprete:
         assert porteurs, "aucun label ne porte le texte du catalogue"
 
     def test_le_titre_et_la_description_sont_en_texte_brut(self, fenetre_injectee, qtbot):
-        """Les deux qui restent affiches en permanence : c'est la que la
-        requete reseau d'une balise partirait a chaque ouverture de fiche."""
+        """Les deux qui restent affichés en permanence."""
         win, jeu = fenetre_injectee
         win._detail.set_game(jeu)
         qtbot.wait(40)

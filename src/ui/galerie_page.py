@@ -1,24 +1,17 @@
 """La galerie des captures, en PAGE : les vignettes par mois, la capture choisie à droite.
 
-Maquette « Galerie, Discord et vitrine » validée par Ludo le 2026-10-14, avec
-une note de sa part : les plus belles images partagées pourront aller sur le
-site et servir à présenter le launcher.
-
 « Partager sur Discord » ne publie rien : le launcher n'a aucun compte relié.
 Il copie l'image dans le presse-papiers et ouvre le salon #accio-medias
-(`DISCORD_MEDIAS_URL`, 2026-10-22 : l'invitation seule laissait chercher le
-salon) ; c'est le joueur qui la colle. La page le dit, pour qu'on ne cherche
-pas où elle est partie.
+(`DISCORD_MEDIAS_URL`) ; c'est le joueur qui la colle, et la page le dit.
 
 Contenu : `src/core/galerie.py`. Les vignettes se décodent sur un fil à part
 après l'ouverture et se rangent dans `_Launcher/cache/vignettes`
-(`_poser_pretes`) : décoder d'un coup cent PNG de 2560 px figeait la page
-plusieurs secondes. Seule la capture choisie est lue en grand.
+(`_poser_pretes`). Seule la capture choisie est lue en grand.
 
 Au clavier et à la manette, la grille est UN arrêt (focus itinérant) : seule
 la vignette choisie est dans la chaîne Tab, les flèches s'y déplacent
-(`GaleriePage.voisine`) et la sélection suit. Avec 113 captures, il fallait
-113 appuis pour atteindre « Partager sur Discord » (constat tra2).
+(`GaleriePage.voisine`) et la sélection suit. Sinon il faudrait un appui par
+capture pour atteindre « Partager sur Discord ».
 """
 
 import logging
@@ -64,9 +57,8 @@ from src.ui.utils import open_local_path, open_url, zone_defilable
 log = logging.getLogger(__name__)
 
 _LARGEUR_COTE = 380
-# En plein écran, la colonne et les vignettes grandissent (Ludo, 2026-10-14 :
-# « mettre en plein écran n'adapte pas trop les sections »). La vignette en
-# cache fait 416 px de large : au-delà de 330, elle s'agrandirait floue.
+# En plein écran, la colonne et les vignettes grandissent. La vignette en cache fait
+# 416 px de large : au-delà de 330, elle s'agrandirait floue.
 _LARGEUR_COTE_MAX = 600
 _VIGNETTE_MAX = 330
 _VIGNETTE = QSize(208, 117)   # 16:9
@@ -273,10 +265,8 @@ class GaleriePage(QDialog):
         racine.addWidget(self._zone, stretch=1)
         racine.addWidget(self._cote())
 
-        # Décodées sur un fil à part, les plus récentes d'abord, posées ici au
-        # fil de l'eau : chaque PNG de 10 Mo coûtait 155 ms au fil de
-        # l'interface (Ludo, 2026-10-14 : « ça met déjà du temps à charger avec
-        # 6 images »). Le cache des vignettes rend les ouvertures suivantes
+        # Décodées sur un fil à part, les plus récentes d'abord, posées ici au fil de
+        # l'eau : un PNG de 10 Mo prend 155 ms. Le cache rend les ouvertures suivantes
         # quasi immédiates.
         self._fil = ThreadPoolExecutor(max_workers=1, thread_name_prefix="galerie")
         self._attendues = [(v, self._fil.submit(_vignette, v.capture.chemin))
@@ -323,7 +313,7 @@ class GaleriePage(QDialog):
 
     def _filtres_par_jeu(self) -> QWidget:
         """« Tous » et un filtre par jeu. Intégrée aux Collections, la Galerie prend leurs
-        pastilles : un seul choix de jeu pour toutes les rubriques (audit UI col12)."""
+        pastilles : un seul choix de jeu pour toutes les rubriques."""
         compte = galerie.compte_par_jeu(self.captures)
         filtres = QWidget()
         flux = FlowLayout(filtres, spacing=8)
@@ -338,7 +328,7 @@ class GaleriePage(QDialog):
             # Pas de chiffre sur la pastille (« VII · 2 0 » se lisait vingt) : le
             # nombre est dans l'infobulle, et un zéro se dit par l'atténuation.
             if cle:
-                # Jaquette et année, comme au Carnet et aux Collections (2026-10-24).
+                # Jaquette et année, comme au Carnet et aux Collections.
                 filtre = pastille(jeux[cle], nom)
             else:
                 filtre = bouton_filtre(nom)
@@ -401,7 +391,7 @@ class GaleriePage(QDialog):
         cote.setFixedWidth(_LARGEUR_COTE)
         self._cote_cadre = cote
         # La colonne défile (règle 52) : à 1100 × 700 en espagnol, le titre
-        # passait sur l'aperçu et la vitrine était coupée (rendu du 2026-10-25).
+        # passait sur l'aperçu et la vitrine était coupée.
         contenu = QWidget()
         cadre = QVBoxLayout(cote)
         cadre.setContentsMargins(0, 0, 0, 0)
@@ -446,7 +436,7 @@ class GaleriePage(QDialog):
         lay.addWidget(self._confirmation)
         lay.addSpacing(8)
         # L'image en grand, dans la visionneuse du système : il manquait un
-        # moyen de la REGARDER autrement qu'en vignette (Ludo, 2026-10-14).
+        # moyen de la REGARDER autrement qu'en vignette.
         ligne = QHBoxLayout()
         ligne.setSpacing(10)
         ligne.addStretch()
@@ -557,7 +547,7 @@ class GaleriePage(QDialog):
                 visibles += garder
             bloc.setVisible(visibles > 0)
         # Aucune capture de ce jeu : l'aperçu et ses boutons parlaient encore de
-        # celle d'un autre jeu (audit du 2026-11-02).
+        # celle d'un autre jeu.
         visible = self.choisie_visible()
         # Rien à montrer : une phrase au milieu, pas un aperçu vierge et ses boutons éteints.
         self._vide.setVisible(visible is None)

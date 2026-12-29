@@ -1,6 +1,6 @@
 """Le folio de HP3 : ce qu'une sauvegarde du Prisonnier d'Azkaban dit de la partie.
 
-Relevé le 2026-10-15 sur les sauvegardes de Ludo, en LECTURE seule
+Relevé sur les sauvegardes de Ludo, en LECTURE seule
 (`notes/HP3.md` de l'atelier du correctif, « Mission d'analyse ») : `SaveN.usa` est
 un paquet Unreal 2 (version 129) dont quelques objets portent la partie :
 
@@ -43,7 +43,7 @@ POSSEDEE = 5         # EWizardCardStatus.WCS_OwnedByPlayer (lu dans HGame.u)
 _TAILLE_MAX = 32 * 1024 * 1024      # une sauvegarde HP3 pèse 4 à 9 Mo
 _EMPLACEMENT_RAPIDE = 10            # Save9.usa, la sauvegarde rapide (F5)
 # Les fichiers de HP3 : HpMenu.Spa, .Ger, .Ita (la recherche ignore la casse). Avec « esp »,
-# le folio restait en anglais en espagnol (audit UI, 2026-11-13).
+# le folio restait en anglais en espagnol.
 _EXTENSIONS = {"fr": "fre", "es": "spa", "de": "ger", "it": "ita", "en": "int"}
 
 
@@ -108,7 +108,7 @@ def _niveaux(props: object, etoiles: bool) -> tuple[Niveau, ...]:
             continue
         if etoiles:
             # Sans `NumInLevel` (lu 0), aucune borne : `i < 0` jetait toutes les
-            # étoiles, comptées 0 (audit du 2026-11-16).
+            # étoiles, comptées 0.
             trouves = sum(1 for n, i, v in _proprietes(valeur) if n == "Found" and (not total or i < total) and v)
         else:
             trouves = _entier(champs.get("NumFound"))
@@ -263,7 +263,7 @@ def _menu(system: Path, langue: str) -> dict[str, str]:
 
 # Les séries du folio du jeu, dans l'ordre de son menu : le code de série
 # d'une carte (`CardID` « VP05 » → « VP ») → la clé de son titre dans
-# `HpMenu` (« Cartes des vampires célèbres »). Relevé le 2026-10-15 : VP05 est
+# `HpMenu` (« Cartes des vampires célèbres »). Relevé : VP05 est
 # Vlad Dracula, QU04 Roderick Plumpton, et chaque série compte 5 ou 15 cartes.
 _SERIES = (("WZ", 104), ("WI", 105), ("QU", 106), ("VP", 107), ("GB", 108),
            ("HG", 109), ("DR", 110), ("GI", 111), ("BE", 112), ("BO", 113))
@@ -353,8 +353,8 @@ def image_carte(system: Path, code: str,
 
 # ── Les défis, nommés ──
 
-# Le bouclier de chaque défi dans `textures/HP3_Menu.utx` (32 bits, 128 × 128,
-# relevé le 2026-10-17) : écusson aux quatre couleurs des maisons et motif du
+# Le bouclier de chaque défi dans `textures/HP3_Menu.utx` (32 bits, 128 × 128)
+# : écusson aux quatre couleurs des maisons et motif du
 # sort. Le « DR » de Draconifors ; `ShieldLP` existe aussi, sans défi relevé.
 _BOUCLIERS = {"cr": "ShieldCR", "dl": "ShieldDR", "gl": "ShieldGL"}
 
@@ -365,7 +365,7 @@ def image_bouclier(system: Path, ident: str) -> tuple[int, int, bytes] | None:
     return image_menu(system, nom) if nom is not None else None
 
 
-# Les icônes du menu (relevées le 2026-10-17) : les friandises en DXT5 128 px,
+# Les icônes du menu : les friandises en DXT5 128 px,
 # le pentagone étoilé des cartes, et celui de chaque série (`Card` + son code).
 ICONES = {"cartes": "CardTiny_In", "dragees": "Beans", "pasties": "PumpkinPasties",
           "gateaux": "CauldronCakes"}

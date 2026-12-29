@@ -1,10 +1,8 @@
 """Naviguer dans le launcher à la manette, depuis le canapé.
 
-Demandé par Ludo (2026-10-03) : « évite de devoir se lever et utiliser la
-souris ». Le launcher se pilotait déjà entièrement au clavier ; la manette
-ne crée donc AUCUN chemin à elle : chaque appui devient la touche que le
-clavier enverrait, et tout ce qui marche au clavier (carrousel, fiche,
-dialogues, réglages, assistant) marche à la manette, sans un widget modifié.
+La manette ne crée AUCUN chemin à elle : chaque appui devient la touche que le
+clavier enverrait, donc tout ce qui marche au clavier marche à la manette, sans un
+widget modifié.
 
 | Manette                       | Touche     | Effet                                   |
 |-------------------------------|------------|-----------------------------------------|
@@ -38,22 +36,19 @@ from src.ui import focus_visible
 
 log = logging.getLogger(__name__)
 
-# Ces widgets gardent leurs flèches ↑ ↓ : elles y font défiler une liste ou
-# un nombre. PAS une liste déroulante fermée (↑ ↓ y changeaient le réglage, et
-# l'écrivaient aussitôt) ni un curseur horizontal (← → y règlent déjà la
-# valeur) : Ludo, 2026-10-07, « bloqué sur la barre de son, qui augmente et
-# diminue sans arrêt » — rien ne faisait sortir du curseur de volume. La
-# croix ouvre la liste déroulante ; dans la liste ouverte, ↑ ↓ choisissent.
+# Ces widgets gardent leurs flèches ↑ ↓ : elles y font défiler une liste ou un
+# nombre. PAS une liste déroulante fermée (↑ ↓ y changeraient le réglage, et
+# l'écriraient aussitôt) ni un curseur horizontal (← → y règlent déjà la valeur, et
+# rien n'en ferait sortir). La croix ouvre la liste déroulante ; ouverte, ↑ ↓
+# choisissent.
 _GARDENT_HAUT_BAS = (QAbstractSpinBox, QAbstractItemView)
-# Un widget qui n'est pas une vue Qt mais se parcourt aussi en rangées (la
-# grille des captures, `galerie_page._Vignette`) porte cette propriété : ↑/↓ y
-# changent de rangée, et c'est LUI qui en sort par ses bords (constat tra2 :
-# ↓ y envoyait Tab, la voisine de droite au lieu de la rangée du dessous).
+# Un widget qui n'est pas une vue Qt mais se parcourt aussi en rangées (la grille
+# des captures, `galerie_page._Vignette`) porte cette propriété : ↑/↓ y changent de
+# rangée, et c'est LUI qui en sort par ses bords.
 GARDE_FLECHES = "garde_fleches"
-# Seuls ces widgets se PRESSENT à l'Espace. Ailleurs (zone qui défile, texte de
-# la fiche, champ de saisie) on envoie Entrée, que la fenêtre principale
-# change en JOUER quand le widget n'en fait rien : la croix au démarrage lance
-# le jeu au lieu de ne rien faire.
+# Seuls ces widgets se PRESSENT à l'Espace. Ailleurs (zone qui défile, texte, champ
+# de saisie) on envoie Entrée, que la fenêtre principale change en JOUER quand le
+# widget n'en fait rien.
 _SE_PRESSENT = (QAbstractButton, QComboBox)
 
 PERIODE_MS = 16            # 60 lectures par seconde : un appui bref (≈ 60 ms) n'échappe pas
@@ -163,10 +158,9 @@ class NavigationManette(QObject):
                         and focus.orientation() == Qt.Orientation.Vertical):
                     self._envoyer(cible, Qt.Key.Key_Up if action == lecture.HAUT else Qt.Key.Key_Down)
                 else:
-                    # Un groupe exclusif (rail des Paramètres et des Réglages, emplacements du
-                    # folio, versions, métiers de l'Atelier) n'est qu'UN arrêt de Tab : sans
-                    # la flèche d'abord, seul son premier choix s'atteignait (audit du
-                    # 2026-11-13). On en sort par ses bords, comme d'une liste.
+                    # Un groupe exclusif (rail, emplacements du folio, versions, métiers
+                    # de l'Atelier) n'est qu'UN arrêt de Tab : sans la flèche d'abord,
+                    # seul son premier choix s'atteindrait. On en sort par ses bords.
                     voisin = self._voisin_dans_le_groupe(focus, action)
                     if voisin is not None:
                         # Le focus seul : la flèche de Qt COCHERAIT le voisin (changer de

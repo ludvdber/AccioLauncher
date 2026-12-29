@@ -1,11 +1,10 @@
-"""Le classement Accio (1.5) : les courses validées, publiées à côté du catalogue.
+"""Le classement Accio : les courses validées, publiées à côté du catalogue.
 
-Ludo tranche (2026-11-22) : un joueur poste sa course sur le Discord (sa vidéo et son `course.json`) ; une
-fois validée, Ludo l'ajoute à `classement.json` du dépôt des jeux, à côté de `games.json`, et le publie. Le
-launcher le relit à chaque vérification des mises à jour (`updater.UpdateChecker._check_classement`), le
-garde en cache dans `_Launcher/classement.json`, et le Carnet le montre, hors ligne compris
-(`courses_page.py`). L'adresse est une constante de `liens` : jamais relue du catalogue (audit du
-2026-10-29).
+Un joueur poste sa course sur le Discord (sa vidéo et son `course.json`) ; validée, elle est ajoutée à la main à
+`classement.json` du dépôt des jeux, à côté de `games.json`. Le launcher le relit à chaque vérification des mises
+à jour (`updater.UpdateChecker._check_classement`), le garde en cache dans `_Launcher/classement.json`, et le
+Carnet le montre, hors ligne compris (`courses_page.py`). L'adresse est une constante de `liens` : jamais relue
+du catalogue.
 
 Le fichier, écrit à la main :
 

@@ -1,19 +1,11 @@
 """Pose vgmstream (musique de HP5 et HP6) dans `assets/vgmstream/`, vérifié : pour les SOURCES.
 
-Les binaires ne sont plus suivis par git depuis le 2026-10-25 : Scorecard
-signalait chacun (« Binary-Artifacts », 12 alertes), parce qu'un binaire posé
-dans un dépôt ne dit pas d'où il vient. Ils viennent de la release officielle
-r2117 (`vgmstream-win64.zip`, licence ISC, `License.txt` = son `COPYING`) ;
-ce script la télécharge et vérifie l'empreinte du zip PUIS celle de chaque
-fichier. URL et empreintes : `src/core/vgmstream.py`, la même source que le
-téléchargement à la première écoute.
+L'exe ne l'embarque pas : le launcher le télécharge à la première écoute de HP5 ou HP6. Ce dossier sert à
+lancer et tester depuis les sources ; `build.bat` et la CI Windows l'appellent avant les tests.
 
-Depuis la 1.3.1 (2026-10-28), l'exe ne l'embarque plus : le launcher le
-télécharge quand un joueur écoute HP5 ou HP6. Ce dossier sert à lancer et
-tester depuis les sources (`tests/test_vgmstream.py` exige l'exécutable) ;
-`build.bat` et la CI Windows l'appellent avant les tests. Déjà en place et
-intacts : rien n'est téléchargé.
-"""
+Les binaires ne sont pas suivis par git (Scorecard en signalait 12) : ils viennent de la release officielle
+r2117 (`vgmstream-win64.zip`, licence ISC). L'empreinte du zip PUIS celle de chaque fichier sont vérifiées ;
+URL et empreintes : `src/core/vgmstream.py`. Déjà en place et intacts : rien n'est téléchargé."""
 
 import sys
 from pathlib import Path

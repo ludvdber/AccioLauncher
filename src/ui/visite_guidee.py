@@ -1,9 +1,7 @@
 """La visite guidée du launcher : un élément éclairé à la fois, une phrase, « Suivant ».
 
-Idée de Ludo (2026-10-24) : l'assistant règle la langue, le dossier et la
-maison, puis laisse les gens seuls devant la bibliothèque. Beaucoup ne trouvent
-jamais le folio, le Relevé ou les réglages graphiques derrière l'engrenage :
-« le launcher propose bien plus qu'ils ne le pensent ».
+L'assistant règle la langue, le dossier et la maison ; la visite montre ensuite ce
+que beaucoup ne trouvent jamais (folio, Relevé, réglages derrière l'engrenage).
 
 La fenêtre s'assombrit, l'élément de l'étape reste éclairé et cerclé d'or, et
 une carte dit en une phrase à quoi il sert. Montrée une fois (`Config.visite_vue`),
@@ -279,9 +277,8 @@ class VisiteGuidee(QWidget):
         """Appelée par la fenêtre AVANT ses raccourcis : True = consommée.
 
         Entrée et → avancent, ← recule, Échap passe la visite. Tab et Maj+Tab
-        tournent DANS la carte : ils sortaient vers les widgets cachés sous le
-        voile, jusqu'à INSTALLER, qu'Espace déclenchait (grand audit du
-        2026-11-02). Le reste (Espace sur un bouton de la carte) suit son cours.
+        tournent DANS la carte, jamais vers les widgets cachés sous le voile. Le
+        reste (Espace sur un bouton de la carte) suit son cours.
         """
         match event.key():
             case Qt.Key.Key_Tab | Qt.Key.Key_Backtab:

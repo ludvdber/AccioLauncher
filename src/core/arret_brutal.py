@@ -1,7 +1,7 @@
 """Le launcher tué net : ce que la session précédente en a laissé.
 
 `crash_dialog.install_excepthook` ne voit que les exceptions Python. Un plantage dans Qt (pile débordée, accès
-interdit, abandon C++) ferme la fenêtre sans un mot : c'est arrivé à la fin d'un import (Ludo, 2026-12-29).
+interdit, abandon C++) ferme la fenêtre sans un mot : c'est arrivé à la fin d'un import.
 
 Un fichier est ouvert au démarrage et effacé à toute sortie voulue (`main._sortir`). Sa première ligne dit quel
 processus tournait ; `faulthandler` écrit dessous la pile Python au moment du plantage. Le trouver au démarrage suivant

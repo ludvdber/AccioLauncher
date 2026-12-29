@@ -1,30 +1,21 @@
-"""Les Défis du Carnet : les succès d'un jeu, en médailles (2026-10-26).
+"""Les Défis du Carnet : les succès d'un jeu, en médailles.
 
-Troisième rubrique du Carnet (`carnet_page.py`). Les succès restaient au bas
-du folio, en liste de texte ; ici chacun a sa médaille (`medailles.py`), dans
-l'ordre du jeu : du bronze à l'or, on lit ce qui vient ensuite. Une médaille
-non obtenue montre son emblème en creux, avec ce qu'elle demande.
+Chaque succès a sa médaille (`medailles.py`), dans l'ordre du jeu : du bronze à
+l'or, on lit ce qui vient ensuite. En vitrine : les médailles en grand, centrées,
+nom dessous, ce qu'elles demandent en infobulle et au focus ; le compte en tête.
+Une médaille non obtenue montre son emblème en creux.
 
 Ce qui compte est ce que `succes.obtenus` rend : les sauvegardes de TOUT le
 jeu, et la première date observée. Une date inconnue ne s'affiche pas.
 
-« Recommencer les défis » (2026-10-27) remet un jeu à zéro (`succes.recommencer`),
-ce que Steam ne permet pas ; une partie déjà avancée les redonne dès qu'on y
-rejoue, la confirmation le dit.
+« Recommencer les défis » remet un jeu à zéro (`succes.recommencer`) ; une partie
+déjà avancée les redonne dès qu'on y rejoue, la confirmation le dit.
 
-En vitrine depuis le 2026-11-13 (car7, choix de Ludo) : les médailles en grand,
-centrées, nom dessous, ce qu'elles demandent en infobulle et au focus ; le compte
-en tête, en chiffre or avec sa jauge. Avant, deux colonnes de cartes de 912 px où
-une médaille de 84 px laissait 80 % de vide, et « 2 sur 7 » en petit gris.
-« Recommencer » est un lien discret : la confirmation existe, le geste n'a pas à
-être le seul bouton plein de la page.
-
-« Une seule vie » (1.4, `notes/DIFFICULTE_1.4.md` § 9, point 3) : sous les
-médailles, ce que le compteur de morts du correctif a écrit (`compteur_morts`,
-`accio_morts.tsv` à côté de l'exe) : morts, vies terminées, la plus longue vie.
-Rien ne s'écrit tant que le fichier ne porte rien, et un chiffre nul ne s'écrit
-pas. Le niveau atteint n'y est pas : la carte que la DLL écrit vaut souvent
-`Save0` (§ 8, défaut 5).
+« Une seule vie » : sous les médailles, ce que le compteur de morts du correctif a
+écrit (`compteur_morts`, `accio_morts.tsv` à côté de l'exe) : morts, vies terminées,
+la plus longue vie. Rien ne s'écrit tant que le fichier ne porte rien, et un chiffre
+nul ne s'écrit pas. Le niveau atteint n'y est pas : la carte que la DLL écrit vaut
+souvent `Save0`.
 """
 
 from datetime import datetime
@@ -131,7 +122,7 @@ class DefisPage(QWidget):
         zone.setWidgetResizable(True)
         zone.setFrameShape(QFrame.Shape.NoFrame)
         # Sans médailles, la zone est le seul arrêt de Tab de la rubrique : sans
-        # anneau, le focus y était invisible (règle 15, audit du 2026-10-29).
+        # anneau, le focus y était invisible (règle 15).
         zone.setObjectName("zoneDefis")
         # La barre du launcher, comme le Folio et le Relevé : sans elle, celle du système.
         zone.setStyleSheet(themed(BARRE_DEFILEMENT))
@@ -154,7 +145,7 @@ class DefisPage(QWidget):
         compte = QHBoxLayout()
         tuile = _tuile(f"{len(obtenus)} / {len(definitions)}", tr("Défis réussis"), len(obtenus) / len(definitions))
         # Sa hauteur et une largeur de tuile du Folio, pas plus : extensible, elle prenait la place libre de la
-        # page, un cadre vide de 500 × 240 px au-dessus des médailles (audit plein écran, 2026-11-16).
+        # page, un cadre vide de 500 × 240 px au-dessus des médailles.
         tuile.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         tuile.setMaximumWidth(_LARGEUR_TUILE)
         compte.addWidget(tuile)

@@ -74,9 +74,8 @@ class MainWindow(QMainWindow):
         self._chrome = WindowChrome(self)
         self.manager = GameManager(self.config)
 
-        # Tout ce qui concerne les vérifications de mise à jour vit dans le
-        # dispatcher : threads, re-tentative hors ligne, téléchargement de l'exe.
-        # La fenêtre n'en garde que ce qui s'affiche.
+        # Threads, re-tentative hors ligne, téléchargement de l'exe : dans le dispatcher.
+        # La fenêtre ne garde que ce qui s'affiche.
         self._updates = UpdateDispatcher(self.manager, self)
         self._launcher_update_asked = False          # dialogue posé une fois par session
         # Fermeture déjà tranchée : la question a été posée ailleurs, ou il n'y
@@ -159,9 +158,9 @@ class MainWindow(QMainWindow):
         self._trailers.progress.connect(self._status_bar.bandes_annonces)
         self._trailers.job_finished.connect(self._status_bar.bandes_annonces_finies)
         self._trailers.armer_rattrapage(self.config)
-        # Ce qui informait par dialogue modal passe par le toast : rien à
-        # décider, donc rien qui justifie d'arrêter l'utilisateur.
+        # Rien à décider : un toast, pas un dialogue modal.
         self._detail.notify.connect(self._toast.show_message)
+        self._detail.jeu_importe.connect(self._notify_operation_finished)
         self._detail.settings_requested.connect(self._on_settings)
         self._detail.cinema_toggled.connect(self._on_cinema)
 
@@ -170,7 +169,7 @@ class MainWindow(QMainWindow):
         # au démarrage (la croix de la manette ouvrait la bibliothèque au lieu de JOUER).
         self._title_bar = TitleBar(self)
         root_layout.insertWidget(0, self._title_bar)
-        # Pages, atelier et Discord vivent dans la barre du haut (refonte du 2026-10-09).
+        # Pages, atelier et Discord vivent dans la barre du haut.
         self._title_bar.onglet_demande.connect(self._on_onglet)
         self._pages.brancher(self._particles, self._title_bar)
         self._visite = PiloteVisite(self, self.config, self._pages, self._carousel, self._detail,
@@ -201,8 +200,8 @@ class MainWindow(QMainWindow):
         if nouveautes.a_montrer(self.config.version_lancee):
             self._ouvrir_nouveautes(apres_mise_a_jour=True)
 
-        # Notification VISIBLE des mises à jour de jeux (recompte local, différé
-        # après le fade-in). La status bar seule passait inaperçue — retour Ludo.
+        # Notification VISIBLE des mises à jour de jeux, différée après le fondu
+        # d'ouverture : la barre de statut seule passait inaperçue.
         QTimer.singleShot(2500, self._toasts_du_demarrage)
 
     def _toasts_du_demarrage(self) -> None:
@@ -218,14 +217,15 @@ class MainWindow(QMainWindow):
         self._tray.restore_requested.connect(self._restore_from_tray)
         self._tray.quit_requested.connect(self._quit_app)
 
-    def _notify_operation_finished(self, game) -> None:
-        """Fin d'installation : toast, et notification système si on n'est pas devant."""
-        self._toast.show_message(tr("{} installé avec succès ✓").format(game.name))
+    def _notify_operation_finished(self, game, texte: str = "") -> None:
+        """Fin d'un import, d'une mise à jour ou d'une réparation : toast, et notification système si on n'est pas
+        devant."""
+        pret = tr("{} est prêt à jouer !").format(game.name)
+        self._toast.show_message(texte or pret)
         if self.isHidden():
             # Minimisé dans le tray (souvent : en jeu) → vraie notification Windows
             self._tray.show_notification(
-                tr("Téléchargement terminé"), tr("{} est prêt à jouer !").format(game.name)
-            )
+                tr("Opération terminée"), pret)
         elif not self.isActiveWindow():
             QApplication.alert(self)  # fait clignoter l'icône taskbar
 
@@ -233,8 +233,7 @@ class MainWindow(QMainWindow):
         """Le cycle de vie d'une partie vit dans `GameSession` ; la fenêtre ne
         garde que ce qui se VOIT — se retirer, revenir, remercier."""
         self._session = GameSession(self.manager, self)
-        # Le lancement part de la fiche et arrive DIRECTEMENT à la session :
-        # la fenêtre n'a que faire du Popen, elle n'en voit que le nom.
+        # Le lancement part de la fiche et arrive DIRECTEMENT à la session.
         self._detail.game_launched.connect(self._session.demarrer)
         self._session.demarree.connect(self._on_game_launched)
         # Un second clic sur JOUER pendant que Wine démarre le jeu le lancerait
@@ -249,22 +248,17 @@ class MainWindow(QMainWindow):
         self._mediatheque = Mediatheque(self, self.manager, self._pages, self._detail, self._status_bar,
                                         self._session, self._title_bar)
 
-    # ──────────────────── Update checker ────────────────────
-
+    # ──────────────────── Géométrie et mises à jour ────────────────────
     def _apply_default_geometry(self) -> None:
         """Taille d'ouverture : voir `window_chrome.geometrie_d_ouverture`."""
         screen = self.screen() or QApplication.primaryScreen()
-        if screen is None:  # sans écran (tests offscreen) : valeur historique
+        if screen is None:  # sans écran (tests offscreen)
             self.resize(1200, 800)
             return
         self.setGeometry(geometrie_d_ouverture(screen.availableGeometry()))
 
     def _wire_updates(self) -> None:
-        """Branche le dispatcher sur ce qui s'affiche.
-
-        Tout ce que la fenêtre fait des mises à jour tient ici : le reste —
-        threads, re-tentative, téléchargement — est dans `UpdateDispatcher`.
-        """
+        """Branche le dispatcher sur ce qui s'affiche."""
         self._updates.catalog_updated.connect(self._on_catalog_updated)
         self._updates.launcher_update.connect(self._on_launcher_update)
         self._updates.update_counts.connect(self._on_update_counts)
@@ -441,7 +435,7 @@ class MainWindow(QMainWindow):
         log.debug("Tous les effets sont en pause")
 
     def resume_all_effects(self) -> None:
-        """Reprend les effets ; l'horloge avec la main seule, sinon à l'activation (f114)."""
+        """Reprend les effets ; l'horloge avec la main seule, sinon à l'activation."""
         if self.isActiveWindow():
             Ticker.instance().resume()
         if self._pages.page is None:   # derrière une page : `Pages` les relance en la fermant
@@ -552,13 +546,9 @@ class MainWindow(QMainWindow):
 
     def _maybe_thank_milestone(self) -> None:
         """Un seul remerciement Ko-fi dans la vie du launcher, à la première
-        mise à jour du launcher installée. Jamais répété, jamais culpabilisant.
-
-        Il venait au cap de 2 h de jeu (ACT-072, changé le 2026-10-09) : un merci
-        qui dépend des heures passées dans les jeux d'EA et de Warner relie
-        l'argent à leur consommation. Une nouvelle version, c'est le travail du
-        projet qui se voit : c'est pour lui qu'on remercie.
-        """
+        mise à jour du launcher installée. Jamais répété, jamais culpabilisant,
+        et jamais lié aux heures de jeu : on remercie pour le travail du projet,
+        pas pour la consommation des jeux d'EA et de Warner."""
         cfg = self.config
         if cfg.version_lancee == APP_VERSION:
             return
@@ -568,10 +558,8 @@ class MainWindow(QMainWindow):
         cfg.save()
         if not merci:
             return
-        # Dire ce que le café finance (un travail fait main, en français,
-        # introuvable ailleurs) plutôt que « un café fait plaisir » (ACT-071).
-        # Lignes coupées à la main : le toast ne passe pas à la ligne seul, et
-        # une seule aurait dépassé une fenêtre de 980 px.
+        # Dire ce que le café finance. Lignes coupées à la main : le toast ne passe
+        # pas à la ligne seul, et une seule dépasserait une fenêtre de 980 px.
         self._toast.show_message(
             tr("Accio vient de passer en {}. Il est fait à la main, par un francophone.\n"
                "Ses correctifs n'existent nulle part ailleurs, et ici, tout est en français.\n"
@@ -607,7 +595,8 @@ class MainWindow(QMainWindow):
 
     def _on_settings(self) -> None:
         dlg = self._pages.batir(lambda: SettingsDialog(
-            self.config, self.manager, self, store=self._trailers, fond=self._mediatheque.fond), PARAMETRES)
+            self.config, self.manager, self, store=self._trailers, fond=self._mediatheque.fond,
+            occupe=lambda: self._detail.ops.is_busy), PARAMETRES)
         dlg.config_changed.connect(self._on_config_changed)
         dlg.verification_demandee.connect(lambda: self._force_update_check(dlg))
         dlg.season_changed.connect(self._particles.apply_season)

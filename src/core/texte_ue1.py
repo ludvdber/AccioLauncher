@@ -1,10 +1,9 @@
 """La taille du texte de HP1 et HP2 : ses polices regravées à la taille de l'écran.
 
-Demande de Ludo (2026-10-25) : un réglage d'accessibilité qui s'adapte à toutes
-les définitions (1080p, 1440p, 4K), automatique par défaut, que la personne peut
-agrandir ou réduire.
+S'adapte à toutes les définitions (1080p, 1440p, 4K), automatique par défaut ;
+la personne peut agrandir ou réduire.
 
-**Pourquoi regraver, LU dans la source de HP1 (2026-10-22)** : le moteur met
+**Pourquoi regraver, LU dans la source de HP1** : le moteur met
 toute l'interface à l'échelle `GUIScale = hauteur / 480`, mais dessine le texte
 avec des polices BITMAP de 2001 à leur taille en pixels. À 1440p, les cadres
 sont trois fois plus grands, le texte non. Chaque police (`Font`) est une table
@@ -12,8 +11,7 @@ de 256 glyphes posés sur 8 pages `Texture` en 256 couleurs, dont deux servent :
 0 transparent, l'autre l'encre. Des pages regravées à 3× donnent un texte 3×
 plus grand et net, sans toucher au code du jeu. Polices concernées : les
 InkFont (HUD, dialogues, folio), `FontHPMenuLarge`/`Medium` (menus) et les
-Tahoma des options. VU en jeu à 2,25× le 2026-10-22 (atelier
-`polices_bitmap_hp12.py`, dont ce module est le portage).
+Tahoma des options. VU en jeu à 2,25×.
 
 **Ce qui est écrit, et ce qui ne l'est jamais** : dans un paquet regravé, les
 noms, les imports et TOUS les autres objets restent à l'octet et à la même
@@ -66,7 +64,7 @@ class PaquetPolices:
     serif: bool = True
 
 
-# Relevé le 2026-10-21/22 dans les archives hp1-v1.2 et hp2 (atelier, notes HP1/HP2).
+# Relevé dans les archives hp1-v1.2 et hp2 (atelier, notes HP1/HP2).
 PAQUETS: dict[str, tuple[PaquetPolices, ...]] = {
     "hp1": (PaquetPolices("System/HPBase.u", _INK),
             PaquetPolices("System/UWindow.u", ("FontHPMenuLarge",)),
@@ -559,7 +557,7 @@ def _poser(cible: Path, source: Path, spec: PaquetPolices, f: float,
     if sortie is None:
         return None
     # Temporaire effacé sur un échec : un paquet de plusieurs Mo restait sinon
-    # à côté de l'original (audit du 2026-10-29).
+    # à côté de l'original.
     ecrire_octets_atomique(cible, sortie, suffixe=".accio")
     etat[spec.chemin] = {"source": _md5(d), "sortie": _md5(sortie), "facteur": f}
     log.info("Texte : %s posé à %.2f×", spec.chemin, f)

@@ -1,9 +1,5 @@
 """La musique de fond du launcher, et le haut-parleur qui coupe tout.
 
-Demandé par Ludo le 2026-10-24 : choisir un morceau des jeux comme fond
-sonore, le faire cohabiter avec les bandes-annonces, et pouvoir couper le son
-« sans devoir toucher à 15 menus ».
-
 **Un seul lecteur, des raisons de se taire.** La musique joue quand un morceau
 est choisi, que le son n'est pas coupé et qu'AUCUNE raison ne la suspend :
 `BANDE_ANNONCE` (une bande-annonce joue avec le son), `JEU` (une partie est en
@@ -208,8 +204,7 @@ class FondSonore(QObject):
         """Le morceau qui devrait jouer maintenant, vide pour le silence."""
         if self._ecoute:
             # L'écoute de la page cède à sa pause, au son coupé, à une partie
-            # lancée, à la fenêtre cachée ou à une cinématique. Le haut-parleur
-            # « qui coupe tout » la laissait jouer (Ludo, 2026-11-02 : un bug).
+            # lancée, à la fenêtre cachée ou à une cinématique.
             if (self._en_pause or self._config.son_coupe
                     or self._raisons & {JEU, FENETRE, CINEMATIQUE}):
                 return ""
@@ -237,9 +232,8 @@ class FondSonore(QObject):
             self.change.emit()
             return
         if voulu != self._courant:
-            # Lister `music.big` puis, pour HP5 et HP6, convertir par vgmstream :
-            # 0,3 à 0,5 s à la première écoute, dans le fil de l'interface
-            # (grand audit du 2026-11-02). Préparé à part, posé à l'arrivée.
+            # Lister `music.big` puis, pour HP5 et HP6, convertir par vgmstream
+            # prend 0,3 à 0,5 s : préparé à part, posé à l'arrivée.
             if voulu != self._en_preparation:
                 self._en_preparation = voulu
 
@@ -285,7 +279,7 @@ class FondSonore(QObject):
             self._lecteur.setAudioOutput(self._sortie)
             self._lecteur.setLoops(QMediaPlayer.Loops.Infinite)
             # `play()` est asynchrone : l'état lu juste après valait encore
-            # « arrêté », et le disque de la page ne tournait pas (Ludo, 2026-10-24).
+            # « arrêté », et le disque de la page ne tournait pas.
             self._lecteur.playbackStateChanged.connect(self._etat_change)
         return self._lecteur
 

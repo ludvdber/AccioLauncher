@@ -1,9 +1,8 @@
 """Le choix du jeu en haut du Carnet et des Collections : jaquette et année.
 
-Les noms complets prenaient deux lignes au-dessus d'un folio qui redit déjà le
-nom du jeu : une pastille porte la jaquette et l'année en chiffre romain, comme
-le Relevé ; le nom complet est dans l'infobulle et le nom accessible. Les deux
-parties des Reliques partagent la septième année : « VII · 1 » et « VII · 2 ».
+Une pastille porte la jaquette et l'année en chiffre romain, comme le Relevé ; le
+nom complet est dans l'infobulle et le nom accessible. Les deux parties des
+Reliques partagent la septième année : « VII · 1 » et « VII · 2 ».
 """
 
 from html import escape
@@ -24,8 +23,7 @@ def espacee(pixmap: QPixmap, taille: QSize, ecart: int = _ECART) -> tuple[QIcon,
     colle le libellé à l'icône, et des espaces en tête de libellé seraient
     traduits). Peinte en pixels logiques sur un pixmap au ratio de la source
     (règle 46 : pas de `scale` sur un QPainter ouvert sur un pixmap à ratio).
-    La jaquette garde ses proportions, centrée : étirée dans la case 3:4, une
-    jaquette carrée perdait un quart de sa largeur (audit du 2026-11-02)."""
+    La jaquette garde ses proportions, centrée dans la case 3:4."""
     ratio = max(pixmap.devicePixelRatio(), 2.0)      # net aussi sur un écran à 200 %
     large = QSize(taille.width() + ecart, taille.height())
     toile = QPixmap(round(large.width() * ratio), round(large.height() * ratio))

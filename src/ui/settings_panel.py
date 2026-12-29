@@ -4,12 +4,10 @@ Rubriques : Général (dossier, langue, sauvegardes) · Son et image
 (maison, Almanach, effets, son et vidéos) · Intégrations (Discord, manette) ·
 À propos (numéros et « Vérifier les mises à jour »).
 
-Maquette A « Voûte » pour la page, B « Almanach » pour Son et image (Ludo,
-2026-11-15) : le même bandeau que les réglages d'un jeu (`bandeau_jeu`), sur la
-Voie lactée de l'ESO au lieu du jeu ; les cartes vont par deux ; ce qui se
-choisit se voit (`choix_visuels`) : la langue sur son drapeau, la maison sur son
-blason, l'ambiance sur son dessin, les effets sur un aperçu. Chaque réglage reste
-une ligne (titre, phrase d'aide, commande à droite) dans une carte.
+Le même bandeau que les réglages d'un jeu (`bandeau_jeu`), sur un ciel ; les cartes
+vont par deux ; ce qui se choisit se voit (`choix_visuels`) : la langue sur son
+drapeau, la maison sur son blason, l'ambiance sur son dessin, les effets sur un
+aperçu.
 
 Le thème et la langue demandent un redémarrage (bouton « Redémarrer
 maintenant ») ; la saison des particules s'applique EN DIRECT (signal
@@ -17,6 +15,7 @@ maintenant ») ; la saison des particules s'applique EN DIRECT (signal
 """
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -75,10 +74,9 @@ _RUBRIQUES = (("Général", "dossier"), ("Son et image", "ecran"),
               ("Intégrations", "integrations"), ("À propos", "infos"))
 _RANG_A_PROPOS = len(_RUBRIQUES) - 1   # ses messages arrivent de la fenêtre, après un clic
 # Le bandeau du ciel : les pastilles en bas, le ciel au-dessus (pas de grand titre : l'onglet PARAMÈTRES,
-# souligné, le dit déjà ; audit UI f46).
+# souligné, le dit déjà).
 _HAUTEUR_CIEL = 132
-# Les pages de cartes par deux remplissent la colonne centrée (`composants.colonne_centree`) : bornées à
-# 1 120 px et collées à gauche, elles laissaient la moitié droite d'un plein écran vide (audit, 2026-11-16).
+# Les pages de cartes par deux remplissent la colonne centrée (`composants.colonne_centree`) ;
 # À propos, une colonne de lecture, se centre dans la sienne.
 _LARGEUR_CARTES = LARGEUR_PAGE_MAX - MARGES_PAGE[0] - MARGES_PAGE[2]
 _LARGEUR_LECTURE = 760
@@ -148,7 +146,7 @@ class _Pastilles(QWidget):
     """Les rubriques en pastilles, sous le ciel, comme celles des réglages d'un jeu (`pastille_rubrique`).
 
     ←/→ passent d'une pastille à l'autre, la manette aussi, puis descendent vers la page, et A choisit
-    (`manette_nav`) ; même interface que la QListWidget d'avant."""
+    (`manette_nav`)."""
 
     currentRowChanged = pyqtSignal(int)
 
@@ -193,10 +191,11 @@ class SettingsDialog(QDialog):
     visite_demandee = pyqtSignal()        # « Revoir la visite » (`visite_guidee.py`)
 
     def __init__(self, config: Config, manager: GameManager, parent=None,
-                 store=None, fond=None) -> None:
+                 store=None, fond=None, occupe: Callable[[], bool] = lambda: False) -> None:
         super().__init__(parent)
         self.config = config
         self.manager = manager
+        self._occupe = occupe      # une mise à jour, une réparation ou un import tourne
         # Le son du launcher (src.ui.fond_sonore.FondSonore) : l'interrupteur
         # « Couper tout le son » est le haut-parleur de la barre du bas.
         self._fond = fond
@@ -214,9 +213,8 @@ class SettingsDialog(QDialog):
         self._versions_label = None
         self._btn_verifier = None
         self._scan_worker: DiskScanWorker | None = None
-        # Une vérification à la fois : trois clics en lançaient trois, et un catalogue
-        # neuf rebâtissait la bibliothèque trois fois (audit UI f19). Pas de bouton
-        # grisé : il perdrait le focus du clavier au milieu du geste.
+        # Une vérification à la fois : un catalogue neuf rebâtit la bibliothèque. Pas de
+        # bouton grisé : il perdrait le focus du clavier au milieu du geste.
         self._verification_en_cours = False
         # (interrupteur, champ de Config) : l'enregistrement ne relit que ceux
         # des rubriques déjà construites.
@@ -240,16 +238,11 @@ class SettingsDialog(QDialog):
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(self._ciel())
 
-        # Chaque page DÉFILE au besoin (règle 52) : changer de thème ou de langue
-        # fait apparaître « Redémarrer maintenant » et une ligne d'aide, et la page
-        # Affichage ne tenait plus — Qt écrasait les lignes sous leur hauteur,
-        # textes rognés par le bas (capture de Ludo, 2026-09-27).
-        # Seule la rubrique Général se construit à l'ouverture ; les autres à
-        # leur PREMIÈRE visite, une place vide gardant leur rang dans la pile.
-        # Les poser toutes dans leur zone défilante coûtait 0,39 s à froid sur
-        # les 0,82 de l'ouverture (mise en forme de quatre pages dont une seule
-        # se voit), mesuré le 2026-10-14 sur Windows avec les vraies polices.
-        # La rubrique visitée ensuite ne paie que sa propre mise en forme.
+        # Chaque page DÉFILE au besoin (règle 52) : « Redémarrer maintenant » et sa ligne
+        # d'aide apparaissent en route, et Qt écraserait les lignes sous leur hauteur.
+        # Seule la rubrique Général se construit à l'ouverture ; les autres à leur
+        # PREMIÈRE visite, une place vide gardant leur rang dans la pile : toutes
+        # ensemble, elles coûtent la moitié des 0,82 s de l'ouverture à froid.
         self._pages = QStackedWidget()
         colonne_centree(self._pages)
         self._pages.addWidget(zone_defilable(self._marges(self._page_general(), _LARGEUR_CARTES)))
@@ -291,9 +284,8 @@ class SettingsDialog(QDialog):
     def _ciel(self) -> Bandeau:
         """Le bandeau : la Voie lactée, et les rubriques en pastilles posées en bas.
 
-        Ni « ← Bibliothèque » ni grand « PARAMÈTRES » : l'onglet souligné du haut dit déjà où l'on est,
-        et Échap ferme la page (Ludo, 2026-10-27 ; audit UI f46, comme le Carnet et les Collections, col11).
-        Pas de version non plus : À propos la porte, cliquable (une seule fois, Ludo, 2026-10-14)."""
+        Ni « ← Bibliothèque » ni grand titre : l'onglet souligné du haut dit déjà où l'on est, et Échap
+        ferme la page. Pas de version non plus : À propos la porte."""
         ciel = Bandeau(CIEL_PARAMETRES, hauteur=_HAUTEUR_CIEL, couvrir=True, bords=BLEU_NUIT)
         lay = QVBoxLayout(ciel)
         lay.setContentsMargins(MARGES_PAGE[0], 0, MARGES_PAGE[2], 18)
@@ -451,9 +443,8 @@ class SettingsDialog(QDialog):
         self._choix_langue.setCurrentIndex(max(0, self._choix_langue.findData(self.config.langue)))
         self._choix_langue.currentIndexChanged.connect(self._on_language_changed)
         lay_langue.addWidget(self._choix_langue)
-        # « Redémarrez » prend la PLACE de cette phrase, il ne s'y ajoute pas : la carte grandissait au premier
-        # clic sur une autre langue et rapetissait au retour, toute la rangée sautait (« un effet bizarre »,
-        # Ludo, 2026-11-15).
+        # « Redémarrez » prend la PLACE de cette phrase, il ne s'y ajoute pas : la carte changeait sinon
+        # de hauteur, et toute la rangée sautait.
         self._lang_desc = texte(
             tr("Les jeux ont leurs propres langues, parfois plus nombreuses que celles du launcher : "
                "chacun a la sienne dans ses réglages, rubrique Langue."), 13, ENCRE_DOUCE, retour=True)
@@ -558,9 +549,7 @@ class SettingsDialog(QDialog):
         self._theme_hint, self._theme_restart = self._ligne_redemarrage(
             tr("Redémarrez le launcher pour changer ses couleurs."))
 
-        # L'ambiance du mois sur son dessin. La LISTE vient de `season.SEASONS`, jamais d'une copie locale :
-        # deux listes qu'aucun calcul ne relie finissent par diverger — ajouter une ambiance l'aurait laissée
-        # invisible dans les Paramètres, sans que rien ne le signale.
+        # L'ambiance du mois sur son dessin. La LISTE vient de `season.SEASONS`, jamais d'une copie locale.
         self._choix_ambiance = ChoixEnTuiles(tuile_ambiance, colonnes=len(SEASONS), largeur_min=118)
         for value in SEASONS:
             self._choix_ambiance.addItem(tr(SEASON_LABELS[value]), value)
@@ -603,9 +592,7 @@ class SettingsDialog(QDialog):
     def _refresh_trailers(self) -> None:
         """Met la ligne à jour : ce qu'on a, ce qu'il manque, et quoi faire.
 
-        Cachée quand le catalogue n'en déclare aucune : proposer de télécharger
-        ce qui n'existe pas serait une promesse en l'air, et un launcher plus
-        ancien que son catalogue doit rester silencieux, pas cassé.
+        Cachée quand le catalogue n'en déclare aucune : rien à proposer.
         """
         if self._lbl_trailers is None or self._btn_trailers is None:
             return
@@ -685,10 +672,8 @@ class SettingsDialog(QDialog):
     # ── Mises à jour (rubrique À propos) ──
 
     def _bloc_mises_a_jour(self) -> QWidget:
-        """Le bouton sous les numéros d'À propos, et son résultat dessous.
-
-        UN bouton : « Actualiser le catalogue » lançait le même vérificateur
-        que lui, le launcher en moins (`verification_forcee`)."""
+        """Le bouton sous les numéros d'À propos, et son résultat dessous
+        (`verification_forcee`)."""
         bloc = QWidget()
         transparent(bloc)
         lay = QVBoxLayout(bloc)
@@ -752,17 +737,18 @@ class SettingsDialog(QDialog):
         log.info("Total installé : %d jeu(x), %s", count, format_bytes(total_bytes))
 
     def _on_change_path(self) -> None:
+        if self._occupe():
+            # Le jeu finirait dans l'ancien dossier, marqué installé dans le nouveau.
+            avertir(self, tr("Opération en cours"),
+                    tr("Une opération est en cours. Changez de dossier quand elle sera finie."))
+            return
         chosen = QFileDialog.getExistingDirectory(
             self, tr("Changer le dossier d'installation"), str(self.config.install_path)
         )
         if chosen:
-            # MÊME garde que l'assistant de premier lancement, qui la posait
-            # depuis toujours — pas ici. Or c'est par ce chemin qu'on choisit un
-            # dossier APRÈS coup, donc celui par lequel arrivent « Program
-            # Files », la racine d'un disque et les lecteurs réseau montés en
-            # lecture seule. Sans elle, le réglage était accepté, sauvegardé, et
-            # l'échec ne se manifestait qu'au téléchargement suivant, sous la
-            # forme d'une erreur qui n'accusait pas le dossier.
+            # MÊME garde que l'assistant de premier lancement : « Program Files », la
+            # racine d'un disque, un lecteur réseau en lecture seule. Sans elle, l'échec
+            # n'arriverait qu'à l'import suivant, sans accuser le dossier.
             if not is_writable_dir(Path(chosen)):
                 avertir(
                     self, tr("Dossier non inscriptible"),
@@ -832,7 +818,7 @@ class SettingsDialog(QDialog):
         if coche:
             manette.colorer_en_fond(self.config.theme)
         else:
-            # Décochée, elle restait allumée, même launcher fermé (grand audit du 2026-11-02).
+            # Décochée, elle restait allumée, même launcher fermé.
             manette.eteindre_en_fond()
 
     def _on_language_changed(self) -> None:
@@ -890,8 +876,8 @@ class SettingsDialog(QDialog):
         """Arrête le scan disque sur TOUS les chemins de fermeture.
 
         reject() (Échap) et la fermeture par les onglets (`Pages`) ne passent
-        PAS par closeEvent : seul done() est commun aux sorties (vérifié). Sans ça, le QThread de scan serait détruit avec le
-        dialog alors qu'il tourne encore → crash.
+        PAS par closeEvent : seul done() est commun aux sorties. Sans ça, le
+        QThread de scan serait détruit en pleine course avec le dialogue → crash.
         """
         self._shutdown_scan()
         if self._fond is not None:
@@ -915,8 +901,7 @@ class SettingsDialog(QDialog):
         if fil.isRunning():
             # L'interruption est lue à chaque entrée de dossier ; un disque qui ne
             # répond plus (partage réseau en veille) bloque pourtant DANS l'appel
-            # système : 5,7 s de fenêtre figée avec un disque simulé à 6 s (audit UI
-            # f18). Au-delà de 3 s, le fil est garé jusqu'à sa vraie fin.
+            # système. Au-delà de 3 s, le fil est garé jusqu'à sa vraie fin.
             fil.requestInterruption()
             if not fil.wait(3000):
                 garer(fil)

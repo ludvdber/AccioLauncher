@@ -1,13 +1,7 @@
-"""Polices embarquées — surtout la police de CORPS.
+"""Polices embarquées, surtout celle du CORPS.
 
-`body_font()` appelait Georgia par son nom : une police Microsoft, présente
-sous Windows, **absente sous Linux** (objectif déclaré du projet) et garantie
-nulle part. Elle est remplacée par Gelasio, embarquée sous licence OFL et
-métriquement compatible avec Georgia.
-
-Ces tests gardent les trois choses qui rendent ce remplacement acceptable :
-le fichier est bien là, il est bien chargé, et sa licence accompagne le binaire.
-"""
+Georgia est **absente sous Linux** : Gelasio (licence OFL, métriquement compatible) la remplace. On vérifie que le
+fichier est là, qu'il est chargé, et que sa licence accompagne le binaire."""
 
 from pathlib import Path
 

@@ -1,11 +1,10 @@
 """Sous Linux, la fenêtre se retire quand le jeu prend la main, pas au clic sur JOUER.
 
-Proton met jusqu'à une minute à ouvrir la fenêtre du jeu (Ludo, Bazzite,
-2026-09-30 : « il faut attendre plus d'une minute, on pense que ça a planté »).
-Une fenêtre qui disparaît au clic laissait le bureau vide pendant tout ce
-temps. Elle reste, la fenêtre dit ce qui se passe, et se retire quand elle
-perd l'activation (le jeu vient devant), ou au bout de `ATTENTE_MS` au plus.
-Sous Windows, où le jeu paraît en quelques secondes, rien ne change.
+Proton met jusqu'à une minute à ouvrir la fenêtre du jeu : disparaître au clic
+laissait le bureau vide, et on croyait à un plantage. La fenêtre reste, dit ce
+qui se passe, et se retire quand elle perd l'activation (le jeu vient devant), ou
+au bout de `ATTENTE_MS` au plus. Sous Windows, le jeu paraît en quelques
+secondes : rien ne change.
 """
 
 import sys

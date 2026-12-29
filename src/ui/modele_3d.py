@@ -1,8 +1,6 @@
 """Un modèle 3D du jeu qu'on fait tourner à la souris, comme les skins sur NameMC.
 
-Demande de Ludo (2026-10-26) : voir les personnages et les créatures en vrai
-relief, qu'on tourne et qu'on fait bouger. Le modèle vient de la copie du
-joueur (`maillages_ue1`), en pose de référence.
+Le modèle vient de la copie du joueur (`maillages_ue1`), en pose de référence.
 
 Les personnages sont modélisés bras en croix : les os des bras sont tournés
 vers le bas (`maillages_ue1.bras_baisses`) et les points recalculés à chaque
@@ -20,14 +18,12 @@ garde un peu d'élan ; au repos il tourne lentement et respire. Le minuteur ne
 vit que si le widget est visible. Le premier de ces gestes émet `manipule`
 (une seule fois) : la scène efface alors sa phrase d'aide.
 
-Le décor (constat col15, 2026-11-12 : le modèle flottait sur un aplat, son
-ombre noire ne se voyait pas sur le fond) : un halo d'or très doux derrière
-le modèle et un disque de sol clair sous ses pieds, deux dégradés peints SOUS
-le modèle. Le halo ne vit que dans le widget (les vignettes gardent le
-disque) et ne dépend que de la taille : peint une fois dans une pixmap.
+Le décor : un halo d'or très doux derrière le modèle et un disque de sol clair sous
+ses pieds, deux dégradés peints SOUS le modèle. Le halo ne vit que dans le widget
+(les vignettes gardent le disque) et ne dépend que de la taille : peint une fois
+dans une pixmap.
 
-Les mouvements du jeu (`maillages_ue1.Animation`, demande de Ludo du
-2026-10-27 : « un bouton pour animer les modèles ») se rejouent en boucle par
+Les mouvements du jeu (`maillages_ue1.Animation`) se rejouent en boucle par
 `animer(nom)` ; les bras baissés et la respiration ne valent que pour la pose
 de référence.
 """
@@ -87,7 +83,7 @@ def _norme(v: tuple[float, float, float]) -> tuple[float, float, float]:
 
 _L = _norme(_LUMIERE)
 
-# Le décor (constat col15) : assez pour poser le modèle, jamais une tache.
+# Le décor : assez pour poser le modèle, jamais une tache.
 _HALO = 46               # alpha de l'or au cœur du halo
 _SOL_CENTRE = 42         # alpha du blanc au centre du disque de sol
 _SOL_MILIEU = 22         # alpha de l'or à mi-rayon du disque
@@ -177,14 +173,10 @@ class Visionneuse:
         self._minuteur.setInterval(_INTERVALLE)
         # PRÉCIS : le minuteur grossier de Windows tombe sur sa grille de
         # 15,6 ms, et une image sur deux arrivait 31 ms après la précédente.
-        # Le modèle tournait par saccades (Ludo, 2026-10-27 : « encore pas
-        # fluide »), comme le minuteur commun des particules (`ticker.py`).
         self._minuteur.setTimerType(Qt.TimerType.PreciseTimer)
         self._minuteur.timeout.connect(self._avancer)
-        # Le launcher passé derrière une autre fenêtre : plus rien ne tourne.
-        # Sans cela, la rotation au repos occupait un cœur entier (98 % mesurés)
-        # tant que l'Encyclopédie restait ouverte (audit du 2026-10-29) ; le
-        # Ticker des particules se met en pause de la même façon.
+        # Le launcher passé derrière une autre fenêtre : plus rien ne tourne. Sans
+        # cela, la rotation au repos occupait un cœur entier (98 % mesurés).
         app = QGuiApplication.instance()
         if isinstance(app, QGuiApplication):
             app.applicationStateChanged.connect(self._sur_etat_application)
@@ -281,9 +273,8 @@ class Visionneuse:
 
     def _avancer(self) -> None:
         # Au repos (personne ne touche, aucun mouvement du jeu), la rotation lente
-        # passe à 30 images/s, à la même vitesse : la visionneuse ouverte prenait
-        # la moitié d'un cœur à 60 (audit du 2026-10-31). Un geste ou un mouvement
-        # rend les 60.
+        # passe à 30 images/s, à la même vitesse : à 60, elle prenait la moitié d'un
+        # cœur. Un geste ou un mouvement rend les 60.
         repos = (self._prise is None and self._mouvement is None and self._repos >= _ATTENTE_REPOS
                  and abs(self._elan[0]) <= 0.05 and abs(self._elan[1]) <= 0.05)
         pas = 2 if repos else 1
@@ -375,7 +366,7 @@ class Visionneuse:
     def camera(self) -> Camera:
         """Ce qui place le modèle à l'écran, commun aux deux rendus."""
         # 0,82 de la hauteur : dans la grande visionneuse (plus large que haute),
-        # les pieds du gnome touchaient le bord (2026-10-27).
+        # les pieds du gnome touchaient le bord.
         return Camera(
             cl=math.cos(math.radians(self.lacet)), sl=math.sin(math.radians(self.lacet)),
             ct=math.cos(math.radians(self.tangage)), st=math.sin(math.radians(self.tangage)),
@@ -500,9 +491,8 @@ class Visionneuse:
 
     def sol(self, p: QPainter) -> None:
         """Le disque de sol sous les pieds : une lueur claire aplatie en
-        ellipse, centrée sous le bas du modèle et qui suit le zoom. L'ancienne
-        ombre noire (alpha 90) ne se voyait pas sur le fond bleu nuit, et
-        tombait derrière les jambes, au-dessus des pieds."""
+        ellipse, centrée sous le bas du modèle et qui suit le zoom. Pas une ombre
+        noire : elle ne se voit pas sur le fond bleu nuit."""
         cx, cy, r = self.place_du_sol()
         g = QRadialGradient(QPointF(cx, cy), r)
         g.setColorAt(0, QColor(255, 255, 255, _SOL_CENTRE))

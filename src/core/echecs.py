@@ -1,12 +1,8 @@
-"""Pourquoi un téléchargement a échoué — et ce qu'on peut y faire.
+"""Pourquoi un téléchargement a échoué, et ce qu'on peut y faire.
 
-Jusqu'au 2026-09-18, la boîte d'échec disait « Vérifiez votre connexion
-internet » QUELLE QUE SOIT la cause : disque plein, fichier mis en quarantaine
-par un antivirus, empreinte fausse trois fois de suite, fichier retiré du
-serveur. Accuser la connexion de quelqu'un dont le disque est plein, c'est
-l'envoyer redémarrer sa box — et il reviendra au même point. C'est la même
-faute que le faux « hors ligne » que le projet s'interdit : **quand le launcher
-sait, il le dit**.
+Disque plein, fichier mis en quarantaine par un antivirus, empreinte fausse,
+fichier retiré du serveur : accuser la connexion dans tous les cas envoie le
+joueur redémarrer sa box pour rien. **Quand le launcher sait, il le dit.**
 
 Le téléchargeur garde la DERNIÈRE exception de ses tentatives et la classe ici
 (`cause_de`) ; la fenêtre affiche `explication`, suivie de ce qui est conservé
@@ -137,13 +133,11 @@ def explication(echec: Echec) -> str:
 
 # ─── Installation ────────────────────────────────────────────────────────────
 #
-# Même faute, même remède, à l'étape suivante : jusqu'au 2026-10-08 la boîte
-# d'échec d'INSTALLATION disait « L'archive est peut-être corrompue.
-# Réessayez le téléchargement » quoi qu'il arrive (ACT-003). Retélécharger
-# 4 Go ne libère pas un disque plein et ne convainc pas un antivirus.
+# Même règle à l'étape suivante (ACT-003) : recommencer ne libère pas un disque
+# plein et ne convainc pas un antivirus.
 
 # Messages propres de 7-Zip (anglais quelle que soit la langue de Windows),
-# relevés le 2026-10-08 sur une archive tronquée, abîmée et qui n'en est pas
+# relevés sur une archive tronquée, abîmée et qui n'en est pas
 # une. 7-Zip écrit « Cannot » ou « Can not » selon les versions.
 _ARCHIVE_ABIMEE = ("cannot open the file as", "unexpected end", "is not archive",
                    "data error", "crc failed", "headers error", "data after the end")

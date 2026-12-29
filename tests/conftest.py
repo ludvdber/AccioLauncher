@@ -42,16 +42,8 @@ os.environ.setdefault("ACCIO_MEDIA_GPU", "0")
 os.chdir(Path(__file__).resolve().parents[1])
 
 
-# Charger les modules d'extension Qt MAINTENANT, à la collecte, alors qu'il
-# n'existe encore aucun objet Qt ni QApplication.
-#
-# `QtNetwork` n'était importé que tardivement, à l'intérieur d'un test ou d'un
-# fixture. Créer un module d'extension C au milieu d'une session — donc pendant
-# que le ramasse-miettes peut passer sur des objets Qt vivants — a provoqué un
-# « Windows fatal exception: access violation » pendant un build, dans
-# `enum.py` au moment de la création du module. Le plantage est ALÉATOIRE :
-# il dépend du moment où le GC se déclenche, et il fait échouer un build au
-# hasard. Importer tôt supprime la fenêtre de tir.
+# Créer les modules d'extension Qt MAINTENANT, avant tout objet Qt : en créer un en pleine session, pendant que
+# le ramasse-miettes peut passer, donne une violation d'accès au hasard (voir `test_imports_qt.py`).
 from PyQt6 import QtNetwork  # noqa: F401,E402
 from PyQt6.QtCore import qInstallMessageHandler  # noqa: E402
 import pytest  # noqa: E402
@@ -95,12 +87,8 @@ def _effets_hors_de_la_machine(monkeypatch):
 def _config_hors_du_vrai_dossier(tmp_path, monkeypatch):
     """Aucun test n'écrit dans le config.json RÉEL de l'utilisateur.
 
-    `Config.save()` vise `src.core.config.CONFIG_FILE_PATH`. Un test — ou un
-    script de mise au point — qui construit une Config et la sauve avant d'avoir
-    redirigé ce chemin écrase le fichier réel : dossier d'installation, versions
-    installées, temps de jeu. C'est arrivé le 2026-08-18 et les statistiques de
-    jeu ont été perdues. Cette garde rend l'accident impossible depuis les tests.
-    """
+    `Config.save()` vise `src.core.config.CONFIG_FILE_PATH`. Le 2026-08-18, une Config sauvée avant d'avoir
+    redirigé ce chemin a écrasé le vrai fichier : les statistiques de jeu ont été perdues."""
     monkeypatch.setattr("src.core.config.CONFIG_FILE_PATH",
                         tmp_path / "config_test.json")
     yield
@@ -124,8 +112,10 @@ def _catalogue_hors_du_vrai_cache(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _tables_d_import_a_part(tmp_path, monkeypatch):
-    """Les tables d'import livrées avec le launcher, jamais le cache RÉEL (`LAUNCHER_DATA_PATH/tables`)."""
-    from src.core import import_preparation
+    """Les tables d'import livrées avec le launcher et des relevés de pose vides, jamais les dossiers RÉELS
+    (`LAUNCHER_DATA_PATH/tables` et `poses`)."""
+    from src.core import import_maj, import_preparation
+    monkeypatch.setattr(import_maj, "DOSSIER_RELEVES", tmp_path / "poses_a_part")
     monkeypatch.setattr(import_preparation, "DOSSIER_TABLES", tmp_path / "tables_en_cache")
 
 
@@ -157,14 +147,9 @@ def _sauvegardes_hors_du_vrai_disque(tmp_path, monkeypatch):
 def _documents_hors_du_vrai_dossier(tmp_path, monkeypatch):
     """Aucun test n'écrit dans le VRAI dossier Documents.
 
-    Le lancement d'un jeu y écrit : `Running.ini`, les patchs d'INI, et depuis
-    le 2026-09-24 la configuration réglée qu'il recopie quand elle a disparu
-    (`pre_launch.restaurer_configs_manquantes`). Les tests existants
-    neutralisaient ces étapes UNE PAR UNE, par leur nom : une étape ajoutée
-    sans compléter la liste aurait écrit chez la personne qui lance la suite.
-    Même dossier que `_sauvegardes_hors_du_vrai_disque`, pour qu'un test ne
-    voie qu'un seul Documents. Un test qui veut le sien le pose par-dessus.
-    """
+    Un lancement y écrit : `Running.ini`, les patchs d'INI, la configuration réglée qu'il recopie quand elle a
+    disparu (`pre_launch.restaurer_configs_manquantes`). Même dossier que `_sauvegardes_hors_du_vrai_disque` :
+    un test ne voit qu'un seul Documents. Un test qui veut le sien le pose par-dessus."""
     documents = tmp_path / "Documents"
     for module in ("src.core.post_install", "src.core.pre_launch"):
         monkeypatch.setattr(module + ".get_documents_dir", lambda: documents)
@@ -272,17 +257,8 @@ def _rapport_hors_du_vrai_bureau(tmp_path, monkeypatch):
 def _jamais_d_elevation_uac(monkeypatch):
     """Aucun test ne doit pouvoir faire apparaître une invite UAC.
 
-    `game_registry._ecrire_eleve` appelle `ShellExecuteW(..., "runas", ...)`,
-    qui ouvre une fenêtre de consentement Windows et **bloque jusqu'à ce qu'un
-    humain clique**. Dans une suite de tests, cela veut dire : une exécution
-    qui ne se termine jamais, en CI comme sur le poste de développement, avec
-    une boîte de dialogue système au milieu de l'écran.
-
-    Un oubli de bouchon dans UN seul test suffirait. La garde est donc posée
-    ici, pour tous : un test qui veut exercer ce chemin doit le remplacer
-    explicitement, jamais l'atteindre par accident. Même esprit que la garde
-    sur le vrai `config.json` ci-dessus.
-    """
+    `game_registry._ecrire_eleve` ouvre le consentement de Windows et **bloque jusqu'à ce qu'un humain clique** :
+    la suite ne finirait jamais. Un test qui exerce ce chemin le remplace explicitement."""
     def _interdit(*_a, **_k):
         raise AssertionError(
             "Un test a tenté une écriture registre ÉLEVÉE (invite UAC). "
@@ -325,15 +301,8 @@ def _jamais_d_elevation_uac(monkeypatch):
 def _langue_retablie():
     """La langue de l'interface est un état GLOBAL : on la rend après chaque test.
 
-    Construire une `MainWindow` appelle `set_language(config.langue)`, et le
-    défaut de `Config.langue` est l'ANGLAIS. Une fixture qui oublie
-    `langue="fr"` bascule donc toute la suite en anglais, et ce sont des tests
-    SANS RAPPORT, plusieurs fichiers plus loin, qui échouent sur « part 2/3 »
-    au lieu de « partie 2/3 ». Payé le 2026-09-18 : un build arrêté par deux
-    échecs qui accusaient la barre de téléchargement et le téléchargeur, pour
-    une fixture oubliée dans un fichier voisin. Plusieurs fichiers rétablissaient
-    déjà le français à la main ; la garde vaut désormais pour tous.
-    """
+    Construire une `MainWindow` appelle `set_language(config.langue)`, anglais par défaut. Le 2026-09-18, une
+    fixture sans `langue="fr"` a fait échouer « partie 2/3 » dans des fichiers sans rapport."""
     from src.core.i18n import get_language, set_language
     avant = get_language()
     yield
@@ -360,44 +329,18 @@ def _polices_chargees(request):
 
 @pytest.fixture(autouse=True)
 def _widgets_detruits_a_la_fin_du_test(request, monkeypatch):
-    """Les fenêtres d'un test meurent à la fin de CE test, pas n'importe quand.
+    """Les fenêtres d'un test meurent à la fin de CE test, à un point sûr, et VIVENT jusque-là.
 
-    pytest-qt ferme chaque widget enregistré puis appelle `deleteLater()`. Mais
-    une suppression différée n'est traitée que par une boucle d'événements, et
-    `processEvents()` hors boucle ne la traite pas : mesuré le 2026-09-19, les
-    `MainWindow` fermées s'accumulaient (jusqu'à six vivantes en C++), puis
-    disparaissaient d'un coup quand le ramasse-miettes de Python passait sur
-    leurs cycles de références — donc à un instant quelconque, y compris en
-    plein `processEvents()` d'un test suivant, pendant qu'une AUTRE fenêtre se
-    peignait.
+    - pytest-qt ferme les widgets puis appelle `deleteLater()`, que `processEvents()` hors boucle ne traite pas :
+      jusqu'à six `MainWindow` s'accumulaient, puis le ramasse-miettes les détruisait n'importe quand, y compris
+      pendant qu'une autre fenêtre se peignait (seul aléa avéré autour des violations d'accès de la CI Windows,
+      2026-09-19). On traite donc ici les suppressions différées, après la fermeture par pytest-qt, hors dessin.
+    - pytest-qt ne garde qu'une référence FAIBLE et fait tourner la boucle après la fin du test : une fenêtre
+      encore affichée pouvait être détruite au milieu de son dessin (reproduit : 1 échec et 20 erreurs sur
+      `test_integration_smoke.py` seul). Chaque widget enregistré est donc tenu jusqu'à sa destruction.
 
-    C'est le seul aléa avéré autour du plantage de la CI Windows (violation
-    d'accès dans un `paintEvent`, TestKofiMilestone, deux runs sur deux depuis
-    dbdae34, jamais reproduit en local — ni en Python 3.14.7, ni avec un
-    ramasse-miettes forcé cinquante fois plus souvent). Le site du plantage
-    changeait d'un run à l'autre, signature d'un état corrompu et non du code
-    qui peint. Ici, la destruction a lieu à un point sûr : après la fermeture
-    par pytest-qt (faite avant les finaliseurs de fixtures), hors de tout
-    dessin.
-
-    Le ramasse-miettes n'est forcé qu'après une fenêtre principale ou un
-    dialogue : ce sont eux qui portent des cycles de références, et le forcer
-    après CHAQUE test Qt coûtait 18 s sur 85.
-
-    Une fenêtre doit aussi VIVRE jusque-là, et rien ne le garantissait.
-    pytest-qt ne garde d'un widget enregistré qu'une référence FAIBLE, et il
-    fait tourner la boucle d'événements juste après la fin du test, AVANT de
-    fermer quoi que ce soit (`pytest_runtest_call`). La variable `win` du test
-    n'existe plus à cet instant : une fenêtre encore AFFICHÉE ne tient plus
-    qu'à ses cycles de références, et la première allocation venue peut
-    déclencher le ramasse-miettes, qui la détruit au milieu de son propre
-    dessin. CI Windows 3.12, 2026-09-19 : le premier tick des particules crée
-    35 objets, le ramasse-miettes passe, et `self.height()` tombe sur un objet
-    détruit entre deux lignes du même slot. Reproduit à coup sûr en 3.12 comme
-    en 3.14, en forçant un passage du ramasse-miettes dans ce tick : 1 échec et
-    20 erreurs sur `test_integration_smoke.py` seul. Chaque widget enregistré
-    est donc tenu ici jusqu'à sa destruction.
-    """
+    Le ramasse-miettes n'est forcé qu'après une fenêtre ou un dialogue, qui portent des cycles de références :
+    après CHAQUE test Qt, il coûtait 18 s sur 85."""
     if "qtbot" not in request.fixturenames:
         yield
         return
@@ -429,13 +372,8 @@ def _widgets_detruits_a_la_fin_du_test(request, monkeypatch):
 def _jamais_le_vrai_discord(monkeypatch):
     """Aucun test ne parle au client Discord de la machine.
 
-    Chaque fin de partie simulée envoie `clear()` à la présence Discord, dont
-    le thread ouvre le tube IPC local. Sur un poste où Discord tourne — celui
-    de Ludo —, la suite se connectait donc au VRAI client et effaçait l'activité
-    affichée sur son profil ; sur le runner, sans Discord, le même code prenait
-    un autre chemin. Un test ne doit ni toucher un programme réel, ni se
-    comporter différemment selon ce qui tourne à côté. Les tests du protocole
-    (`test_discord_presence.py`) posent leur propre faux tube par-dessus.
+    Chaque fin de partie simulée envoie `clear()` à la présence Discord : là où Discord tourne, la suite effaçait
+    l'activité affichée sur le vrai profil. Les tests du protocole (`test_discord_presence.py`) posent leur faux tube.
     """
     monkeypatch.setattr("src.core.discord_presence._open_ipc", lambda: None)
     yield
@@ -445,23 +383,13 @@ def _jamais_le_vrai_discord(monkeypatch):
 def _linux_pret_a_jouer(tmp_path_factory, monkeypatch):
     """Par défaut, les tests voient une machine où les jeux PEUVENT démarrer.
 
-    Sous Windows, c'est le cas du runner : Visual C++ y est installé, et le
-    bandeau de la fiche reste caché. Sous Linux, l'équivalent est un lanceur
-    de compatibilité, un préfixe initialisé et ses composants en place. Sans
-    cette garde, la même suite se comporterait autrement selon la machine :
-    « Wine introuvable » sur le runner (qui n'a pas Wine), et un VRAI wine
-    lancé sur un poste qui l'a — même esprit que `_jamais_le_vrai_discord`.
+    Sous Linux : un lanceur de compatibilité, un préfixe initialisé, ses composants en place. Sans cette garde,
+    la suite dirait « Wine introuvable » sur le runner et lancerait un VRAI wine sur un poste qui l'a.
 
-    Le lanceur est factice et son chemin n'existe pas : un test qui oublierait
-    de remplacer `Popen` échouerait franchement au lieu de lancer quoi que ce
-    soit. Le `_Launcher/` de `compat` (préfixes, journaux Wine) vit dans un
-    dossier temporaire À PART, propre à CE test : dans `tmp_path`, il se
-    serait mêlé à ce que les autres tests y listent. Un test qui veut une
-    autre machine le dit : `sans_lanceur`, ou il vide le `winetricks.log`.
-
-    Les contrôles de prérequis sont mémorisés pour la session : on les oublie
-    avant et après, sans quoi le résultat d'un test déborderait sur le suivant.
-    """
+    Le chemin du lanceur n'existe pas : un `Popen` oublié échoue franchement. Le `_Launcher/` de `compat` vit dans
+    un dossier temporaire À PART : dans `tmp_path`, il se mêlerait à ce que d'autres tests y listent. Pour une
+    autre machine : `sans_lanceur`, ou vider `winetricks.log`. Les contrôles de prérequis, mémorisés pour la
+    session, sont oubliés avant et après."""
     from src.core import compat, system_checks
     faux = compat.Lanceur("wine", "/nonexistent/accio-test/wine")
     monkeypatch.setattr("src.core.compat.lanceur", lambda: faux)
@@ -513,36 +441,20 @@ def sans_lanceur(monkeypatch):
 def registre_atteignable(monkeypatch):
     """Un registre présent, quelle que soit la plateforme qui joue la suite.
 
-    Les tests de LANGUE DE JEU exercent la logique qui décide quoi écrire
-    (choix, détection, défaut, valeurs communes, prévenance) en bouchonnant
-    lecture et écriture. Mais cette logique commence par demander à
-    `game_registry.disponible()` s'il y a un registre, et hors Windows la
-    réponse est non : sélecteur éteint, rien à écrire, par conception. Sans
-    cette fixture, la suite Linux ne testait donc pas une logique cassée — elle
-    testait l'ABSENCE de logique, et 25 tests échouaient pour de bon depuis le
-    2026-08-22 (job `linux-smoke`, rouge et non bloquant, donc vu de personne).
-
-    Le jour du portage, `disponible()` répondra oui sous Wine : ces tests
-    décrivent déjà ce qui devra marcher. `lire_valeurs` et `ecrire_valeurs`
-    gardent leur propre test de plateforme, donc forcer la réponse ici
-    n'atteint jamais `winreg` sous Linux.
-    """
+    La logique de LANGUE DE JEU (choix, détection, défaut, prévenance) demande d'abord à
+    `game_registry.disponible()` s'il y a un registre ; hors Windows, non, et les tests ne vérifiaient plus que
+    l'absence de logique. `lire_valeurs` et `ecrire_valeurs` gardent leur propre test de plateforme : forcer la
+    réponse ici n'atteint jamais `winreg` sous Linux."""
     monkeypatch.setattr("src.core.game_registry.disponible", lambda: True)
 
 
 @pytest.fixture
 def mise_en_page_stable(qtbot):
-    """Attend que la géométrie d'un widget ET de ses descendants ne bouge plus.
+    """Attend que la géométrie d'un widget ET de ses descendants ne bouge plus : `mise_en_page_stable(win)`.
 
-    Remplace les `qtbot.wait(n)` posés avant une mesure (ACT-015, règle
-    « Un test de mise en page avec un `qtbot.wait(n)` fixe ») : la mise en
-    page passe par des chaînes de `singleShot(0)` qui se réarment, donc par
-    un nombre de tours de boucle qu'aucune durée fixe ne garantit sous charge.
-    Chaque relevé de `waitUntil` laisse la boucle tourner ; trois relevés
-    identiques d'affilée disent que plus rien n'est en chemin.
-
-        mise_en_page_stable(win)
-    """
+    Remplace les `qtbot.wait(n)` avant une mesure (ACT-015) : la mise en page passe par des `singleShot(0)` qui se
+    réarment, donc par un nombre de tours qu'aucune durée fixe ne garantit sous charge. Trois relevés identiques
+    d'affilée disent que plus rien n'est en chemin."""
     from PyQt6.QtWidgets import QWidget
 
     def _releve(racine):
@@ -598,19 +510,10 @@ def make_window(qtbot, tmp_path, monkeypatch):
 
 @pytest.fixture
 def make_window_jeu_a_venir(make_window, monkeypatch):
-    """MainWindow dont le DERNIER jeu du catalogue n'a pas de bloc `import`.
+    """MainWindow dont le DERNIER jeu du catalogue n'a pas de bloc `import` ; rend `(fenêtre, jeu_a_venir)`.
 
-    Tous les jeux du catalogue s'importent : le cas « bientôt
-    disponible » n'a plus d'illustration réelle. Le comportement reste pourtant
-    du code vivant, et le prochain jeu annoncé le réactivera.
-
-    On fabrique donc le cas au lieu de le chercher. C'est aussi le bon découplage
-    sur le fond : `games.json` se met à jour **à distance**, sans republier le
-    launcher — un test qui suppose son contenu casse à chaque livraison de jeu,
-    loin de la ligne de code qu'il surveille.
-
-    Retourne `(fenêtre, jeu_a_venir)`.
-    """
+    Tous les jeux du catalogue s'importent : le cas « bientôt disponible » est donc fabriqué, il resservira au
+    prochain jeu annoncé."""
     def _make(**overrides):
         import dataclasses
 

@@ -1,14 +1,9 @@
 """Page « À propos » des Paramètres : le colophon.
 
-Refonte du 2026-10-09 (maquette validée par Ludo). L'ancienne page faisait se
-suivre version, licence, mention légale et dépannage avec le même poids : rien
-ne se lisait en premier, et le bouton de diagnostic avait l'air de l'action
-principale. Ici, dans l'ordre : le logo et les numéros, « Vérifier les mises
-à jour » (bâti par les Paramètres, `mises_a_jour`), trois tuiles (site,
-Discord, Ko-fi), le générique, le dépannage en retrait, la mention légale.
-
-Extraite de `settings_panel.py` le 2026-08-28. C'est la seule page du dialogue
-qui ne règle RIEN : elle ne lit pas la config et n'en écrit pas.
+Dans l'ordre : le logo et les numéros, « Vérifier les mises à jour » (bâti par les
+Paramètres, `mises_a_jour`), trois tuiles (site, Discord, Ko-fi), le générique, le
+dépannage en retrait, la mention légale. C'est la seule page des Paramètres qui ne
+règle RIEN : elle ne lit pas la config et n'en écrit pas.
 
 Sa subtilité : le générique vient de DEUX sources (le catalogue distant et les
 blocs `_meta.translators` des fichiers de langue), et les deux sont du texte
@@ -81,9 +76,8 @@ def _logo() -> QLabel:
 class Tuile(QPushButton):
     """Un lien externe en carte : pictogramme, nom, et ce qu'on y trouve.
 
-    Un vrai bouton, donc atteint au Tab et à la manette (règle 15). Le
-    pictogramme est un SVG, jamais un glyphe : Ludo, 2026-08-26, « pour vite
-    reconnaître sans lire ». Les libellés internes laissent passer la souris.
+    Un vrai bouton, donc atteint au Tab et à la manette (règle 15). Le pictogramme
+    est un SVG, jamais un glyphe. Les libellés internes laissent passer la souris.
     """
 
     def __init__(self, nom: str, sous_titre: str, icone: str, url: str,
@@ -173,9 +167,8 @@ def _nom_contributeur(c) -> QWidget:
     catalogue serait INTERPRÉTÉ (mise en page détournée, `<img src="file:///…">`
     qui lit un fichier LOCAL). L'`url` a déjà été validée au parsing (https).
 
-    Un nom qui mène quelque part est SOULIGNÉ, suivi du globe et d'une
-    infobulle qui nomme le site : en or seul, on ne savait pas qu'il se
-    cliquait (Ludo, 2026-10-14).
+    Un nom qui mène quelque part est SOULIGNÉ, suivi du globe et d'une infobulle
+    qui nomme le site : en or seul, rien ne dit qu'il se clique.
     """
     nom = escape(c.name, quote=False)
     if c.url:
@@ -211,15 +204,12 @@ def _nom_contributeur(c) -> QWidget:
 def _generique(contributeurs) -> QWidget | None:
     """Contributeurs du catalogue + traducteurs des fichiers de langue.
 
-    DEUX sources, une seule rubrique. Les traducteurs s'ajoutent dans la même
-    contribution que leur traduction ; les autres vivent dans le CATALOGUE, qui
-    se met à jour à distance : remercier quelqu'un n'attend pas une release.
-    Rien à afficher : pas de rubrique (un titre au-dessus de rien annoncerait
-    une liste qui n'existe pas).
+    Les traducteurs s'ajoutent dans la même contribution que leur traduction ; les
+    autres vivent dans le CATALOGUE, mis à jour à distance : remercier quelqu'un
+    n'attend pas une release. Rien à afficher : pas de rubrique.
 
-    Regroupé PAR PERSONNE (Ludo, 2026-10-14) : une ligne par rôle répétait
-    « ASTeam » trois fois, pour la création, l'anglais et l'espagnol. Le nom
-    paraît une fois, avec son lien, et ses rôles en dessous.
+    Regroupé PAR PERSONNE : le nom paraît une fois, avec son lien, et ses rôles
+    en dessous.
     """
     personnes: dict[str, tuple[QWidget, list[str]]] = {}
     for c in contributeurs:
@@ -293,9 +283,7 @@ def _mention_legale() -> QLabel:
     return lbl
 
 
-# Durée pendant laquelle le bouton confirme la copie avant de reprendre son
-# libellé. Assez longue pour être lue, assez courte pour ne pas faire croire
-# que la copie est un état.
+# Durée pendant laquelle le bouton confirme la copie avant de reprendre son libellé.
 _CONFIRMATION_MS = 4000
 
 
@@ -425,8 +413,7 @@ def construire(contributeurs, manager=None, ouvrir_nouveautes=None,
     liste des versions sur GitHub.
 
     `mises_a_jour` : « Vérifier les mises à jour » et son résultat, bâtis par
-    les Paramètres et posés SOUS les numéros qu'ils vérifient (2026-11-12 : la
-    rubrique Téléchargements qui les portait a disparu, presque vide).
+    les Paramètres et posés SOUS les numéros qu'ils vérifient.
     """
     page = QWidget()
     page.setStyleSheet(themed(_STYLE_TUILES))
@@ -436,9 +423,8 @@ def construire(contributeurs, manager=None, ouvrir_nouveautes=None,
 
     lay.addWidget(_logo())
     lay.addSpacing(10)
-    # Le SEUL endroit où le launcher dit sa version (Ludo, 2026-10-14 : elle
-    # était aussi au pied de la colonne des Paramètres). Le numéro mène à ce
-    # qu'il contient, comme « Version 1.3 » sur la fiche d'un jeu.
+    # Le SEUL endroit où le launcher dit sa version. Le numéro mène à ce qu'il
+    # contient, comme « Version 1.3 » sur la fiche d'un jeu.
     vers_page = ouvrir_nouveautes is not None and nouveautes.charger() is not None
     cible = _NOUVEAUTES if vers_page else NOTES_VERSIONS_URL
     version = _capitales("", 12, "#a9a7c4", 3)

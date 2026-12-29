@@ -1,10 +1,10 @@
-"""Le téléchargement de vgmstream à la première écoute de HP5 ou HP6 (1.3.1, 2026-10-28).
+"""Le téléchargement de vgmstream à la première écoute de HP5 ou HP6.
 
-Il pesait 4,3 Mo dans l'exe pour les seuls joueurs de ces deux jeux. La page
-Musique annonce son poids et le fait venir sur un clic ; le zip officiel est
-vérifié puis posé par `vgmstream.installer`. Possédé par la `Mediatheque`
-(qui vit autant que la fenêtre) : fermer la page n'arrête pas un
-téléchargement commencé, et la page rouverte en voit l'avancement.
+4,3 Mo pour les seuls joueurs de ces deux jeux : hors de l'exe. La page Musique
+annonce son poids et le fait venir sur un clic ; le zip officiel est vérifié puis
+posé par `vgmstream.installer`. Possédé par la `Mediatheque` (qui vit autant que la
+fenêtre) : fermer la page n'arrête pas un téléchargement commencé, et la page
+rouverte en voit l'avancement.
 """
 
 import logging

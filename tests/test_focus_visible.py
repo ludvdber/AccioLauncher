@@ -1,13 +1,8 @@
 """L'anneau de focus doré ne doit apparaître qu'au CLAVIER.
 
-Qt n'a pas d'équivalent de `:focus-visible` : la règle `:focus` s'appliquait
-aussi bien à Tab qu'au focus que Qt pose lui-même sur le premier bouton de la
-chaîne à l'ouverture de la fenêtre. Le launcher s'ouvrait donc avec le bouton
-« Réduire » cerclé d'or alors que l'utilisateur n'avait rien fait.
-
-Retirer l'anneau n'était pas une option : c'est le seul repère d'un utilisateur
-au clavier. Ces tests vérifient les deux moitiés du contrat.
-"""
+Qt n'a pas de `:focus-visible` : la règle `:focus` s'appliquait aussi au focus que Qt pose lui-même, et le launcher
+s'ouvrait avec « Réduire » cerclé d'or. L'anneau reste le seul repère d'un utilisateur au clavier : ces tests
+vérifient les deux moitiés du contrat."""
 
 from pathlib import Path
 

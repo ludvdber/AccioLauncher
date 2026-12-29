@@ -1,8 +1,8 @@
 """Passer les vidéos de lancement : les logos joués avant le menu (HP3).
 
-Voulu par Ludo (2026-10-20), VU le 2026-10-21 dans l'atelier : les trois `.bik`
-de HP3 (`eag_1920`, `wb_1920`, `KWLogo`) renommés en `.bik.off`, le jeu les
-saute et le menu s'affiche à 6 s. Le catalogue les nomme (`launch_videos`).
+VU : les trois `.bik` de HP3 (`eag_1920`, `wb_1920`, `KWLogo`) renommés en
+`.bik.off`, le jeu les saute et le menu s'affiche à 6 s. Le catalogue les nomme
+(`launch_videos`).
 
 Renommer et non effacer : remettre l'interrupteur rend les fichiers à
 l'octet, et « Vérifier / réparer », qui reprend l'archive, les fait revenir de

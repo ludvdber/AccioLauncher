@@ -1,13 +1,8 @@
-"""Patches INI de pré-lancement — et l'encodage des fichiers du MOTEUR.
+"""Patches INI de pré-lancement, et l'encodage des fichiers du MOTEUR.
 
-Ces .ini ne nous appartiennent pas : UE1 les réécrit en ANSI à chaque session.
-Les lire en UTF-8 strict levait `UnicodeDecodeError` dès que le chemin de
-sauvegarde contenait un accent — donc pour tout utilisateur dont le profil
-s'appelle « Frédéric ». Cette exception dérive de `ValueError`, pas d'`OSError` :
-elle traversait le `except OSError` d'`apply_ini_patches`, puis `launch_game`,
-puis `on_play` (qui ne rattrape que RuntimeError/OSError), et ressortait en
-rapport de plantage au lieu d'un lancement de jeu.
-"""
+UE1 réécrit ces .ini en ANSI à chaque session. Les lire en UTF-8 strict levait `UnicodeDecodeError` dès que le chemin
+de sauvegarde contenait un accent (« Frédéric »). Cette exception dérive de `ValueError`, pas d'`OSError` : elle
+traversait tout jusqu'au rapport de plantage."""
 
 import sys
 
@@ -148,15 +143,9 @@ class TestUnEchecNeVidePasLIni:
 class TestCoucheDpi:
     """La couche de compatibilité DPI donnée au jeu qu'on lance.
 
-    Windows virtualise les programmes qui ne se déclarent pas conscients du
-    DPI : sur un écran mis à l'échelle, il multiplie par le facteur d'échelle
-    tout ce qu'ils demandent, fenêtre comprise. Mesuré le 2026-08-30 sur les
-    DEUX parties de HP7, que leur wrapper `d3d9.dll` force en mode fenêtré :
-    la fenêtre sortait à 3200×1800 sur un écran de 2560×1440 à 125 %, soit
-    exactement le facteur d'échelle. Avec la couche : 2560×1440 à la position
-    0,0. La résolution du jeu, elle, était bonne dans les deux cas — c'est ce
-    qui rend le défaut si déroutant, et ce qui justifie de le corriger ici
-    plutôt que de renvoyer l'utilisateur à ses réglages d'affichage.
+    Windows agrandit les programmes qui ne se déclarent pas conscients du DPI. Mesuré le 2026-08-30 sur les DEUX parties
+    de HP7, forcées en mode fenêtré par leur wrapper `d3d9.dll` : fenêtre de 3200×1800 sur un écran de 2560×1440 à 125 %.
+    Avec la couche : 2560×1440, à la position 0,0. La résolution du jeu, elle, était bonne dans les deux cas.
     """
 
     def test_la_couche_est_posee_sur_un_environnement_vide(self, monkeypatch):

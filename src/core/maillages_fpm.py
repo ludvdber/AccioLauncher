@@ -1,9 +1,7 @@
 """Les modèles 3D de HP5 et HP6 : le format EA « FPM » (FPM4, FPM8).
 
-Demande de Ludo (2026-10-31) : les Personnages de HP5 et HP6 en 3D, comme
-ceux de HP1-HP3 (« c'était une update pour la Collection et finalement ce
-sont les moins avancées »). Format relevé dans l'atelier (`notes/RENDERWARE.md`,
-lecteur `fpm_obj2.py`, comptes justes sur 7 modèles des trois jeux) :
+Format relevé dans l'atelier (`notes/RENDERWARE.md`, lecteur `fpm_obj2.py`,
+comptes justes sur 7 modèles des trois jeux) :
 
 - Les modèles vivent dans les flux STRM des archives BIGF (`data2.big` de
   HP5, `data3.big` de HP6) : `events/body_models/body_<nom>.str.shd` pour le
@@ -22,9 +20,7 @@ lecteur `fpm_obj2.py`, comptes justes sur 7 modèles des trois jeux) :
 - Repère : Y en haut, le modèle regarde +Z. Converti vers celui des modèles
   Unreal de la visionneuse (X devant, Y à sa gauche, Z en haut).
 
-La lecture du FPM est en Rust (`rust/lecteurs/src/fpm.rs`, module `accio_lecteurs`,
-2026-11-29) : mêmes points et triangles qu'avant sur les 5 302 FPM des archives de HP5
-et HP6, refus compris.
+La lecture du FPM est en Rust (`rust/lecteurs/src/fpm.rs`, module `accio_lecteurs`).
 
 Seule la pose de liaison se montre : les mouvements sont des banques CCT
 (`.rcb` + `.bnk`) que personne n'a encore décodées. Le niveau de détail 0
@@ -54,8 +50,8 @@ _PLAFOND = 16 << 20
 # de HP5 : 1,406 à 1,411).
 _COL = 1.408
 # Les textures communes à tous les personnages de HP6 (mains, cils, bouche,
-# baguette), rangées une fois pour le chapitre et non dans chaque modèle
-# (relevé du 2026-10-31). Une entrée absente de l'archive (HP5) est passée.
+# baguette), rangées une fois pour le chapitre et non dans chaque modèle.
+# Une entrée absente de l'archive (HP5) est passée.
 _COMMUNS = ("events/body_models/body_generic_female.str.shd", "chapters/hogwarts.str.shd",
             "chapters/hogwarts.str.ffs")
 Textures = dict[str, tuple[int, int, bytes]]
@@ -131,8 +127,8 @@ def _hausse_de_la_tete(points: list[Point],
     moldus de Harry, Ron, Hermione) ; le corps d'uniforme « tall » monte à
     1,575 et la tête de Luna y disparaissait dans les épaules. Celles de HP6
     sont déjà modelées à la hauteur de leur corps (col 1,46, cou de Ron à
-    1,396 ; Crabbe 1,57 et 1,478) : les monter ouvrait un espace (Ludo,
-    2026-10-31). La baguette, tenue en l'air, ne compte pas."""
+    1,396 ; Crabbe 1,57 et 1,478) : les monter ouvrait un espace.
+    La baguette, tenue en l'air, ne compte pas."""
     hauts = [points[i][2] for s, _uv, t in faces if "wand" not in t.lower() for i in s]
     return max(hauts) - _COL if hauts else 0.0
 

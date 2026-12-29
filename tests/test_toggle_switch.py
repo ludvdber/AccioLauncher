@@ -1,16 +1,7 @@
 """Interrupteur ON/OFF : il doit s'atteindre AUSSI au clavier.
 
-`ToggleSwitch` était un `QWidget` nu, `NoFocus`, ne répondant qu'à
-`mousePressEvent` : **sept réglages ne s'atteignaient qu'à la souris** (audit du
-2026-08-28) — lecture automatique des vidéos, son, présence Discord et
-suppression des archives dans les Paramètres, plus trois dans l'assistant de
-premier lancement, dont l'acceptation des bandes-annonces.
-
-C'est une impasse, et elle contredisait un investissement explicite du projet :
-`focus_visible.py` existe pour que l'anneau doré soit réservé au clavier, et
-CLAUDE.md interdit de retirer la règle `outline` parce que « c'est le seul
-repère d'un utilisateur au clavier ». Encore faut-il pouvoir y arriver.
-"""
+`ToggleSwitch` était un `QWidget` nu, `NoFocus`, ne répondant qu'à `mousePressEvent` : sept réglages ne
+s'atteignaient qu'à la souris (audit du 2026-08-28)."""
 
 import pytest
 

@@ -1,11 +1,8 @@
 """La carte d'avancement des Collections : où en est le joueur dans ce jeu, et ce qui s'ouvre.
 
 Commune aux quatre rubriques qui ouvrent leur contenu avec l'histoire (Musique,
-Cinématiques, Personnages, Bestiaire). Elle n'existait qu'en Musique : une
-cinématique ou une fiche fermée annonçait « S'ouvre à 75 % » sans que la rubrique
-dise où en était le joueur, et « 26 personnages » comptait aussi les fiches
-fermées (audit UI col14, 2026-11-13). Elle compte donc les OUVERTS sur le total,
-et le seuil d'une ligne fermée s'écrit d'une seule façon (`texte_seuil`).
+Cinématiques, Personnages, Bestiaire). Elle compte les OUVERTS sur le total, et le
+seuil d'une ligne fermée s'écrit d'une seule façon (`texte_seuil`).
 
 La carte prend le cadre des cartes de la page des Collections (`QFrame#carteAvancement`).
 """

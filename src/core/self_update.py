@@ -23,14 +23,9 @@ log = logging.getLogger(__name__)
 
 
 def can_self_update() -> bool:
-    """True si l'auto-remplacement est possible.
-
-    Windows : l'exe gelé, rangé dans un dossier qui accepte l'écriture (sous
-    « Program Files », page de release). Linux : une AppImage dont le dossier
-    accepte l'écriture (Gear Lever la range dans `~/AppImages`). Un dossier en
-    lecture seule fait retomber sur la page de release, plutôt que d'échouer
-    après un téléchargement.
-    """
+    """True si l'auto-remplacement est possible : l'exe gelé (Windows) ou une
+    AppImage (Linux), dans un dossier qui accepte l'écriture. Sinon, page de
+    release, plutôt qu'un échec après le téléchargement."""
     if sys.platform == "win32":
         return (bool(getattr(sys, "frozen", False))
                 and _dossier_inscriptible(Path(sys.executable).parent))
@@ -41,12 +36,9 @@ def can_self_update() -> bool:
 def _dossier_inscriptible(dossier: Path) -> bool:
     """Le dossier accepte-t-il la création d'un fichier ? On l'ESSAIE.
 
-    `os.access(dossier, W_OK)` ne dit rien d'utile sous Windows : il rend vrai
-    pour « Program Files » alors que l'écriture y est refusée sans élévation.
-    Sans cette sonde, l'enchaînement était : téléchargement, 30 essais de `move`
-    (~30 s), relance de l'ANCIEN exe, puis la même mise à jour reproposée à
-    chaque démarrage, sans un mot (ACT-004). Refusé, l'appelant retombe sur la
-    page de release, et la raison va au journal.
+    `os.access(dossier, W_OK)` rend vrai pour « Program Files » alors que
+    l'écriture y est refusée sans élévation : la mise à jour échouait en silence
+    et se reproposait à chaque démarrage.
     """
     try:
         with tempfile.TemporaryFile(dir=dossier):
@@ -83,12 +75,11 @@ def nom_du_telechargement(version: str) -> str:
 def _clean_pyinstaller_env() -> dict[str, str]:
     """Environnement purgé de l'état du bootloader PyInstaller.
 
-    Un processus relancé qui hérite des variables `_PYI_*` (ou `_MEIPASS2`
-    pour les vieux bootloaders) se croit enfant onefile de l'instance mourante
-    et cherche python*.dll dans son dossier `_MEIxxxxxx` déjà supprimé →
-    « Failed to load Python DLL » (reproduit sur l'exe gelé le 2026-06-12).
-    `PYINSTALLER_RESET_ENVIRONMENT=1` (PyInstaller ≥ 6.10) force en plus le
-    nouveau processus à se considérer comme une instance indépendante.
+    Un processus relancé qui hérite des variables `_PYI_*` (ou `_MEIPASS2`) se
+    croit enfant onefile de l'instance mourante et cherche python*.dll dans son
+    dossier `_MEI` déjà supprimé : « Failed to load Python DLL ».
+    `PYINSTALLER_RESET_ENVIRONMENT=1` (PyInstaller ≥ 6.10) le force en plus à se
+    considérer comme indépendant.
     """
     env = {
         k: v for k, v in os.environ.items()
@@ -98,13 +89,9 @@ def _clean_pyinstaller_env() -> dict[str, str]:
     return env
 
 
-# Drapeaux de création du process détaché, résolus À L'IMPORT et sous garde.
-# `subprocess.CREATE_NEW_PROCESS_GROUP` et `CREATE_NO_WINDOW` n'existent QUE
-# sous Windows : les nommer dans l'appel faisait lever `AttributeError` sur
-# Linux avant même que `Popen` ne soit atteint — y compris dans un test qui
-# remplace `Popen`. Le portage Linux étant un objectif déclaré, ce module doit
-# rester appelable partout ; hors Windows il échouera plus loin, proprement,
-# sur l'absence de `cmd` (OSError, déjà rattrapée).
+# Drapeaux du processus détaché, résolus À L'IMPORT et sous garde : ces constantes
+# n'existent QUE sous Windows, et les nommer dans l'appel lèverait `AttributeError`
+# sous Linux, même dans un test qui remplace `Popen`.
 if sys.platform == "win32":
     _DRAPEAUX_DETACHE = (subprocess.CREATE_NEW_PROCESS_GROUP
                          | subprocess.CREATE_NO_WINDOW)
@@ -116,20 +103,13 @@ def _spawn_after_exit_bat(body: str, prefix: str,
                           variables: dict[str, str] | None = None) -> bool:
     """Lance un .bat détaché qui attend la mort du processus courant puis exécute `body`.
 
-    Le délai (boucle tasklist + ping-sleep) garantit que le verrou d'instance
-    unique est libéré avant toute relance. `ping` sert de sleep : `timeout /t`
-    refuse de tourner sans console.
+    L'attente (boucle tasklist + ping) garantit que le verrou d'instance unique est
+    libéré. `ping` sert de sleep : `timeout /t` refuse de tourner sans console.
 
-    **`body` doit être en ASCII pur, et tout chemin doit passer par
-    `variables`**, référencé dans le corps sous la forme `%NOM%`. Raison : un
-    fichier de commandes est relu par cmd.exe dans la page de codes OEM (cp850
-    ici), qui ne sait pas écrire `Frédéric`, encore moins `Дмитрий` ou `ハリー`.
-    L'ancienne version écrivait le .bat en `ascii` avec `errors="replace"` :
-    `C:\\Users\\Frédéric\\` devenait `C:\\Users\\Fr?d?ric\\`, `move` et `start`
-    échouaient, et l'auto-update comme les deux boutons « Redémarrer »
-    s'arrêtaient sans un mot (mesuré le 2026-08-20, avec témoin sans accent).
-    Le bloc d'environnement, lui, est transmis en Unicode par CreateProcessW :
-    les trois écritures passent (vérifié à l'exécution).
+    **`body` en ASCII pur, et tout chemin par `variables`**, référencé `%NOM%` :
+    cmd.exe relit le .bat dans la page OEM, qui ne sait pas écrire `Frédéric` ni
+    `ハリー` (la mise à jour échouait en silence). Le bloc d'environnement, lui, est
+    transmis en Unicode.
     """
     pid = os.getpid()
     bat_content = (
@@ -145,28 +125,17 @@ def _spawn_after_exit_bat(body: str, prefix: str,
     )
     try:
         fd, bat_path = tempfile.mkstemp(suffix=".bat", prefix=prefix)
-        # newline="" : le contenu contient déjà des \r\n ; sans ça le mode texte
-        # les transforme en \r\r\n et cmd ne sort JAMAIS de la boucle :wait
-        # (bug historique de l'auto-update, reproduit par simulation le 2026-06-11).
-        # errors="strict" et non "replace" : le corps est censé être en ASCII
-        # pur. Un caractère hors ASCII est désormais une ERREUR franche (le
-        # script ne part pas, l'appelant retombe sur son plan B) plutôt qu'un
-        # « ? » silencieux qui produisait un chemin inexistant.
+        # newline="" : le contenu porte déjà des \r\n ; transformés en \r\r\n, cmd ne
+        # sort JAMAIS de la boucle :wait. errors="strict" : un caractère hors ASCII
+        # est une ERREUR franche, pas un « ? » qui donne un chemin inexistant.
         with os.fdopen(fd, "w", encoding="ascii", errors="strict", newline="") as f:
             f.write(bat_content)
-        # NE PAS détacher complètement le process (pas de console du tout) :
-        # le pipeline `tasklist | find` se bloque alors et la boucle :wait ne
-        # sort jamais (reproduit par simulation le 2026-06-11). CREATE_NO_WINDOW
-        # donne à cmd une console cachée — invisible ET fonctionnelle — et le
-        # .bat survit à la mort du parent (vérifié par la même simulation).
-        # env nettoyé : le .bat (puis le `start` qu'il contient) ne doit PAS
-        # transmettre l'état du bootloader PyInstaller au processus relancé.
-        # cmd.exe par son chemin système, et `%ACCIO_SYS%` pour ce que le .bat
-        # appelle lui-même : un programme nommé seul est cherché dans le
-        # dossier de l'exe appelant, puis dans le dossier courant, avant
-        # System32 — souvent Téléchargements (cf. `commande_systeme`). `move`,
-        # `start` et `del` sont internes à cmd : rien à résoudre. Liste
-        # d'arguments, aucun shell.
+        # CREATE_NO_WINDOW et non un détachement complet : sans console du tout, le
+        # pipeline `tasklist | find` se bloque et la boucle :wait ne sort jamais.
+        # Env nettoyé : le .bat ne doit PAS transmettre l'état du bootloader
+        # PyInstaller. cmd.exe et `%ACCIO_SYS%` par chemin système : un programme
+        # nommé seul est cherché d'abord dans le dossier de l'exe appelant (cf.
+        # `commande_systeme`). `move`, `start` et `del` sont internes à cmd.
         variables = {"ACCIO_SYS": dossier_systeme(), **(variables or {})}
         subprocess.Popen(  # nosec B603  # noqa: S603
             [commande_systeme("cmd.exe"), "/c", bat_path],
@@ -192,17 +161,12 @@ executer_apres_la_fin = _spawn_after_exit_bat
 
 # Remplacement de l'exe, RÉESSAYÉ jusqu'à ~30 s avant de relancer.
 #
-# L'exe est un onefile PyInstaller, donc DEUX processus : le bootloader (qui
-# tient l'image de l'exe) lance un enfant, et c'est l'enfant que voit
-# `os.getpid()`. La boucle :wait attend donc l'enfant, et le bootloader, lui,
-# vit encore le temps d'effacer son dossier `_MEI` : mesuré le 2026-09-24 sur un
-# onefile de 23 Mo, **5 remplacements sur 5 refusés** (accès refusé, code 5) juste
-# après la mort de l'enfant, bootloader mort 340 à 390 ms plus tard. L'ancien
-# `move` unique échouait donc en silence dès que l'enfant mourait juste avant un
-# tour de :wait, ou qu'un antivirus retenait le fichier : le .bat relançait
-# l'ANCIEN exe, qui reproposait la même mise à jour, le nouveau restant dans le
-# cache (signalé par un joueur, 1.0.4 → 1.0.6). Au bout des essais, on relance
-# quand même l'exe en place : un launcher qui ne revient pas serait pire.
+# L'exe est un onefile PyInstaller : le bootloader (qui tient l'image de l'exe)
+# lance un enfant, le seul que voit `os.getpid()`. La boucle :wait attend donc
+# l'enfant, et le bootloader vit encore 340 à 390 ms, le temps d'effacer son dossier
+# `_MEI` : mesuré, 5 remplacements sur 5 refusés juste après la mort de l'enfant. Un
+# antivirus peut aussi retenir le fichier. Au bout des essais, on relance l'exe en
+# place : un launcher qui ne revient pas serait pire.
 _CORPS_REMPLACEMENT = (
     "set ACCIO_ESSAIS=0\r\n"
     ":remplace\r\n"
@@ -241,10 +205,8 @@ def apply_update_and_restart(new_exe: Path) -> bool:
 def relaunch_after_exit() -> bool:
     """Programme une relance du launcher une fois le processus courant terminé.
 
-    Utilisé par le bouton « Redémarrer maintenant » (changement de thème/langue)
-    et par le dialogue de crash. L'appelant doit ensuite fermer l'application.
-    Hors Windows : un `/bin/sh` détaché, qui attend lui aussi la mort du
-    processus (`_relancer_apres_la_fin`).
+    Pour « Redémarrer maintenant » et le dialogue de plantage. L'appelant doit
+    ensuite fermer l'application.
     """
     if sys.platform == "win32":
         exe = Path(sys.executable).resolve()
@@ -280,19 +242,16 @@ def relaunch_after_exit() -> bool:
 
 
 # L'attente de la mort du processus, en sh. Le PID et la commande arrivent par
-# l'environnement et par "$@", JAMAIS dans le corps du script : même principe
-# que les `%ACCIO_*%` du .bat, pour qu'un chemin accentué ou étrange ne puisse
-# ni se casser ni s'interpréter.
+# l'environnement et par "$@", JAMAIS dans le corps du script : un chemin étrange ne
+# peut ni se casser ni s'interpréter.
 _SCRIPT_RELANCE = 'while kill -0 "$ACCIO_PID" 2>/dev/null; do sleep 0.5; done; exec "$@"'
 
 
 def _relancer_apres_la_fin(commande: list[str]) -> bool:
     """Lance `commande` une fois le processus courant terminé (Linux).
 
-    La relance IMMÉDIATE d'avant butait sur l'instance unique : le nouveau
-    launcher trouvait l'ancien encore en vie, lui demandait de passer au
-    premier plan et quittait — puis l'ancien se fermait. « Redémarrer
-    maintenant » fermait donc le launcher sans le rouvrir.
+    Relancé tout de suite, le nouveau launcher trouverait l'ancien encore en vie
+    (instance unique) et quitterait.
     """
     from src.core.compat import environnement_hote
 
@@ -313,11 +272,9 @@ def _relancer_apres_la_fin(commande: list[str]) -> bool:
 def _remplacer_l_appimage(nouvelle: Path) -> bool:
     """Remplace l'AppImage courante par `nouvelle`, puis programme la relance.
 
-    Le remplacement se fait TOUT DE SUITE, et atomiquement : copie à côté de
-    la cible (même volume — le cache des jeux peut être sur un autre disque,
-    et `os.replace` n'y traverserait pas), bit exécutable, puis `os.replace`.
-    Le processus qui tourne garde l'ancien fichier monté : rien ne casse sous
-    lui, et une coupure au mauvais moment laisse l'ancienne version intacte.
+    TOUT DE SUITE, et atomiquement : copie à côté de la cible (le cache peut être sur
+    un autre disque, que `os.replace` ne traverse pas), bit exécutable, puis
+    `os.replace`. Le processus qui tourne garde l'ancien fichier monté.
     """
     cible = appimage_courante()
     if cible is None:

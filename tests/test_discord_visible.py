@@ -1,16 +1,7 @@
-"""Le Discord doit se trouver sans ouvrir les Paramètres.
+"""Le Discord doit se trouver sans ouvrir les Paramètres (Ludo, 2026-09-18).
 
-Ludo, 2026-09-18 : l'exe circule de main en main, et qui l'a reçu d'un ami ne
-passe jamais par le site. Le Discord — la communauté, et surtout l'endroit où
-demander de l'aide — n'était joignable que par Paramètres → À propos, que
-personne n'ouvre. Il est désormais à trois endroits :
-
-- un bouton permanent en haut à droite, à côté des statistiques ;
-- l'avertissement « le jeu n'a pas démarré », devenu cliquable ;
-- le dialogue de plantage, qui disait « à coller sur le Discord » sans donner
-  le lien, et n'offrait qu'une issue GitHub — que la plupart des joueurs ne
-  savent pas ouvrir, faute de compte.
-"""
+Qui a reçu l'exe d'un ami ne passe jamais par le site. Le Discord est donc à trois endroits : un bouton permanent
+en haut à droite, l'avertissement « le jeu n'a pas démarré », cliquable, et le dialogue de plantage."""
 
 import ast
 from pathlib import Path

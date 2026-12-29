@@ -1,9 +1,7 @@
 """Lancer un jeu sur la carte graphique la plus puissante (Windows, deux cartes ; les huit jeux).
 
 Un portable à deux cartes (Intel + NVIDIA ou AMD) laisse Windows choisir, et un
-vieux jeu 32 bits part souvent sur la puce économe : c'est l'une des causes
-possibles des 5 images/s de HP1/HP2 relevées le 2026-11-18. Windows range le
-choix de « Paramètres > Affichage > Graphiques » dans
+vieux jeu 32 bits part souvent sur la puce économe. Windows range le
 `HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences`, une valeur par exe
 (chemin complet), des paires `nom=valeur;` dont `GpuPreference=2;` (haute
 performance). Le launcher n'écrit QUE cette paire, sous HKCU (aucune UAC), au

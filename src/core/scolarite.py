@@ -1,28 +1,15 @@
-"""Les sept années — lire le catalogue comme une scolarité.
+"""Les sept années : lire le catalogue comme une scolarité.
 
-Aucun autre launcher ne peut faire ça, parce que ça ne marche que sur CE
-catalogue : sept jeux, sept années, dans l'ordre. La bibliothèque cesse d'être
-une grille de produits et devient un parcours — « vous êtes en 3ᵉ année », un
-jeu jamais lancé est une année qui vous attend.
+Rien de neuf n'est collecté : l'année vient du catalogue (`GameData.annee`), le reste
+de l'état d'installation et du temps de jeu.
 
-**Aucune donnée nouvelle n'est collectée.** Tout se déduit de ce que le
-launcher mesure déjà : l'année vient du catalogue (`GameData.annee`), le reste
-de l'état d'installation et du temps de jeu. C'est une LECTURE, pas un
-mécanisme de plus.
+① **L'année vient du catalogue, jamais du rang du jeu dans la liste** : sans `annee`
+(la Coupe du Monde de Quidditch), un jeu est hors des cours.
 
-Trois décisions qui tiennent tout le module :
+② **Une année peut porter plusieurs jeux** (les deux parties de HP7).
 
-① **L'année vient du catalogue, jamais du rang du jeu dans la liste.** Le
-catalogue accueillera peut-être la Coupe du Monde de Quidditch, qui n'est
-l'année de personne : déduire l'année d'un index en aurait fait une « 9ᵉ
-année » et aurait décalé tout ce qui la suit. Sans `annee`, un jeu est
-simplement hors des cours, et la scolarité ne bouge pas.
-
-② **Une année peut porter plusieurs jeux.** Les deux parties des Reliques de la
-Mort sont la même septième année, celle qui ne s'est pas passée à Poudlard.
-
-③ **On ne prétend pas savoir qu'un jeu est TERMINÉ.** L'année en cours est la
-plus haute année COMMENCÉE, ce qui est observable et vrai.
+③ **On ne prétend pas savoir qu'un jeu est TERMINÉ** : l'année en cours est la plus
+haute année COMMENCÉE.
 """
 
 from dataclasses import dataclass
@@ -31,9 +18,7 @@ from collections.abc import Callable, Iterable, Sequence
 
 from src.core.game_data import GameData
 
-# Nombre d'années d'une scolarité à Poudlard. Sert de squelette d'affichage :
-# les sept années existent même quand aucun jeu ne les remplit — une année
-# vide est une information (« elle vous attend »), pas une absence à masquer.
+# Les sept années s'affichent même quand aucun jeu ne les remplit.
 ANNEES = 7
 
 
@@ -72,10 +57,8 @@ def annees(games: Iterable[GameData], installe: Callable[[str], bool],
            temps: Callable[[str], int]) -> list[Annee]:
     """Les sept années, dans l'ordre, remplies par le catalogue.
 
-    `installe(game_id) -> bool` et `temps(game_id) -> int` (secondes) sont
-    passés EXPLICITEMENT plutôt que lus sur un `GameManager` : le module reste
-    pur, donc exerçable sans construire un manager, une config ni un disque.
-    C'est la même leçon que `game_language`, extrait pour la même raison.
+    `installe(game_id) -> bool` et `temps(game_id) -> int` (secondes) sont passés
+    EXPLICITEMENT : le module reste pur.
     """
     par_annee: dict[int, list[GameData]] = {n: [] for n in range(1, ANNEES + 1)}
     for jeu in games:
@@ -93,15 +76,11 @@ def annees(games: Iterable[GameData], installe: Callable[[str], bool],
 
 
 def annee_courante(liste: Sequence[Annee]) -> int:
-    """L'année où l'on se trouve : la plus haute qui soit COMMENCÉE, sinon 0.
+    """L'année où l'on se trouve : la plus haute qui soit COMMENCÉE, sinon 0 (« la
+    lettre vient d'arriver »).
 
-    0 n'est pas un échec, c'est « la lettre vient d'arriver ». Afficher « 1ʳᵉ
-    année » à quelqu'un qui n'a encore rien lancé serait lui prêter un début
-    qu'il n'a pas eu.
-
-    La plus HAUTE et non la première non commencée : quelqu'un qui joue HP5
-    sans avoir touché HP1 est en 5ᵉ année. Le contraire le renverrait en
-    première pour un jeu qu'il n'a pas envie de faire.
+    Pas la première non commencée : quelqu'un qui joue HP5 sans avoir touché HP1 est
+    en 5ᵉ année.
     """
     return max((a.numero for a in liste if a.statut is Statut.COMMENCEE),
                default=0)

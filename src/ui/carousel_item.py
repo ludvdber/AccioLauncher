@@ -28,7 +28,7 @@ THUMB_H = 125
 # Marges verticales de l'item, en dur dans `_update_size`.
 _MARGE_V = 16
 # La place gardée sous la jaquette, en part de sa hauteur. Sans elle, la jaquette
-# occupait toute la bande : 149 px au lieu de 125, trop gros (Ludo, 2026-11-09).
+# occupait toute la bande : 149 px au lieu de 125, trop gros.
 _RESERVE_BAS = 0.20
 # Rayon des coins de la jaquette, en points de la vignette.
 _RAYON_JAQUETTE = 6.0
@@ -42,27 +42,17 @@ def vignette_pour(dispo: int, echelle_max: float) -> tuple[int, int]:
     `dispo` est la place réellement offerte à l'item, marges du layout du
     carrousel DÉDUITES — pas la hauteur de la bande.
 
-    `THUMB_H` était une constante, et la hauteur de la bande une autre : deux
-    nombres voisins qu'aucun calcul ne reliait. Ils ne concordaient que pour
-    l'item le plus LOIN de la sélection (150 px pour 160) ; le sélectionné, lui,
-    réclame 180 px et était rogné de 27 px — visible en permanence, sur la
-    vignette que l'œil regarde en premier. En bande compacte (124 px), les huit
-    l'étaient, de 33 à 63 px.
-
-    On inverse donc le calcul : la bande est la contrainte, la vignette s'y
-    plie. `echelle_max` est le plus grand facteur de profondeur appliqué
-    (`SCALE_SELECTED`) — c'est LUI qui décide, puisque c'est le plus grand item
-    qui doit tenir.
+    La bande est la contrainte, la vignette s'y plie : deux constantes sans lien
+    rognaient l'item sélectionné. `echelle_max` est le plus grand facteur de
+    profondeur (`SCALE_SELECTED`) : c'est le plus grand item qui doit tenir.
     """
     # hauteur_item(h) = h + int(h * _RESERVE_BAS) + _MARGE_V, avec h = THUMB_H * échelle
     hauteur = max(1, int(int(max(1, dispo - _MARGE_V) / (1.0 + _RESERVE_BAS)) / echelle_max))
     return max(1, int(hauteur * _RAPPORT)), hauteur
 
-# Corps des pastilles « NOUVEAU » / « BIENTÔT », du plus lisible au plus petit.
-# La vignette ne fait que 90 px : « PRÓXIMAMENTE » réclame 98 px à 8 pt. Plutôt
-# que de parier sur la brièveté des traductions, on réduit le corps jusqu'à ce
-# que la pastille tienne — un badge un peu plus petit vaut mieux qu'un badge
-# coupé, et le traducteur n'a aucune contrainte à respecter.
+# Corps des pastilles « NOUVEAU » / « BIENTÔT », du plus lisible au plus petit : la
+# vignette ne fait que 90 px, et « PRÓXIMAMENTE » en réclame 98 à 8 pt. On réduit
+# le corps jusqu'à ce que la pastille tienne.
 _BADGE_SIZES = (9, 8, 7, 6)
 _BADGE_PADDING = 10
 
@@ -70,12 +60,9 @@ _BADGE_PADDING = 10
 def _badge_font(text: str, max_w: int) -> QFont:
     """Plus grand corps auquel la pastille de `text` tient dans `max_w`.
 
-    Cinzel, EMBARQUÉE, et non « Segoe UI » appelée par son nom : cette police
-    n'existe pas sous Linux, n'est garantie nulle part, et sous `offscreen` Qt
-    la remplace en silence par une police 22 % plus large — la boucle
-    ci-dessous mesurait donc autre chose que ce que l'utilisateur voit. Le
-    changement de police ne peut rien casser ici : c'est précisément le rôle de
-    cette boucle que de réduire le corps jusqu'à ce que ça tienne.
+    Cinzel, EMBARQUÉE, et non « Segoe UI » : absente sous Linux, elle est
+    remplacée en silence par une police 22 % plus large, et la mesure ne
+    correspond plus à ce qui s'affiche.
     """
     for size in _BADGE_SIZES:
         f = cinzel(size, bold=True)
@@ -87,10 +74,8 @@ def _badge_font(text: str, max_w: int) -> QFont:
 def _badge_texte(text: str, max_w: int) -> tuple[QFont, str]:
     """Police et texte d'une pastille garantis tenir dans `max_w`.
 
-    On réduit d'abord le corps ; si même le plus petit ne suffit pas — une
-    traduction franchement longue —, on abrège. Sans ce dernier recours la
-    pastille dépassait la vignette et se faisait couper par le bord du widget,
-    ce qui est pire qu'un mot abrégé.
+    On réduit d'abord le corps ; si même le plus petit ne suffit pas, on abrège :
+    la pastille serait sinon coupée par le bord du widget.
     """
     police = _badge_font(text, max_w)
     fm = QFontMetrics(police)
@@ -116,9 +101,8 @@ def _game_roman(game_id: str) -> str:
 class _Geo(NamedTuple):
     """Où poser la jaquette, et à quelle opacité la peindre.
 
-    Un seul rectangle partagé par toutes les couches : deux gestes qui
-    recalculeraient chacun leur position finiraient par diverger, et le
-    carrousel a déjà payé exactement ça entre `THUMB_H` et `CAROUSEL_HEIGHT`.
+    Un seul rectangle partagé par toutes les couches, pour qu'elles ne
+    divergent jamais.
     """
 
     x: int
@@ -144,9 +128,8 @@ class CarouselItem(QWidget):
         self._gris: QPixmap | None = None     # la jaquette en niveaux de gris, pour un jeu absent
         self._anim_scale = 0.9
         self._anim_opacity = 0.45
-        # Taille de base de la jaquette. Ce n'est plus la constante du module :
-        # c'est le carrousel qui l'impose d'après la hauteur de sa bande (cf.
-        # `vignette_pour`), sinon l'item déborde et se fait rogner.
+        # Taille de base de la jaquette : le carrousel l'impose d'après la hauteur
+        # de sa bande (cf. `vignette_pour`), sinon l'item déborde et se fait rogner.
         self._thumb_w = THUMB_W
         self._thumb_h = THUMB_H
 
@@ -207,11 +190,9 @@ class CarouselItem(QWidget):
     def _load_cover(self) -> None:
         """Charge la jaquette en demandant la réduction AU DÉCODEUR.
 
-        `QPixmap(chemin).scaled(...)` décodait le JPEG en pleine résolution
-        (600×900, et 1024×1024 pour trois jeux) avant de le réduire à 180×250 :
-        61 ms pour les huit vignettes, soit 40 % du constructeur de MainWindow.
         `QImageReader.setScaledSize` laisse libjpeg sous-échantillonner pendant
-        le décodage — même cadrage, 29 ms au lieu de 85.
+        le décodage : même cadrage que `QPixmap(chemin).scaled(...)`, 29 ms au
+        lieu de 85 pour les huit vignettes.
         """
         cover_path = ASSETS_DIR / "covers" / self.game.cover_image
         if not cover_path.exists():
@@ -297,15 +278,9 @@ class CarouselItem(QWidget):
     def paintEvent(self, event) -> None:
         """La vignette, couche par couche, du fond vers les marques.
 
-        Chaque couche est un geste NOMMÉ, et l'ordre de cette liste EST l'ordre
-        de profondeur : l'ombre portée passe sous la jaquette, le voile
-        « bientôt » par-dessus tout le reste.
-
-        Ce corps faisait 194 lignes d'un seul tenant — trois fois le plus long
-        `paintEvent` du projet, relevé par l'audit du 2026-09-23. On n'y lisait
-        plus ce qui se peignait quand, et surtout plus l'opacité en cours, qui
-        change six fois en chemin. Découpe à rendu IDENTIQUE, vérifiée à
-        l'octet sur dix états (`tests/test_carousel.py`).
+        L'ordre de cette liste EST l'ordre de profondeur : l'ombre portée passe
+        sous la jaquette, le voile « bientôt » par-dessus tout le reste. Rendu
+        vérifié à l'octet sur dix états (`tests/test_carousel.py`).
         """
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -331,13 +306,8 @@ class CarouselItem(QWidget):
         p.end()
 
     def _geometrie(self) -> _Geo:
-        """Où la jaquette se pose, et à quelle opacité.
-
-        Calculée UNE fois et passée à chaque couche : c'est ce qui empêche
-        deux gestes de peinture de diverger sur le même rectangle — le défaut
-        `THUMB_H` / `CAROUSEL_HEIGHT`, en plus petit et à l'intérieur d'une
-        seule fonction.
-        """
+        """Où la jaquette se pose, et à quelle opacité : calculé UNE fois, passé
+        à chaque couche."""
         scale = self._anim_scale
         w = int(self._thumb_w * scale)
         h = int(self._thumb_h * scale)
@@ -369,7 +339,7 @@ class CarouselItem(QWidget):
     def _peindre_jaquette(self, p: QPainter, geo: _Geo) -> None:
         """L'illustration, ou son remplacement quand elle manque. Un jeu absent montre sa
         jaquette GRISE seule : posé à 0,7 par-dessus la couleur, le gris laissait HP7a absent
-        plus coloré que HP7b installé (saturation 0,092 contre 0,054 ; audit UI acc7)."""
+        plus coloré que HP7b installé (saturation 0,092 contre 0,054)."""
         pixmap = self._gris if self._absent() and self._gris is not None else self._pixmap
         if pixmap:
             clip = QPainterPath()
@@ -394,10 +364,8 @@ class CarouselItem(QWidget):
         p.drawRoundedRect(geo.x, geo.y, geo.w, geo.h, geo.radius, geo.radius)
 
     def _peindre_chiffre_repli(self, p: QPainter, geo: _Geo) -> None:
-        """Le chiffre romain SEUL, centré. Il portait au-dessus un ⚡ demandé
-        en « Segoe UI Emoji » : U+26A1 est à présentation emoji par défaut,
-        donc Windows le rendait en couleur, hors palette et insensible au
-        `setPen` — le piège du bouton pause bleu, en plus discret."""
+        """Le chiffre romain SEUL, centré. Pas d'emoji : Windows le rend en
+        couleur, hors palette et insensible au `setPen`."""
         p.setOpacity(1.0)
         p.setPen(accent_qcolor(160))
         p.setFont(cinzel(20, bold=True))
@@ -425,10 +393,8 @@ class CarouselItem(QWidget):
         return not self._cached_installed and not self._cached_coming_soon
 
     def _peindre_voile_absent(self, p: QPainter, geo: _Geo) -> None:
-        """Jeu pas installé : jaquette grise (`_peindre_jaquette`) sous un voile léger
-        (maquette « Plan du launcher v2 », Ludo 2026-10-26). Ce qui est installé se
-        reconnaît à sa couleur ; le point vert et le numéro de version, huit fois la même
-        information, sont partis (la version vit dans l'engrenage)."""
+        """Jeu pas installé : jaquette grise (`_peindre_jaquette`) sous un voile
+        léger. Ce qui est installé se reconnaît à sa couleur."""
         clip = QPainterPath()
         clip.addRoundedRect(float(geo.x), float(geo.y), float(geo.w),
                             float(geo.h), geo.radius, geo.radius)

@@ -1,15 +1,8 @@
 """Parcours fonctionnels : ce que fait un joueur, de bout en bout, dans une VRAIE fenêtre.
 
-Chaque étape a ses tests unitaires ; aucun ne suivait un jeu d'un bout à
-l'autre. Or les défauts les plus chers de ce projet vivaient AUX JOINTURES :
-une propriété appelée comme une méthode entre la fin du téléchargement et
-l'installation (règle 10), une barre du bas partagée entre deux sources
-(revue du 2026-09-30). Ici rien n'est simulé entre les étapes — seulement le
-réseau (une archive locale) et le processus du jeu (un faux Popen).
-
-Le jeu est FABRIQUÉ : `games.json` se met à jour à distance, et un test qui
-suppose son contenu casse loin de ce qu'il surveille (règle 78).
-"""
+Les défauts les plus chers vivaient AUX JOINTURES, qu'aucun test d'étape ne voit (règle 10 ; barre du bas partagée
+entre deux sources, revue du 2026-09-30). Seuls sont simulés l'import (`test_import_fil.py` le couvre) et le processus
+du jeu (un faux Popen). Le jeu est FABRIQUÉ (règle 78)."""
 
 import subprocess
 import sys

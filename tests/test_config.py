@@ -220,15 +220,8 @@ class TestConfig:
 class TestChaqueReglageEstReellementPersiste:
     """`save()` et `load()` tiennent chacun leur liste de champs À LA MAIN.
 
-    Rien ne les reliait au dataclass : ajouter un champ sans toucher aux deux
-    listes donne un réglage qui s'affiche, se coche, se relit en mémoire — et
-    disparaît à la fermeture du launcher. Payé le 2026-09-23 sur
-    `faits_du_jour`, et le test qui l'a révélé était un test du RÉGLAGE, pas
-    de la config : sans ce filet, le prochain passera aussi.
-
-    Deux listes qu'aucun calcul ne relie finissent par diverger — c'est le
-    défaut `THUMB_H` / `CAROUSEL_HEIGHT`, une troisième fois.
-    """
+    Un champ absent d'une des deux s'affiche, se coche, puis disparaît à la fermeture du launcher (payé le
+    2026-09-23 sur `faits_du_jour`)."""
 
     # Champs dérivés de l'environnement, dont la valeur ne se compare pas
     # telle quelle d'un aller-retour à l'autre.

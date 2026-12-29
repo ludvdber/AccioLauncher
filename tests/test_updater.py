@@ -9,8 +9,6 @@ from src.core.updater import (
     extract_asset_digests,
 )
 
-_U = "https://github.com/o/r/releases/download"
-
 
 def _release(*assets: tuple[str, int]) -> dict:
     return {"assets": [

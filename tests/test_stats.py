@@ -1,11 +1,7 @@
-"""Journal des sessions et statistiques derivees.
+"""Journal des sessions et statistiques dérivées.
 
-Le point de vigilance de ce module n'est pas un calcul, c'est une SEPARATION :
-le temps joue avant la creation du journal (`herite`) compte dans les totaux —
-il a reellement ete joue — mais ne doit entrer dans AUCUNE moyenne, serie ou
-repartition horaire, faute d'avoir une date, une duree de session ou une heure.
-Une seule fonction a le droit d'y toucher. `TestHeriteNEntreQueDansLesTotaux`
-verifie exactement ca, et c'est le test a ne jamais assouplir.
+Une SÉPARATION à ne jamais assouplir (`TestHeriteNEntreQueDansLesTotaux`) : le temps joué avant la création du journal
+(`herite`) compte dans les totaux, mais dans AUCUNE moyenne, série ou répartition horaire, faute de date et d'heure.
 """
 
 import json
@@ -206,14 +202,10 @@ class TestCablage:
 
 
 class TestCompteurs:
-    """Les deux entiers du journal s'incrementent SANS relire les sessions.
+    """Les deux entiers du journal s'incrémentent SANS relire les sessions.
 
-    Le chemin rapide (`_muter_compteur`) reecrit le dictionnaire brut au lieu
-    de reconstruire tout l'historique : il doit rendre exactement le meme
-    fichier que l'ancien chemin, sessions et herite intacts. C'est la seule
-    chose qui rende l'optimisation sans risque — mesure au passage :
-    `enregistrer_demarrage` tombe de 105 a 45 ms au plafond de 20 000 sessions,
-    et il est paye avant le premier rendu de la fenetre.
+    Le chemin rapide (`_muter_compteur`) doit rendre exactement le même fichier que l'ancien. Mesuré :
+    `enregistrer_demarrage` tombe de 105 à 45 ms à 20 000 sessions, payés avant le premier rendu de la fenêtre.
     """
 
     def test_demarrage_incremente_sans_toucher_au_reste(self, tmp_path):
@@ -306,14 +298,8 @@ class TestTentatives:
 
 
 class TestPartieInterrompue:
-    """Une partie que le launcher n'a pas vue se terminer.
-
-    Elle n'etait ecrite qu'a la FERMETURE du jeu, or c'est pendant la partie
-    que le launcher dort dans la zone de notification — donc qu'on le quitte,
-    qu'une mise a jour le tue, ou qu'il plante. Plus une partie etait LONGUE,
-    plus elle avait de chances d'etre perdue : un biais silencieux qui
-    contaminait moyenne, record, series et plages horaires a la fois.
-    """
+    """Une partie que le launcher n'a pas vue se terminer : quitté, tué par une mise à jour ou planté pendant qu'il dort
+    dans la zone de notification. Plus une partie était LONGUE, plus elle risquait d'être perdue."""
 
     def test_la_duree_rattrapee_est_celle_qu_on_a_OBSERVEE(self, tmp_path, monkeypatch):
         """Jamais une estimation de ce qui a pu se passer apres le dernier

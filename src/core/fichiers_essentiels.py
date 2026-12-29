@@ -1,9 +1,8 @@
 """Les fichiers sans lesquels un jeu installé ne démarre pas sont-ils encore là ?
 
-Né d'un rapport du 2026-10-09 : l'antivirus d'un joueur avait retiré
-`d3d11drv.dll` de HP2 APRÈS une installation réussie. Le jeu s'arrêtait sur
-« Assertion failed: RenDev », le launcher y voyait une configuration abîmée,
-et la remettre quatre fois n'y changeait rien.
+Un antivirus peut retirer un fichier APRÈS une installation réussie
+(`d3d11drv.dll` de HP2) : le jeu s'arrêtait sur « Assertion failed: RenDev », le
+launcher y voyait une configuration abîmée, et la remettre n'y changeait rien.
 
 La liste vient du catalogue (`GameData.fichiers_essentiels`, plus
 l'exécutable). On ne regarde que la PRÉSENCE : un mod qui remplace un fichier

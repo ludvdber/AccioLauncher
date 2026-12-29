@@ -7,30 +7,21 @@ from src.core.i18n import tr
 from src.ui.icon_button import IconButton
 from src.ui.theme import themed
 
-# Aucun pictogramme n'est plus écrit en caractères ici : ce sont des SVG
-# (`src/ui/icon_button.py`). Le haut-parleur était un emoji (U+1F50A), rendu
-# en couleur par Windows et insensible au thème, et trois glyphes servis par
-# trois polices différentes ne faisaient pas une famille.
-
-# La largeur de la barre est CALCULÉE à partir de ses éléments, et non posée
-# à côté d'eux : elle sert à coller la barre au bord droit de la fiche, et
-# deux nombres qu'aucun calcul ne relie finissent toujours par se contredire
-# — la barre débordait de 18 px HORS de la fenêtre, donc la poignée de volume
-# disparaissait au maximum (Ludo, 2026-08-23).
+# La largeur de la barre est CALCULÉE à partir de ses éléments : elle sert à coller
+# la barre au bord droit de la fiche. Posée à part, elle débordait de la fenêtre et
+# cachait la poignée de volume au maximum.
 _BOUTON = 26
 _ESPACE = 6
 _MARGE = 8
 _SLIDER = 80
 _HAUTEUR = 32
-# Le filet compte DEUX fois dans la largeur : il est peint à l'intérieur du
-# widget, donc il mange la place du layout. L'oublier serrait le curseur de
-# volume de 2 px — invisible, jusqu'au jour où il ne le serait plus.
+# Le filet compte DEUX fois dans la largeur : peint à l'intérieur du widget, il
+# mange la place du layout.
 _BORDURE = 1
 # Quatre boutons et un curseur = cinq éléments, donc QUATRE intervalles.
 _LARGEUR = 2 * (_BORDURE + _MARGE) + 4 * _BOUTON + 4 * _ESPACE + _SLIDER
-# Fin de lecture : une pastille RONDE (largeur = hauteur), pas un galet
-# rétréci — un rectangle aux bouts arrondis qui ne contient qu'une seule
-# icône a l'air d'une barre à qui il manque des boutons.
+# Fin de lecture : une pastille RONDE (largeur = hauteur). Un galet rétréci à une
+# seule icône a l'air d'une barre à qui il manque des boutons.
 _MARGE_FIN = 2
 _LARGEUR_FIN = 2 * (_BORDURE + _MARGE_FIN) + _BOUTON
 
@@ -51,15 +42,10 @@ class AudioBar(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        # Sans `WA_StyledBackground`, un QWidget nu N'APPLIQUE PAS le fond ni
-        # la bordure de sa feuille de style : le galet sombre était écrit
-        # depuis toujours et n'a jamais été peint, si bien que les icônes
-        # flottaient à même la bande-annonce — illisibles sur une image
-        # claire, ce qui est précisément le cas d'un plan de jour.
+        # Sans `WA_StyledBackground`, un QWidget nu N'APPLIQUE PAS le fond ni la
+        # bordure de sa feuille de style, et les icônes sont illisibles sur un plan clair.
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        # Galet : rayon = moitié de la hauteur (un « presque arrondi » se
-        # remarque), plus un filet doré d'un pixel comme les cartes de la
-        # fiche — sans lui la barre flotte sans appartenir à rien.
+        # Galet : rayon = moitié de la hauteur, et le filet doré des cartes de la fiche.
         self.setStyleSheet(themed(
             "AudioBar { background: rgba(6,6,17,0.72);"
             f" border: {_BORDURE}px solid rgba(214,167,44,0.22);"
@@ -71,10 +57,7 @@ class AudioBar(QWidget):
         layout.setContentsMargins(_MARGE, 0, _MARGE, 0)
         layout.setSpacing(_ESPACE)
 
-        # Revoir : une bande-annonce qui se terminait ne laissait AUCUN
-        # moyen de la revoir — il fallait changer de jeu et revenir, en
-        # espérant que le délai reparte. Ce bouton reste donc affiché
-        # après la fin, seul, dans une pastille réduite.
+        # Revoir : reste affiché après la fin, seul, dans une pastille réduite.
         self._btn_replay = IconButton("replay", _BOUTON, self)
         self._btn_replay.setAccessibleName(tr("Revoir la bande-annonce"))
         layout.addWidget(self._btn_replay)
@@ -109,9 +92,7 @@ class AudioBar(QWidget):
         self._volume_slider.valueChanged.connect(self.volume_changed.emit)
         layout.addWidget(self._volume_slider)
 
-        # Plein écran — EN DERNIER, le plus à droite : c'est le seul bouton
-        # qui ne pilote pas la lecture, et il coupe le groupe s'il se glisse
-        # entre la pause et le son.
+        # Plein écran EN DERNIER : le seul bouton qui ne pilote pas la lecture.
         self._btn_cinema = IconButton("plein_ecran", _BOUTON, self)
         self._btn_cinema.setAccessibleName(tr("Bande-annonce en plein écran"))
         self._btn_cinema.clicked.connect(self.cinema_toggled.emit)
@@ -120,13 +101,11 @@ class AudioBar(QWidget):
     def set_mode_fin(self, fin: bool, a_lire: bool = False) -> None:
         """Bascule entre la barre complète et la pastille « revoir ».
 
-        À la fin d'une bande-annonce il n'y a plus rien à mettre en pause
-        ni à régler : ne garder que le bouton utile, et se rétrécir pour ne
-        pas laisser une barre de commandes inertes au-dessus du carrousel.
+        À la fin, il n'y a plus rien à mettre en pause ni à régler : seul le bouton
+        utile reste.
 
-        `a_lire` : la même pastille AVANT la lecture, quand la lecture
-        automatique est coupée. Sans elle, la fiche n'offrait plus aucun moyen
-        de voir la bande-annonce (Ludo, 2026-10-14).
+        `a_lire` : la même pastille AVANT la lecture, quand la lecture automatique
+        est coupée : sans elle, aucun moyen de voir la bande-annonce.
         """
         self._btn_replay.set_icone("play" if a_lire else "replay")
         self._btn_replay.setAccessibleName(
@@ -149,8 +128,7 @@ class AudioBar(QWidget):
 
     def set_muted_icon(self, muted: bool) -> None:
         self._btn_mute.set_icone("muet" if muted else "volume")
-        # Le nom suit l'icône : un lecteur d'écran annonçait « Couper le son »
-        # sur un son déjà coupé.
+        # Le nom suit l'icône, pour les lecteurs d'écran.
         self._btn_mute.setAccessibleName(
             tr("Rétablir le son de la vidéo") if muted
             else tr("Couper le son de la vidéo"))

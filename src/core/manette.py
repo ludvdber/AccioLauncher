@@ -1,21 +1,17 @@
 """La barre lumineuse des manettes PlayStation, aux couleurs de la maison.
 
-Le Choixpeau répartit le joueur, le thème suit sa maison — et la manette aussi :
-la DualShock 4 (et la DualSense) portent une barre de lumière que l'ordinateur
-peut colorer. La manette voit qu'elle est reconnue, et sait où elle est rangée.
+Un rapport de SORTIE HID (le même que celui qu'envoient les jeux) avec la
+couleur, sans vibration ni clignotement. La manette garde la couleur jusqu'à ce
+qu'on la débranche ou qu'un jeu la change.
 
-Ce qu'on fait, et rien d'autre : un rapport de SORTIE HID (le même que celui
-qu'envoient les jeux), avec la couleur, sans vibration ni clignotement. La
-manette garde la couleur jusqu'à ce qu'on la débranche ou qu'un jeu la change.
+Sans pilote à installer : l'interface HID de Windows (`hid.dll`,
+`setupapi.dll`), et sous Linux `/dev/hidraw*`, accessible seulement si le
+système donne la manette à l'utilisateur (règles udev de Steam, courantes).
+Tout passe sur un fil à part et rien n'y lève : une manette absente, occupée ou
+refusée n'est jamais une erreur.
 
-Sans pilote ni programme à installer : l'interface HID de Windows (`hid.dll`,
-`setupapi.dll`), et sous Linux `/dev/hidraw*` — accessible seulement si le
-système donne la manette à l'utilisateur (règles udev de Steam, courantes) ;
-sinon on s'abstient en silence. Tout passe sur un fil à part et rien n'y lève :
-une manette absente, occupée ou refusée n'est jamais une erreur.
-
-Seul le rapport USB de la DualShock 4 a été VU (manette de Ludo, `054C:09CC`,
-2026-09-27). DualSense et Bluetooth : écrits d'après leur format public, pas vus.
+Seul le rapport USB de la DualShock 4 (`054C:09CC`) a été VU. DualSense et
+Bluetooth : écrits d'après leur format public, pas vus.
 """
 
 import ctypes
@@ -263,7 +259,7 @@ def _poser(rgb: tuple[int, int, int]) -> int:
 
 
 # Chaque demande lance son fil : sans ordre, une couleur encore en cours
-# pouvait passer APRÈS le noir d'`eteindre` (grand audit du 2026-11-02). Les
+# pouvait passer APRÈS le noir d'`eteindre`. Les
 # écritures se suivent sous `_VERROU`, et seule la DERNIÈRE demande écrit.
 _VERROU = threading.Lock()
 _COMPTE = threading.Lock()
@@ -309,14 +305,12 @@ def allumee_par_nous() -> bool:
 
 
 def eteindre(attente: float = 1.0) -> None:
-    """Éteint la barre à la fermeture du launcher (demande de Ludo, 2026-10-01).
+    """Éteint la barre à la fermeture du launcher (elle consommait sinon jusqu'au débranchement).
 
-    Allumée par nous, elle restait allumée launcher fermé, pour rien : la
-    manette branchée consomme tant qu'on ne la débranche pas. Sur un fil, mais
-    ATTENDU (au plus `attente` s) : le processus sort juste après par
-    `os._exit`, qui tuerait un fil laissé en arrière-plan avant qu'il écrive.
-    Un jeu lancé depuis le launcher garde la main : son `xinput1_3.dll` repose
-    `LightBar` à chaque manette qu'il ouvre.
+    Sur un fil, mais ATTENDU (au plus `attente` s) : le processus sort juste
+    après par `os._exit`, qui tuerait un fil laissé en arrière-plan avant qu'il
+    écrive. Un jeu lancé depuis le launcher garde la main : son
+    `xinput1_3.dll` repose `LightBar` à chaque manette qu'il ouvre.
     """
     fil = threading.Thread(target=_demander, args=((0, 0, 0),), name="barre-eteinte", daemon=True)
     fil.start()

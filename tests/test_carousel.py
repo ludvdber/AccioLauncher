@@ -93,15 +93,10 @@ class TestCarouselSetGames:
 
 
 class TestSelectionPreserveeAuReload:
-    """Reconstruire la bande ne doit pas ramener la surbrillance sur l'item 0.
+    """Reconstruire la bande ne doit pas ramener la surbrillance sur l'item 0 (Ludo, 2026-08-21).
 
-    Cas réel (capture de Ludo, 2026-08-21) : la fiche s'ouvre sur le dernier
-    jeu joué (HP6), puis le catalogue distant arrive, `set_games` reconstruit
-    la bande et remet l'index à 0. Résultat : HP1 surligné, HP6 affiché
-    au-dessus. Le second effet est pire que le premier — `select` sort tôt
-    quand l'index ne change pas, donc cliquer sur HP1 ne faisait RIEN et
-    l'utilisateur ne pouvait plus revenir au jeu qu'il voyait surligné.
-    """
+    La fiche s'ouvre sur le dernier jeu joué, puis le catalogue distant arrive et `set_games` remettait l'index à 0 :
+    HP1 surligné, HP6 affiché. Et `select` sort tôt à index égal : cliquer sur HP1 ne faisait plus RIEN."""
 
     def test_garde_le_jeu_courant(self, qtbot):
         jeux = [_make_game("hp1"), _make_game("hp2"), _make_game("hp6")]
@@ -160,13 +155,8 @@ class TestSelectionPreserveeAuReload:
 class TestVignettesTiennentDansLaBande:
     """Les jaquettes ne doivent jamais être rognées par le bord de la bande.
 
-    La taille de l'item et la hauteur du carrousel étaient deux constantes
-    indépendantes, qui ne concordaient que pour l'item le plus ÉLOIGNÉ de la
-    sélection (150 px pour 160). La vignette sélectionnée, elle, réclamait
-    180 px et se faisait couper de 27 px — en permanence, sur celle que l'œil
-    regarde en premier. En bande compacte (fenêtre < 780 px), les huit étaient
-    coupées, de 33 à 63 px.
-    """
+    Taille de l'item et hauteur du carrousel étaient deux constantes indépendantes : la vignette sélectionnée
+    réclamait 180 px et perdait 27 px ; en bande compacte, les huit perdaient 33 à 63 px."""
 
     @staticmethod
     def _debordements(c):
@@ -261,14 +251,8 @@ class TestVignettePour:
 
 
 class TestLesCouchesDeLaVignette:
-    """`paintEvent` faisait 194 lignes d'un seul tenant.
-
-    Trois fois le plus long `paintEvent` du projet (audit du 2026-09-23). On
-    n'y lisait plus ni l'ordre de profondeur ni l'opacité en cours, qui change
-    six fois en chemin. La découpe a été vérifiée à l'OCTET sur dix états —
-    ombre, jaquette, halo, pastilles, ruban, voile — et ces
-    tests gardent ce que la découpe promet.
-    """
+    """Ce que promet la découpe de `paintEvent` (194 lignes d'un seul tenant avant l'audit du 2026-09-23, où ni
+    l'ordre de profondeur ni l'opacité ne se lisaient) ; vérifiée à l'octet sur dix états."""
 
     # L'ordre EST la profondeur : l'ombre sous la jaquette, le voile « bientôt »
     # par-dessus tout ce qui est jouable.

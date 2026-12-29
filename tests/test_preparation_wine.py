@@ -1,11 +1,8 @@
 """La préparation du préfixe Wine : créer, installer, et le dire.
 
-Aucun Wine n'est lancé : `Popen` est remplacé par un faux processus qui produit
-ce qu'aurait produit le vrai (le `system.reg` d'un préfixe créé, la ligne de
-`winetricks.log` d'un verbe installé). Le fil est exercé en appelant ses étapes
-directement ; l'orchestrateur, lui, fait tourner un vrai `QThread`, qui se
-termine de lui-même — jamais par `terminate()` (règle 3 de CLAUDE.md).
-"""
+Aucun Wine n'est lancé : `Popen` est remplacé par un faux processus qui produit ce qu'aurait produit le vrai (le
+`system.reg` d'un préfixe créé, la ligne de `winetricks.log` d'un verbe installé). L'orchestrateur fait tourner un
+vrai `QThread`, qui se termine de lui-même, jamais par `terminate()` (docs/claude/REGLES.md, règle 3)."""
 
 import subprocess
 import sys
@@ -158,7 +155,7 @@ class TestAnnulation:
         tues = []
         monkeypatch.setattr(prep.os, "killpg", lambda pid, sig: tues.append(sig) or proc.kill(),
                             raising=False)
-        # Posé sur l'INSTANCE, jamais sur la classe Qt (règle 12 de CLAUDE.md).
+        # Posé sur l'INSTANCE, jamais sur la classe Qt (docs/claude/REGLES.md, règle 12).
         fil.isInterruptionRequested = lambda: True
         assert fil._preparer() == (False, prep.ANNULEE)
         assert tues, "le groupe de processus n'a pas été arrêté"

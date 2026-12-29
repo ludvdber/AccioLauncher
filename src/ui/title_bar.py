@@ -20,11 +20,8 @@ _DEBORD_PX = 2.0
 HAUTEUR = 38
 
 # Les onglets, par clé (le libellé est traduit, la clé non).
-# Quatre onglets, et plus un de plus (Ludo, 2026-10-24 : « on ne peut pas avoir
-# des onglets à l'infini »). Une idée nouvelle devient une RUBRIQUE : ce qui se
-# lit dans les sauvegardes va au Carnet (l'ancien « Mes années », qui « ne
-# signifie plus rien »), ce que les jeux contiennent va aux Collections (Galerie
-# et Médias réunis).
+# Quatre onglets, et pas un de plus : une idée nouvelle devient une RUBRIQUE. Ce qui se
+# lit dans les sauvegardes va au Carnet, ce que les jeux contiennent aux Collections.
 BIBLIOTHEQUE = "bibliotheque"
 CARNET = "carnet"
 COLLECTIONS = "collections"
@@ -138,7 +135,7 @@ class _PastilleDiscord(QPushButton):
 
     def compacter(self, oui: bool) -> None:
         """Le logo seul, quand même Contribuer réduit ne suffit plus (l'onglet
-        Médias, 2026-10-24) ; « Discord » reste dans l'infobulle."""
+        Médias) ; « Discord » reste dans l'infobulle."""
         if oui == self.compact:
             return
         self.compact = oui
@@ -158,10 +155,8 @@ class _PastilleDiscord(QPushButton):
 
 
 class _Contribuer(QPushButton):
-    """« Contribuer » : l'atelier des artistes, à côté du Discord (2026-10-14).
-
-    Discret comme un lien : l'atelier n'est pas une page qu'on visite tous les
-    jours, mais un artiste qui passe doit le trouver sans fouiller.
+    """« Contribuer » : l'atelier des artistes, à côté du Discord. Discret comme un
+    lien, mais visible sans fouiller.
     """
 
     def __init__(self, parent: QWidget) -> None:
@@ -180,7 +175,7 @@ class _Contribuer(QPushButton):
         self.setIcon(self._espace)
         self.setIconSize(QSize(_TAILLE_LOGO + _ECART_LOGO, _TAILLE_LOGO))
         # Le contour du survol suit la maison, comme le texte : sous Gryffondor, un texte rose dans
-        # un contour or (audit UI f3).
+        # un contour or.
         self.setStyleSheet(theme.themed(
             "QPushButton { background: transparent; color: #c9c7da; padding: 0 6px;"
             " border: 1px solid transparent; border-radius: 13px; }"
@@ -254,19 +249,15 @@ class TitleBar(QWidget):
         layout.setContentsMargins(14, 0, 4, 0)
         layout.setSpacing(0)
 
-        # Titre — Cinzel Decorative, doré. Sans pictogramme : le ⚡ (U+26A1)
-        # est à présentation emoji par défaut, donc Windows le rendait en
-        # couleur à côté d'un titre or — en permanence, sur l'élément de marque.
+        # Titre en Cinzel Decorative, doré. Sans emoji : Windows le rend en couleur, hors palette.
         self._title = QLabel("Accio Launcher")
         self._title.setFont(cinzel(13, bold=True))
         self._title.setStyleSheet(f"color: {theme.current().accent}; background: transparent;")
         layout.addWidget(self._title)
 
-        # L'écu, seulement avec un thème de maison (voir src/ui/ecu.py). La
-        # phrase « Élève de … » vivait à côté : avec les onglets, elle ne tenait
-        # plus à 980 px en espagnol. Elle passe dans l'infobulle de l'écu.
-        # L'écu laisse passer la souris (glisser la fenêtre par-dessus) : c'est
-        # son support, un QWidget nu qui ignore aussi le clic, qui porte la bulle.
+        # L'écu, seulement avec un thème de maison (voir src/ui/ecu.py). Il laisse
+        # passer la souris (glisser la fenêtre par-dessus) : c'est son support, un
+        # QWidget nu qui ignore aussi le clic, qui porte l'infobulle.
         self._ecu = None
         palette = theme.current()
         if emaux(palette.id) is not None:
@@ -327,11 +318,8 @@ class TitleBar(QWidget):
             btn.setFixedSize(44, 38)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             # Hors de l'anneau de focus, comme les boutons d'une vraie barre de
-            # titre Windows (le clavier a Alt+F4 et Win+↓). Ils étaient les
-            # PREMIERS de l'anneau : la croix de la manette, au démarrage,
-            # RÉDUISAIT le launcher, et deux appuis vers le bas plus loin elle
-            # l'aurait FERMÉ (Ludo, 2026-10-07 : « HP1 ne s'ouvre pas et le
-            # launcher ne revient pas »).
+            # titre Windows (le clavier a Alt+F4 et Win+↓). PREMIERS de l'anneau,
+            # la croix de la manette réduisait puis fermait le launcher au démarrage.
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             btn.setStyleSheet(
                 "QPushButton { background: transparent; border: none; }"
@@ -346,7 +334,7 @@ class TitleBar(QWidget):
 
     def resizeEvent(self, event) -> None:
         """Quatre onglets, l'écu et une langue longue ne tiennent pas tous à
-        980 px (1056 en français avec un écu, mesuré le 2026-10-14) : sous la
+        980 px (1056 en français avec un écu) : sous la
         largeur qu'il faut, « Contribuer » ne garde que son pinceau."""
         super().resizeEvent(event)
         self._ajuster_contribuer()
@@ -412,18 +400,11 @@ class TitleBar(QWidget):
     def paintEvent(self, event) -> None:
         p = QPainter(self)
         p.fillRect(self.rect(), theme.bg_qcolor(217))  # rgba(6,6,17,0.85)
-        # Séparateur à l'accent du thème (la ligne au-dessus le fait déjà pour
-        # le fond ; l'or était codé en dur trois lignes plus bas).
-        #
-        # Peint en fillRect DÉBORDANT sous le bord, et non en drawLine à
-        # `height() - 1`. Cette coordonnée est LOGIQUE : à une échelle
-        # d'affichage fractionnaire, le bord bas du widget ne tombe pas sur un
-        # pixel physique entier (38 px logiques × 1,25 = 47,5), et le filet se
-        # posait une rangée physique au-dessus du vrai bord, laissant une bande
-        # de fond nu entre lui et la fiche de jeu. Mesuré : présent à 1,25 et
-        # 1,5 sur les 8 jeux et les 4 tailles, absent à 1,0. Même famille que
-        # la couture du carrousel (pitfall #32) ; Qt découpe le débord au rect
-        # réel du widget, donc la ligne atteint toujours le bord.
+        # Séparateur à l'accent du thème, en fillRect DÉBORDANT sous le bord et non
+        # en drawLine à `height() - 1` : à une échelle fractionnaire, le bord bas ne
+        # tombe pas sur un pixel physique entier (38 px × 1,25 = 47,5), et le filet
+        # laissait une bande de fond nu au-dessous. Qt découpe le débord au rect
+        # réel du widget (règle 32).
         p.fillRect(QRectF(0.0, self.height() - 1.0,
                           float(self.width()), 1.0 + _DEBORD_PX),
                    theme.accent_qcolor(25))
@@ -432,9 +413,9 @@ class TitleBar(QWidget):
     # ── Drag de la fenêtre ──
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        # Agrandie, la fenêtre ne se restaure qu'au premier MOUVEMENT : restaurée
-        # dès l'appui, un simple clic la remettait en taille normale, et le
-        # double-clic qui suivait la ré-agrandissait (grand audit du 2026-11-02).
+        # Agrandie, la fenêtre ne se restaure qu'au premier MOUVEMENT : dès l'appui,
+        # un simple clic la remettrait en taille normale, et le double-clic la
+        # ré-agrandirait.
         if event.button() == Qt.MouseButton.LeftButton:
             self._drag_pos = event.globalPosition().toPoint() - self._window.frameGeometry().topLeft()
 

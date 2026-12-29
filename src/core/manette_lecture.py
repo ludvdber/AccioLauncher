@@ -1,11 +1,9 @@
-"""Lire la manette pour naviguer dans le launcher, sans se lever pour la souris.
+"""Lire la manette pour naviguer dans le launcher.
 
-Le launcher se pilote déjà au clavier (flèches, Tab, Entrée, Échap) : la
-manette n'invente rien, elle PRODUIT ces touches (`src/ui/manette_nav.py`).
-Ce module-ci ne fait que lire, et ne touche à aucun widget : la logique se
-teste sans manette ni Qt.
+La manette PRODUIT les touches du clavier (`src/ui/manette_nav.py`). Ce module
+ne fait que lire et ne touche à aucun widget : la logique se teste sans manette
+ni Qt.
 
-Lecture, sans pilote ni programme à installer :
 - Windows : WinMM (`joyGetPosEx`), qui voit TOUTES les manettes, PlayStation
   comprises, là où XInput ne voit que les Xbox. Le tout premier appel coûte
   15-17 ms (d'où `prechauffer`) ; mesures : ARCHITECTURE_CORE.md.
@@ -15,11 +13,10 @@ Lecture, sans pilote ni programme à installer :
   retrouvent par leur code (`JSIOCGAXMAP`), pas par leur rang. Un périphérique
   refusé (droits) : abstention muette.
 
-Numéros WinMM VUS sur la DS4 de Ludo (054C:09CC, 2026-10-03) : carré 1, croix 2,
-rond 3, triangle 4, L1 5, R1 6 ; croix directionnelle sur le POV ; stick droit
-vertical sur R. Une manette Xbox (disposition documentée de Windows, PAS VUE) :
-A 1, B 2, LB 5, RB 6. Toute autre manette suit la disposition Xbox : le bouton 1
-valide, le 2 revient.
+Numéros WinMM VUS sur une DS4 (054C:09CC) : carré 1, croix 2, rond 3,
+triangle 4, L1 5, R1 6 ; croix directionnelle sur le POV ; stick droit vertical
+sur R. Une manette Xbox (disposition documentée de Windows, PAS VUE) : A 1, B 2,
+LB 5, RB 6. Toute autre manette suit la disposition Xbox.
 """
 
 import ctypes

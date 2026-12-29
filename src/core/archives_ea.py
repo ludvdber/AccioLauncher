@@ -1,6 +1,6 @@
 """Les archives d'EA des jeux 4 à 6 : lister, découper, extraire vers le cache.
 
-Relevé le 2026-10-24 pour la Médiathèque (atelier, `notes/HP4.md`, `HP5.md`,
+Relevé pour la Médiathèque (atelier, `notes/HP4.md`, `HP5.md`,
 `HP6.md`, section « Musique et cinématiques ») :
 
 - **BIGF** (`movies.big`, `music.big`) : « BIGF », taille totale (petit-

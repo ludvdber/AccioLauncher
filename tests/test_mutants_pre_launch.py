@@ -1,12 +1,9 @@
 """Tests qui tuent les mutants SURVIVANTS de `pre_launch` (audit du 2026-11-18).
 
-`pre_launch` écrit dans les INI du JOUEUR avant chaque partie. La mutation a montré
-que la suite vérifiait qu'une clé était posée, pas OÙ, ni ce qui arrivait au reste
-du fichier : une ligne finissant par « ] » prise pour une section, un doublon
-remplacé deux fois, une clé ajoutée sous la mauvaise section. Ces tests comparent
-le fichier écrit OCTET POUR OCTET. Et le repli D3D11 (« jamais un renderer que le
-jeu ne livre pas », CLAUDE.md) n'avait aucun test qui le déclenche ou l'empêche.
-"""
+`pre_launch` écrit dans les INI du JOUEUR avant chaque partie. La suite vérifiait qu'une clé était posée, pas OÙ, ni
+ce qui arrivait au reste du fichier : une ligne finissant par « ] » prise pour une section, un doublon remplacé deux
+fois, une clé sous la mauvaise section. Ces tests comparent le fichier OCTET POUR OCTET. Le repli D3D11 (jamais un
+moteur de rendu que le jeu ne livre pas) n'avait aucun test non plus."""
 
 import dataclasses
 

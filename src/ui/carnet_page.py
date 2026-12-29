@@ -1,22 +1,13 @@
 """Le Carnet : ce qui se lit dans les sauvegardes, en rubriques.
 
-Trois rubriques : le Folio d'abord, les Défis, puis le Relevé de scolarité (et les
-Courses de la 1.5 après les Défis, quand une course est gardée). Une
-idée qui se lit dans les sauvegardes viendra ici en rubrique, pas dans un
-onglet de plus.
+Le Folio d'abord, les Défis, les Courses (seulement quand une course est gardée),
+puis le Relevé de scolarité. Une idée qui se lit dans les sauvegardes viendra ici en
+rubrique, pas dans un onglet de plus.
 
-Folio et Relevé sont les pages d'avant (`folio_jeux.page_folio`,
-`stats_dialog.StatsDialog`), posées en mode intégré : le Carnet porte le
-retour, le titre, les rubriques et le choix du jeu. Chacune est bâtie à la
-première visite ; le folio est rebâti quand le jeu change.
-
-Les Défis (2026-10-26) : les succès en médailles (`defis_page.py`), entre les
-deux, sur le jeu choisi comme le Folio. Bâtis à la visite, oubliés quand le
-jeu change.
-
-Les Courses (1.5, `courses_page.py`) : les courses gardées du jeu choisi, après
-les Défis, et seulement quand une course a été gardée. Bâties à la visite,
-oubliées quand le jeu change, comme les Défis.
+Folio et Relevé (`folio_jeux.page_folio`, `stats_dialog.StatsDialog`) sont posés en
+mode intégré : le Carnet porte les rubriques et le choix du jeu. Chaque rubrique est
+bâtie à la première visite ; Folio, Défis et Courses, qui dépendent du jeu choisi,
+sont refaits quand il change.
 """
 
 from pathlib import Path
@@ -81,12 +72,11 @@ class CarnetPage(QDialog):
         self._gardees = course.passees()
         self._classement = classement.en_cache()
         self.jeu = ""
-        # La rubrique affichée, tenue ici : la DÉDUIRE de la pile se trompait.
-        # Retirer l'ancien folio fait passer la pile sur le Relevé, et changer
-        # de jeu dans le Folio montrait le Relevé (Ludo, 2026-10-24).
+        # La rubrique affichée, tenue ici et jamais DÉDUITE de la pile : retirer
+        # l'ancien folio fait passer la pile sur le Relevé.
         self._rubrique = FOLIO
 
-        # Dans la colonne centrée en plein écran (audit, 2026-11-16).
+        # Dans la colonne centrée en plein écran.
         colonne_centree(self)
         racine = QVBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
@@ -121,13 +111,9 @@ class CarnetPage(QDialog):
         e = QVBoxLayout(entete)
         e.setContentsMargins(40, 18, 40, 14)
         e.setSpacing(0)
-        # Pas de « ← Bibliothèque » : l'onglet du haut le dit déjà, et Échap
-        # ferme la page (Ludo, 2026-10-27 : « retire le bibliothèque répété »).
-        # Une seule ligne : rubriques, puis les jeux après un filet (car8, Ludo
-        # 2026-11-13). Quatre étages (surtitre qui expliquait la méthode, titre,
-        # rubriques, jeux) faisaient 166 px avant le contenu. Plus de grand titre :
-        # l'onglet souligné au-dessus le dit déjà (col11). Les rubriques à la marge de
-        # gauche : tout à droite, on ne les voyait pas (Ludo, 2026-10-24).
+        # Une seule ligne : rubriques à la marge de gauche, puis les jeux après un
+        # filet. Ni « ← Bibliothèque » ni grand titre : l'onglet souligné du haut dit
+        # déjà où l'on est, et Échap ferme la page.
         ligne = QHBoxLayout()
         ligne.setSpacing(10)
         self._rubriques: dict[str, QPushButton] = {}
@@ -184,7 +170,7 @@ class CarnetPage(QDialog):
         self.done(resultat)
 
     def done(self, resultat: int) -> None:
-        """Le Carnet se ferme : le folio posé dedans aussi (audit du 2026-10-29)."""
+        """Le Carnet se ferme : le folio posé dedans aussi."""
         if self._folio is not None:
             self._folio.arreter()
         super().done(resultat)
@@ -212,7 +198,7 @@ class CarnetPage(QDialog):
 
     def _retirer_folio(self) -> None:
         """Le folio d'un autre jeu : rebâti à la prochaine visite de la rubrique. Changer de jeu
-        dans les Défis bâtissait aussi le folio caché, 150 à 630 ms (audit UI, 2026-11-13)."""
+        dans les Défis bâtissait aussi le folio caché, 150 à 630 ms."""
         ancien, self._folio = self._folio, None
         if ancien is not None:
             ancien.finished.disconnect(self._interne_fermee)
@@ -237,7 +223,7 @@ class CarnetPage(QDialog):
     def _sans_folio(self, jeu: str) -> None:
         """Un jeu désinstallé ouvert depuis le Relevé (son temps de jeu reste
         connu) : le dire, sans pastille cochée. C'était le folio du jeu choisi
-        avant, sa pastille cochée, sans un mot (audit du 2026-11-02)."""
+        avant, sa pastille cochée, sans un mot."""
         connu = self.manager.get_game_by_id(jeu)
         self._vide_texte.setText(tr("Installez {} pour voir son folio et ses défis.").format(
             connu.name if connu is not None else jeu))

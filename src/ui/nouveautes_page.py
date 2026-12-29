@@ -1,17 +1,14 @@
 """La page « Nouveautés » du launcher, mise en page comme une gazette de sorciers
 (contenu : `src/core/nouveautes.py`).
 
-Gazette acceptée par Ludo le 2026-12-03 (« Nouveautés et actualités dans une page de
-journal sorcier, accessible, jamais imposée ») ; elle reprend la maquette « Gazette »
-des accueils du 2026-11-01 (papier, encre, manchette à double filet). Une feuille de
-journal posée sur le fond sombre : la manchette, l'édition (numéro et nom de la
-version), puis la une (l'annonce, sinon le premier point fort), les autres points forts
-en articles côte à côte, et les changements en brèves, chacune marquée de ce qu'elle
-est (nouveau, amélioré, corrigé). Ouverte seule au premier lancement d'une version plus
-récente, et à la demande depuis le numéro de version d'À propos.
+Une feuille de journal posée sur le fond sombre : la manchette, l'édition (numéro et
+nom de la version), puis la une (l'annonce, sinon le premier point fort), les autres
+points forts en articles côte à côte, et les changements en brèves, chacune marquée de
+ce qu'elle est (nouveau, amélioré, corrigé). Ouverte seule au premier lancement d'une
+version plus récente, et à la demande depuis le numéro de version d'À propos.
 
-Une PAGE à la place de la bibliothèque (`pages.py`), comme Mes années : pas une
-fenêtre posée sur la fiche, qu'on fermerait sans la lire.
+Une PAGE à la place de la bibliothèque (`pages.py`), pas une fenêtre posée sur la
+fiche, qu'on fermerait sans la lire.
 """
 
 from collections.abc import Iterable, Mapping
@@ -77,14 +74,14 @@ QFrame#annonce QPushButton#principal:hover {{ background: {ROUGE}; }}
 
 def _fonte_une() -> QFont:
     """Le titre de la une : Cinzel gras. Les capitales d'Accio Titres débordent à gauche de
-    leur chasse, et la boucle du « B » de « BIENTÔT » (1.3.2) était coupée."""
+    leur chasse, et la boucle du « B » de « BIENTÔT » était coupée."""
     return cinzel(19, bold=True)
 
 
 class _CartePointFort(QFrame):
     """Un point fort, en article. Ses jeux en jaquettes, comme des photos : la page, la
     première vue après une mise à jour, n'avait que des paragraphes qui nommaient les jeux
-    (audit UI acc9). `une` : l'article de tête, en grand, ses photos à droite."""
+   . `une` : l'article de tête, en grand, ses photos à droite."""
 
     def __init__(self, point: PointFort, jeux: Mapping[str, GameData], une: bool = False) -> None:
         super().__init__()
@@ -160,10 +157,8 @@ class _CarteAnnonce(QFrame):
 class _FonduBas(QWidget):
     """Le bas de la zone qui défile se fond dans la page tant qu'il reste à lire.
 
-    Les cartes du bas étaient coupées net par le pied, au milieu d'une phrase :
-    la page paraissait finie alors qu'elle continuait (revue du 2026-11-01).
-    Enfant de la ZONE, pas du viewport : `QWidget.scroll` déplacerait aussi ses
-    enfants."""
+    Coupée net au milieu d'une phrase, la page paraîtrait finie. Enfant de la ZONE,
+    pas du viewport : `QWidget.scroll` déplacerait aussi ses enfants."""
 
     HAUTEUR = 64
 
@@ -209,7 +204,7 @@ class NouveautesPage(QDialog):
         self._jeux = {game.id: game for game in jeux}
         self.setWindowTitle(tr("Nouveautés"))
         self.setStyleSheet(themed(_STYLE) + feuille_de_style())
-        # Dans la colonne centrée en plein écran (audit, 2026-11-16).
+        # Dans la colonne centrée en plein écran.
         colonne_centree(self)
         racine = QVBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
@@ -250,13 +245,10 @@ class NouveautesPage(QDialog):
             journal.addSpacing(26)
             cartes: list[QWidget] = [_CartePointFort(p, self._jeux) for p in points]
             rangee = Rangee(cartes, len(cartes), seuil=720, ecart=32)
-            # La hauteur de leur texte, pas celle de la fenêtre : en plein
-            # écran, les cartes prenaient 300 px de vide (Ludo, 2026-10-14). Aucune
-            # borne de taille : bornées à leur `sizeHint`, calculée pour une
-            # autre largeur, les cartes coupaient leur dernière ligne (2026-10-26).
-            # Jamais plus haute que son contenu (audit plein écran, 2026-11-16) : une rangée dont un bloc
-            # s'étire passe pour « extensible », et la page lui donnait tout le bas de l'écran malgré son
-            # ressort (deux cartes de 370 px pour deux lignes chacune).
+            # La hauteur de leur texte, jamais plus : une rangée dont un bloc s'étire
+            # passe pour « extensible », et la page lui donnerait tout le bas de l'écran.
+            # Aucune borne de taille : la `sizeHint`, calculée pour une autre largeur,
+            # couperait la dernière ligne.
             rangee.setSizePolicy(rangee.sizePolicy().horizontalPolicy(), QSizePolicy.Policy.Maximum)
             journal.addWidget(rangee)
         if self.nouveautes.changements:

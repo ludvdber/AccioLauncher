@@ -1,11 +1,9 @@
 """4 Go d'adresses pour les jeux 32 bits : le drapeau « Large Address Aware ».
 
-Les huit exécutables sont des programmes 32 bits SANS ce drapeau (relevé le
-2026-10-26, atelier `notes/CACHE_ET_CONFIG.md`) : Windows les borne à 2 Go
-d'adresses, quelle que soit la mémoire du PC. Avec le drapeau, un programme
-32 bits reçoit 4 Go sous Windows 64 bits (et sous Wine). C'est le préalable à
-tout cache plus grand, packs HD de HP5 et HP6 compris (demande de Ludo,
-2026-10-26 : « débloquer les 4 Go de RAM »).
+Les huit exécutables sont des programmes 32 bits SANS ce drapeau (atelier,
+`notes/CACHE_ET_CONFIG.md`) : Windows les borne à 2 Go d'adresses, quelle que
+soit la mémoire du PC. Avec lui, ils reçoivent 4 Go sous Windows 64 bits (et sous
+Wine), préalable aux packs HD de HP5 et HP6.
 
 Un bit de l'en-tête PE (`IMAGE_FILE_LARGE_ADDRESS_AWARE`, 0x20 des
 caractéristiques COFF) et la somme de contrôle de l'en-tête optionnel,
@@ -20,7 +18,7 @@ démarrer : un exe qui vérifierait sa propre intégrité refuserait de partir.
 Le même passage marque l'exe des jeux de `FIXES` « à ne pas déplacer » : quand
 Windows force la randomisation des images (Exploit Protection, désactivé par
 défaut), il déplace HP.exe, qui meurt en 0xC0000005 pendant son chargement,
-avant toute ligne de journal (rapport d'un joueur, reproduit le 2026-12-27).
+avant toute ligne de journal (rapport d'un joueur, reproduit).
 """
 
 import logging
@@ -37,7 +35,7 @@ log = logging.getLogger(__name__)
 JEUX: frozenset[str] = frozenset({"hp1", "hp2", "hp3", "hp4", "hp5", "hp6", "hp7a"})
 
 # L'exe a une table de relocation et ne supporte pas d'être déplacé. HP1 seul : les autres
-# n'ont pas de table (relevé du 2026-12-27), Windows ne peut pas les déplacer.
+# n'ont pas de table, Windows ne peut pas les déplacer.
 FIXES: frozenset[str] = frozenset({"hp1"})
 
 _LAA = 0x0020
@@ -170,7 +168,7 @@ def avant_le_drapeau(donnees: bytes, sommes: tuple[int, ...] = ()) -> tuple[byte
 def appliquer(jeu: str, exe: Path) -> None:
     """Avant un lancement : le drapeau pour les jeux vus avec."""
     # L'en-tête d'abord (4 Ko) : `poser` relit tout l'exe, 18 Mo pour rien à
-    # chaque lancement une fois le drapeau en place (audit du 2026-10-29).
+    # chaque lancement une fois le drapeau en place.
     if jeu not in JEUX:
         return
     fixe = jeu in FIXES

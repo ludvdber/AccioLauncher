@@ -1,54 +1,36 @@
 """Anneau de focus réservé au CLAVIER.
 
-Qt ne connaît pas `:focus-visible` : la règle `:focus` du stylesheet global
-s'applique aussi bien à un focus donné par le clavier qu'à celui que Qt pose
-tout seul sur le premier bouton de la chaîne à l'ouverture de la fenêtre, ou à
-celui d'un simple clic. Résultat : le bouton « Réduire » s'ouvrait cerclé d'or
-alors que personne n'avait rien fait, et un clic sur JOUER laissait l'anneau
-derrière lui — dans les deux cas, l'œil est attiré pour rien.
+Qt ne connaît pas `:focus-visible` : la règle `:focus` s'applique aussi bien au
+clavier qu'au focus posé à l'ouverture de la fenêtre ou par un clic. On distingue
+les deux par la RAISON du focus : le widget reçoit la propriété `focusClavier`, et
+UN anneau le suit.
 
-Supprimer l'anneau n'est pas une option : c'est le seul repère d'un utilisateur
-au clavier. On distingue donc les deux cas par la RAISON du focus : le widget
-reçoit la propriété `focusClavier`, et UN anneau le suit.
-
-Un seul anneau pour toute l'interface, dessiné ici : un widget transparent à la
-souris, enfant de la fenêtre, posé au-dessus du contrôle marqué, 2 px de la
-couleur de la maison, à 3 px du bord et arrondi comme le contrôle. Les
-feuilles de style en écrivaient sept façons différentes (cadre, couleur du
-texte, fond…), la règle `outline` globale ajoutait un rectangle à angles droits
-DANS le cadre, et un lien, un curseur ou « Lire la suite… » ne changeaient
-d'aucun pixel (audit UI tra5 et tra6, 2026-11-13). Aucune feuille de style ni
-aucun widget peint ne dessine donc son propre anneau (`test_focus_visible`).
-Le rayon se lit dans la feuille de style du contrôle ; un widget peint dit sa
-forme avec `forme()`. Dans une zone qui défile, l'anneau est coupé au bord
-visible de la zone.
+Un seul anneau pour toute l'interface : un widget transparent à la souris, enfant
+de la fenêtre, posé au-dessus du contrôle marqué, 2 px de la couleur de la maison,
+à 3 px du bord et arrondi comme le contrôle. Aucune feuille de style ni aucun
+widget peint ne dessine donc le sien (`test_focus_visible`). Le rayon se lit dans
+la feuille de style du contrôle ; un widget peint dit sa forme avec `forme()`.
+Dans une zone qui défile, l'anneau est coupé au bord visible de la zone.
 
 Le filtre est posé sur QApplication : il couvre aussi les dialogues et
-l'assistant de premier lancement, qui vivent avant MainWindow.
+l'assistant de premier lancement.
 
-Deux autres devoirs du même filtre, parce qu'ils tiennent au même événement :
-la fenêtre qui perd la main (Alt+Tab, un menu) GARDE la marque de son widget,
-sinon le focus revenait sans anneau et Espace agissait sur un bouton qu'on ne
-voyait plus désigné ; et un focus reçu au clavier fait défiler jusqu'à lui
-chaque zone qui le contient : Qt ne le fait que pour un Tab parti de la zone
-elle-même, et un Maj+Tab venu de la barre du haut laissait le focus 39 px sous
-le bas de la fenêtre.
+Deux autres devoirs du même filtre : la fenêtre qui perd la main (Alt+Tab, un
+menu) GARDE la marque de son widget, sinon le focus revient sans anneau ; et un
+focus reçu au clavier fait défiler jusqu'à lui chaque zone qui le contient (Qt ne
+le fait que pour un Tab parti de la zone elle-même).
 
-Une raison Tab ne vaut clavier que pendant l'appui d'une touche : un widget qui
-se cache en tenant le focus le passe au suivant avec cette raison, et un clic
-sur « ← Bibliothèque » allumait l'onglet BIBLIOTHÈQUE comme un Tab.
+Une raison Tab ne vaut clavier que pendant l'appui d'une touche : un widget qui se
+cache en tenant le focus le passe au suivant avec cette raison.
 
 Tab qui ENTRE dans un groupe exclusif (rail, catégories, segments, cartes du
-folio) se pose sur le choix coché, pas sur le premier bouton : le Carnet ouvert
-sur les Défis cerclait « Folio », et Espace ouvrait autre chose que ce qu'on
-croyait désigné. Dans le groupe, Tab avance comme avant.
+folio) se pose sur le choix coché, pas sur le premier bouton. Dans le groupe, Tab
+avance normalement.
 
 L'anneau d'une fenêtre se retrouve par `_ANNEAUX`, tenu ici, JAMAIS en
-parcourant ses enfants : une fenêtre détruite envoie encore un FocusOut au
-widget qui tenait le focus, au milieu de la destruction de ses enfants, et
-`findChild` lisait alors un enfant déjà libéré. Violation d'accès mesurée le
-2026-11-15 : deux processus de la suite tués sur une suite complète, à coup sûr
-quand le ramasse-miettes détruit une boîte de message sans parent.
+parcourant ses enfants : une fenêtre détruite envoie encore un FocusOut au milieu
+de la destruction de ses enfants, et `findChild` lirait un enfant déjà libéré
+(violation d'accès).
 """
 
 import functools
@@ -265,10 +247,8 @@ def _marque(widget: QWidget, actif: bool) -> None:
 
 def marquer(widget: QWidget | None) -> None:
     """Allume l'anneau du widget qui a DÉJÀ le focus (la manette, `manette_nav`).
-
     Une fenêtre qui s'ouvre donne le focus à son premier contrôle sans raison
-    clavier : pas d'anneau, et à la manette on ne savait pas où l'on était.
-    Tout appui de la manette est une intention de navigation : il l'allume.
+    clavier, donc sans anneau : tout appui de la manette l'allume.
     """
     if widget is not None and widget.hasFocus():
         _marque(widget, True)

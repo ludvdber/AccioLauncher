@@ -204,8 +204,8 @@ def apply_ini_patches(game: GameData, config: Config) -> None:
 def _meme_nom(a: str, b: str) -> bool:
     """Sections et clés d'un ini d'UE1 se comparent SANS casse, comme le moteur :
     « [engine.engine] » est la section du catalogue, et l'écriture en ajoutait
-    une seconde à côté, l'ancienne valeur restant lue (audit du 2026-11-16). Sans les espaces autour : une clé du
-    catalogue « Reconfig  » n'était jamais reconnue, et chaque lancement AJOUTAIT une ligne (B6, 2026-11-18)."""
+    une seconde à côté, l'ancienne valeur restant lue. Sans les espaces autour : une clé du
+    catalogue « Reconfig  » n'était jamais reconnue, et chaque lancement AJOUTAIT une ligne (B6)."""
     return a.strip().casefold() == b.strip().casefold()
 
 
@@ -275,7 +275,7 @@ def ecrire_cles_ini(fichier: str, section: str, valeurs: Mapping[str, str],
         return False
     restant = {cle.strip(): substituer_pour_le_jeu(v, game, config) for cle, v in valeurs.items()}
     # Un saut de ligne ajouterait ses propres lignes à l'ini. Tous ceux que `splitlines` connaît (`\x0b`, `\x0c`,
-    # `\x1c`…) : la relecture coupait la valeur, réécrite à chaque lancement (B4, 2026-11-18).
+    # `\x1c`…) : la relecture coupait la valeur, réécrite à chaque lancement (B4).
     if any(len(f"x{s}x".splitlines()) > 1 for s in (section, *restant, *restant.values())):
         log.warning("Patch INI refusé (saut de ligne) : [%s] %s", section, ", ".join(restant))
         return False
@@ -301,10 +301,9 @@ def ecrire_cles_ini(fichier: str, section: str, valeurs: Mapping[str, str],
                     if cle is not None:
                         lines[i] = f"{cle}={restant.pop(cle)}\n"
         if restant:
-            # Dans SA section, après sa dernière ligne non vide. En fin de
-            # fichier, la clé tombait sous la DERNIÈRE section : le lancement
-            # suivant ne la trouvait toujours pas et en ajoutait une autre
-            # (grand audit du 2026-11-02).
+            # Dans SA section, après sa dernière ligne non vide : en fin de fichier, la
+            # clé tomberait sous la DERNIÈRE section, et le lancement suivant en
+            # ajouterait une autre.
             if lines and not lines[-1].endswith("\n"):
                 lines[-1] += "\n"
             nouvelles = [f"{cle}={v}\n" for cle, v in restant.items()]
@@ -318,10 +317,9 @@ def ecrire_cles_ini(fichier: str, section: str, valeurs: Mapping[str, str],
                 while fin > debut + 1 and not lines[fin - 1].strip():
                     fin -= 1
                 lines[fin:fin] = nouvelles
-        # Encodage du MOTEUR : en UTF-8, UE1 lisait « FrÃ©dÃ©ric ». Encodé
-        # AVANT de toucher au fichier, puis posé d'un seul coup : un « w » le
-        # vidait d'abord, et une valeur hors de la page ANSI ou un disque plein
-        # laissaient le HP.ini du joueur à 0 octet (audit du 2026-10-29).
+        # Encodage du MOTEUR : en UTF-8, UE1 lisait « FrÃ©dÃ©ric ». Encodé AVANT de
+        # toucher au fichier, puis posé d'un seul coup : sinon un échec laisserait le
+        # HP.ini du joueur à 0 octet.
         octets = "".join(lines).replace("\n", _INI_NEWLINE).encode(encodage, _INI_ERRORS)
         ecrire_octets_atomique(ini_path, octets)
         log.info("Patch INI appliqué : [%s] %s dans %s", section,

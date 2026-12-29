@@ -20,8 +20,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-# httpx est importé paresseusement dans les méthodes du thread (~70 ms d'import
-# évités au démarrage du launcher — il ne sert qu'une fois un téléchargement lancé).
+# httpx est importé dans les méthodes du thread : ~70 ms évités au démarrage.
 
 MAX_RETRIES = 3
 BACKOFF_BASE = 1  # secondes
@@ -38,11 +37,9 @@ _MOTIF_VOLUME = re.compile(r"\.\d{3}")
 def _numero_volume(url: str, index: int) -> str:
     """Suffixe de volume à donner à la part `index`, d'après son URL. Pure.
 
-    On reprend le numéro que porte l'asset (« .002 ») plutôt que de compter
-    nous-mêmes : c'est lui que 7z.exe lira, et un catalogue qui listerait ses
-    parts dans le désordre ne doit pas se retrouver renuméroté en silence. Le
-    repli sur le rang ne sert qu'aux URLs sans numéro exploitable, où il faut
-    bien produire QUELQUE chose de séquentiel.
+    Le numéro que porte l'asset (« .002 ») est celui que 7z.exe lira : des parts
+    listées dans le désordre ne sont pas renumérotées. Le rang ne sert qu'aux
+    URLs sans numéro.
     """
     suffixe = Path(url.rsplit("/", 1)[-1]).suffix
     return suffixe if _MOTIF_VOLUME.fullmatch(suffixe) else f".{index + 1:03d}"
@@ -85,16 +82,13 @@ def file_sha256(path: Path, cancelled: Callable[[], bool] | None = None) -> str:
 class Downloader(QThread):
     """Télécharge un fichier (entier ou en volumes) en arrière-plan : paquet d'import, bande-annonce, mise à jour."""
 
-    # Octets en « qlonglong » : un `int` Qt fait 32 bits, et au-delà de 2 Gio
-    # le slot recevait des valeurs NÉGATIVES. Invisible tant que GitHub plafonne
-    # chaque partie sous 2 Gio ; pas au premier fichier d'un seul tenant.
+    # Octets en « qlonglong » : un `int` Qt fait 32 bits, et au-delà de 2 Gio le
+    # slot recevait des valeurs NÉGATIVES.
     progress = pyqtSignal("qlonglong", "qlonglong")   # (octets_téléchargés, octets_total)
-    # NB : pas `finished` — ça masquerait le signal natif QThread.finished
-    # (utilisé par GameOperations pour le nettoyage différé des threads annulés).
+    # Pas `finished` : ça masquerait le signal natif QThread.finished, qui sert au
+    # nettoyage différé des threads annulés.
     download_finished = pyqtSignal(str)  # chemin du fichier téléchargé
     # (message pour la barre de statut, `echecs.Echec` : la cause).
-    # La boîte d'échec affichait « vérifiez votre connexion » quelle que soit
-    # la cause ; elle a maintenant de quoi dire la vraie.
     error = pyqtSignal(str, object)
 
     def __init__(
@@ -113,7 +107,7 @@ class Downloader(QThread):
         self.parts = parts
         self.expected_sha256 = expected_sha256
         self.expected_sha256_parts = expected_sha256_parts or []
-        # Cap = expected_size_mb * SIZE_OVERHEAD_FACTOR. 0 = pas de cap (rétro-compat).
+        # 0 = pas de plafond.
         self._max_total_bytes = (
             int(expected_size_mb * SIZE_OVERHEAD_FACTOR * 1024 * 1024)
             if expected_size_mb > 0 else 0
@@ -122,10 +116,9 @@ class Downloader(QThread):
         self._last_emit = 0.0
 
     def _verify_sha256(self, path: Path, expected: str | None) -> bool:
-        """Vérifie l'empreinte d'un fichier complet (relecture intégrale).
+        """Vérifie l'empreinte d'un fichier complet déjà sur le disque (relecture intégrale).
 
-        Pour un fichier déjà complet sur le disque (archive ou part en cache,
-        part héritée) ; les téléchargements frais sont hachés pendant le flux.
+        Un téléchargement frais est haché pendant le flux.
         """
         if not expected:
             return True
@@ -152,18 +145,11 @@ class Downloader(QThread):
 
     @staticmethod
     def _message_echec(base: str, conserves: int) -> str:
-        """Un échec de téléchargement N'EST PAS une perte, et se taire le
+        """Le message d'échec, plus ce qui est gardé sur le disque.
 
-        laisse croire. Mesuré : câble coupé à 60 % d'une archive, le `.part`
-        garde ses 2,4 Mo sur 4 et la requête suivante repart en `Range` — mais
-        le seul mot affiché était « Échec ». Sur 4,6 Go, quelqu'un qui vient
-        d'attendre vingt minutes lit ça et renonce, alors que tout est là.
-        C'est la marche la plus chère de l'entonnoir (cf.
-        `_octets_presents`) : on n'y perd pas un curieux,
-        on y perd quelqu'un qui avait déjà payé l'attente.
-
-        Rien n'est ajouté quand il n'y a rien à reprendre — un état ne
-        s'affiche que lorsqu'il DÉVIE.
+        Le `.part` reste et la relance repart en `Range` : sans le dire, quelqu'un
+        qui vient d'attendre vingt minutes renonce. Rien n'est ajouté quand il n'y
+        a rien à reprendre.
         """
         if conserves <= 0:
             return base
@@ -208,11 +194,9 @@ class Downloader(QThread):
         part_path = self.destination.with_suffix(self.destination.suffix + ".part")
         part_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Le fichier complet est déjà dans le cache : un import qui a échoué
-        # APRÈS le téléchargement.
-        # Même règle que les parts d'un multi-volumes, à une différence près :
-        # sans empreinte, on retélécharge. Une archive abîmée sans empreinte
-        # pour le dire serait resservie à chaque essai (ACT-003).
+        # Le fichier complet est déjà dans le cache : un import qui a échoué APRÈS
+        # le téléchargement. Sans empreinte, on retélécharge : un fichier abîmé
+        # serait resservi à chaque essai.
         if self.destination.exists() and self.expected_sha256:
             if self._verify_sha256(self.destination, self.expected_sha256):
                 log.info("Fichier déjà présent et conforme, rien à télécharger : %s",
@@ -324,11 +308,8 @@ class Downloader(QThread):
                         wait = BACKOFF_BASE * (2 ** (attempt - 1))
                         time.sleep(wait)
             else:
-                # Nettoyer le fichier .part temporaire de la part échouée
                 part_tmp.unlink(missing_ok=True)
-                # Les volumes DÉJÀ complets restent : sur HP5 (4,6 Go en huit
-                # parts), échouer sur la septième ne coûte pas les six
-                # premières — encore faut-il le dire.
+                # Les volumes DÉJÀ complets restent, et le message le dit.
                 conserves = self._octets_presents(*part_paths)
                 cause, code = cause_de(derniere)
                 self.error.emit(self._message_echec(
@@ -340,15 +321,13 @@ class Downloader(QThread):
         if self._cancelled:
             return
 
-        # 7z.exe lit nativement les archives multi-volumes : on émet directement
-        # la première part (.001) — pas de concaténation (gain disque + temps).
-        # L'intégrité est couverte par les hash par part (sha256_parts).
+        # 7z.exe lit nativement les multi-volumes : pas de concaténation. L'intégrité
+        # est couverte par les empreintes par part.
         if self.expected_sha256 and not self.expected_sha256_parts:
             log.warning("sha256 global ignoré pour un téléchargement multi-parts — "
                         "utiliser sha256_parts dans le catalogue")
-        # Le volume .001, pas la première URL : un catalogue qui liste ses
-        # parts dans le désordre est admis (`_numero_volume`), et 7z.exe
-        # n'ouvre un multi-volumes que par son premier volume.
+        # Le volume .001, pas la première URL (`_numero_volume`) : 7z.exe n'ouvre un
+        # multi-volumes que par lui.
         first_part = min(part_paths, key=lambda p: p.suffix)
         log.info("Téléchargement multi-parts terminé : %s (%d parts)", first_part, total_parts)
         self.download_finished.emit(str(first_part))
@@ -374,12 +353,7 @@ class Downloader(QThread):
         return h
 
     def _refuser_taille_annoncee(self, total: int) -> None:
-        """Refuse un corps que le serveur annonce déjà au-dessus du plafond.
-
-        Écrite deux fois — chemin nominal ET reprise après un HTTP 416 —, cette
-        garde était le genre de règle qu'on renforce d'un seul côté : le retry
-        serait alors devenu une porte dérobée pour un fichier surdimensionné.
-        """
+        """Refuse un corps que le serveur annonce déjà au-dessus du plafond."""
         if self._max_total_bytes and total > self._max_total_bytes:
             raise TailleDepassee(
                 f"Taille annoncée ({total} octets) dépasse la limite "
@@ -390,14 +364,9 @@ class Downloader(QThread):
                        downloaded: int, total: int, hasher: hashlib._Hash | None) -> bool:
         """Écrit le corps de la réponse par blocs. False = annulé en cours.
 
-        SOURCE UNIQUE de la boucle de téléchargement. Elle existait en DEUX
-        exemplaires (chemin nominal et reprise après HTTP 416), portant chacun
-        sa copie du plafond d'octets, du hachage au fil de l'eau et de la
-        cadence d'émission — trois règles qu'un correctif n'aurait renforcées
-        que d'un côté, l'autre restant silencieusement en arrière.
-
-        Le plafond est re-testé PENDANT le stream et pas seulement sur
-        l'en-tête : un `Content-Length` peut manquer, ou mentir.
+        Boucle unique du chemin nominal ET de la reprise après un HTTP 416. Le
+        plafond est re-testé PENDANT le stream : un `Content-Length` peut manquer,
+        ou mentir.
         """
         # Annulé pendant l'attente des en-têtes : ne pas OUVRIR le `.part`, un
         # « wb » le tronquerait alors qu'une relance l'écrit peut-être déjà.
@@ -429,10 +398,9 @@ class Downloader(QThread):
     ) -> str | None:
         """Télécharge en streaming avec reprise via HTTP Range.
 
-        `compute_sha256=True` → hache les octets AU FIL du stream (préfixe repris
-        inclus) et retourne l'empreinte hex — plus de relecture intégrale (et donc
-        plus d'UI figée à 100 %) après le téléchargement. Retourne None si le
-        hash n'est pas demandé ou en cas d'annulation.
+        `compute_sha256=True` : hache AU FIL du stream (préfixe repris inclus) et
+        retourne l'empreinte hex, sans relecture (elle figeait l'UI à 100 %).
+        None si le hash n'est pas demandé ou en cas d'annulation.
         """
         import httpx  # import différé (thread) — voir en-tête de module
 

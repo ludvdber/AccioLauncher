@@ -1,6 +1,5 @@
 """L'écu de la maison, dessiné : un bouclier « parti » aux deux couleurs de la maison.
 
-Demandé par Ludo le 2026-09-27 (« on peut tenter l'écu aussi… élève de Serdaigle »).
 Trois limites tenues exprès :
 - **Aucun animal ni blason officiel** : le lion, le serpent, l'aigle, le blaireau et
   les armoiries des films sont des marques de Warner Bros. (voir TRADEMARKS.md). Deux
@@ -19,8 +18,7 @@ from src.ui import theme
 
 # Les deux « émaux » de chaque maison, dans l'ordre héraldique (dextre, senestre).
 # Couleurs des LIVRES : écarlate et or, vert et argent, bleu et bronze, jaune et noir.
-# Le noir de Poufsouffle est un brun très sombre (planche 28 B, 2026-09-27) : un
-# vrai noir disparaissait dans le fond de son thème, seul le liseré dessinait l'écu.
+# Le noir de Poufsouffle est un brun très sombre : un vrai noir se perd dans le fond.
 EMAUX = {
     "gryffondor": ("#a3201f", "#d6a72c"),
     "serpentard": ("#1f6b40", "#c3cbc7"),

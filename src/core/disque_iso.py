@@ -1,4 +1,4 @@
-"""Lecteur d'images de disque ISO 9660 (et Joliet), en Python pur, pour l'import « Apportez votre copie » (1.6).
+"""Lecteur d'images de disque ISO 9660 (et Joliet), en Python pur, pour l'import de la copie du joueur.
 
 Lit ce que les joueurs apportent, relevé sur les disques de HP1 à HP7 partie 1 (atelier, `notes/IMPORT_1.6.md`) :
 - `.iso` en secteurs de 2048 octets ;

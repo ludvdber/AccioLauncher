@@ -5,12 +5,12 @@ Et les propriétés d'un objet de sauvegarde (`proprietes`) : l'acteur Harry de
 HP1, les gestionnaires de HP3 (paquet Unreal 2, version 129). Dans un paquet
 Unreal 2, les structures et les tableaux de structures sont eux-mêmes des
 propriétés étiquetées, imbriquées : `proprietes(..., decoder=True)` les rend
-en valeurs Python (relevé le 2026-10-15 sur les sauvegardes HP3 de Ludo).
+en valeurs Python (relevé sur les sauvegardes HP3 de Ludo).
 
 Premier usage : les cartes de sorciers du folio HP1 (`folio.py`), qui vivent
 dans `System/HPMenu.u` sous les noms `WizCard<Nom>BigTexture` (256 × 256) et
 `WizCard<Nom>SmallTexture` (128 × 128), en 256 couleurs avec palette. Relevé
-le 2026-10-14 sur le HP1 de Ludo : paquet de version 76.
+ sur le HP1 de Ludo : paquet de version 76.
 
 Lecture SEULE et bornée : aucun octet n'est écrit, un paquet de plus de 64 Mo
 n'est pas lu, et tout ce qui ne ressemble pas à ce qui a été relevé (autre
@@ -332,7 +332,7 @@ class Paquet:
 
     def texture(self, nom: str) -> TexturePaletee | None:
         # Le premier export `nom` qui EST une texture : un homonyme d'une autre
-        # classe placé avant la cachait (audit du 2026-11-16).
+        # classe placé avant la cachait.
         rang = self._rang(nom, "Texture")
         if rang is None:
             return None
@@ -363,7 +363,7 @@ class Paquet:
         """Une texture d'Unreal 2 en (largeur, hauteur, pixels B V R A) :
         `Format` 5 (RGBA8, rangé B V R A), 3 (DXT1) ou 8 (DXT5). Les boucliers
         et les étoiles de défi du menu de HP3 sont en RGBA8, les icônes des
-        friandises (`Beans`, `PumpkinPasties`…) en DXT5 (relevé le 2026-10-17).
+        friandises (`Beans`, `PumpkinPasties`…) en DXT5.
         Un même nom peut porter deux textures : la première lisible l'emporte."""
         if nom not in self._par_nom:
             return None
@@ -418,13 +418,10 @@ class Paquet:
 
 
 # Quatre : le folio de HP2 lit TROIS paquets à chaque page (hgame.u, 25 Mo ; HP2_Menu.utx ; SpellShapes.utx).
-# À deux, chacun chassait le suivant et les trois étaient relus en entier à chaque changement de
-# partie (2026-11-13 : 65 % des 136 ms d'un changement). Mais ces paquets pèsent jusqu'à 59 Mo
-# chacun : gardés après la page, ils restaient en mémoire (+263 Mo après les Collections, banc
-# de rapidité du 2026-11-13) et les Collections, qui en lisent 6, les relisaient quand même.
-# Ce qui sert vraiment est petit : les TEXTURES extraites (64 Ko pour une carte 256 × 256),
-# gardées à part (`_texture_gardee`) ; les paquets entiers, eux, se rendent à la fermeture
-# d'une page et au lancement d'un jeu (`liberer`).
+# À deux, chacun chassait le suivant : 65 % des 136 ms d'un changement de partie. Mais ces paquets pèsent
+# jusqu'à 59 Mo chacun (+263 Mo après les Collections) : les paquets entiers se rendent à la fermeture d'une page
+# et au lancement d'un jeu (`liberer`). Ce qui sert vraiment est petit : les TEXTURES extraites (64 Ko pour une
+# carte 256 × 256), gardées à part (`_texture_gardee`).
 @lru_cache(maxsize=4)
 def _ouvrir(chemin: str, _mtime: float, _taille: int) -> Paquet | None:
     try:

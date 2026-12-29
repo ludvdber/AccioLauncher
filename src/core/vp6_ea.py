@@ -4,8 +4,7 @@ Le conteneur d'EA est une suite de blocs : `MVhd` (l'en-tête), puis une image
 par bloc, `MV0K` pour une image complète, `MV0F` pour une image qui ne dit que
 ce qui change depuis la précédente. Il n'a pas d'index : le lecteur (FFmpeg)
 qui saute au milieu tombe sur une image partielle et décode du bruit, des
-pavés verts et roses jusqu'à la fin (Ludo, 2026-10-27, reproduit sur
-`ns01.vp6` de HP6). Les images complètes sont espacées de 4 s chez HP5,
+pavés verts et roses jusqu'à la fin. Les images complètes sont espacées de 4 s chez HP5,
 HP6 et HP8, de 0,4 s chez HP4 ; chez HP7, irrégulièrement (de 10 à 49 s).
 
 Le remède : une copie qui commence à l'image complète la plus proche AVANT le
@@ -43,8 +42,7 @@ def lire_entete(chemin: str | Path) -> Index | None:
     24 et 28), sans les images complètes ; None si ce n'est pas un `.vp6` d'EA.
 
     De quoi lancer la lecture : parcourir les blocs (`indexer`) prenait 0,45 s
-    à froid pour une cinématique de HP8, et ne sert qu'aux sauts (grand audit
-    du 2026-11-02).
+    à froid pour une cinématique de HP8, et ne sert qu'aux sauts.
     """
     try:
         with open(chemin, "rb") as f:

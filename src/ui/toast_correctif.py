@@ -1,12 +1,8 @@
 """Le toast « un réglage du correctif n'a pas pu s'appliquer », au retour d'une partie (`core/journal_correctif`).
 
-Hors de `main_window.py` (plafond de lignes, `test_update_dispatcher`) : la fenêtre appelle `brancher` en
-construisant sa session, et n'en sait pas plus.
-
-Un toast et pas une boîte : le jeu a tourné, rien n'est cassé, mais un réglage est resté sans effet et le joueur
-croirait le réglage inutile ; l'issue arrivait sans la preuve (#28). Une fois par panne (`Config.correctif_signale`) :
-la même ligne à chaque lancement ne se redit pas. Un toast à la fois : un succès ou le merci annoncé passe d'abord,
-et la panne, pas marquée dite, revient au retour suivant.
+Un toast et pas une boîte : le jeu a tourné, rien n'est cassé, mais un réglage est resté sans effet et le joueur le
+croirait inutile. Une fois par panne (`Config.correctif_signale`). Un toast à la fois : un succès ou le merci annoncé
+passe d'abord, et la panne, pas marquée dite, revient au retour suivant.
 """
 from typing import TYPE_CHECKING
 

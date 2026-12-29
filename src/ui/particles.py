@@ -4,12 +4,8 @@ Ce module ne décide de RIEN : il reçoit un `season.Profil` (des nombres purs,
 testables sans Qt) et sait le peindre. Les ambiances, leurs couleurs et leurs
 dates vivent dans `season.py`.
 
-Le partage est né du besoin. Les deux premières ambiances tenaient dans une
-cascade de `if season == …` au milieu du constructeur d'une particule ; à cinq,
-cette cascade devenait un mur, et rien n'y était vérifiable sans construire un
-widget. Ici on ne trouve donc plus que les QUATRE gestes de peinture — point,
-flocon, enveloppe, flamme — et la mécanique de déplacement, commune à tous.
-
+Ici, seulement les QUATRE gestes de peinture et la mécanique de déplacement,
+commune à tous.
 Formes :
 - `point` — le fond ordinaire, et la poudreuse derrière les autres formes ;
 - `flocon` — six branches dessinées, qui tournoient (Noël) ;
@@ -36,9 +32,8 @@ from src.ui.ticker import TICK_MS, Ticker
 
 log = logging.getLogger(__name__)
 
-# Marge autour d'une particule dans sa zone sale : antialiasing + le
-# déplacement d'un tick (< 1 px). Généreuse à dessein — deux pixels de trop
-# ne coûtent rien, deux de moins laisseraient une trainée.
+# Marge autour d'une particule dans sa zone sale : antialiasing + le déplacement
+# d'un tick (< 1 px). Trop court, elle laisserait une traînée.
 _MARGE_ZONE = 3
 
 
@@ -49,8 +44,7 @@ def _tirer(intervalle: tuple[float, float]) -> float:
 def _tirer_couleur(palette) -> tuple[int, int, int]:
     """Tire une couleur de la palette pondérée ; `None` = accent du thème.
 
-    Le repli sur l'accent n'est pas une précaution : c'est ce qui fait que les
-    particules ordinaires restent vertes chez Serpentard et or chez Poudlard.
+    C'est ce repli qui garde les particules ordinaires à la couleur de la maison.
     """
     tirage = random.random()
     cumul = 0.0
@@ -74,10 +68,8 @@ class _Particle:
         self.x = random.uniform(0, max(width, 1))
         self.y = random.uniform(0, max(height, 1))
 
-        # La forme n'est portée que par une PART des particules : le reste
-        # fait le fond (la poudreuse derrière les flocons, les escarbilles
-        # derrière les lettres). Sans ce fond, une ambiance à forme paraît
-        # vide entre ses éléments.
+        # La forme n'est portée que par une PART des particules, le reste fait le
+        # fond : sans lui, une ambiance à forme paraît vide entre ses éléments.
         porte_la_forme = random.random() < profil.part_forme
         self.shape = profil.forme if porte_la_forme else "point"
         if porte_la_forme or profil.taille_fond is None:
@@ -125,11 +117,9 @@ class ParticleOverlay(QWidget):
     def masquer(self, zones) -> None:
         """Les particules passent DERRIÈRE ces zones : ni peintes ni repeintes.
 
-        `zones()` rend des QRect en coordonnées de la fenêtre, lues à chaque
-        image (une jaquette grossit au survol). Ce sont les jaquettes du
-        carrousel : une particule qui les traversait les faisait repeindre,
-        environ 130 fois par seconde pour les huit, le premier poste de calcul
-        au repos (mesuré le 2026-10-14 ; Ludo : « une anomalie »).
+        `zones()` rend des QRect en coordonnées de la fenêtre, lues à chaque image
+        (une jaquette grossit au survol). Une particule qui traversait une jaquette
+        la faisait repeindre : environ 130 fois par seconde pour les huit.
         """
         self._zones_masquees = zones
 
@@ -159,10 +149,8 @@ class ParticleOverlay(QWidget):
     def _zone(pt: _Particle) -> QRect:
         """Rectangle sale d'une particule : sa taille, son halo, et une marge.
 
-        La marge couvre l'antialiasing et le déplacement d'un tick (moins de
-        1 px), pour qu'aucune trainée ne subsiste hors de la zone repeinte.
         Les formes ÉTENDUES (enveloppe, flamme) débordent du rayon `size` :
-        `_ETALEMENT` le rattrape, sinon une lettre laisserait sa trace.
+        `_ETALEMENT` le rattrape.
         """
         rayon = max(pt.size * _ETALEMENT.get(pt.shape, 1.0),
                     pt.glow_size) + _MARGE_ZONE
@@ -176,14 +164,9 @@ class ParticleOverlay(QWidget):
         self._time += TICK_MS / 1000.0
         h = self.height()
         w = self.width()
-        # Zone à repeindre, et non la fenêtre entière. C'était le premier poste
-        # de peinture au repos : cet overlay est TRANSLUCIDE et couvre toute la
-        # fenêtre, donc un `update()` nu obligeait Qt à repeindre tout ce qui se
-        # trouve dessous — illustration, panneau d'info, étiquettes, carrousel,
-        # boutons — trente fois par seconde, pour 35 points de 1,5 à 4 px.
-        # Mesuré à 1270×844 : 265 ms/s et 768 peintures/s avant, 156 ms/s et
-        # 563 après, soit −41 % de CPU. Le rendu est identique au pixel près :
-        # mêmes particules, mêmes positions, même dessin.
+        # Zone à repeindre, et non la fenêtre entière : cet overlay est TRANSLUCIDE,
+        # un `update()` nu ferait repeindre tout ce qui est dessous trente fois par
+        # seconde. Mesuré : −41 % de CPU, rendu identique.
         sale = QRegion()
         for pt in self._particles:
             sale += self._zone(pt)          # là où elle était
@@ -301,11 +284,8 @@ class ParticleOverlay(QWidget):
     def _paint_envelope(p: QPainter, pt: _Particle, color: QColor) -> None:
         """Lettre de Poudlard : rectangle, rabat en V, cachet de cire.
 
-        Le cachet prend l'accent du THÈME, jamais la couleur du papier : c'est
-        le seul point de couleur de la forme, et il porte la maison. Il est
-        peint à l'alpha de la lettre pour ne pas rester visible quand elle
-        s'efface — un point de couleur qui survit à son support se lit comme
-        un défaut d'affichage.
+        Le cachet prend l'accent du THÈME, jamais la couleur du papier. Il est peint
+        à l'alpha de la lettre pour ne pas rester visible quand elle s'efface.
         """
         demi_l = pt.size * 0.78
         demi_h = pt.size * 0.52
@@ -336,9 +316,8 @@ class ParticleOverlay(QWidget):
     def _paint_flame(p: QPainter, pt: _Particle, color: QColor) -> None:
         """Bougie flottante : une goutte inversée, et un cœur plus clair.
 
-        Pas de rotation : une flamme qui tourne n'est plus une flamme. Elle
-        est peinte en coordonnées locales de sorte que sa POINTE soit vers le
-        haut, quel que soit le sens de déplacement de la particule.
+        Pas de rotation : la POINTE reste vers le haut, quel que soit le sens de
+        déplacement de la particule.
         """
         hauteur = pt.size
         largeur = pt.size * 0.62
@@ -382,19 +361,15 @@ class ParticleOverlay(QWidget):
             self._ticking = True
 
 
-# Aiguillage de peinture. Une forme absente de la table retombe sur le point,
-# ce qui est le bon défaut : une `config.json` écrite par une version plus
-# récente peut nommer une forme que ce launcher ne sait pas dessiner, et un
-# point discret vaut mieux qu'une particule invisible.
+# Aiguillage de peinture. Une forme absente retombe sur le point : une
+# `config.json` écrite par une version plus récente peut en nommer une inconnue.
 _FORMES = {
     "flocon": ParticleOverlay._paint_flake,
     "enveloppe": ParticleOverlay._paint_envelope,
     "flamme": ParticleOverlay._paint_flame,
 }
 
-# Débordement d'une forme au-delà de son rayon `size`, pour la zone sale.
-# Mesuré sur les tracés ci-dessus : la lettre s'étend à 0,78 × size en demi-
-# largeur, mais tourne — sa diagonale atteint donc ~0,94. On arrondit au-
-# dessus : deux pixels de trop ne coûtent rien, deux de moins laissent une
-# trainée à l'écran.
+# Débordement d'une forme au-delà de son rayon `size`, pour la zone sale. Mesuré
+# sur les tracés ci-dessus : la lettre fait 0,78 × size en demi-largeur, sa
+# diagonale ~0,94 quand elle tourne ; arrondi au-dessus.
 _ETALEMENT = {"enveloppe": 1.1, "flamme": 1.05, "flocon": 1.0}

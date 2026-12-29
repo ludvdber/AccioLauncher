@@ -1,10 +1,8 @@
 """Le disque de la Médiathèque : la jaquette du jeu imprimée sur un CD qui tourne.
 
-Demandé par Ludo le 2026-10-24 : « un CD à l'ancienne qui tourne lorsqu'une
-musique est utilisée », puis « dessiner sur le CD le jeu, un peu comme les
-anciens disques de jeu ». L'étiquette est la jaquette du catalogue (déjà
-embarquée), recadrée en carré, percée au centre, avec l'anneau de plastique
-clair d'un vrai disque. Le reflet ne tourne pas : c'est la lumière, pas le disque.
+L'étiquette est la jaquette du catalogue (déjà embarquée), recadrée en carré, percée
+au centre, avec l'anneau de plastique clair d'un vrai disque. Le reflet ne tourne
+pas : c'est la lumière, pas le disque.
 
 Une seule image par jeu et par taille, peinte une fois (`_cache`) ; chaque
 battement du `Ticker` (règle 18) ne fait que la tourner.
@@ -32,8 +30,8 @@ from src.ui.theme import themed
 from src.ui.ticker import Ticker
 
 # Le carré de la jaquette qui couvre le disque : centre (fractions de la largeur
-# et de la hauteur) et côté (fraction de la largeur). Réglé à l'image sur les
-# trois jaquettes le 2026-10-24 : le titre en haut, le personnage dessous.
+# et de la hauteur) et côté (fraction de la largeur). Réglé à l'œil : le titre en
+# haut, le personnage dessous.
 CADRAGES: dict[str, tuple[float, float, float]] = {
     "hp1": (0.5, 0.367, 1.0),
     "hp2": (0.5, 0.5, 1.0),

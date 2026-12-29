@@ -18,10 +18,8 @@ VCREDIST_2005_URL = "https://www.microsoft.com/en-us/download/details.aspx?id=26
 VCREDIST_2008_URL = "https://www.microsoft.com/en-us/download/details.aspx?id=26368"
 
 # Runtime DirectX 9.0c de juin 2010, jamais livré par Windows : HP7 importe
-# `d3dx9_37` (le seul que le catalogue déclare encore ; `xinput1_3.dll` est livrée
-# dans l'archive, `d3dx9_43` datait de l'ancien wrapper d3d9). Une DLL par
-# identifiant : le catalogue déclare ce que CHAQUE jeu charge. Un seul installeur
-# Microsoft pour toutes.
+# `d3dx9_37`. Une DLL par identifiant : le catalogue déclare ce que CHAQUE jeu
+# charge. Un seul installeur Microsoft pour toutes.
 DIRECTX9_URL = "https://www.microsoft.com/en-us/download/details.aspx?id=35"
 DLL_DIRECTX9 = ("d3dx9_43", "d3dx9_37", "xinput1_3")
 
@@ -196,9 +194,8 @@ def _dans_le_prefixe(verbes: Iterable[str], test: Callable[[Path], bool]) -> boo
 def check_vcredist_2005_x86() -> bool:
     """Vérifie si le Visual C++ 2005 Redistributable x86 est installé (HP5, HP6, HP7 partie 1).
 
-    Sous Linux, oui : HP5 et HP6 tournent avec les DLL de Wine (Bazzite,
-    2026-10-20). Exiger vcrun2005 refusait JOUER le temps d'un téléchargement
-    Microsoft de plusieurs minutes, pour rien.
+    Sous Linux, oui : HP5 et HP6 tournent avec les DLL de Wine, et l'exiger retardait
+    JOUER d'un téléchargement de plusieurs minutes, pour rien.
     """
     if sys.platform != "win32":
         return True

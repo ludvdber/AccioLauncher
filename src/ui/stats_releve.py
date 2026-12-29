@@ -1,18 +1,13 @@
 """Le relevé de scolarité : une ligne par jeu, rangée sous son année.
 
-Remplace l'étagère des huit jaquettes et la bande des sept années (refonte du
-2026-10-09, maquette « Mes années » validée par Ludo). Les deux disaient la
-même chose en deux endroits ; le relevé le dit une fois, avec les chiffres.
-
 · **Toujours huit lignes**, jouées ou non : la structure ne dépend pas des
   données (une page qui change de forme a l'air cassée bien avant d'avoir l'air
   pauvre). Un jeu jamais lancé dit « Pas encore lancé », sans zéro.
 · **L'année VII a deux jeux** : la partie 2 se range sous la partie 1, reliée
   par un trait, sans second chiffre romain. Le rang vient de `annee` dans le
   catalogue, jamais de la position (règle « le SENS d'un jeu, pas son RANG »).
-· **Hors des cours** : un jeu sans `annee` (le Quidditch, le jour où il entre au
-  catalogue) a sa section, qui ne compte pas dans les sept années. Elle
-  n'apparaît que s'il y a un tel jeu : une section vide serait une promesse.
+· **Hors des cours** : un jeu sans `annee` (le Quidditch) a sa section, qui ne
+  compte pas dans les sept années et n'apparaît que s'il y a un tel jeu.
 · On CHOISIT une ligne (souris, ↑/↓ et ←/→, Début/Fin) ; Entrée ou un clic
   l'OUVRE (`ouvert`) : le folio du jeu, qui porte ses sauvegardes. Seuls les
   jeux qui ont quelque chose à dire se laissent choisir.
@@ -47,7 +42,7 @@ _COL_DERNIERE = 150
 _BARRE_MAX = 90
 _JAQUETTE = (30, 42)
 # Une ligne suit la hauteur offerte, entre ces deux bornes, et sa jaquette avec elle : à
-# 1920×1080, des timbres de 30 × 42 laissaient 400 px vides sous le tableau (car14, 2026-11-13).
+# 1920×1080, des timbres de 30 × 42 laissaient 400 px vides sous le tableau.
 _HAUTEUR_LIGNE = 54
 HAUTEUR_LIGNE_MAX = 84
 _ECART = 14
@@ -59,11 +54,9 @@ def _jaquette_decodee(nom_fichier: str) -> QImage | None:
     """Réduite par le DÉCODEUR, comme le carrousel : décoder une jaquette de
     1024 px pour l'afficher à 42 coûterait l'ouverture de la page.
 
-    Gardée une fois décodée : les jaquettes sont embarquées et ne changent pas,
-    et le Relevé comme les pastilles des Collections les redemandaient à chaque
-    visite (16 lectures, 33 ms par ouverture des Collections, mesuré le
-    2026-10-25). Une QImage et non une QPixmap : elle peut survivre à
-    l'application sans dommage."""
+    Gardée une fois décodée : le Relevé et les pastilles des Collections la
+    redemandent à chaque visite (33 ms par ouverture). Une QImage et non une
+    QPixmap : elle peut survivre à l'application sans dommage."""
     chemin = ASSETS_DIR / "covers" / nom_fichier
     if not chemin.exists():
         return None
@@ -170,7 +163,7 @@ def _cellule(texte: str, largeur: int, *, droite: bool = False,
 
 def _quand(jour: date) -> str:
     """« Hier », « Il y a 5 jours », puis la date en toutes lettres, comme la fiche du jeu :
-    au-delà de 30 jours, le Relevé écrivait « 29/09/2026 » (audit UI f94)."""
+    au-delà de 30 jours, le Relevé écrivait « 29/09/2026 »."""
     if (date.today() - jour).days > 30:
         from src.ui.versions_dialog import date_longue
         return date_longue(jour.isoformat())
@@ -441,7 +434,7 @@ class _Releve(QWidget):
         elif touche == Qt.Key.Key_End:
             cible = ordre[-1]
         elif touche in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space) and self._choix is not None:
-            # Espace ET Entrée (règle 15) : au Folio, Espace choisit ; ici, il ne faisait rien (f25).
+            # Espace ET Entrée (règle 15) : au Folio, Espace choisit ; ici, il ne faisait rien.
             self.ouvrir(self._choix)
             return
         else:

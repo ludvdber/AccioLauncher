@@ -1,16 +1,8 @@
 """Rendu à une échelle d'affichage FRACTIONNAIRE (125 %, le réglage de Ludo).
 
-Toute la suite tourne à l'échelle 1 : `QT_SCALE_FACTOR` doit être posé avant la
-création de QApplication, or pytest-qt n'en crée qu'une pour toute la session.
-Un défaut qui n'existe qu'à 125 % est donc structurellement invisible ici —
-c'est exactement ce qui a laissé passer la couture d'un pixel au-dessus du
-carrousel, signalée deux fois par l'utilisateur alors que la mesure à l'échelle
-1 donnait « écart exactement 0 ».
-
-D'où le sous-processus : c'est le seul moyen d'obtenir une vraie échelle
-fractionnaire. Il coûte quelques secondes, à comparer au coût d'un défaut
-visible en permanence sur l'écran principal du launcher.
-"""
+`QT_SCALE_FACTOR` doit être posé avant la QApplication, et pytest-qt n'en crée qu'une : toute la suite tourne à
+l'échelle 1. Elle n'a donc pas vu la couture d'un pixel au-dessus du carrousel, signalée deux fois. D'où le
+sous-processus."""
 
 import os
 import subprocess
@@ -112,13 +104,8 @@ def test_aucune_couture_au_raccord_du_carrousel_a_125_pourcent(tmp_path):
 
 # ── Pictogrammes de l'À propos : rognés à échelle fractionnaire ──────────
 #
-# `pixmap_icone` portait un `p.scale(ratio, ratio)` EN PLUS du
-# `setDevicePixelRatio` du pixmap. Un QPainter ouvert sur un pixmap qui porte
-# un dpr applique déjà ce facteur : l'échelle valait donc ratio², la boîte de
-# 24 sortait à 43 px physiques dans un pixmap de 27, et le tiers droit du
-# pictogramme était coupé — globe amputé de sa moitié, Clyde d'un œil, tasse
-# de son anse. À dpr 1 (toute la suite, tout écran non mis à l'échelle)
-# `scale(1, 1)` ne fait rien : le défaut n'existait QUE chez l'utilisateur.
+# `pixmap_icone` portait un `p.scale(ratio, ratio)` EN PLUS du `setDevicePixelRatio` du pixmap, que QPainter
+# applique déjà : l'échelle valait ratio², et le tiers droit du pictogramme était coupé. Invisible à dpr 1.
 PROGRAMME_ICONES = rf'''
 import sys
 sys.path.insert(0, {str(RACINE)!r})
@@ -149,16 +136,9 @@ print("DPR=%.4f MARGE=%d" % (dpr, pire))
 
 
 def test_les_pictogrammes_ne_sont_pas_rognes_a_125_pourcent(tmp_path):
-    """Le tracé doit tenir DANS son pixmap, marge comprise.
+    """Le tracé doit tenir DANS son pixmap, marge comprise : une encre qui touche le bord est un pictogramme coupé.
 
-    Un pictogramme dont l'encre touche le bord de sa toile est un pictogramme
-    coupé : les SVG Phosphor gardent une marge dans leur boîte (le globe va de
-    20 à 236 sur 256) et les logos de marque en reçoivent une (`_MARGE`), donc
-    une marge nulle ne peut signifier qu'une chose — le glyphe est plus grand
-    que le pixmap.
-
-    Échoue sur le code d'avant : l'encre y atteignait le DERNIER pixel, marge 0.
-    """
+    Les SVG Phosphor gardent une marge dans leur boîte et les logos en reçoivent une (`_MARGE`)."""
     script = tmp_path / "mesure_icones.py"
     script.write_text(PROGRAMME_ICONES, encoding="utf-8")
 

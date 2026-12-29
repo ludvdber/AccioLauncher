@@ -46,21 +46,18 @@ from src.ui.utils import liste_deroulante, open_local_path
 
 log = logging.getLogger(__name__)
 
-# Les rubriques, dans l'ordre du rail : (identifiant, libellé, pictogramme).
-# L'image d'abord : c'est ce qu'on vient régler le plus souvent. Le rail ne porte
-# que des pages : les actions sur les fichiers ont la leur, en dernier (audit UI
-# reg24 : une entrée sur deux lançait une action, « Désinstaller » à un clic d'un curseur).
+# Les rubriques, dans l'ordre des pastilles : (identifiant, libellé, pictogramme).
+# Que des pages, jamais une action : celles sur les fichiers ont la leur, en dernier.
 _ONGLETS = (
-    # En PREMIER, et à part (Ludo, 2026-11-03) : les joueurs qui ne parlent pas
+    # En PREMIER, et à part : les joueurs qui ne parlent pas
     # français ne trouvaient pas la langue, rangée dans « Jeu ».
     ("langue", "Langue", "site"),
-    # Performances y entre, en « Fluidité » (audit UI reg21 : six rubriques dont trois de deux à
-    # quatre lignes, pendant que « Qualité » en avait quinze).
+    # Performances y entre, en « Fluidité ».
     ("image", "Image", "ecran"),
     # Démarrage, arrière-plan, manette ou touches, captures : la page Commandes n'avait que deux
-    # lignes (reg21). « Jeu » : des curseurs, le drapeau n'évoquait rien de tout ça (tra15).
+    # lignes. « Jeu » : des curseurs, le drapeau n'évoquait rien de tout ça.
     ("jeu", "Jeu", "curseurs"),
-    # Tout ce qui règle la difficulté, presets et détail (Ludo, 2026-10-31).
+    # Tout ce qui règle la difficulté, presets et détail.
     ("difficulte", "Difficulté", "epee"),
     ("fichiers", "Fichiers", "dossier"),
 )
@@ -75,9 +72,9 @@ class ActionFichier(NamedTuple):
     commande: str           # le libellé du bouton
     risquee: bool = False   # à part, en dernier, bouton rouge
 
-# Repères de coût (Ludo, 2026-09-30) : vert faible, orange moyen, rouge extrême.
-# Hors palette de maison, comme le filet des alertes : ce sont des signaux, et
-# ils se lisent aussi sans la couleur (un, deux ou trois points allumés).
+# Repères de coût : vert faible, orange moyen, rouge extrême. Hors palette de
+# maison, comme le filet des alertes : ce sont des signaux, et ils se lisent aussi
+# sans la couleur (un, deux ou trois points allumés).
 _COULEURS_COUT = {1: "#6cc58a", 2: "#e8955a", 3: "#ec5f5f"}
 # Ce qu'un réglage a perdu d'effet, dit sous son nom : ambre, pas rouge.
 _COULEUR_NOTE = "#c9954a"
@@ -95,9 +92,8 @@ _DUREE_ANNONCE_PIED = 4000
 _PAGE_DE = {"affichage": "image", "perfs": "image", "commandes": "jeu", "manette": "jeu",
             "demarrage": "jeu"}
 
-# Réglages annoncés mais pas encore livrés. Ils sont ÉCRITS, pas résumés en
-# « bientôt » : quelqu'un qui cherche la résolution doit reconnaître ce qu'il
-# cherche, et comprendre que ce n'est pas lui qui n'a pas trouvé.
+# Réglages annoncés mais pas encore livrés, ÉCRITS un par un : qui cherche la
+# résolution doit reconnaître ce qu'il cherche.
 _A_VENIR = (
     "Résolution",
     "Qualité graphique",
@@ -109,7 +105,7 @@ _A_VENIR = (
 def _ligne_alignee(titre: str, description: str = "", *commandes: QWidget) -> LigneReglage:
     """Une `LigneReglage` aux marges des lignes de réglage (`page_image._LigneImage`, 14 et
     6 px) : ses 20 et 14 px des Paramètres décalaient le nom de la carte Captures sous ceux de
-    Démarrage (audit UI f43)."""
+    Démarrage."""
     ligne = LigneReglage(titre, description, *commandes)
     ligne.layout().setContentsMargins(14, 6, 12, 6)
     return ligne
@@ -167,8 +163,7 @@ class RubriquesDuJeu:
         carte = Carte()
         if len(proposables) < 2:
             # Une seule langue sur le disque : le DIRE. Un choix unique déjà
-            # coché laisse croire à un réglage cassé — le registre ne fait que
-            # sélectionner, les fichiers viennent du disque d'origine.
+            # coché laisse croire à un réglage cassé.
             carte.ajouter(_ligne_alignee(
                 tr("Ce jeu n'est installé que dans une seule langue."),
                 tr("Le launcher ne peut que sélectionner une langue déjà présente "
@@ -196,7 +191,7 @@ class RubriquesDuJeu:
         self._note_langues(corps)
 
     def _note_langues(self, corps: QVBoxLayout) -> None:
-        """Prévenir que la liste n'est pas celle du launcher (Ludo, 2026-11-03) :
+        """Prévenir que la liste n'est pas celle du launcher :
         un jeu peut avoir d'autres langues, et plus nombreuses."""
         self._note(corps, tr(
             "Ce jeu a ses propres langues, parfois plus nombreuses que celles du launcher. "
@@ -275,9 +270,8 @@ class RubriquesDuJeu:
         self._egaliser(carte)
         self._section(corps, self._titre_rubrique(tr("Affichage"), verrouille=True), carte)
         if self.game.display_locked:
-            # Cette rubrique est exactement l'endroit où va celui qui cherche la
-            # résolution — donc celui qui, ne la trouvant pas ici, ira la
-            # chercher dans le menu du jeu et cassera son installation.
+            # Qui cherche la résolution vient ici ; sans ce mot, il irait la changer
+            # dans le menu du jeu et casserait son installation.
             note = QLabel(tr(
                 "Ne touchez pas aux options vidéo DANS le jeu : l'affichage "
                 "est déjà réglé au mieux par le launcher, et le modifier ici "
@@ -358,7 +352,7 @@ class RubriquesDuJeu:
 
     def _nouveau_bouton_reset(self) -> QPushButton:
         """Le bouton du pied de page : bordé comme un vrai bouton, jamais un lien
-        gris qu'on croirait désactivé (critique de la maquette)."""
+        gris qu'on croirait désactivé."""
         btn = bouton(tr("Revenir à l'installation"))
         icone, taille = espacee(pixmap_icone("replay", 18, QColor(current_theme().accent)), QSize(18, 18))
         btn.setIcon(icone)
@@ -393,8 +387,7 @@ class RubriquesDuJeu:
     def _note(self, corps: QVBoxLayout, texte: str, entete: QWidget | None = None) -> None:
         """Une phrase seule dans une carte : ce que la rubrique ne peut pas encore faire.
 
-        Une fois par page : les réglages du correctif et ses commandes, rangés dans la même page « Jeu », y
-        posaient deux fois « Installez le jeu… » (audit du 2026-12-12)."""
+        Une fois par page : les réglages du correctif et ses commandes partagent la page « Jeu »."""
         posees = list(corps.property("notes") or [])
         if texte in posees:
             return
@@ -412,8 +405,8 @@ class RubriquesDuJeu:
     def _section_manette(self, corps: QVBoxLayout) -> bool:
         """« Jouer à la manette » (HP5, HP6) : le choix que le jeu garde dans le registre.
 
-        Deux voies, toutes deux voulues par Ludo (2026-09-27) : le menu du jeu, ou
-        cet interrupteur — qui PRÉVIENT avant d'écrire (le rappel de l'appelant).
+        Deux voies : le menu du jeu, ou cet interrupteur, qui PRÉVIENT avant
+        d'écrire (le rappel de l'appelant).
         """
         etat = self._etat_manette
         # Ce que le correctif règle de la manette (PlayStation, vibrations), sous
@@ -427,7 +420,7 @@ class RubriquesDuJeu:
             bascule = ToggleSwitch(etat)
             self._bascule_manette = bascule
             bascule.toggled.connect(self._on_manette)
-            # HP5 et HP6 (lu dans leurs exe, 2026-09-30) : au démarrage, un choix
+            # HP5 et HP6 (lu dans leurs exe) : au démarrage, un choix
             # « manette » sans manette vue retombe au clavier ET s'écrit ainsi.
             carte.ajouter(self._ligne(tr("Jouer à la manette"), bascule, tr(
                 "Branchez la manette avant de lancer le jeu : sans elle, il repasse au "
@@ -461,14 +454,13 @@ class RubriquesDuJeu:
         return captures.nombre(self.game), reglages_correctif.touche_capture(ini) or self.game.touche_capture
 
     def _difficulte_proposee(self) -> bool:
-        """Un réglage de difficulté ou « Une seule vie » : sans eux (HP7, hors 1.4), pas de rubrique."""
+        """Un réglage de difficulté ou « Une seule vie » : sans eux (HP7), pas de rubrique."""
         return bool(dp.idents_du_jeu(self.game, self._ini)) or dp.une_vie_proposee(self.game, self.manager.config)
 
     def _section_demarrage(self, corps: QVBoxLayout) -> bool:
         """« Démarrage » : passer les logos (HP3, les logos que le catalogue
         nomme) et « Reprendre » qui ouvre la dernière partie (HP1 à HP3, CE jeu
-        seulement : Ludo, 2026-10-31, il était dans les Paramètres du launcher,
-        où personne ne le cherchait)."""
+        seulement)."""
         etat, reprend, du_correctif = self._quoi_demarrage
         if etat is None and not reprend and not du_correctif:
             return False
@@ -509,8 +501,7 @@ class RubriquesDuJeu:
             bascule.blockSignals(False)
 
     def _page_difficulte(self, corps: QVBoxLayout) -> bool:
-        """L'onglet Difficulté (Ludo, 2026-10-31 : « un seul onglet Difficulté avec
-        tout dedans et pas une autre page ») : le cadran et les presets en haut
+        """L'onglet Difficulté : le cadran et les presets en haut
         (`PanneauDifficulte`), puis chaque réglage, puis « Une seule vie ».
         Choisir un preset remet chaque contrôle sur le fichier ; changer un
         réglage déplace l'aiguille (`_maj_dependances`)."""
@@ -672,8 +663,7 @@ class RubriquesDuJeu:
         """
         n, touche = self._quoi_captures
         # Un jeu dont le catalogue déclare les captures a sa rubrique même sans
-        # touche connue : sous l'ancien correctif, elle disparaissait sans un
-        # mot, et Ludo cherchait le bouton annoncé (2026-09-27).
+        # touche connue (ancien correctif).
         if not (touche or n or self.game.captures):
             return False
         entete = self._titre_rubrique(tr("Captures d'écran"))
@@ -722,7 +712,7 @@ class RubriquesDuJeu:
 
     def _page_fichiers(self, corps: QVBoxLayout) -> bool:
         """Les actions sur les fichiers du jeu, chacune avec ce qu'elle fait ; celle
-        qui ne se défait pas (« Désinstaller ») à part et en dernier (audit UI reg24)."""
+        qui ne se défait pas (« Désinstaller ») à part et en dernier."""
         if not self._actions:
             return False
         sures = Carte()
@@ -749,15 +739,12 @@ class RubriquesDuJeu:
         """Un bouton radio vient d'être coché.
 
         `toggled` part AUSSI pour celui qui se décoche : sans le test, un
-        changement déclencherait deux écritures registre, donc deux invites UAC
-        à la suite — le meilleur moyen de faire refuser la seconde.
+        changement déclencherait deux écritures registre, donc deux invites UAC.
         """
         if not coche or code == self.manager.game_language(self.game):
             return
         if not self._appliquer_langue(code):
-            # Refus ou échec : remettre le bouton sur ce que porte VRAIMENT le
-            # registre. Laisser la sélection sur un choix qui n'a pas pris
-            # afficherait une langue que le jeu n'a pas.
+            # Refus ou échec : remettre le bouton sur ce que porte VRAIMENT le registre.
             self._resynchroniser()
 
     def _resynchroniser(self) -> None:

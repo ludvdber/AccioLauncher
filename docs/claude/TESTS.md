@@ -32,7 +32,7 @@ Couverture mesurée le 2026-11-15 : 90,7 % des lignes, 81 % des branches ; les t
 
 ## Tests de bout en bout
 
-`tests/test_integration_smoke.py` (démarrage, clavier, pages, fermeture) et `test_fenetre_operations.py`, `test_fenetre_mise_en_page.py`, `test_fenetre_bandes_annonces.py`, `test_fenetre_engrenage.py` (découpés le 2026-10-14) pilotent une vraie MainWindow offscreen — c'est là qu'on teste le câblage bout-en-bout. Fixtures `make_window*` dans `conftest.py`. **`tests/test_parcours.py` suit un joueur d'un bout à l'autre** (archive locale → vrai extracteur → JOUER → vrai moniteur de processus → retour → désinstallation, plus la barre du bas pendant la préparation de Wine) sur un jeu FABRIQUÉ : seuls le réseau et le processus du jeu sont simulés. Son premier passage a trouvé la règle 134, invisible à tous les tests d'étape. `tests/test_downloader_stream.py` injecte un faux `httpx` dans `sys.modules`.
+`tests/test_integration_smoke.py` (démarrage, clavier, pages, fermeture) et `test_fenetre_operations.py`, `test_fenetre_mise_en_page.py`, `test_fenetre_bandes_annonces.py`, `test_fenetre_engrenage.py` (découpés le 2026-10-14) pilotent une vraie MainWindow offscreen — c'est là qu'on teste le câblage bout-en-bout. Fixtures `make_window*` dans `conftest.py`. **`tests/test_parcours.py` suit un joueur d'un bout à l'autre** (import de sa copie → JOUER → vrai moniteur de processus → retour → désinstallation, plus la barre du bas pendant la préparation de Wine) sur un jeu FABRIQUÉ : seuls l’import et le processus du jeu sont simulés. Son premier passage a trouvé la règle 134, invisible à tous les tests d'étape. `tests/test_downloader_stream.py` injecte un faux `httpx` dans `sys.modules`.
 
 ## Polices sous offscreen
 

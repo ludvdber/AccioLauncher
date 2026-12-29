@@ -1,45 +1,33 @@
-"""Les presets de difficulté de la 1.4 : Récit (accessibilité, Harry invincible),
-Détendu, Normal, Difficile, Hardcore, et trois presets à une seule vie, Réaliste,
-Impardonnable et Avada Kedavra.
+"""Les presets de difficulté : Récit (accessibilité, Harry invincible), Détendu, Normal,
+Difficile, Hardcore, et trois presets à une seule vie, Réaliste, Impardonnable et Avada
+Kedavra (atelier, `notes/DIFFICULTE_1.4.md` § 4).
 
-Tranché par Ludo le 2026-10-30 (atelier, `notes/DIFFICULTE_1.4.md` § 4) : des
-presets aux noms clairs, et « Sur mesure » (les réglages un par un sous les presets). Un
-preset n'est qu'un jeu de valeurs pour des réglages qui existent déjà : ceux du
-correctif (`[Accio.Hardcore]`, le Quidditch de HP1/HP2) et la difficulté
-propre du jeu (`difficulte_jeu`, HP2). Rien de neuf n'est écrit ailleurs.
+Un preset n'est qu'un jeu de valeurs pour des réglages qui existent déjà : ceux du
+correctif (`[Accio.Hardcore]`, le Quidditch de HP1/HP2) et la difficulté propre du jeu
+(`difficulte_jeu`, HP2). Les valeurs sont COMMUNES à tous les jeux : chacun n'en garde que
+les réglages qu'il déclare. Un preset qui ne change rien dans un jeu n'y est pas proposé.
 
-Les valeurs sont COMMUNES à tous les jeux, comme les préréglages d'image :
-chaque jeu n'en garde que les réglages qu'il déclare. Un preset qui ne change
-rien dans un jeu n'y est pas proposé.
+AUCUN preset ne retire de sort : un sort retiré peut bloquer la partie. `sorts_retires`
+reste un réglage à part, dans « Sur mesure ».
 
-AUCUN preset ne retire de sort (Ludo, 2026-10-30) : un sort retiré peut bloquer
-la partie (une leçon, un défi qui le demande). `sorts_retires` reste un réglage
-à part, dans « Sur mesure ».
+Une seule vie : la première mort termine la partie (`une_vie` : dossier à part, vidé par la
+DLL) ; sauvegarder et revenir reste permis.
+- Réaliste n'écrit AUCUNE valeur : seule la vie unique s'ajoute à la difficulté du joueur.
+- Impardonnable = Hardcore, et le premier coup reçu par le héros joué est fatal (`OneHit` du
+  correctif : le ×10 des dégâts reçus ne tuait pas d'un coup dans HP2).
+- Avada Kedavra : chaque réglage au plus dur, et un coup fatal.
+`UNE_VIE_POSSIBLE` ne nomme que les jeux où la mort a été VUE finir la vie ; le mode n'est
+proposé que si le correctif installé le connaît (`une_vie_proposee`), et un coup fatal
+seulement s'il porte `OneHit` (`un_coup_propose`). Le mode ne se lit pas aux valeurs mais
+aux clés posées (`courant(une_vie=…, un_coup=…)`).
 
-Une seule vie (Ludo, 2026-10-30, refaite le 2026-11-20) : dans les trois, la
-première mort termine la partie (`une_vie` : la partie se joue dans un dossier à
-part, ses sauvegardes sont effacées par la DLL à la première mort, C4) ;
-sauvegarder et revenir reste permis.
-- Réaliste n'écrit AUCUNE valeur : la difficulté que le joueur a réglée, et la vie
-  de Harry telle quelle ; seule la vie unique s'ajoute.
-- Impardonnable = Hardcore, et le premier coup reçu par le héros joué est fatal
-  (`OneHit` du correctif : le ×10 des dégâts reçus ne tuait pas d'un coup, HP2
-  allant jusqu'à 600 de vie et buvant sa potion seul).
-- Avada Kedavra, « pour le fun et le délire du tryharder » : chaque réglage au plus
-  dur (réaction des ennemis au maximum là où elle existe), et un coup fatal.
-`UNE_VIE_POSSIBLE` ne nomme que les jeux où la mort a été VUE finir la vie ; le
-mode n'est proposé que si le correctif installé le connaît (`une_vie_proposee`),
-et un coup fatal seulement s'il porte `OneHit` (`un_coup_propose`). Le mode ne se
-lit pas aux valeurs mais aux clés posées (`courant(une_vie=…, un_coup=…)`).
+Ce que dit un preset pour un jeu se CALCULE depuis les réglages : une phrase écrite à la
+main finirait par mentir.
 
-Ce que dit un preset pour un jeu se CALCULE depuis les réglages (libellé et
-choix affichés) : une phrase écrite à la main finirait par mentir.
-
-Le niveau de défi (cadran de l'onglet Difficulté, maquette validée par Ludo le 2026-10-31)
-va de 0 à 100. Chaque preset a son cran fixe (`NIVEAUX`), le même dans tous les
-jeux ; du sur mesure se place entre les crans des presets du jeu, d'après la
-« rigueur » de ses réglages, et le plus dur que le jeu permet vaut 100. Aucun
-chiffre ne s'affiche : seulement l'aiguille et « Entre Difficile et Hardcore ».
+Le niveau de défi (cadran de l'onglet Difficulté) va de 0 à 100. Chaque preset a son cran
+fixe (`NIVEAUX`) ; du sur mesure se place entre les crans des presets du jeu, d'après la
+« rigueur » de ses réglages, et le plus dur que le jeu permet vaut 100. Aucun chiffre ne
+s'affiche : seulement l'aiguille et « Entre Difficile et Hardcore ».
 """
 
 import itertools
@@ -62,11 +50,8 @@ log = logging.getLogger(__name__)
 NATIVE = "difficulte_native"
 SUR_MESURE = "sur_mesure"
 
-# Les jeux où la première mort a été VUE finir la vie (atelier,
-# `notes/IDEES_A_VOIR_EN_JEU.md` et `DIFFICULTE_1.4.md` § 8) : HP1, HP2, HP3
-# (2026-11-14 ; héros joué le 2026-11-18), HP4 (Harry choisi, 2026-11-18),
-# HP5 (KO forgé, 2026-11-14 ; `une_vie.MODES` le dit au joueur), HP6
-# (2026-11-14, relance et nouvelle vie le 2026-11-18).
+# Les jeux où la première mort a été VUE finir la vie (HP5 : sur un KO forgé, que
+# `une_vie.MODES` dit au joueur).
 UNE_VIE_POSSIBLE: frozenset[str] = frozenset(une_vie.MODES)
 
 
@@ -89,20 +74,20 @@ _NORMAL: dict[str, object] = {
     "vie_joueur": 1, "regeneration": 1, "invincible": False, "quidditch": 0, NATIVE: 0,
     "sorts_par_creature": 1, "jauge_creature": 1,
 }
-# Difficile (Ludo, 2026-10-30) : un cran entre la difficulté d'origine la plus
+# Difficile : un cran entre la difficulté d'origine la plus
 # haute et Hardcore.
 _DIFFICILE: dict[str, object] = {
     **_NORMAL, "degats_recus": 1.5, "degats_infliges": 0.75, "reaction_ennemis": 1.5,
     "regeneration": 0.5, "quidditch": 1, NATIVE: 2, "sorts_par_creature": 1.5, "jauge_creature": 0.7,
 }
-# Hardcore (Ludo, 2026-10-30) : bien au-delà. Réaction ×5 = attentes des ennemis
+# Hardcore : bien au-delà. Réaction ×5 = attentes des ennemis
 # divisées par 5 (0,4 s entre deux attaques au lieu de 2 s) : il reste une marge,
 # minime, pour attaquer. Le sur mesure va encore plus loin (×10, ×5 de dégâts).
 _HARDCORE: dict[str, object] = {
     **_NORMAL, "degats_recus": 3, "degats_infliges": 0.5, "reaction_ennemis": 5,
     "regeneration": 0, "quidditch": 2, NATIVE: 2, "sorts_par_creature": 2, "jauge_creature": 0.5,
 }
-# Avada Kedavra (Ludo, 2026-11-20) : chaque réglage à son choix le plus dur (`REGLAGES`). Les dégâts
+# Avada Kedavra : chaque réglage à son choix le plus dur (`REGLAGES`). Les dégâts
 # reçus et la vie de Harry n'y changent plus rien (un coup est fatal), ils restent au plus dur pour que
 # la carte dise la même chose que le cadran.
 _AVADA: dict[str, object] = {
@@ -112,7 +97,7 @@ _AVADA: dict[str, object] = {
 
 # Du plus doux au plus dur, de gauche à droite.
 PRESETS = (
-    # Récit (Ludo, 2026-10-30) : le preset d'accessibilité, nommé positivement.
+    # Récit : le preset d'accessibilité, nommé positivement.
     Preset("recit", "Récit",
            "Pour vivre l'histoire sans échouer : les ennemis ne blessent plus Harry.",
            {**_NORMAL, "invincible": True, "degats_infliges": 1.5}, exige="invincible"),
@@ -187,12 +172,11 @@ def courant(valeurs: Mapping[str, object], idents: Iterable[str], une_vie: bool 
             un_coup: bool = False) -> str:
     """Le preset que portent `valeurs` (identifiant → valeur lue), ou SUR_MESURE.
 
-    Les presets à une seule vie se reconnaissent à leur partie à part (`une_vie` :
-    les clés du mode sont posées). Sans coup fatal, c'est Réaliste quelles que soient
-    les valeurs (il garde celles du joueur) ; avec, Impardonnable ou Avada Kedavra à
-    leurs valeurs, « Sur mesure » sinon (le mode reste actif). Normal passe en
-    premier : là où Détendu ne change rien (HP2), il a les mêmes valeurs que lui.
-    Sans aucun réglage (HP3), le jeu est tel qu'il est sorti : Normal."""
+    Une seule vie se reconnaît aux clés du mode (`une_vie`). Sans coup fatal, c'est
+    Réaliste quelles que soient les valeurs ; avec, Impardonnable ou Avada Kedavra à leurs
+    valeurs, « Sur mesure » sinon (le mode reste actif). Normal passe en premier : là où
+    Détendu ne change rien (HP2), il a les mêmes valeurs que lui. Sans aucun réglage (HP3) :
+    Normal."""
     idents = frozenset(idents)
     if une_vie:
         if not un_coup:
@@ -301,7 +285,7 @@ def _extremes(idents: Iterable[str]) -> tuple[float, float]:
 def sur_mesure_utile(idents: Iterable[str]) -> bool:
     """Faux quand chaque combinaison que ces réglages permettent est déjà un
     preset : HP1, son Quidditch seul et ses trois crans (Normal, Difficile,
-    Hardcore). « Sur mesure » n'y redirait que les cartes (Ludo, 2026-10-31)."""
+    Hardcore). « Sur mesure » n'y redirait que les cartes."""
     idents = frozenset(idents)
     listes: list[list[tuple[str, object]]] = []
     for ident in sorted(idents):

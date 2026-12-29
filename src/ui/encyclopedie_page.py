@@ -1,7 +1,6 @@
 """Les rubriques Personnages et Bestiaire des Collections.
 
-Des fiches de texte d'abord (nom,
-rôle ou lieu, description), une image seulement quand le jeu en a une propre,
+Des fiches de texte d'abord (nom, rôle ou lieu, description), une image seulement quand le jeu en a une propre,
 un emblème sinon (`core/encyclopedie.py` dit lesquelles). Le choix du jeu est
 celui de la page, en haut, commun à toutes les rubriques.
 
@@ -14,9 +13,8 @@ telles quelles à l'ouverture ; celles qui manquent encore arrivent par
 Les fiches de HP1 à HP3, HP5 et HP6 ont aussi leur modèle 3D (`maillages_ue1`,
 `maillages_ue2`, `maillages_fpm`) : la fiche choisie s'affiche dans une colonne
 FIXE à droite, dans une visionneuse qu'on fait tourner (`modele_3d`). Seul SON
-modèle est lu, sur un fil, en pleine taille (120 ms au plus pour HP5-HP6,
-280 ms pour HP3 depuis le décodeur DXT du 2026-11-16) : lire les modèles de
-toute la liste à chaque ouverture prenait 2 à 3 s.
+modèle est lu, sur un fil, en pleine taille (120 ms au plus pour HP5-HP6, 280 ms
+pour HP3) : lire ceux de toute la liste prendrait 2 à 3 s.
 
 Les fiches s'ouvrent avec l'histoire, comme la musique :
 une fiche fermée garde sa place, sans nom ni image ni modèle, avec le
@@ -52,8 +50,7 @@ _MARGE_SCENE = 32
 _LARGEUR_MOUVEMENTS = 320        # « Respirer » sur 1273 px ne disait rien de plus
 _EMBLEME_VIDE = QSize(96, 96)
 # Avec une visionneuse, la liste tient sur UNE colonne à gauche et le modèle
-# prend toute la place qui reste (Ludo, 2026-10-27 : « plus agréable pour
-# zoomer et apprécier le modèle »).
+# prend toute la place qui reste.
 _LARGEUR_LISTE = _LARGEUR_FICHE + 80 + 8
 
 # La liste des mouvements sous le modèle : la même que les listes des réglages
@@ -120,9 +117,8 @@ class _Fiche(QFrame):
     """Une fiche : l'image (ou l'emblème) à gauche, le texte à droite. Avec un
     modèle 3D, un clic la montre en grand.
 
-    `compacte` (la visionneuse est là) : l'image et le nom seulement. Le nom, le sous-titre et
-    la description étaient posés mot pour mot dans la carte ET sous le modèle, et des cartes de
-    150 px n'en laissaient voir que 5 sur 26 (audit UI col3, 2026-11-13)."""
+    `compacte` (la visionneuse est là) : l'image et le nom seulement, le reste est
+    sous le modèle."""
 
     choisie = pyqtSignal(object)
 
@@ -134,12 +130,8 @@ class _Fiche(QFrame):
         self.ouverte = ouverte
         self.setProperty("modele", ouverte and fiche.modele is not None)
         # Une fiche qui se choisit au clic se choisit aussi au clavier et à la
-        # manette (règles 15 et 119) : 26 fiches et aucun widget focalisable
-        # dans la vue, ni choix ni défilement possibles sans souris (audit du
-        # 2026-10-29). L'anneau est celui de `focus_visible`. Toute fiche
-        # ouverte prend le focus, même sans modèle : sans elle, aucune fiche de HP4 ne
-        # s'atteignait, et le bas de la liste restait hors de vue au clavier (audit UI,
-        # 2026-11-13) ; le focus fait défiler la zone (`focus_visible`).
+        # manette (règles 15 et 119). Toute fiche ouverte prend le focus, même sans
+        # modèle : c'est lui qui fait défiler la zone (`focus_visible`).
         if ouverte:
             self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setFixedWidth(_LARGEUR_FICHE)
@@ -198,7 +190,7 @@ class _Fiche(QFrame):
     def sizeHint(self) -> QSize:
         # La hauteur du texte REPLIÉ à la largeur de la fiche : le `FlowLayout`
         # prend la taille souhaitée telle quelle, et celle d'un QLabel qui se
-        # replie compte une seule ligne (descriptions coupées, rendu du 2026-10-26).
+        # replie compte une seule ligne.
         lay = self.layout()
         hauteur = lay.heightForWidth(_LARGEUR_FICHE) if lay is not None else -1
         return QSize(_LARGEUR_FICHE, max(hauteur, super().sizeHint().height()))
@@ -232,7 +224,7 @@ class _Scene(QFrame):
         self.modele.setMinimumSize(_SCENE_MIN)
         v.addWidget(self.modele, stretch=1)
         # Les mouvements du jeu, centrés sous le modèle : un choix dans la liste le
-        # lance, le rond l'arrête (Ludo, 2026-10-27 : « un bouton pour animer les modèles »).
+        # lance, le rond l'arrête.
         self._commandes = QWidget()
         self._commandes.setObjectName("transparent")
         rang = QHBoxLayout(self._commandes)
@@ -264,7 +256,7 @@ class _Scene(QFrame):
         v.addSpacing(6)
         v.addWidget(self._texte)
         v.addSpacing(14)
-        # L'aide ne vit que jusqu'au premier geste (constat col15) : ensuite elle
+        # L'aide ne vit que jusqu'au premier geste : ensuite elle
         # s'efface en gardant sa place, et le modèle ne change pas de taille.
         self.aide = texte(tr("Glisser pour tourner · molette pour zoomer · double-clic pour revenir"),
                           12, ENCRE_DOUCE, retour=True)
@@ -375,7 +367,7 @@ class VueEncyclopedie(QWidget):
         self.fiches = []
         clear_layout(self._lay)
         # Un autre jeu s'ouvre en tête : il gardait la hauteur du précédent, et la fiche
-        # montrée en grand (Harry) était hors de la vue (audit UI, 2026-11-13).
+        # montrée en grand (Harry) était hors de la vue.
         self._liste.verticalScrollBar().setValue(0)
         fiches = encyclopedie.fiches(self.rubrique, jeu) if jeu else []
         if not fiches:
@@ -399,7 +391,7 @@ class VueEncyclopedie(QWidget):
             self.scene.hide()               # jusqu'au premier modèle lu
             self._racine.addWidget(self.scene, stretch=1)
             # Étroite tout de suite : les fiches se peignaient sur deux colonnes, puis sautaient sur
-            # une à l'arrivée du premier modèle (audit UI f37).
+            # une à l'arrivée du premier modèle.
             self._liste_etroite(True)
         carte = CarteAvancement()
         carte.poser(self._media.nom(jeu), compte.format(n=ouvertes, total=len(fiches)),
@@ -415,7 +407,7 @@ class VueEncyclopedie(QWidget):
         self._lay.addLayout(flux)
         self._lay.addStretch()
         if self.scene is not None and self.fiches:
-            # Créée avant les fiches, la visionneuse passait avant elles au clavier (f32).
+            # Créée avant les fiches, la visionneuse passait avant elles au clavier.
             QWidget.setTabOrder(self.fiches[-1], self.scene.mouvements)
             QWidget.setTabOrder(self.scene.mouvements, self.scene.bouton_animer)
         if dossier is None:

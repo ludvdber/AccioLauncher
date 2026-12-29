@@ -1,24 +1,8 @@
-"""Le bouton principal ne doit pas descendre loin sous la description.
+"""Le bouton principal ne doit pas descendre loin sous la description (Ludo, 2026-08-20, HP2 : un trou de 87 px).
 
-Signalé par Ludo le 2026-08-20 : « pourquoi le bouton téléchargement est si bas
-pour HP2 ». Un trou de 87 px s'ouvrait entre la fin de la description et le
-bouton, sur ce jeu-là seulement.
-
-Cause mesurée : `InfoPanel.natural_height()` additionnait
-`_action_slot.sizeHint()`, qui annonçait 134 px pour une zone en occupant 68.
-L'écart vient de la ligne de statistiques de jeu — un QLabel en `wordWrap`,
-dont le `sizeHint` vaut 80 px pour une ligne qui en fait 20. La zone défilante
-prenant tout l'excédent (`stretch=1`), ces 66 px devenaient un vide.
-
-**Pourquoi HP2 et lui seul** : la ligne de statistiques est cachée tant qu'on
-n'a jamais joué. Sur le poste de Ludo, HP2 était le seul jeu avec du temps de
-jeu enregistré — le défaut touchait donc n'importe quel jeu déjà lancé, mais un
-seul était dans cet état.
-
-Quatrième occurrence du même piège dans ce projet (titre, bandeau d'alerte,
-note « bientôt disponible ») : le `sizeHint` d'un QLabel en `wordWrap` est
-calculé à une largeur qui n'est pas la sienne. Le remède reste `heightForWidth`.
-"""
+`InfoPanel.natural_height()` additionnait `_action_slot.sizeHint()`, qui annonçait 134 px pour une zone en occupant 68 :
+la ligne de statistiques, un QLabel en `wordWrap`, a un `sizeHint` de 80 px pour 20 px réels. Elle est cachée tant
+qu'on n'a jamais joué : le défaut touchait tout jeu déjà lancé. Remède : `heightForWidth`."""
 
 import dataclasses
 import datetime
@@ -81,19 +65,11 @@ def fenetre(qtbot, tmp_path, monkeypatch):
 
 
 def _stabiliser(qtbot, win) -> None:
-    """Attend que la fiche CESSE de bouger — une condition, pas une durée.
+    """Attend que la fiche CESSE de bouger : une condition, pas une durée.
 
-    `_fit_info_height` se réarme par `singleShot(0)`, et le nombre de tours de
-    boucle qu'il lui faut dépend de la charge. Quatre attentes fixes de 10 ms
-    suffisaient fichier seul ; dans la suite complète sous Linux, une passe
-    est restée en vol UNE fois sur cinq (trou de 53 px au lieu de 27, jamais
-    reproduit fichier seul — conteneur python:3.14-slim, 2026-09-18). C'est le
-    piège « `qtbot.wait(n)` fixe » de CLAUDE.md : `build.bat` s'arrête au
-    premier échec, et un test qui rate au hasard apprend à relancer sans lire.
-
-    Trois relevés identiques de suite, espacés par `waitUntil`, valent
-    immobilité : chaque passe ne fait que grandir ou remonter, bornée.
-    """
+    `_fit_info_height` se réarme par `singleShot(0)`, un nombre de tours qui dépend de la charge : quatre attentes fixes de
+    10 ms rataient une fois sur cinq dans la suite complète sous Linux (2026-09-18). Trois relevés identiques valent
+    immobilité."""
     info = win._detail._info
     releves: list = []
 

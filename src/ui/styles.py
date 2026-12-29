@@ -1,13 +1,6 @@
-# Palette Poudlard — Launcher AAA
-#
-# Pas de constante pour le vert : ses cinq usages recouvrent DEUX sens
-# (le vert de marque du bouton JOUER, le vert « succès/installé » du
-# carrousel, des Paramètres et du dialogue des versions), et une seule
-# constante affirmerait qu'ils doivent rester égaux — ce qui n'est pas
-# vrai. Elles ont existé, n'ont JAMAIS été employées, et ont été retirées
-# le 2026-08-28 : une constante que tout le monde contourne ne documente
-# rien, elle promet une source unique qui n'existe pas. Même raison pour
-# le fond du carrousel, qui passe par `theme.bg_qcolor()`.
+# Palette de la feuille de style principale.
+# Pas de constante pour le vert : il a DEUX sens (la marque du bouton JOUER, le
+# « succès / installé »), qui n'ont pas à rester égaux.
 COLOR_BG_PRIMARY = "#060611"
 COLOR_BG_CARD = "#0f1528"
 COLOR_ACCENT_GOLD = "#d6a72c"
@@ -18,11 +11,9 @@ COLOR_TEXT = "#eaeaea"
 COLOR_TEXT_SECONDARY = "#8a8aaa"
 COLOR_BORDER = "#1a2744"
 
-# Un CHOIX parmi plusieurs (la langue du jeu). Le rond natif
-# de Windows se remplit de sombre quand il est coché : sur fond bleu nuit, le
-# choix retenu était le SEUL qu'on ne voyait plus (Ludo, 2026-09-27). Chaque
-# réponse devient une rangée cadrée ; la retenue s'allume en or — cadre, fond,
-# texte ET point plein — pour se lire d'un coup d'œil, sans chercher un rond.
+# Un CHOIX parmi plusieurs (la langue du jeu). Le rond natif de Windows se
+# remplit de sombre quand il est coché : invisible sur le bleu nuit. Chaque
+# réponse est une rangée cadrée, la retenue s'allume en or.
 # Aucune propriété de police dans un pseudo-état (règle 49).
 RADIO_STYLE = """
 QRadioButton {
@@ -55,24 +46,7 @@ QWidget#centralContainer {{
     background-color: {COLOR_BG_PRIMARY};
 }}
 
-/* ---------- Barre de menu ---------- */
-
-QMenuBar {{
-    background-color: transparent;
-    color: {COLOR_TEXT_SECONDARY};
-    border: none;
-    padding: 2px;
-}}
-
-QMenuBar::item {{
-    padding: 4px 12px;
-    border-radius: 4px;
-    background: transparent;
-}}
-
-QMenuBar::item:selected {{
-    background-color: rgba(255, 255, 255, 0.08);
-}}
+/* ---------- Menus (contextuels, icône de notification) ---------- */
 
 QMenu {{
     background-color: {COLOR_BG_CARD};
@@ -130,21 +104,6 @@ QPushButton#btnCancel:hover {{
     background-color: #e74c3c;
 }}
 
-QPushButton#btnMute {{
-    background: rgba(0, 0, 0, 0.5);
-    color: {COLOR_TEXT};
-    border: none;
-    border-radius: 14px;
-    font-size: 16px;
-    padding: 4px;
-    min-width: 28px;
-    min-height: 28px;
-}}
-
-QPushButton#btnMute:hover {{
-    background: rgba(0, 0, 0, 0.7);
-}}
-
 /* ---------- Barre de progression ---------- */
 
 QProgressBar {{
@@ -186,40 +145,24 @@ QLabel#gameDescription {{
     line-height: 1.5;
 }}
 
-QLabel#downloadLabel {{
-    font-size: 12px;
-    color: {COLOR_TEXT_SECONDARY};
-}}
+/* ---------- Dialogues thématisés (QMessageBox) ----------
+   Les dialogues parentés à la fenêtre héritent de cette feuille. */
 
-QLabel#sizeLabel {{
-    font-size: 14px;
-    color: {COLOR_TEXT_SECONDARY};
-}}
-
-/* ---------- Dialogues thématisés (QMessageBox & co.) ----------
-   Les QMessageBox gris Windows cassaient l'immersion ; les dialogues parentés
-   à la fenêtre héritent de cette feuille. */
-
-QMessageBox, QInputDialog {{
+QMessageBox {{
     background-color: #0d0d1a;
 }}
 
-QMessageBox QLabel, QInputDialog QLabel {{
+QMessageBox QLabel {{
     color: {COLOR_TEXT};
     font-size: 13px;
     background: transparent;
 }}
 
-/* JAMAIS de `min-width` ici — voir la règle « Don't reintroduce » de
-   CLAUDE.md. Qt traduit un `min-width` de feuille de style en un
-   `setMinimumWidth()` POSÉ sur le widget, et `qSmartMinSize` REMPLACE alors le
-   minimum calculé par cette valeur au lieu d'en prendre le maximum. Le
-   minimum d'un bouton devenait donc 108 px (70 + 36 de padding + 2 de bordure)
-   quel que soit son libellé, et `QMessageBox` se dimensionne sur le MINIMUM de
-   son layout : « Mettre à jour maintenant » recevait 146 px pour 182 demandés,
-   et le texte sortait du cadre des deux côtés. La comfort visuelle d'un bouton
-   court se règle par le `padding`, qui lui s'AJOUTE au texte. */
-QMessageBox QPushButton, QInputDialog QPushButton {{
+/* JAMAIS de `min-width` ici : Qt en fait un `setMinimumWidth()` qui REMPLACE le
+   minimum calculé d'après le texte, et la boîte se dimensionne sur ce minimum :
+   un libellé long sort du cadre. Le confort d'un bouton court se règle par le
+   `padding`, qui s'AJOUTE au texte. */
+QMessageBox QPushButton {{
     background-color: #16213e;
     color: {COLOR_TEXT};
     border: 1px solid #2c3e6b;
@@ -228,16 +171,15 @@ QMessageBox QPushButton, QInputDialog QPushButton {{
     font-size: 13px;
 }}
 
-QMessageBox QPushButton:hover, QInputDialog QPushButton:hover {{
+QMessageBox QPushButton:hover {{
     border-color: {COLOR_ACCENT_GOLD};
     color: {COLOR_ACCENT_GOLD_LIGHT};
 }}
 
 /* JAMAIS de propriété de POLICE dans un pseudo-état (`:default`, `:hover`…).
    Qt calcule la taille du bouton avec la police de la règle de BASE et
-   n'applique le gras qu'au dessin : « Mettre à jour maintenant » recevait
-   144 px de place pour 154 px de texte gras, coupé des deux côtés (boîte de
-   mise à jour vers la 1.0.6, Segoe UI 13 px). L'or suffit à désigner le bouton. */
+   n'applique le gras qu'au dessin : un libellé long est coupé. L'or suffit à
+   désigner le bouton. */
 QMessageBox QPushButton:default {{
     background-color: rgba(214, 167, 44, 0.18);
     border-color: rgba(214, 167, 44, 0.55);

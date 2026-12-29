@@ -1,10 +1,9 @@
 """`--verifier-exe <rapport>` : l'exe CONSTRUIT se vérifie lui-même, puis quitte.
 
-La suite tourne depuis les sources : un module, une police ou un fichier de données
-oublié par la recette PyInstaller (`accio_launcher.spec`) ne se voyait qu'au lancement
-chez un joueur (audit des tests, 2026-11-15). La CI lance ce mode sur l'exe et
-l'AppImage juste construits. Il n'écrit rien chez l'utilisateur : ni config, ni journal,
-seulement le rapport demandé.
+Un module, une police ou un fichier de données oublié par la recette PyInstaller
+(`accio_launcher.spec`) ne se voit pas dans la suite, qui tourne depuis les sources.
+La CI lance ce mode sur l'exe et l'AppImage juste construits. Il n'écrit rien chez
+l'utilisateur : seulement le rapport demandé.
 
 Contrôles : chaque module de `src.core` et `src.ui` s'importe ; le catalogue embarqué
 se lit et nomme au moins un jeu ; chaque langue embarquée traduit ; les polices

@@ -1,4 +1,4 @@
-"""Le compteur de morts du correctif : `accio_morts.tsv`, relu par le launcher (1.4, `notes/DIFFICULTE_1.4.md` § 9).
+"""Le compteur de morts du correctif : `accio_morts.tsv`, relu par le launcher (`notes/DIFFICULTE_1.4.md` § 9).
 
 Les DLL des six jeux (`winmm` de HP1/HP2, `dinput8` de HP3, `d3d9` de HP4 à HP6) ajoutent une ligne par évènement
 à ce fichier, à côté de leur ini, quand `[Accio.Game] DeathCounter=1` : quatre champs séparés par une tabulation, en
@@ -68,7 +68,7 @@ def lire(dossier_exe: Path) -> Releve:
         with (dossier_exe / FICHIER).open("rb") as f:
             taille = f.seek(0, 2)
             # Un octet AVANT la fenêtre : s'il est « \n », la première ligne
-            # est entière et n'est pas jetée avec la coupée (audit du 2026-11-16).
+            # est entière et n'est pas jetée avec la coupée.
             debut = max(0, taille - _OCTETS_MAX - 1)
             f.seek(debut)
             brut = f.read()

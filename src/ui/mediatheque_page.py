@@ -1,9 +1,7 @@
 """La page Médiathèque : la Musique et les Cinématiques des jeux, un jeu à la fois.
 
-Maquette « Phonographe d'Accio » validée par Ludo le 2026-10-24 (« c'est
-magnifique la page musique »). En haut, le titre, les deux rubriques et les
-jeux : un seul choix de jeu pour les deux rubriques (Ludo : « choisir le jeu
-en haut, pas retourner dans Musique pour changer »).
+En haut, les deux rubriques et les jeux : un seul choix de jeu pour toutes les
+rubriques.
 
 Musique : à gauche la platine, compacte (le disque du jeu qui tourne pendant
 la lecture, le titre, le crédit du compositeur, les commandes, Enregistrer et
@@ -13,13 +11,11 @@ les morceaux, ouverts avec leur bouton d'écoute ou fermés avec leur seuil.
 Cinématiques : la liste et l'écran. Une cinématique qui joue fait taire la
 musique (`fond_sonore.CINEMATIQUE`) et la lui rend en s'arrêtant.
 
-**Quitter la page rend le fond sonore** : une écoute lancée ici s'arrête
-(Ludo : « en quittant le lecteur, c'est resté la dernière musique et pas le
-fond sonore que j'ai mis avant »).
+**Quitter la page rend le fond sonore** : une écoute lancée ici s'arrête.
 
 Pas de `setStyleSheet("background: transparent")` nu sur un conteneur : une
-règle sans sélecteur vaut pour TOUS ses enfants et l'emportait sur le fond or
-du bouton de lecture (invisible, 2026-10-24) et des badges. D'où `#transparent`.
+règle sans sélecteur vaut pour TOUS ses enfants et l'emporte sur le fond or
+du bouton de lecture et des badges. D'où `#transparent`.
 
 Le modèle est `mediatheque.Mediatheque` : la page ne lit rien elle-même.
 """
@@ -75,9 +71,8 @@ log = logging.getLogger(__name__)
 
 _LARGEUR_PLATINE = 340
 _DISQUE = 220
-# En grande fenêtre, une liste s'étirait sur 2 000 px (le titre d'un morceau à gauche, son
-# bouton 2 000 px plus loin) et l'écran restait à 560 × 315 (audit UI f39) : les listes
-# gardent une largeur de lecture, l'écran grandit jusqu'à 960 × 540.
+# En grande fenêtre, les listes gardent une largeur de lecture (sinon le bouton d'un morceau
+# part à 2 000 px de son titre) et l'écran grandit jusqu'à 960 × 540.
 _LARGEUR_ECRAN = 960
 _LARGEUR_LISTE = 960
 _LARGEUR_LISTE_CINEMATIQUES = 720
@@ -152,9 +147,9 @@ def _repolir(widget: QWidget) -> None:
 class _Paquets:
     """Bâtit une longue liste par paquets, au fil de la boucle d'événements.
 
-    152 rangées d'un coup figeaient l'ouverture de la page 0,4 s (HP3, mesuré
-    le 2026-10-24) : les 30 premières se posent tout de suite, le reste suit
-    sans bloquer. Minuteur POSSÉDÉ (règle 102) : un nouveau jeu l'arrête.
+    152 rangées d'un coup figent l'ouverture de la page 0,4 s (HP3) : les 30
+    premières se posent tout de suite, le reste suit sans bloquer. Minuteur
+    POSSÉDÉ (règle 102) : un nouveau jeu l'arrête.
     """
 
     TAILLE = 30
@@ -270,9 +265,7 @@ def _poids_vgmstream() -> str:
 
 class _PointNouveau(QWidget):
     """Le point or « du nouveau ici », celui de l'onglet Collections, posé dans
-    le coin haut droit d'un bouton. Ludo, 2026-10-31 : « on voit pas où dans
-    Collections il y a du nouveau » ; le point de la barre menait à une page
-    ouverte sur les Captures, sans rien qui dise quelle rubrique ni quel jeu."""
+    le coin haut droit d'un bouton : il dit quelle rubrique et quel jeu."""
 
     _COTE = 8
 
@@ -317,7 +310,7 @@ class _Jeux(QWidget):
         self._points: dict[str, _PointNouveau] = {}
         # Le compte d'un jeu ne parle que de la rubrique ouverte, sinon il
         # annonce ce que la liste ne montre pas. Personnages et Bestiaire n'ont
-        # pas de nouveautés : aucun compte (ils gardaient celui de la musique).
+        # pas de nouveautés : aucun compte.
         self.rubrique = MUSIQUE
         flux = FlowLayout(self, spacing=8)
         flux.setContentsMargins(0, 0, 0, 0)
@@ -467,10 +460,9 @@ class _LigneMorceau(QFrame):
 class _PliFermes(QWidget):
     """Les morceaux encore fermés, repliés sous les ouverts.
 
-    126 lignes « Morceau à découvrir » sur 152 noyaient les 26 qu'on peut
-    écouter (HP3, constat accepté par Ludo le 2026-11-12) : un seul pli dit
-    combien il en reste, et déroule les lignes, avec leurs seuils, pour qui
-    veut les voir. Elles se bâtissent à la première ouverture, par paquets.
+    Sur 152 morceaux de HP3, 126 lignes fermées noieraient les 26 qu'on peut
+    écouter : un seul pli dit combien il en reste, et déroule les lignes, avec
+    leurs seuils. Elles se bâtissent à la première ouverture, par paquets.
     """
 
     def __init__(self, fabriques: list, parent: QWidget) -> None:
@@ -522,8 +514,7 @@ class _PliFermes(QWidget):
         self.corps.setVisible(ouvert)
         self._poser_chevron(ouvert)
         if ouvert:
-            # Dernière ligne de la liste, il s'ouvrait sous le bord : seul le chevron tournait
-            # (audit UI f34).
+            # Dernière ligne de la liste : il s'ouvrirait sous le bord, hors de vue.
             QTimer.singleShot(0, self._en_haut_de_la_vue)
 
     def _en_haut_de_la_vue(self) -> None:
@@ -561,9 +552,9 @@ class _VueMusique(QWidget):
         c.addWidget(zone_defilable(self._platine()))
         racine.addWidget(cadre)
         racine.addWidget(self._liste(), stretch=1)
-        # Des méthodes, pas des lambdas : le lecteur vit plus longtemps que la page,
-        # et un lambda gardait la page morte branchée (plantage en coupant le son
-        # après l'avoir quittée, 2026-10-24). `detacher` coupe aussi, à la fermeture.
+        # Des méthodes, pas des lambdas : le lecteur vit plus longtemps que la page, et
+        # un lambda garderait la page morte branchée (plantage en coupant le son après
+        # l'avoir quittée). `detacher` coupe aussi, à la fermeture.
         self._fond.change.connect(self._rafraichir)
         self._fond.son_coupe_change.connect(self._sur_son_coupe)
         media.vgmstream.progression.connect(self._sur_progression_lecteur)
@@ -587,7 +578,7 @@ class _VueMusique(QWidget):
             self.montrer(self._jeu)
             return
         # Le jeu affiché n'attend pas vgmstream (HP7, HP8) : son texte reste le
-        # sien, il n'a pas de bouton pour réessayer (audit du 2026-11-02).
+        # sien, il n'a pas de bouton pour réessayer.
         if self._bouton_lecteur.isHidden():
             return
         self._bouton_lecteur.setEnabled(True)
@@ -739,7 +730,7 @@ class _VueMusique(QWidget):
         a_de_la_musique = jeu in {g.id for g in media.jeux(MUSIQUE)}
         attend = a_de_la_musique and media.attend_vgmstream(jeu)
         # Linux sans `vgmstream-cli` : la liste s'affichait, Lecture ne jouait rien
-        # et rien ne disait pourquoi (Bazzite, 2026-11-11).
+        # et rien ne disait pourquoi (Bazzite).
         manque = a_de_la_musique and media.manque_vgmstream(jeu)
         self._lisible = a_de_la_musique and not attend and not manque
         for w in (self._carte, self._zone, self._credit_jeu):
@@ -1054,8 +1045,7 @@ def _nom_de_fichier(texte_libre: str) -> str:
 class _VueCinematiques(QWidget):
     """La liste des cinématiques du jeu choisi à gauche, l'écran à droite.
 
-    Une barre de lecture (Ludo, 2026-10-25 : « comme un vrai lecteur où on peut
-    avancer ») : sa longueur est celle du plus long de l'image et de la voix
+    Une barre de lecture : sa longueur est celle du plus long de l'image et de la voix
     (une narration déborde souvent de sa vidéo), et la déplacer déplace les deux.
     """
 
@@ -1237,7 +1227,7 @@ class _VueCinematiques(QWidget):
         voix = self._media.voix(jeu, fichier)
         fond = self._media.fond
         # Lancer une cinématique demande le son, comme une écoute : le son coupé
-        # du launcher la rendait muette (Ludo, 2026-10-27).
+        # du launcher la rendait muette.
         fond.suspendre(CINEMATIQUE)
         fond.rendre_le_son()
         volume = self._media.fond_volume() / 100.0
@@ -1267,7 +1257,7 @@ class _VueCinematiques(QWidget):
         self._courante = fichier
         _ecrire(self._titre, titre)
         if voix is None and self._media.attend_vgmstream(jeu):
-            # HP5, HP6 : le son est là, c'est vgmstream qui manque (1.3.1).
+            # HP5, HP6 : le son est là, c'est vgmstream qui manque.
             note = tr("Pour entendre cette cinématique, téléchargez d'abord le lecteur depuis la "
                       "Musique de ce jeu.")
         elif voix is None and self._media.manque_vgmstream(jeu):
@@ -1344,7 +1334,7 @@ class _VueCinematiques(QWidget):
 
     def _en_pause(self) -> bool:
         """L'image finie, le lecteur vidéo est libéré : c'est la voix qui dit
-        l'état. Sans elle, la reprise ne revenait jamais (grand audit du 2026-11-02)."""
+        l'état. Sans elle, la reprise ne revenait jamais."""
         if self._video.is_playing or self._voix is None:
             return self._video.paused
         return self._voix.playbackState() == QMediaPlayer.PlaybackState.PausedState
@@ -1382,10 +1372,8 @@ class _VueCinematiques(QWidget):
         valeur = max(voix, image)
         # Au plus 4 repeintes par seconde au lieu d'une par `positionChanged` des deux
         # pistes. Un pas se mesure en temps DE LA VIDÉO, donc un saut (dix secondes en
-        # plein écran) passe tout de suite. Pas saccadé : sur la barre de 560 px au
-        # plus, une cinématique de 2 min avance de 1,2 px par quart de seconde ;
-        # au-delà, le pas suit la durée d'un pixel, jamais plus d'une seconde (le temps
-        # affiché).
+        # plein écran) passe tout de suite. Sur une longue vidéo, le pas suit la durée
+        # d'un pixel, jamais plus d'une seconde (le temps affiché).
         pas = min(1000, max(_PAS_BARRE_MS, self._duree // max(1, self._position.width())))
         if abs(valeur - self._position.value()) < pas:
             return
@@ -1445,7 +1433,7 @@ class _VueCinematiques(QWidget):
         if self._chemin_voix is not None:
             copies.append((self._chemin_voix, video.with_suffix(self._chemin_voix.suffix)))
         # Sur un fil à part : une cinématique de HP8 pèse jusqu'à 329 Mo, et la
-        # copie figeait la fenêtre jusqu'au bout (grand audit du 2026-11-02).
+        # copie figeait la fenêtre jusqu'au bout.
         self._copie_en_cours = True
         self._etat_commandes()
         _ecrire(self._note, tr("Enregistrement de la cinématique…"))
@@ -1543,11 +1531,9 @@ class MediathequePage(QDialog):
         e = QVBoxLayout(entete)
         e.setContentsMargins(40, 18, 40, 14)
         e.setSpacing(0)
-        # Pas de « ← Bibliothèque » : l'onglet du haut le dit déjà, et Échap
-        # ferme la page (Ludo, 2026-10-27 : « retire le bibliothèque répété »).
-        # Ni surtitre ni grand titre : l'onglet souligné juste au-dessus dit déjà où l'on est.
-        # Les rubriques à la marge, les jeux à la suite après un filet ; sous elles, en bloc,
-        # quand la ligne ne suffit pas (audit UI col11, 2026-11-13, comme le Carnet).
+        # Ni « ← Bibliothèque » ni titre : l'onglet souligné du haut dit déjà où l'on est,
+        # et Échap ferme la page. Les rubriques à la marge, les jeux à la suite après un
+        # filet ; sous elles, en bloc, quand la ligne ne suffit pas.
         self._bloc_rubriques = _transparent(QWidget())
         ligne = QHBoxLayout(self._bloc_rubriques)
         ligne.setContentsMargins(0, 0, 0, 0)
@@ -1590,7 +1576,7 @@ class MediathequePage(QDialog):
         self._cinematiques = _VueCinematiques(media)
         self._pile.addWidget(self._musique)
         self._pile.addWidget(self._cinematiques)
-        # Personnages et Bestiaire (2026-10-26) : bâtis pour le jeu choisi
+        # Personnages et Bestiaire : bâtis pour le jeu choisi
         # seulement quand on les regarde.
         self._encyclo = {r: VueEncyclopedie(media, r)
                          for r in (encyclopedie.PERSONNAGES, encyclopedie.BESTIAIRE)}
@@ -1604,7 +1590,7 @@ class MediathequePage(QDialog):
         racine.addWidget(self._pile, stretch=1)
         if not self._jeux.ids:
             # Toutes les rubriques disent qu'il faut un jeu : Personnages et Bestiaire
-            # restaient des pages noires (audit UI, 2026-11-13).
+            # restaient des pages noires.
             self._musique.montrer("")
             self._cinematiques.montrer("")
             for vue in self._encyclo.values():
@@ -1635,7 +1621,7 @@ class MediathequePage(QDialog):
     def montrer(self, jeu: str) -> None:
         """Le jeu choisi, montré dans la rubrique VISIBLE seulement : les autres le prennent à leur
         affichage. En Cinématiques, choisir IV rebâtissait aussi les 108 lignes de la Musique
-        cachée (audit UI f36)."""
+        cachée."""
         self._jeu = jeu
         self._jeux.cocher(jeu)
         vue = self._pile.currentWidget()
@@ -1667,7 +1653,7 @@ class MediathequePage(QDialog):
 
     def _accorder_captures(self) -> None:
         """Les Captures suivent le jeu choisi aux Collections : VI en Cinématiques donnait
-        « Tous » en Captures, et leur filtre se perdait au retour (audit UI col12)."""
+        « Tous » en Captures, et leur filtre se perdait au retour."""
         if self.rubrique_courante != CAPTURES:
             return
         filtre = self.jeu if self._jeu_choisi else ""

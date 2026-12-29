@@ -1,10 +1,10 @@
 """Désinstaller un jeu sans figer la fenêtre.
 
-Effacer un jeu de 1,6 Go (`shutil.rmtree`) figeait la fenêtre jusqu'au bout
-(grand audit du 2026-11-02). Le dossier s'efface sur un fil à part
-(`GameManager.effacer_dossier`, sans état) ; l'état se pose ensuite dans le fil
-de l'interface (`finir_desinstallation`). Pendant ce temps la fiche est
-désactivée : rien ne se lance ni ne s'installe dans un dossier à moitié effacé.
+Effacer un jeu de 1,6 Go (`shutil.rmtree`) prend plusieurs secondes. Le dossier
+s'efface sur un fil à part (`GameManager.effacer_dossier`, sans état) ; l'état se
+pose ensuite dans le fil de l'interface (`finir_desinstallation`). Pendant ce temps
+la fiche est désactivée : rien ne se lance ni ne s'installe dans un dossier à
+moitié effacé.
 """
 
 import threading
@@ -72,8 +72,7 @@ def _finir(view: GameDetailView, game: GameData, efface: bool) -> None:
 
 
 def _annoncer(view: GameDetailView, game: GameData, reussi: bool) -> None:
-    # Le retour était ignoré : « désinstallé » s'affichait même sur un échec
-    # (grand audit du 2026-11-02).
+    # Le retour compte : sur un échec, « désinstallé » serait faux.
     view._refresh()
     view.state_changed.emit()
     view.status_message.emit(

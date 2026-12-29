@@ -65,12 +65,8 @@ def _disque(monkeypatch, free_mb):
 def _jeu_importable(manager):
     """Premier jeu importable du catalogue, SANS mise en garde.
 
-    L'avertissement est RETIRÉ ici, et les tests qui en veulent un le posent
-    eux-mêmes (`dataclasses.replace`). Sans ça, ces tests dépendraient du
-    CONTENU d'un catalogue qui se met à jour à distance : le jour où HP1 a reçu
-    sa mise en garde sur les options vidéo (2026-09-20), onze tests sans aucun
-    rapport avec elle sont passés au rouge d'un coup.
-    """
+    Le catalogue se met à jour à distance : le jour où HP1 a reçu sa mise en garde (2026-09-20), onze tests sans
+    rapport sont passés au rouge. Un test qui en veut une la pose lui-même (`dataclasses.replace`)."""
     import dataclasses
     for entry in manager.get_games():
         version = entry.game.version_recommandee
@@ -292,15 +288,9 @@ class TestPriorite:
 class TestAvertissementDuCatalogue:
     """Mise en garde attachée à UN jeu par le catalogue.
 
-    Cas réel : une DLL de HP7 partie 2 est mise en quarantaine par les
-    antivirus. L'installation réussit, puis le jeu refuse de démarrer, et rien
-    à l'écran ne relie les deux. Le message doit donc se voir AVANT le
-    téléchargement (la demande de Ludo) **et** rester visible une fois le jeu
-    installé, qui est le moment où l'utilisateur en a réellement besoin.
-
-    Il reste au DERNIER rang : tout ce qui précède est bloquant ici et
-    maintenant, lui ne l'est pas.
-    """
+    Cas réel : une DLL de HP7 partie 2 est mise en quarantaine par les antivirus ; le jeu refuse de démarrer et
+    rien ne relie les deux. Le message se voit donc AVANT l'installation **et** après. Il reste au DERNIER rang :
+    tout ce qui précède est bloquant ici et maintenant, lui non."""
 
     _TEXTE = ("Votre antivirus peut mettre en quarantaine un fichier de ce jeu "
               "pendant l'installation. S'il refuse de démarrer, restaurez ce "
@@ -494,14 +484,10 @@ class TestAideAntivirus:
 
 
 class TestPlafondDuBandeau:
-    """Le texte vient du CATALOGUE, donc de l'extérieur et sans passer par une
-    build : la mise en page ne peut pas dépendre de sa longueur.
+    """Le texte vient du CATALOGUE : la mise en page ne peut pas dépendre de sa longueur.
 
-    Mesuré sur la plateforme native : un bandeau d'une ligne fait 33 px, deux
-    lignes 54, trois 75 — et 75 px ramènent la barre de défilement à 980×660,
-    exactement le prix des deux avertissements empilés que le projet s'interdit
-    déjà. On élide donc à deux lignes, et « En savoir plus » porte la suite.
-    """
+    Mesuré en natif : un bandeau d'une ligne fait 33 px, deux lignes 54, trois 75, et 75 px ramènent la barre de
+    défilement à 980×660. On élide donc à deux lignes ; « En savoir plus » porte la suite."""
 
     _LONG = ("Votre antivirus peut mettre en quarantaine un fichier de ce jeu pendant "
              "l'installation, ce qui empêche le jeu de démarrer ensuite. Si cela vous "
@@ -691,15 +677,10 @@ class TestBalisageDuCatalogue:
         assert rendu.endswith(chr(8230))      # ellipse
 
     def test_le_libelle_de_langue_n_atteint_plus_la_ligne_meta(self, qtbot, tmp_path):
-        """La ligne meta est du RichText, et le libelle vient du CATALOGUE.
+        """Le libellé de langue vient du CATALOGUE et la ligne méta est du RichText : il n'y entre plus du tout.
 
-        Il y etait echappe ; depuis le 2026-08-26 il n'y entre plus du tout, la
-        langue etant passee a l'engrenage. Ce test garde l'ABSENCE plutot que
-        l'echappement : c'est la seule protection qui ne puisse pas etre
-        oubliee en re-ajoutant un segment. Le libelle est desormais affiche par
-        des QRadioButton (`GameSettingsDialog`), qui n'interpretent pas le
-        balisage — c'est pour ca que le remede n'a pas eu a demenager avec lui.
-        """
+        La langue est passée à l'engrenage (2026-08-26), dans des boutons qui n'interprètent pas le balisage. Garder
+        l'ABSENCE est la seule protection qu'on ne puisse pas oublier en rajoutant un segment."""
         import dataclasses
 
         from src.core.config import Config

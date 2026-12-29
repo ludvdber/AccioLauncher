@@ -1,10 +1,8 @@
 """L'atelier : ce que les artistes peuvent refaire, métier par métier.
 
-Maquette « L'atelier, tous les métiers » validée par Ludo le 2026-10-14. L'appel
-aux artistes d'À propos ne parlait que des jaquettes et des fonds ; il y a aussi
-des textures, des écrans de chargement, des vignettes de sauvegarde et des
-vidéos à refaire. Chaque métier dit où se voit son travail, son format et la
-liste de ce qui attend.
+Jaquettes, fonds, textures, écrans de chargement, vignettes de sauvegarde,
+vidéos. Chaque métier dit où se voit son travail, son format et la liste de ce
+qui attend.
 
 Le contenu vit dans `src/data/atelier.json`, EMBARQUÉ, chaque texte avec ses
 traductions (`{"fr": …, "en": …, "es": …}`, repli sur le français), comme les
@@ -12,10 +10,10 @@ nouveautés. Un besoin pris par quelqu'un passe « en cours » dans le fichier, 
 le joueur le voit à la mise à jour suivante du launcher.
 
 Le métier « jaquettes » est le seul qui se remplit tout seul : il liste TOUTES
-les jaquettes et tous les fonds du catalogue (Ludo, 2026-10-14 : le but est
-aussi de ne plus dépendre des images de Warner, donc même une image nette peut
-être refaite). Celles que `images_a_refaire.py` juge trop petites sont
-« prioritaires » (marquées « en priorité » dans l'atelier).
+les jaquettes et tous les fonds du catalogue (même une image nette peut être
+refaite, pour ne plus dépendre des images de Warner). Celles que
+`images_a_refaire.py` juge trop petites sont « prioritaires » (marquées « en
+priorité » dans l'atelier).
 """
 
 import json

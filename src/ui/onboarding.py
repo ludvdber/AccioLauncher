@@ -1,4 +1,4 @@
-"""Assistant de premier lancement, refait le 2026-10-09 sur la maquette validée.
+"""Assistant de premier lancement.
 
 Un écran de langue, plein cadre, puis quatre étapes dans une fenêtre à rail :
 
@@ -7,10 +7,9 @@ Un écran de langue, plein cadre, puis quatre étapes dans une fenêtre à rail 
    pré-choisie sur la langue du système (`detect_system_language`), anglais en
    repli, et l'écran se retraduit dès qu'on en touche une autre.
 2. Dossier : où ranger les jeux, la place qu'il faut, et ce qu'il contient déjà.
-3. Vos jeux. Ceux qui sont DÉJÀ dans le dossier sont repris d'office : une
-   config effacée ou un launcher réinstallé ne fait plus repartir de zéro
-   (Ludo, 2026-10-09). D'autres se montrent depuis un autre dossier et y sont
-   déplacés (même disque : instantané).
+3. Vos jeux. Ceux qui sont DÉJÀ dans le dossier sont repris d'office : une config
+   effacée ou un launcher réinstallé ne repart pas de zéro. D'autres se montrent
+   depuis un autre dossier et y sont déplacés (même disque : instantané).
 4. Le Choixpeau, une question à la fois, puis son verdict : l'assistant prend
    aussitôt les couleurs de la maison.
 5. Dernières touches : couleurs du launcher, bandes-annonces.
@@ -76,12 +75,9 @@ _LARGEUR_LECTURE = 720
 class OnboardingAnnule(Exception):
     """L'assistant a été fermé sans être terminé.
 
-    Levée au lieu de rendre une `Config` de défaut : écrire une config ICI
-    démarrait le launcher comme si l'assistant avait abouti, ET rendait
-    `Config.exists()` vrai, si bien que l'assistant ne revenait JAMAIS —
-    fermer la fenêtre ne reportait donc pas l'installation, elle la sautait
-    définitivement (Ludo, 2026-09-23). Ne rien écrire est la seule façon de
-    tenir la promesse implicite de la croix : « pas maintenant ».
+    Levée au lieu de rendre une `Config` de défaut : en écrire une rendrait
+    `Config.exists()` vrai, et l'assistant ne reviendrait JAMAIS. La croix veut
+    dire « pas maintenant ».
     """
 
 
@@ -347,7 +343,7 @@ class OnboardingDialog(QDialog):
         note = tr("Tout se change plus tard, dans les Paramètres.") if plein else tr(
             "Ce que le launcher ne vous avait encore jamais montré. "
             "Tout se change plus tard, dans les Paramètres.")
-        v.addWidget(texte(note, 12, ENCRE_DISCRETE, retour=True))   # 4,5:1 ; #5f5d80 en donnait 3,2 (f15)
+        v.addWidget(texte(note, 12, ENCRE_DISCRETE, retour=True))   # 4,5:1 ; #5f5d80 en donnait 3,2
         h.addWidget(rail)
 
         droite = QVBoxLayout()
@@ -477,7 +473,7 @@ class OnboardingDialog(QDialog):
         lay.addWidget(carte)
         lay.addStretch()
         lay.addSpacing(18)
-        # Dit une fois, avant le premier téléchargement : c'est le seul écran
+        # Dit une fois, avant le premier import : c'est le seul écran
         # que tout le monde voit.
         lay.addWidget(texte(tr(
             "Les jeux restent la propriété de Warner Bros. et d'Electronic Arts : "
@@ -514,13 +510,13 @@ class OnboardingDialog(QDialog):
         assez = not total or libre >= saga
         if saga and total:
             if not assez:
-                phrases.append(tr("Il manque {} pour toute la saga. Chaque jeu se télécharge à part : "
+                phrases.append(tr("Il manque {} pour toute la saga. Chaque jeu s'importe à part : "
                                   "vous pourrez en installer une partie.").format(format_bytes(saga - libre)))
             elif presents:
                 phrases.append(tr("Assez de place pour ceux qui manquent."))
             else:
                 phrases.append(tr("Assez de place pour toute la saga. "
-                                  "Chaque jeu se télécharge quand vous le choisissez."))
+                                  "Chaque jeu s'importe quand vous le choisissez."))
         couleur = _VERT if assez else _ORANGE
         self._picto_place.setPixmap(pixmap_icone("coche" if assez else "attention", 18, QColor(couleur)))
         self._texte_place.setStyleSheet(
@@ -561,9 +557,8 @@ class OnboardingDialog(QDialog):
     def _regler_jeux(self) -> None:
         """Rebâtit la carte des jeux : ceux du dossier, puis ceux trouvés ailleurs."""
         if self._carte_jeux is not None:
-            # Ses pictogrammes partent avec elle : restés dans `_icones`, le
-            # thème suivant (verdict du Choixpeau) repeignait un QLabel détruit
-            # — « wrapped C/C++ object … has been deleted » (Ludo, 2026-11-01).
+            # Ses pictogrammes partent avec elle : restés dans `_icones`, le thème
+            # suivant (verdict du Choixpeau) repeindrait un QLabel détruit.
             ancienne = self._carte_jeux
             self._icones = [i for i in self._icones if not ancienne.isAncestorOf(i[0])]
             self._hote_jeux.removeWidget(ancienne)
@@ -588,7 +583,7 @@ class OnboardingDialog(QDialog):
                                 self._bouton_chercher(tr("Chercher ailleurs…")), icone=self._icone("dossier"))
         else:
             # Sans phrase : rien dans le dossier, c'est le cas d'une première
-            # installation, et le bouton dit ce qu'on peut faire (audit UI f104).
+            # installation, et le bouton dit ce qu'on peut faire.
             tete = LigneReglage(tr("Des jeux installés ailleurs ?"), "",
                                 self._bouton_chercher(tr("Chercher dans un dossier…")), icone=self._icone("dossier"))
         if self._dossier_cherche is not None or self._en_place:
@@ -759,7 +754,7 @@ class OnboardingDialog(QDialog):
         self._devise.setText(tr("« {} »").format(devise))
         self._cri.setText(cri)
         # Rattrapage « Choixpeau seul » : il n'y a PAS d'étape suivante, le
-        # bouton termine (vérification du 2026-10-14).
+        # bouton termine.
         note = (tr("Le launcher prend déjà les couleurs de {maison}. "
                    "Vous pourrez en choisir d'autres à l'étape suivante.")
                 if DERNIERES in self._ecrans else
@@ -792,9 +787,8 @@ class OnboardingDialog(QDialog):
         lay.addWidget(surtitre_etape(tr("Bandes-annonces")))
         lay.addSpacing(10)
         carte = Carte()
-        # Les bandes-annonces ne sont PAS dans l'exécutable : elles pèsent des
-        # centaines de Mo pour un ornement, et tout le monde n'en veut pas. On
-        # demande donc, en annonçant le poids.
+        # Les bandes-annonces ne sont PAS dans l'exécutable : des centaines de Mo
+        # que tout le monde ne veut pas. On demande donc, en annonçant le poids.
         poids = sum(t.size_mb for t in self._catalogue.trailers)
         self._tgl_trailers: ToggleSwitch | None = None
         if poids:
@@ -806,9 +800,8 @@ class OnboardingDialog(QDialog):
         ligne, self._tgl_autoplay = self._interrupteur(
             tr("Les lire automatiquement sur la fiche"), self.autoplay)
         carte.ajouter(ligne)
-        # Le son, DÉCOCHÉ par défaut : une bande-annonce se lance toute seule
-        # dès la première fiche, et du son qui part sans prévenir fait
-        # sursauter. Le poser ici le rend découvrable sans l'imposer.
+        # Le son, DÉCOCHÉ par défaut : une bande-annonce se lance toute seule dès la
+        # première fiche, et du son qui part sans prévenir fait sursauter.
         ligne, self._tgl_son = self._interrupteur(
             tr("Avec le son"), not self.mute_videos,
             tr("Coupé par défaut : rien ne part fort à l'ouverture."))
@@ -851,10 +844,9 @@ class OnboardingDialog(QDialog):
         self._pile.setCurrentWidget(self._zones[ecran])
         self._rail.regler(self._rail_noms.index(_ETAPE_DU_RAIL[ecran]))
         self._regler_pied()
-        # Chaque écran s'ouvre sur « Suivant » : Entrée et la croix de la manette
-        # (qui presse le bouton focalisé) avancent. Le focus restait sur
-        # « Changer… », et Entrée ouvrait le sélecteur de dossier. Raison Tab :
-        # l'anneau ne s'allume que si une touche a fait changer d'écran.
+        # Chaque écran s'ouvre sur « Suivant » : Entrée et la croix de la manette (qui
+        # presse le bouton focalisé) avancent, au lieu d'ouvrir le sélecteur de dossier.
+        # Raison Tab : l'anneau ne s'allume que si une touche a fait changer d'écran.
         if self._btn_suivant.isEnabled():
             self._btn_suivant.setFocus(Qt.FocusReason.TabFocusReason)
 
@@ -921,8 +913,7 @@ class OnboardingDialog(QDialog):
 
     def keyPressEvent(self, event) -> None:
         # Échap (et B à la manette) fait « Retour » tant qu'une étape est derrière :
-        # il fermait l'assistant, donc le launcher, et le dossier, les jeux cochés et
-        # le Choixpeau étaient à refaire (audit UI v15, 2026-11-13). La croix abandonne.
+        # fermer perdrait le dossier, les jeux cochés et le Choixpeau. La croix abandonne.
         if (event.key() == Qt.Key.Key_Escape and self._etapes is not None
                 and self._racine.currentWidget() is self._etapes and self._btn_retour.isVisibleTo(self)):
             self._retour()
@@ -966,9 +957,8 @@ class OnboardingDialog(QDialog):
         if self._ecran == DERNIERES:
             self.autoplay = self._tgl_autoplay.isChecked()
             self.mute_videos = not self._tgl_son.isChecked()
-            # Catalogue sans bandes-annonces : rien n'a été proposé, donc rien
-            # n'a été accepté. Répondre « oui » à une question qu'on n'a pas
-            # posée ferait télécharger sans mandat le jour où il en déclarera.
+            # Catalogue sans bandes-annonces : rien n'a été proposé, donc rien n'a été
+            # accepté, sinon elles se téléchargeraient le jour où il en déclarera.
             self.trailers_optin = self._tgl_trailers.isChecked() if self._tgl_trailers else False
         self.accept()
 
@@ -1020,20 +1010,17 @@ class OnboardingDialog(QDialog):
 def run_onboarding() -> Config:
     """Affiche l'assistant et retourne la Config créée.
 
-    Lève `OnboardingAnnule` si l'assistant n'a pas abouti — la croix, Échap au
-    premier écran (ailleurs, il fait « Retour »), ou un dossier devenu inaccessible entre-temps. **Aucune config n'est
-    alors écrite** : c'est ce qui permet à l'assistant de revenir au
-    lancement suivant. Il écrivait auparavant des défauts, ce qui démarrait
-    le launcher ET sautait l'installation pour de bon.
+    Lève `OnboardingAnnule` si l'assistant n'a pas abouti : la croix, Échap au
+    premier écran (ailleurs, il fait « Retour »), ou un dossier devenu inaccessible
+    entre-temps. **Aucune config n'est alors écrite** : c'est ce qui permet à
+    l'assistant de revenir au lancement suivant.
     """
     dlg = OnboardingDialog()
     if dlg.exec() != QDialog.DialogCode.Accepted:
         log.info("Assistant de premier lancement fermé sans être terminé")
         raise OnboardingAnnule
     if not is_writable_dir(dlg.install_path):
-        # L'étape du dossier le refuse déjà : on n'arrive ici que si le dossier
-        # a disparu entre-temps. Abandonner vaut mieux qu'écrire une config
-        # qui désigne un dossier où rien ne pourra jamais s'installer.
+        # L'étape du dossier le refuse déjà : ici, il a disparu entre-temps.
         log.warning("Dossier d'installation inaccessible : %s", dlg.install_path)
         raise OnboardingAnnule
     config = Config(
@@ -1053,10 +1040,9 @@ def run_onboarding() -> Config:
 def run_rattrapage(config: Config, etapes: tuple[str, ...]) -> None:
     """Les étapes jamais vues, une fois, puis la bibliothèque.
 
-    Fermer la fenêtre ne repose pas la question au lancement suivant : un
-    écran qui revient tant qu'on ne l'a pas rempli, c'est une relance, et le
-    launcher s'interdit d'insister. Rien de ce qui n'a pas été répondu n'est
-    changé ; les étapes sont seulement notées comme vues.
+    Fermer la fenêtre ne repose pas la question au lancement suivant : le launcher
+    s'interdit d'insister. Rien de ce qui n'a pas été répondu n'est changé ; les
+    étapes sont seulement notées comme vues.
     """
     dlg = OnboardingDialog(config, etapes)
     if dlg.exec() == QDialog.DialogCode.Accepted:
@@ -1074,7 +1060,7 @@ def run_rattrapage(config: Config, etapes: tuple[str, ...]) -> None:
 def _toutes_vues(config: Config) -> None:
     """TOUTES les étapes rattrapables notées vues, pas seulement les montrées :
     une étape jugée inutile au premier lancement (une maison déjà choisie) ne
-    doit pas surgir le jour où l'on repasse à Poudlard (vérification du 2026-10-14)."""
+    doit pas surgir le jour où l'on repasse à Poudlard."""
     config.etapes_assistant = list(ETAPES_RATTRAPABLES)
     config.save()
 

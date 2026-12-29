@@ -1,13 +1,8 @@
 """« Vérifier les mises à jour » depuis les Paramètres (rubrique À propos).
 
-Extrait de `main_window` (plafond de lignes). Ce qui est propre à ce geste :
-parler au dialogue qui l'a demandé — et seulement tant qu'il vit — puis dire
-le RÉSULTAT sans affirmer ce qu'on n'a pas vu. Ce qui arrive au catalogue ou
-au launcher est rendu à la fenêtre par les rappels, comme au démarrage.
-
-Un seul geste depuis le 2026-11-12 : « Actualiser le catalogue » lançait le
-MÊME vérificateur, le launcher en moins ; deux boutons dont l'un incluait
-l'autre. Le résultat dit donc ce qui a changé, tout ce qui a changé.
+Parler au dialogue qui l'a demandé, seulement tant qu'il vit, puis dire le
+RÉSULTAT (tout ce qui a changé) sans affirmer ce qu'on n'a pas vu. Ce qui arrive
+au catalogue ou au launcher est rendu à la fenêtre par les rappels.
 """
 
 from src.core.i18n import tr, trn
@@ -40,9 +35,8 @@ def verifier(checker, dlg, *, sur_catalogue, sur_launcher, en_ligne, url_launche
             dlg.update_catalog_version(nouveau.catalog_version)
 
     def launcher(version, url, asset_url="", asset_sha256="", gazette="") -> None:
-        # Tous les arguments sont DÉCLARÉS : PyQt tronque en silence ceux qu'un
-        # slot n'a pas, et l'empreinte SHA-256 partait vide — l'exe d'auto-update
-        # était installé sans être vérifié (tests/test_notif_update.py).
+        # Tous les arguments sont DÉCLARÉS : PyQt tronque en silence ceux qu'un slot
+        # n'a pas, et l'empreinte SHA-256 partirait vide (tests/test_notif_update.py).
         sur_launcher(version, url, asset_url, asset_sha256, gazette)
         etat["launcher"] = version
 
@@ -52,15 +46,11 @@ def verifier(checker, dlg, *, sur_catalogue, sur_launcher, en_ligne, url_launche
     def fin() -> None:
         if not vivant():
             return
-        # Hors ligne, l'absence de catalogue est indistinguable d'un catalogue à
-        # jour : sans ce test on répondait « Catalogue déjà à jour » sans avoir
-        # rien vérifié (mesuré le 2026-08-28, les deux cas rendaient la MÊME chaîne).
+        # Hors ligne, l'absence de catalogue ressemble à un catalogue à jour.
         if not en_ligne():
             dlg.show_update_status(tr("Hors ligne : vérifiez la connexion, puis réessayez."), success=False)
             return
-        # Chaque nouveauté sur sa ligne : un message n'efface plus l'autre
-        # (« Catalogue déjà à jour » effaçait « Launcher vX disponible ! »,
-        # grand audit du 2026-11-02).
+        # Chaque nouveauté sur sa ligne : un message n'efface pas l'autre.
         changes = []
         if etat["launcher"]:
             changes.append(tr("Launcher v{} disponible !").format(etat["launcher"]))

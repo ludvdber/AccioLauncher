@@ -69,11 +69,6 @@ def test_date_courte_sans_ambiguite_en_anglais(anglais):
     assert date_courte("2026-10-01") == "2026-10-01"
 
 
-def test_date_courte_en_francais():
-    from src.ui.versions_dialog import date_courte
-    assert date_courte("2026-10-01") == "01/10/2026"
-
-
 def test_hp7_a_son_propre_message_de_debut():
     from src.ui.folio_jeux import FolioPageHP7
     from src.ui.folio_page import FolioPage

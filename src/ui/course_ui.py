@@ -1,13 +1,13 @@
-"""La course (1.5) dans l'interface : le départ orchestré, le fil de l'empreinte, le résultat.
+"""La course dans l'interface : le départ orchestré, le fil de l'empreinte, le résultat.
 
 Le chrono, le temps et le verdict sont dans `core/course` ; les réglages tenus et rendus dans
 `core/mode_course` ; les règles de chaque jeu (catégories, temps qui classe) dans le catalogue
 (`core/course_regles`). La page de départ est `page_course.CoursePage`. Ici : `partir` (le chrono de la fiche
 ouvre la page), `lancer` (la page a dit oui : réglages tenus, clés de la course, lancement, comme
 `game_detail_handlers.on_play` qu'il appelle), et la fenêtre du résultat. Une course part d'une NOUVELLE
-partie (S7.1) ; le temps qui classe est celui que speedrun.com classe pour ce jeu (réel pour HP4 à HP6, sans
-chargements pour HP1 à HP3), l'autre est gardé aussi ; la phrase sur la vidéo est dite telle que Ludo l'a
-tranchée (S7.7) : la signature n'arrête qu'une retouche à la main du fichier.
+partie ; le temps qui classe est celui que speedrun.com classe pour ce jeu (réel pour HP4 à HP6, sans
+chargements pour HP1 à HP3), l'autre est gardé aussi. La signature n'arrête qu'une retouche à la main du
+fichier, et l'écran le dit.
 """
 
 import json
@@ -243,7 +243,7 @@ def resume(conclusion: mode_course.Conclusion, nom: str, game: GameData | None =
 
 
 class CourseResultat(QDialog):
-    """Le temps d'une course qui vient de finir (maquette « Résultat » du canevas de la 1.5) : à gauche le temps qui
+    """Le temps d'une course qui vient de finir : à gauche le temps qui
     classe en grand et l'autre, le record d'avant battu ou non, le code, l'empreinte et les versions, la place au
     classement Accio ; à droite le découpage par carte (passage, cumul, écart au record, ce qui reste à gagner,
     les meilleurs passages en or), la course idéale, et le Carnet."""

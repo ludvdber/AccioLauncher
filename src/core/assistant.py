@@ -1,10 +1,8 @@
 """Ce que l'assistant de premier lancement doit encore montrer.
 
 Beaucoup ont installé Accio avant que l'assistant ne pose le Choixpeau et la
-question des bandes-annonces : à chaque mise à jour, leur config existe déjà,
-l'assistant ne revient jamais, et ils ne découvrent ni leur maison ni les
-vidéos (Ludo, 2026-10-09). On ne leur refait pas tout : seulement les étapes
-jamais vues, une fois.
+question des bandes-annonces : leur config existe déjà, l'assistant ne revient
+jamais. On leur montre seulement les étapes jamais vues, une fois.
 
 `Config.etapes_assistant` liste celles qui ONT été montrées. Une config neuve
 les porte toutes ; une config d'avant la 1.1.6 se charge sans la clé, donc

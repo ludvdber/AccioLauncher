@@ -1,18 +1,9 @@
 """Contrats de la copie EMBARQUÉE du catalogue (`src/data/games.json`).
 
-La règle 78 interdit de faire dépendre un test du contenu de `games.json` : le
-catalogue DISTANT se met à jour sans release, et un test qui suppose son
-contenu casse à chaque livraison de jeu. La copie embarquée, elle, est
-versionnée avec le code. Ces tests en affirment des CONTRATS (« HP1 et HP2
-déclarent les runtimes que charge leur moteur graphique »), pas des
-fragilités. Ils étaient éparpillés dans six fichiers (audit du 2026-10-07,
-P2-013) : quand on remplace la copie embarquée en « repartant du RAW », c'est
-ici, et seulement ici, qu'un rouge doit apparaître.
-
-Un rouge ici veut donc dire : le catalogue publié a changé un de ces points.
-Corriger le catalogue OU ce contrat, en connaissance de cause — jamais
-supprimer le test pour faire passer la publication.
-"""
+La règle 78 interdit à un test de dépendre du catalogue, qui se met à jour à distance ; la copie embarquée, elle,
+est versionnée avec le code. Quand on la remplace en « repartant du RAW », c'est ici, et seulement ici, qu'un rouge
+doit apparaître : le catalogue publié a changé un de ces points. Corriger le catalogue OU ce contrat, en
+connaissance de cause ; jamais supprimer le test pour faire passer la publication."""
 
 import json
 import re
@@ -180,9 +171,8 @@ def _cles(noeud: object):
 
 
 class TestCeQuiCasseUnJeuSansBruit:
-    """Les six garde-fous de CLAUDE.md (détail : CATALOGUE_ET_JEUX.md).
-    Chacun a été payé par un jeu cassé SANS message ; un catalogue repris
-    du RAW qui en perdrait un ne ferait rougir aucun autre test."""
+    """Les garde-fous de docs/claude/CATALOGUE_ET_JEUX.md. Chacun a été payé par un jeu cassé SANS message ; un
+    catalogue repris du RAW qui en perdrait un ne ferait rougir aucun autre test."""
 
     @pytest.mark.parametrize("ident", ["hp1", "hp2"])
     def test_running_ini_reste_cree(self, catalogue, ident):

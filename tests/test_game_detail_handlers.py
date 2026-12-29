@@ -1,11 +1,7 @@
 """Chemins d'erreur des actions de la fiche (M-15 / ACT-020, audit du 2026-10-07).
 
-`game_detail_handlers.py` n'était couvert qu'à 56 %, et ce qui manquait était
-justement ce qui tourne mal : un import de jeu refusé ou impossible à déplacer,
-un lancement qui échoue, un réglage qui ne s'écrit pas, un registre qui ne
-prend pas. Ces chemins disent quelque chose à la personne ; c'est ce qui est
-vérifié ici, avec une vue factice et les boîtes remplacées (rien ne s'ouvre).
-"""
+Un import refusé ou impossible à déplacer, un lancement qui échoue, un réglage qui ne s'écrit pas, un registre qui ne
+prend pas : on vérifie ce qui est DIT à la personne, avec une vue factice et les boîtes remplacées."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -275,7 +271,7 @@ class TestMiseAJourDuJeu:
         vue._ops.is_busy, vue._ops.active_game = True, SimpleNamespace(id="hp2", name="HP2")
         h.on_update_clicked(vue)
         assert not boites and not changes
-        assert vue.notify.recus == ["Téléchargement déjà en cours pour HP2 : un seul à la fois."]
+        assert vue.notify.recus == ["Opération déjà en cours pour HP2 : une seule à la fois."]
 
     @pytest.mark.parametrize("porte", ["on_repair", "on_import_existing"])
     def test_les_autres_portes_le_disent_aussi(self, tmp_path, boites, porte):
@@ -283,7 +279,7 @@ class TestMiseAJourDuJeu:
         vue, _changes = self._vue_maj(tmp_path)
         vue._ops.is_busy, vue._ops.active_game = True, SimpleNamespace(id="hp2", name="HP2")
         getattr(h, porte)(vue)
-        assert not boites and vue.notify.recus == ["Téléchargement déjà en cours pour HP2 : un seul à la fois."]
+        assert not boites and vue.notify.recus == ["Opération déjà en cours pour HP2 : une seule à la fois."]
 
     def test_accepter_met_a_jour_vers_la_version_importee(self, tmp_path, boites):
         vue, changes = self._vue_maj(tmp_path)

@@ -253,19 +253,10 @@ class TestIconeApplication:
 
 
 class TestLeSplashNeCoutePasUneSeconde:
-    """`QSplashScreen.show()` coûte ≈ 1 s sur Windows 11. Mesuré, pas supposé.
+    """`QSplashScreen.show()` coûte ≈ 1 s sur Windows 11, avant le PREMIER PIXEL (7 relevés, 1 005 à 1 032 ms) ; un
+    `QWidget` aux mêmes drapeaux, 2 à 19 ms.
 
-    7 relevés entre 1 005 et 1 032 ms, plateforme déjà chaude et fenêtre
-    réellement exposée ; une `QWidget` portant EXACTEMENT les mêmes drapeaux
-    s'affiche en 2 à 19 ms. Ce n'était ni les polices (6 ms), ni le logo, ni
-    l'icône : la classe elle-même. Et c'est la seconde la plus chère du
-    launcher, puisqu'elle précède le PREMIER PIXEL — l'écran de marque existe
-    pour couvrir le chargement, il arrivait après.
-
-    Le contrôle est structurel et non chronométré : un test de durée serait
-    instable sous la charge de la suite, et `build.bat` s'arrête au premier
-    échec — un test qui rate une fois sur dix est pire que pas de test.
-    """
+    Contrôle structurel et non chronométré : une durée serait instable sous la charge de la suite."""
 
     def test_le_splash_n_est_pas_un_QSplashScreen(self, qtbot):
         from PyQt6.QtWidgets import QSplashScreen

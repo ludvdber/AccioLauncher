@@ -1,6 +1,6 @@
 """Le folio de HP6 : ce que `HPHBP0` dit de la partie du Prince de sang-mêlé.
 
-Relevé le 2026-10-15 sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
+Relevé sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
 le menu de pause du jeu (« écussons 7 / 125 », « mini-écussons 3 / 25 (372) ») :
 `notes/HP6.md` de l'atelier du correctif, « Mission d'analyse ».
 
@@ -13,10 +13,8 @@ le menu de pause du jeu (« écussons 7 / 125 », « mini-écussons 3 / 25 (372)
 
 Les décalages partent du DÉBUT DU CORPS (0x54) : c'est la seule base où toutes
 les sections se lisent en paires (clé, valeur), celles d'une seule entrée
-comprises (`Minicrestometer` = (« MiniCrestsCollected », 372)). Lu depuis
-0x58, chaque paire chevauchait la suivante, d'où les deux appariements
-possibles notés le 2026-10-15 ; tranché le même soir par cette structure, et
-c'est l'appariement vraisemblable (prologue fini, chapitre 2 en cours).
+comprises (`Minicrestometer` = (« MiniCrestsCollected », 372)) : depuis 0x58,
+chaque paire chevaucherait la suivante.
 
 Une clé est le hachage ELF (PJW) du nom en minuscules (« spellunlock_lumos »),
 une valeur d'état vaut 15 (fini), 5 (en cours ou acquis) ou 0. Dans
@@ -37,7 +35,7 @@ from src.core import folio, images_ea
 log = logging.getLogger(__name__)
 
 ECUSSONS = 125            # le « / 125 » du menu de pause
-FINI, EN_COURS = 15, 5
+FINI = 15
 _CORPS = 0x54
 _TAILLE_MAX = 1024 * 1024  # 20 Ko chez Ludo
 
@@ -47,8 +45,8 @@ _TAILLE_MAX = 1024 * 1024  # 20 Ko chez Ludo
 SORTS = ("Expelliarmus", "Stupefy", "Lumos", "Reparo", "Leviosa", "Accio", "Incendio",
          "Protego", "Petrificus", "LeviCorpus", "Depulso")
 
-# Les paliers du « Minicrestometer », LUS dans `hp6.exe` (table à 0x8748F0,
-# 2026-10-15) : le jeu affiche le nombre de seuils atteints sur 25 (« 3 / 25 »
+# Les paliers du « Minicrestometer », LUS dans `hp6.exe` (table à 0x8748F0)
+# : le jeu affiche le nombre de seuils atteints sur 25 (« 3 / 25 »
 # pour 372 chez Ludo, VU) et remplit sa barre du palier atteint au suivant
 # (fonction à 0x45AD20).
 PALIERS = (100, 200, 300, 450, 600, 800, 1000, 1250, 1500, 2000, 2500, 3250, 4000, 5000,
@@ -154,8 +152,8 @@ LIEUX: tuple[tuple[str, str], ...] = (
 
 
 # Les 30 badges, dans l'ordre de l'écran « Badges » du jeu : potions, Quidditch,
-# duel (table `EG_PRE_BADGE_01` à `_30` de `chapters/frontend.str`, relevée le
-# 2026-10-17). Par badge : sa clé dans la section `Badges` de la sauvegarde,
+# duel (table `EG_PRE_BADGE_01` à `_30` de `chapters/frontend.str`).
+# Par badge : sa clé dans la section `Badges` de la sauvegarde,
 # puis les clés de son NOM et de la façon de l'OBTENIR dans les textes du jeu
 # (`hp6.exe` les range par paires, l'explication puis le nom, dans l'ordre
 # des clés de sauvegarde). L'image est `PT_BDG_<clé>_CM`, sauf une : le jeu
@@ -264,7 +262,7 @@ class Partie:
     acquis: frozenset[str] = frozenset()    # clés des badges remportés (BADGES)
     # Trois emplacements, un fichier chacun (`HPHBP0` à `HPHBP2`) : posé par
     # `releve` d'après le nom. Toutes à 1, les parties s'écrasaient dans le rail
-    # du folio, rangé par emplacement (Firox, Discord, 2026-11-02).
+    # du folio, rangé par emplacement (Firox, Discord).
     emplacement: int = 1
 
 
@@ -309,7 +307,7 @@ def lire(contenu: bytes) -> Partie | None:
     chapitre = sections.get(hachage("CurrentChapterId"), {})
     badges = sections.get(hachage("Badges"), {})
     # 31 clés pour 30 badges : `NOT_ACQUIRED` est un témoin, absent de l'écran
-    # « Badges » du jeu (6 séries de 5, VU le 2026-10-16).
+    # « Badges » du jeu (6 séries de 5, VU).
     badges.pop(hachage("NOT_ACQUIRED"), None)
     acquis = frozenset(cle for cle, _, _ in BADGES if badges.get(hachage(cle)))
     sorts = tuple(s for s in SORTS if missions.get(hachage(f"SpellUnlock_{s}")))
@@ -344,7 +342,7 @@ def releve(chemin: Path) -> Partie | None:
 
 def fnv1(nom: str) -> int:
     """Le hachage FNV-1 du nom en minuscules : clés des textes du jeu
-    (« GUI_POTIONS_BADGES_CLUB_STAR »), relevé le 2026-10-17."""
+    (« GUI_POTIONS_BADGES_CLUB_STAR »), relevé."""
     h = 0x811C9DC5
     for c in nom.lower().encode("ascii"):
         h = ((h * 0x01000193) & 0xFFFFFFFF) ^ c
@@ -426,7 +424,7 @@ def _images_badges(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
         return {}
 
 
-# Les écussons du menu de pause (DXT 64 × 64 dans `game.str`, relevés le 2026-10-17).
+# Les écussons du menu de pause (DXT 64 × 64 dans `game.str`).
 ICONES = {"ecussons": "PT_Crest_ALL", "mini": "PT_Mini_Crest_ALL"}
 
 
@@ -456,7 +454,7 @@ def resume(fichiers: dict[str, Path]) -> folio.Resume | None:
     qu'aucun n'est trouvé : la description dit mieux le début du jeu."""
     # Sans date lisible dans la partie, celle du fichier, AUSSI pour choisir :
     # `datetime.min` faisait perdre une partie écrite en dernier contre toute
-    # partie datée (audit du 2026-11-16).
+    # partie datée.
     parties = [(p, p.ecrite or _date_du_fichier(chemin)) for chemin in fichiers.values()
                if (p := releve(chemin)) is not None]
     if not parties:

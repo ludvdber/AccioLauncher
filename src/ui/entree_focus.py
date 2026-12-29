@@ -3,12 +3,11 @@
 Les boutons du launcher coupent `autoDefault` (sinon Qt dessine un cadre de
 défaut et Entrée, dans un champ, cliquerait n'importe quel bouton). Mais un
 `QPushButton` sans `autoDefault` IGNORE Entrée : l'événement remonte au
-`QDialog`, qui clique son bouton PAR DÉFAUT. Le joueur va sur « Annuler » au
-Tab, l'anneau s'y pose, il appuie sur Entrée… et c'est « Écrire et lancer »
-qui part (audit du 2026-11-13, constat reproduit par un vérificateur).
+`QDialog`, qui clique son bouton PAR DÉFAUT. Tab jusqu'à « Annuler » puis Entrée
+faisait partir « Écrire et lancer ».
 
 Ce filtre, posé sur la fenêtre, rend Entrée au bouton focalisé. Hors d'un
-bouton (champ, liste), il laisse Qt faire : le bouton par défaut répond.
+bouton (champ, liste), le bouton par défaut répond.
 """
 
 from PyQt6.QtCore import QEvent, QObject, Qt

@@ -81,6 +81,22 @@
             "en": "If you close the launcher during an operation, the message says exactly what is kept.",
             "es": "Si cierras el launcher durante una operación, el mensaje dice exactamente qué se conserva."
           }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "La fin d'un import s'annonce aussi quand le launcher est rangé près de l'horloge.",
+            "en": "The end of an import is announced even when the launcher is tucked away near the clock.",
+            "es": "El final de una importación se anuncia aunque el launcher esté oculto junto al reloj."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Le dossier des jeux ne peut plus changer pendant un import, une mise à jour ou une réparation.",
+            "en": "The games folder can no longer be changed during an import, an update or a repair.",
+            "es": "La carpeta de los juegos ya no se puede cambiar durante una importación, una actualización o una reparación."
+          }
         }
       ]
     },

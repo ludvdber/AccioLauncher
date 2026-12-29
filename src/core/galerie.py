@@ -1,12 +1,10 @@
 """La galerie : toutes les captures d'écran, de tous les jeux, les plus récentes d'abord.
 
-Maquette « Galerie, Discord et vitrine » validée par Ludo le 2026-10-14. Les
-captures existaient déjà, rangées par jeu dans Images › Accio Launcher
-(`captures.py`), mais on ne les voyait qu'en ouvrant ce dossier, un jeu à la
-fois. La galerie les montre ensemble, par mois, et propose de les partager.
+Les captures sont rangées par jeu dans Images › Accio Launcher (`captures.py`) ;
+la galerie les montre ensemble, par mois, et propose de les partager.
 
-Rien n'est copié ni indexé : la galerie relit les dossiers à chaque ouverture.
-Une capture effacée à la main dans l'Explorateur disparaît donc d'elle-même.
+Rien n'est copié ni indexé : elle relit les dossiers à chaque ouverture, une
+capture effacée dans l'Explorateur disparaît d'elle-même.
 """
 
 from dataclasses import dataclass
@@ -71,7 +69,7 @@ def compte_par_jeu(liste: list[Capture]) -> dict[str, int]:
 def chemin_vignette(capture: Path) -> Path | None:
     """Où ranger la petite image de `capture`, dans `_Launcher/cache/vignettes`.
 
-    Une capture fait 10 Mo en PNG chez Ludo (2026-10-14) : la décoder pour une
+    Une capture fait 10 Mo en PNG chez Ludo : la décoder pour une
     vignette coûtait 155 ms, à chaque ouverture de la galerie. Le nom dépend du
     chemin, de la date et de la taille : une capture remplacée a une autre
     vignette. Résolu À L'APPEL (les tests déplacent `_Launcher`). None si la

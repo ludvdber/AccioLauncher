@@ -1,7 +1,6 @@
 """Le cadran de défi de l'onglet « Difficulté » des réglages du jeu (`difficulte_panneau.py`).
 
-Maquette de l'expert UI/UX validée par Ludo le 2026-10-31 (atelier,
-`artefact_difficulte/index.html`) : un instrument d'astronome, cousin de
+Un instrument d'astronome, cousin de
 l'horloge des Weasley. 240 degrés, 48 écailles qui passent de la lueur de Lumos
 à l'or, puis à la braise et au rouge ; une aiguille en baguette, une étincelle à
 sa pointe ; les noms des presets gravés autour, cliquables. Sous le moyeu, le
@@ -34,7 +33,7 @@ _X0, _LARGEUR, _HAUTEUR = -40.0, 600.0, 330.0
 _CX, _CY = 260.0, 205.0
 _R_INT, _R_EXT = 128.0, 156.0
 # La place entre les deux bouts de l'arc (210° et -30°), à la hauteur du grand nom :
-# « PERSONALIZADA » mordait sur les écailles avec toute la largeur du repère (audit UI, 2026-11-13).
+# « PERSONALIZADA » mordait sur les écailles avec toute la largeur du repère.
 _OUVERTURE = 2 * _R_INT * math.cos(math.radians(30))
 _HAUTEUR_MAX = 310
 _NB_ECAILLES = 48
@@ -122,7 +121,7 @@ class CadranDefi(QWidget):
         self.setMinimumSize(320, round(320 * _HAUTEUR / _LARGEUR))
         self.setAccessibleName(tr("Niveau de défi"))
         # Ses noms se cliquent : ils s'atteignent aussi au clavier et à la manette (Tab y
-        # entre, ←/→ visent un nom comme le survol, Entrée ou Espace le choisit ; audit UI f121).
+        # entre, ←/→ visent un nom comme le survol, Entrée ou Espace le choisit).
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
     # ── Mesure ────────────────────────────────────────────────────────────

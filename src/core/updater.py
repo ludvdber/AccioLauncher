@@ -28,9 +28,8 @@ _LOCAL_CATALOG_PATH = LOCAL_CATALOG_PATH
 
 _SHA256_PREFIX = "sha256:"
 
-# Plafond du catalogue distant. Le catalogue embarqué pèse ~30 Ko ; cette borne
-# laisse vingt fois plus de jeux et de langues, tout en empêchant une réponse
-# aberrante de saturer la mémoire puis le disque.
+# Plafond du catalogue distant et des tables d'import : une réponse aberrante ne
+# doit pas saturer la mémoire puis le disque.
 _CATALOG_MAX_BYTES = 4 * 1024 * 1024
 # 130 Ko à la 1.6.3, une entrée de plus par version.
 _NOUVEAUTES_MAX_BYTES = 2 * 1024 * 1024
@@ -41,14 +40,10 @@ _TAG_SUR = re.compile(r"v?\d[A-Za-z0-9.-]*")
 def _assets_publies(releases: list[dict[str, Any]]) -> Iterator[tuple[str, dict[str, Any]]]:
     """Parcourt les assets exploitables des releases : (url, asset).
 
-    Ces gardes, communes aux empreintes et aux compteurs, ne sont pas décoratives. Sans elles, une release nulle ou un
-    asset non-objet levait `AttributeError`, qui n'est PAS dans le tuple
-    `except` de l'appelant : l'exception sortait de `QThread.run()` et
-    l'utilisateur recevait un rapport de plantage pour une réponse HTTP
-    inattendue — portail captif, proxy, page d'erreur.
-
-    L'URL est exigée non vide ET de type `str` : on n'indexe pas un dictionnaire sur un nombre le jour où l'API
-    renverrait autre chose.
+    Une release nulle ou un asset non-objet (portail captif, proxy, page
+    d'erreur) lèverait `AttributeError`, hors du tuple `except` de certains
+    appelants : rapport de plantage pour une réponse HTTP inattendue. L'URL est
+    exigée non vide ET de type `str`.
     """
     for rel in releases:
         if not isinstance(rel, dict):
@@ -64,17 +59,9 @@ def _assets_publies(releases: list[dict[str, Any]]) -> Iterator[tuple[str, dict[
 def extract_asset_digests(releases: list[dict[str, Any]]) -> dict[str, str]:
     """URL d'asset → empreinte SHA-256 (hex), depuis les releases GitHub.
 
-    GitHub calcule et publie lui-même l'empreinte de chaque asset (champ
-    `digest`, format « sha256:<hex> »). La récupérer ici évite de la recopier
-    à la main dans games.json à chaque release — une empreinte fausse ou
-    oubliée serait pire que pas d'empreinte du tout, puisqu'elle inspirerait
-    une confiance qu'elle ne mérite pas.
-
-    Aucune requête supplémentaire : c'est la réponse qui annonce la mise à jour.
-
-    Les entrées non conformes (algorithme inconnu, longueur inattendue) sont
-    ignorées silencieusement — un asset sans empreinte exploitable doit
-    dégrader vers « pas de vérification », jamais vers un échec de download.
+    GitHub publie lui-même l'empreinte de chaque asset (champ `digest`, format
+    « sha256:<hex> ») : rien à recopier à la main, aucune requête de plus. Une
+    entrée non conforme est ignorée : pas de vérification, jamais un échec.
     """
     digests: dict[str, str] = {}
     for url, asset in _assets_publies(releases):
@@ -87,9 +74,9 @@ def extract_asset_digests(releases: list[dict[str, Any]]) -> dict[str, str]:
     return digests
 
 
-# Un paquet de base par import, un correctif par import et par mise à jour : « on compte tout » (Ludo, 2026-12-14).
-# Les langues et les paquets de différences, plusieurs par import, gonfleraient le nombre. Les noms d'`import_paquets`,
-# recopiés : l'importer ici chargerait le lecteur Rust au démarrage (`test_remise` tient les deux d'accord).
+# Un paquet de base par import, un correctif par import et par mise à jour. Les langues et les paquets de différences,
+# plusieurs par import, gonfleraient le nombre. Les noms d'`import_paquets`, recopiés : l'importer ici chargerait le
+# lecteur Rust au démarrage (`test_remise` tient les deux d'accord).
 _PAQUETS_COMPTES = ("noyau", "complement", "correctif")
 
 
@@ -124,13 +111,9 @@ def asset_de_la_plateforme(assets: Iterable[dict[str, Any]], plateforme: str | N
                            machine: str | None = None) -> dict[str, Any] | None:
     """L'asset de mise à jour qui convient à CETTE plateforme, ou None. Pure.
 
-    Une release porte désormais l'exe Windows ET l'AppImage Linux, plus leurs
-    preuves de provenance (`….sigstore.json`). Windows garde exactement sa
-    règle d'avant : le premier `.exe` en https. Linux prend l'AppImage de SON
-    architecture, ou à défaut une AppImage qui n'en nomme aucune — jamais
-    celle d'une AUTRE : un launcher qui téléchargerait l'exe, ou l'AppImage
-    x86_64 sur une machine ARM, remplacerait son programme par un fichier qui
-    ne peut pas démarrer. Rien qui convienne → None → page de release.
+    Windows : le premier `.exe` en https. Linux : l'AppImage de SON architecture,
+    à défaut une AppImage qui n'en nomme aucune, jamais celle d'une AUTRE (un
+    programme qui ne démarre pas remplacerait le bon). None → page de release.
     """
     plateforme = plateforme or sys.platform
     valides = []
@@ -189,28 +172,23 @@ class UpdateChecker(QThread):
         super().__init__(parent)
         self._catalog_url = catalog_url
         self._current_version = current_catalog_version
-        # « Vérifier » des Paramètres : la MÊME version se recharge aussi.
-        # Jamais une plus ancienne : le dépôt des jeux peut retarder sur le
-        # catalogue embarqué, et la v0.42 de Ludo était redescendue en 0.41.
+        # « Vérifier » des Paramètres : la MÊME version se recharge aussi. Jamais
+        # une plus ancienne : le dépôt des jeux peut retarder sur l'embarqué.
         self._force = force
         self._installed_versions = dict(installed_versions)  # snapshot thread-safe
-        # Diagnostic réseau. `_contact` passe à True dès qu'un serveur RÉPOND,
-        # même par une erreur HTTP : un 403 (rate limit) ou un 404 prouvent que
-        # la connexion fonctionne. Seules les erreurs de transport (DNS, connexion
-        # refusée, timeout) comptent comme « injoignable ».
+        # `_contact` passe à True dès qu'un serveur RÉPOND, même par une erreur
+        # HTTP (403, 404). Seules les erreurs de transport (DNS, connexion refusée,
+        # timeout) comptent comme « injoignable ».
         self._contact = False
         self._transport_errors = 0
         # Le catalogue distant s'il n'est pas plus ancien que le local : ses tables d'import d'abord.
         self._catalogue_lu: Catalog | None = None
 
     def run(self) -> None:
-        """Quatre étapes réseau séquentielles, interruptibles entre chacune.
+        """Les étapes réseau l'une après l'autre, interruptibles entre chacune.
 
-        `requestInterruption()` ne peut pas avorter une requête HTTP en cours
-        (httpx n'expose pas d'annulation), mais tester le drapeau entre les
-        étapes ramène le pire cas d'une trentaine de secondes (3 requêtes) à
-        une dizaine (1 requête en vol) — la fenêtre pendant laquelle une
-        fermeture de fenêtre peut détruire un thread encore actif.
+        httpx ne sait pas annuler une requête en cours : tester le drapeau entre
+        les étapes borne l'attente d'une fermeture à une seule requête.
         """
         self._contact = False
         self._transport_errors = 0
@@ -238,11 +216,8 @@ class UpdateChecker(QThread):
         """False seulement si AUCUN serveur n'a répondu ET qu'au moins une
         tentative a échoué au transport.
 
-        Deux garde-fous volontaires : sans tentative du tout (aucune URL à
-        vérifier), on ne déclare pas l'utilisateur hors ligne ; et une seule
-        réponse, fût-elle une erreur HTTP, suffit à prouver qu'il est en ligne.
-        Un faux « hors ligne » désactiverait le bouton de téléchargement d'un
-        utilisateur parfaitement connecté — c'est le seul échec inacceptable ici.
+        Sans tentative, ou avec une seule réponse, même une erreur HTTP, on est en
+        ligne : un faux « hors ligne » est le seul échec inacceptable ici.
         """
         return self._contact or self._transport_errors == 0
 
@@ -327,12 +302,8 @@ class UpdateChecker(QThread):
             return
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                # En streaming, avec un plafond : le téléchargeur de fichiers en
-                # a un (SIZE_OVERHEAD_FACTOR), la récupération du catalogue n'en
-                # avait aucun. `client.get()` charge en mémoire tout ce que le
-                # serveur envoie, puis on l'écrivait sur disque. Le catalogue
-                # réel pèse ~30 Ko ; 4 Mo laissent de la marge pour vingt fois
-                # plus de jeux et vingt langues.
+                # En streaming, avec un plafond : `client.get()` charge en mémoire
+                # tout ce que le serveur envoie.
                 with client.stream("GET", self._catalog_url) as resp:
                     self._contact = True
                     resp.raise_for_status()
@@ -351,13 +322,10 @@ class UpdateChecker(QThread):
                 # Sauvegarder localement
                 try:
                     _LOCAL_CATALOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-                    # Atomique : une coupure en pleine écriture laissait un
-                    # cache tronqué (audit du 2026-10-29). Les octets reçus,
-                    # tels quels (4 Mo au plus) : `json.dumps(raw, indent=2)`
-                    # coûte la profondeur AU CARRÉ en indentation. Un JSON
-                    # imbriqué 100 000 fois que `json.loads` accepte (pile de
-                    # Linux plus grande) en faisait plus de 14 Go : le runner
-                    # de la CI tué en plein test le 2026-11-03.
+                    # Atomique : une coupure en pleine écriture laisserait un cache
+                    # tronqué. Les octets reçus tels quels : `json.dumps(raw, indent=2)`
+                    # coûte la profondeur AU CARRÉ (14 Go sur un JSON imbriqué 100 000
+                    # fois).
                     ecrire_octets_atomique(_LOCAL_CATALOG_PATH, brut)
                 except OSError as exc:
                     log.warning("Impossible de sauvegarder le catalogue local : %s", exc)
@@ -428,11 +396,7 @@ class UpdateChecker(QThread):
                 resp.raise_for_status()
                 data = resp.json()
 
-            # `resp.json()` peut rendre une liste (page d'erreur, proxy) : sans
-            # ce garde, `data.get` levait `AttributeError`, hors du tuple
-            # `except` ci-dessous, donc hors de `QThread.run()` — rapport de
-            # plantage affiché à l'utilisateur. Voir aussi la note dans
-            # `aggregate_download_counts`.
+            # `resp.json()` peut rendre une liste (page d'erreur, proxy).
             if not isinstance(data, dict):
                 log.warning("Réponse de release inattendue (%s), ignorée",
                             type(data).__name__)
@@ -454,9 +418,8 @@ class UpdateChecker(QThread):
                 asset = asset_de_la_plateforme(data.get("assets", []))
                 if asset is not None:
                     asset_url = asset["browser_download_url"]
-                    # GitHub publie l'empreinte de l'asset : elle évite d'avoir
-                    # à la recopier à la main dans le code à chaque release,
-                    # et sans elle l'auto-update installait un exe non vérifié.
+                    # L'empreinte publiée par GitHub : sans elle, l'exe installé
+                    # n'est pas vérifié.
                     asset_sha256 = extract_asset_digests([data]).get(asset_url, "")
                 log.info("Nouvelle version du launcher disponible : %s (actuelle: %s)", tag, APP_VERSION)
                 if asset_url and not asset_sha256:

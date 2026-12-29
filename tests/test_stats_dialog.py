@@ -1,18 +1,9 @@
-"""La page de la saga — ce qu'elle affiche, et surtout ce qu'elle TAIT.
+"""La page de la saga : ce qu'elle affiche, et surtout ce qu'elle TAIT.
 
-Trois regles de la maison se croisent ici et sont faciles a perdre de vue :
-
-· **rien de normal ne s'affiche.** Un compte de parties a zero ou un jeu jamais
-  lance ne sont pas des informations, ce sont des cases vides qui apprennent a
-  l'utilisateur a ne plus lire la page.
-· **le squelette ne depend jamais des donnees.** La frise fait huit cases,
-  qu'on ait joue a zero jeu ou aux huit. C'est ce qui empeche la page d'avoir
-  l'air cassee le premier jour, ce qui arrivait bien avant qu'elle n'ait l'air
-  pauvre.
-· **un `QLabel` en `wordWrap` pose dans un layout sans hauteur imposee** ne
-  recoit qu'une ligne : son `sizeHint` est calcule a une largeur qui n'est pas
-  la sienne. Le piege a ete paye cinq fois dans ce projet.
-"""
+- **Rien de normal ne s'affiche** : un compte de parties à zéro n'est pas une information.
+- **Le squelette ne dépend jamais des données** : la frise fait huit cases, qu'on ait joué à zéro jeu ou aux huit.
+- **Un `QLabel` en `wordWrap` sans hauteur imposée** ne reçoit qu'une ligne : son `sizeHint` est calculé à une largeur
+  qui n'est pas la sienne."""
 
 from datetime import datetime, timedelta
 

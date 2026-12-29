@@ -18,7 +18,7 @@ FILTRAGES = (0, 2, 4, 8, 16)
 VIVACITES = ((0, "Aucune"), (0.15, "Légère"), (0.3, "Moyenne"), (0.45, "Forte"), (0.6, "Très forte"))
 CONTRASTES = ((0, "D'origine"), (0.1, "Léger"), (0.2, "Moyen"), (0.3, "Fort"))
 # Coins assombris par « Couleurs retravaillées » ([Accio.Graphics] Vignette ; livrée à 0 dans HP6 (Ludo, 2026-11-15, vue en jeu), 0.08 dans HP5,
-# 0 dans HP4). Issue #30 (2026-11-09) : un joueur voulait la retirer et ne pouvait le faire qu'à la main dans l'ini.
+# 0 dans HP4). Issue #30 : un joueur voulait la retirer et ne pouvait le faire qu'à la main dans l'ini.
 VIGNETTES = ((0, "Aucune"), (0.03, "Légère"), (0.06, "Moyenne"), (0.1, "Forte"))
 # Netteté après le FXAA (livrée à 0.40 partout) et netteté des textures au loin
 # (TextureLODBias : négatif = plus net ; HP5 livré à -1.5).
@@ -36,10 +36,6 @@ MODES_FENETRE = ((1, "Plein écran sans bordure"), (2, "Fenêtre"), (3, "Fenêtr
 FORMATS = (("0", ""), ("16:9", "16:9"), ("16:10", "16:10"), ("21:9", "21:9"), ("32:9", "32:9"))
 # AspectRatio de Quidditch : « auto » suit la taille de l'image ; 4:3 rend la vue de 2003.
 FORMATS_QUIDDITCH = (("auto", ""), ("4:3", "4:3"), *FORMATS[1:])
-# Langues du menu de démarrage de HP6 (les 16 qu'il propose), écrites dans leur
-# propre langue comme dans le menu du jeu : un nom de langue ne se traduit pas
-# pour celui qui la cherche. « auto » (le défaut du correctif) est la langue de
-# Windows ramenée à la variante que le jeu connaît.
 # RemovedSpells du correctif (HP6) : les noms qu'il connaît, séparés par des virgules.
 SORTS_RETIRES = (
     ("", ""), ("protego", "Protego"), ("protego,expelliarmus", "Protego et Expelliarmus"),
@@ -62,14 +58,10 @@ LANGUES_MENU = (
     ("no", "Norsk"), ("cs", "Čeština"), ("hu", "Magyar"),
 )
 
-# Le préréglage « déplacement à gauche du clavier + sorts à la souris » :
-# celui que l'ini livre en commentaire (tools/make_ini.py du correctif). Le
-# correctif lit les touches par le nom IMPRIMÉ sur le clavier du joueur
-# (keys.cpp) : les mêmes POSITIONS s'appellent ZQSD sur un AZERTY et WASD sur
-# un QWERTY. Écrire « Z » pour tout le monde aurait mis « avancer » en bas à
-# gauche d'un clavier américain. Les positions sont donc des codes de balayage
-# (ceux d'un clavier US : W A S D, puis E et R), traduites en lettres selon la
-# disposition active.
+# Le préréglage « déplacement à gauche du clavier + sorts à la souris ». Le correctif
+# lit les touches par le nom IMPRIMÉ sur le clavier du joueur : les mêmes POSITIONS
+# s'appellent ZQSD sur un AZERTY et WASD sur un QWERTY. D'où des codes de balayage
+# (clavier US : W A S D, puis E et R), traduits en lettres selon la disposition active.
 _POSITIONS = (("MoveUp", 0x11, "W"), ("MoveLeft", 0x1E, "A"), ("MoveDown", 0x1F, "S"),
               ("MoveRight", 0x20, "D"), ("Accio", 0x12, "E"), ("Extremos", 0x13, "R"))
 _SOURIS = (("Charm", "MouseLeft"), ("Jinx", "MouseRight"))
@@ -105,7 +97,7 @@ class Reglage:
     format_choix: str = "{}"
     noms_choix: tuple[tuple[str, str], ...] = ()
     # L'onglet de la fenêtre de réglages : quelqu'un qui cherche son clavier ne
-    # doit pas traverser l'anticrénelage (Ludo, 2026-09-28).
+    # doit pas traverser l'anticrénelage.
     onglet: str = "jeu"
     # Ce que le réglage demande à la machine, au plus fort de ses choix :
     # (ressource, niveau 1 à 3) — « GPU », « CPU », « RAM ». Affiché en repère,
@@ -117,13 +109,11 @@ class Reglage:
     # s'affiche quand même `zero`. Vide : `format_choix`.
     etiquettes: tuple[tuple[object, str], ...] = ()
     # Le nom d'un cran porte aussi son chiffre (« Moyenne (0,3) ») : une valeur
-    # « réglée à la main » (0,35) se situe alors parmi les autres (Ludo, 2026-10-27).
+    # « réglée à la main » (0,35) se situe alors parmi les autres.
     chiffre: bool = False
-    # Ce que le correctif fait VRAIMENT de ces clés (Ludo, 2026-09-28 : « si un
-    # paramètre désactive d'autres paramètres, il faut que ça se voie dans le
-    # launcher ») :
-    # `depend_de` — sans CE réglage allumé, celui-ci n'a aucun effet (grisé) ;
-    # `exclut` — l'allumer éteint l'autre, dans l'ini comme à l'écran.
+    # Ce que le correctif fait VRAIMENT de ces clés :
+    # `depend_de` : sans CE réglage allumé, celui-ci n'a aucun effet (grisé) ;
+    # `exclut` : l'allumer éteint l'autre, dans l'ini comme à l'écran.
     depend_de: str = ""
     exclut: str = ""
     # Le parent n'agit pour celui-ci que sur CETTE valeur (« Heure du ciel » : « Ciel » sur
@@ -147,12 +137,12 @@ class Reglage:
 
 
 # L'ordre est celui de l'affichage. L'aide est une description COMPLÈTE : elle
-# ne s'affiche plus sous la ligne mais dans la fiche du « ? » (Ludo, 2026-09-30),
+# ne s'affiche plus sous la ligne mais dans la fiche du « ? »,
 # qui y ajoute d'elle-même le coût, « se voit » et les dépendances.
 REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
     # ── Affichage (onglet Image, au-dessus de la qualité) ──
     # Clés lues par le nouveau correctif (tools/make_ini.py du dépôt du
-    # correctif), vues en jeu le 2026-09-30.
+    # correctif), vues en jeu.
     Reglage("resolution", "Accio.Game", "",
             "Résolution",
             "La taille de l'image au démarrage du jeu, livré en 640×480. Choisissez celle de "
@@ -168,7 +158,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "étirement.",
             choix=tuple(v for v, _ in MODES_FENETRE), zero="Plein écran sans bordure",
             etiquettes=MODES_FENETRE, onglet="affichage"),
-    # HP1 et HP2 (`winmm.ini`, `source/winmm/fill.h` du correctif, vu le 2026-10-07) : leur moteur ouvre une
+    # HP1 et HP2 (`winmm.ini`, `source/winmm/fill.h` du correctif, vu) : leur moteur ouvre une
     # fenêtre à cadre ; à la taille de l'écran, la DLL retire le cadre, sans changer le mode de l'écran (celui
     # qui plante HP1 sur Alt+Tab). Issue #39 : le choix plein écran / fenêtre.
     Reglage("plein_ecran", "Accio.Window", "FillScreen",
@@ -193,7 +183,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(0, 1.15, 1.25, 1.4), zero="D'origine", format_choix="×{}",
             onglet="affichage"),
     # Quidditch (`d3d8.dll`, correctif 2.6.7) : le jeu dessinait toujours pour un écran 4:3. Format et champ de
-    # vision vus en jeu le 2026-12-17 ; `KeepShape` (textes, icônes, films) pas encore.
+    # vision vus en jeu ; `KeepShape` (textes, icônes, films) pas encore.
     Reglage("format_image_quidditch", "Accio.Game", "AspectRatio",
             "Format d'image",
             "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend "
@@ -211,7 +201,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont "
             "étirés en largeur, comme dans le jeu d'origine.",
             onglet="affichage", beta=True),
-    # HP6, [Accio.Game] AdaptiveFov du correctif (VU le 2026-10-30 nuit, livré allumé ; clé absente = allumé) :
+    # HP6, [Accio.Game] AdaptiveFov du correctif (VU nuit, livré allumé ; clé absente = allumé) :
     # au-delà de ×1,15, la course faisait « TGV » et la caméra voyait à travers les vêtements de Harry.
     Reglage("fov_course", "Accio.Game", "AdaptiveFov",
             "Vue resserrée en courant",
@@ -221,7 +211,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             onglet="affichage", depend_de="champ_vision"),
     # HP6, source/camera.cpp du correctif, éteintes dans l'ini livré. La version 2.6 : avant elle, la caméra
     # libre pouvait poser Harry hors de toute cellule. L'orbite va avec le retour de distance : sans lui, la
-    # caméra rapprochée par un mur ne recule plus (VU le 2026-11-11). En bêta : combats et passages étroits pas vus.
+    # caméra rapprochée par un mur ne recule plus. En bêta : combats et passages étroits pas vus.
     Reglage("camera_libre", "Accio.Game", "FreeCamera",
             "Caméra libre",
             "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.",
@@ -231,7 +221,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
             defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6),
             cles_liees=(("CameraDistanceReturn", "2"),)),
-    # [Accio.Window] Monitor du correctif (2026-11-24, ticket #47 ; VU le 2026-11-24 : HP4 en 3840x2160 sur
+    # [Accio.Window] Monitor du correctif (2026-11-24, ticket #47 ; VU : HP4 en 3840x2160 sur
     # l'écran 4K secondaire, essais 76-77) : fenêtre ET carte graphique de l'écran DISPLAYN de Windows ; 0 = là
     # où Windows le met. Il passe avant « Toujours sur l'écran principal ».
     Reglage("ecran_jeu", "Accio.Window", "Monitor",
@@ -257,7 +247,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Continuer à tourner après un Alt+Tab",
             "Le jeu ne se fige plus quand une autre fenêtre passe devant, et reprend le "
             "clavier dès qu'on revient."),
-    # MuteInBackground (source/mute.h du correctif, 2026-10-27), dans les trois DLL :
+    # MuteInBackground (source/mute.h du correctif), dans les trois DLL :
     # le mélangeur de Windows coupe la session du jeu. Lu au démarrage du jeu.
     Reglage("son_arriere_plan", "Accio.Window", "MuteInBackground",
             "Couper le son quand le jeu est derrière",
@@ -265,7 +255,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             defaut=False),
     # Le même pour HP3 (dinput8.ini), sous un AUTRE identifiant : un launcher 1.3.0
     # masquait toute la page Image de HP3 dès qu'un réglage du correctif y était
-    # déclaré. Il ignore un identifiant qu'il ne connaît pas (2026-10-28).
+    # déclaré. Il ignore un identifiant qu'il ne connaît pas.
     Reglage("son_arriere_plan_hp3", "Accio.Window", "MuteInBackground",
             "Couper le son quand le jeu est derrière",
             "Le son se coupe quand une autre fenêtre passe devant, et revient avec le jeu.",
@@ -275,44 +265,36 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Plafonne le nombre d'images calculées : l'ordinateur chauffe moins et fait moins"
             " de bruit. Pour un speedrun, restez à 60 au plus, comme le jeu d'origine.",
             choix=LIMITES_FPS, zero="Aucune", onglet="perfs"),
-    # HP7 partie 1 : au-delà de 60 images/s, ses cinématiques passent en accéléré
-    # (Ludo, 2026-10-01). Même clé, choix bornés ; le correctif tient aussi
-    # `FPSCeiling=60` au cas où l'ini dirait plus. De 0.57 à 0.65 le catalogue posait 30 à chaque
-    # lancement (Discord, 2026-11-06) ; la DLL 2.6.4 tient les vidéos à leur vitesse, VU par Ludo à 60
-    # le 2026-12-09 : le réglage revient sur la fiche.
+    # HP7 partie 1 : au-delà de 60 images/s, ses cinématiques passent en accéléré. Même
+    # clé, choix bornés ; le correctif tient aussi `FPSCeiling=60` si l'ini dit plus.
     Reglage("limite_fps_60", "Accio.Window", "FPSLimit",
             "Limite d'images par seconde",
             "Ce jeu ne doit pas dépasser 60 images par seconde : au-delà, ses cinématiques "
             "passent en accéléré. 30 fait moins chauffer l'ordinateur.",
             choix=(60, 30), zero="60 (vitesse normale)", onglet="perfs"),
-    # HP5 seul (issue #28, 2026-11-04) : le moteur avance par pas fixes de 50 ms et ne lit la souris
-    # que dans ce pas ; SimulationStep=16 du correctif 2.3.0 (game.cpp, avec rattrapage) le passe à
-    # 16 ms. VU en partie le 2026-11-04 : souris lue 125 fois/s au lieu de 40, même vitesse de marche.
-    # Le correctif 2.4.0 ajoute StepTimers=1 (défaut, absent de cet ini : rien à écrire ici) : les
-    # systèmes qui comptaient les pas (Reparo, particules, dialogues) allaient ×3 à 16 ms. VU par Ludo le
-    # 2026-11-04 au soir : les lèvres et ce que pilote la souris (Wingardium) vont ENCORE trop vite (Fable). VU par
-    # Ludo le 2026-11-15 (DLL a2667c1) : lèvres et étoiles d'XP justes ; seul le geste de baguette va trop vite.
-    # Déclaré au catalogue avec l'archive HP5 qui porte cette DLL (la 2.2.0 l'ignore).
+    # HP5 seul (issue #28) : le moteur avance par pas fixes de 50 ms et ne lit la souris
+    # que dans ce pas ; SimulationStep=16 le passe à 16 ms, avec rattrapage. Mesuré :
+    # souris lue 125 fois/s au lieu de 40, même vitesse de marche. StepTimers=1 (défaut
+    # depuis la 2.4.0) garde les systèmes qui comptent les pas ; reste le geste de
+    # baguette, trop vite.
     Reglage("camera_fluide", "Accio.Game", "SimulationStep",
             "Caméra",
             "Le jeu ne lit la souris et la manette que 20 fois par seconde, quel que soit le nombre d'images : la caméra avance par petits à-coups. « Fluide » les lit 62 fois par seconde ; Harry garde sa vitesse. Les gestes des sorts gardent leur rythme d'origine. Connu : quelques objets soulevés par Wingardium bougent un peu plus vite.",
             choix=(0, 16), zero="D'origine", etiquettes=((16, "Fluide"),), onglet="perfs", beta=True),
-    # HP4, HP5, HP6, [Accio.Game] RealFrameTime du correctif (issues #28 et #29) : la boucle de ces jeux rend
-    # chaque image à un temps virtuel qui avance de 1000/FrameRateCap ; sous une limite plus basse que le plafond,
-    # l'image avance de 8,3, 8,3 puis 33,3 ms de jeu alors que les images arrivent régulièrement. 1 = l'image est
-    # rendue au temps de l'horloge. MESURÉ le 2026-11-14 (atelier, file d'essais 10, 60 Hz, limite 60, plafond
-    # 120) : ~3 600 images par minute à un temps faux avec 0, 0 avec 1 sur HP4 et HP5, 0 à 21 sur HP6. Livré à 1
-    # dans les ini de la 1.3.4 ; une clé absente vaut 0 (le correctif laisse alors le jeu tel quel).
+    # HP4, HP5, HP6 (issues #28 et #29) : la boucle rend chaque image à un temps virtuel qui avance de
+    # 1000/FrameRateCap ; sous une limite plus basse que le plafond, l'image avance par à-coups alors que les
+    # images arrivent régulièrement. 1 = l'image est rendue au temps de l'horloge. Mesuré à 60 Hz, limite 60,
+    # plafond 120 : ~3 600 images par minute à un temps faux avec 0, presque aucune avec 1. Livré à 1 ; une clé
+    # absente vaut 0.
     Reglage("images_a_l_heure", "Accio.Game", "RealFrameTime",
             "Mouvement sans saccade",
             "Sous une limite d'images plus basse que celle du jeu (60 sur un écran à 60 Hz), le jeu avance par "
             "petites saccades : ses images arrivent régulièrement, mais chacune montre le monde trop tôt ou trop "
             "tard. Allumé, chaque image montre le monde à l'instant où elle s'affiche.",
             defaut=False, onglet="perfs"),
-    # HP6, [Accio.Game] ClosedFileGuard du correctif (game.cpp GuardClosedFiles, fileguard.h, 2026-11-14) : le fil
-    # d'entrées-sorties du jeu exécutait une lecture sur un fichier déjà fermé pendant l'arrêt, d'où un plantage
-    # 0xC0000005 à la fermeture de la fenêtre. VU en jeu le 2026-11-14 (atelier, files 80 a et b) : 6 fermetures sur
-    # 6 plantaient sans la garde, 6 sur 6 sortaient proprement avec. Livré à 1 ; une clé absente vaut 1 aussi.
+    # HP6 : le fil d'entrées-sorties du jeu lisait un fichier déjà fermé pendant l'arrêt, d'où un plantage
+    # 0xC0000005 à la fermeture de la fenêtre (6 sur 6 sans la garde, 0 sur 6 avec). Livré à 1, comme une clé
+    # absente.
     Reglage("fermeture_sans_plantage", "Accio.Game", "ClosedFileGuard",
             "Fermeture sans plantage",
             "En se fermant, le jeu lisait encore un fichier qu'il venait de fermer, et plantait. Allumé, cette "
@@ -320,7 +302,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             defaut=True, onglet="perfs"),
     # HP4, [Accio.Game] AudioStreamGuard du correctif : deux secondes après « Oui » à la sauvegarde automatique, le
     # jeu lisait parfois un flux de son avant que son tampon existe (environ un démarrage sur dix). Livré à 1 ; une
-    # réparation, comme `fermeture_sans_plantage` : la règle « toute clé livrée se règle » (Ludo, 2026-12-05).
+    # réparation, comme `fermeture_sans_plantage` : la règle « toute clé livrée se règle ».
     Reglage("sauvegarde_sans_plantage", "Accio.Game", "AudioStreamGuard",
             "Sauvegarde automatique sans plantage",
             "Juste après « Oui » à la sauvegarde automatique, le jeu lisait parfois un son pas encore prêt, et "
@@ -347,7 +329,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos ni le film d'ouverture (environ une "
             "minute et demie). Éteint, ils passent comme dans le jeu d'origine.",
             defaut=False, onglet="demarrage", beta=True),
-    # Quidditch, vu en jeu le 2026-12-17 : lancé derrière une autre fenêtre, il ignorait chaque touche.
+    # Quidditch, vu en jeu : lancé derrière une autre fenêtre, il ignorait chaque touche.
     Reglage("clavier_quidditch", "Accio.Window", "RetakeInputOnReturn",
             "Clavier prêt dès le lancement",
             "Le jeu ignorait parfois le clavier jusqu'à un Alt+Tab. Allumé, il le prend dès que sa fenêtre "
@@ -419,11 +401,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "exigeant ; éteint, le FXAA reprend, pour les cartes modestes.",
             defaut=False, technique="SMAA", onglet="image", cout=(("GPU", 1),), se_voit=True,
             depend_de="lissage"),
-    # HP4 et HP6, vu en jeu le 2026-09-25 (contours lissés, 99 FPS tenus sur
-    # HP4) avec le correctif qui multi-échantillonne la cible de scène du jeu
-    # et garde l'anticrénelage que le jeu éteint. Pas HP5 : avec son SSAO, le
-    # MSAA n'atteint pas la scène (la profondeur lue ne se multi-échantillonne
-    # pas en Direct3D 9).
+    # HP4 et HP6. Pas HP5 : avec son SSAO, le MSAA n'atteint pas la scène (la profondeur
+    # lue ne se multi-échantillonne pas en Direct3D 9).
     Reglage("anticrenelage", "Accio.Graphics", "Antialiasing",
             "Anticrénelage",
             "Lisse les contours des personnages et du décor en calculant plusieurs points par"
@@ -432,26 +411,19 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "le décor.",
             choix=ECHANTILLONS_MSAA, zero="Éteint", format_choix="×{}",
             technique="MSAA", onglet="image", cout=(("GPU", 2),), se_voit=True, exclut="occlusion"),
-    # HP4 et HP6, vu en jeu le 2026-09-26 : sous le seul MSAA, les bords
-    # découpés (cheveux, feuilles, herbe) restent en escalier ; le correctif
-    # les suréchantillonne sur carte NVIDIA (mèches de Harry et Ron au choix du
-    # personnage de HP4, pins de HP6). Coût : 1 % low 101 → 76 sur HP6 en
-    # 2560×1440, 94 → 84 sur HP4 (RTX 2060 SUPER). Sans effet sans MSAA.
+    # HP4 et HP6 : sous le seul MSAA, les bords découpés (cheveux, feuilles, herbe) restent
+    # en escalier ; le correctif les suréchantillonne sur carte NVIDIA. Coût : 1 % low
+    # 101 → 76 sur HP6 en 2560×1440, 94 → 84 sur HP4 (RTX 2060 SUPER). Sans effet sans MSAA.
     Reglage("anticrenelage_transparence", "Accio.Graphics", "TransparencyAntialiasing",
             "Cheveux et feuillage lissés",
             "Avec l'anticrénelage, lisse aussi les pointes des cheveux, les feuilles et "
             "l'herbe. Cartes NVIDIA seulement ; demande plus à la carte graphique là où il y "
             "a beaucoup de feuillage.", defaut=False,
             onglet="image", cout=(("GPU", 2),), depend_de="anticrenelage"),
-    # HP5, vu en jeu le 2026-09-26 : son occlusion ambiante lit la profondeur
-    # comme une texture, ce qui ferme le MSAA à la scène ; le suréchantillonnage
-    # (image calculée en ×2 puis réduite) lisse quand même, et affine textures
-    # et contours lointains (tapisseries, vitraux, échiquier). Coût mesuré en
-    # 2560×1440, RTX 2060 SUPER : moyenne 120 → 84, 1 % low 82 → 39. La première
-    # valeur (1) est l'« éteint » du correctif. ×1,5 (un peu plus de deux fois
-    # les pixels) : HP4 et HP6 le prennent eux aussi, joués ainsi par Ludo le
-    # 2026-09-27/28 (forêt interdite, menus de HP6 qui cliquent juste) ; c'est
-    # leur défaut depuis, parce qu'il veut « le moins de pixelisation possible ».
+    # HP5 : son occlusion ambiante ferme le MSAA à la scène ; le suréchantillonnage (image
+    # calculée en ×2 puis réduite) lisse quand même. Coût en 2560×1440, RTX 2060 SUPER :
+    # moyenne 120 → 84, 1 % low 82 → 39. La première valeur (1) est l'« éteint » du
+    # correctif. ×1,5 (un peu plus de deux fois les pixels) est le défaut de HP4 et HP6.
     Reglage("surechantillonnage", "Accio.Graphics", "SSAAFactor",
             "Résolution de rendu",
             "Calcule l'image en plus grand puis la réduit : contours, cheveux, feuillages et "
@@ -461,10 +433,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "calcule une image de 7680×4320 ; si le jeu rame ou se ferme, baissez-le.",
             choix=(1, 1.5, 2), zero="Éteint", format_choix="×{}",
             technique="suréchantillonnage", onglet="image", cout=(("GPU", 3),), se_voit=True),
-    # Les effets du correctif (HP4-HP6), tous allumés dans les ini livrés et
-    # joués ainsi ; F8 (CompareKey) les montre éteints. Ouverts au lanceur à la
-    # demande de Ludo (2026-09-28) : « beaucoup d'options dans l'ini, quasiment
-    # aucune modifiable depuis le launcher ». Tous passent par le FXAA.
+    # Les effets du correctif (HP4-HP6), tous allumés dans les ini livrés ; F8 (CompareKey)
+    # les montre éteints. Tous passent par le FXAA.
     Reglage("filtrage", "Accio.Graphics", "AnisotropicFiltering",
             "Netteté des sols et des murs",
             "Sols, murs et chemins vus en biais restent nets au lieu de devenir flous "
@@ -483,19 +453,16 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Feuilles, cheveux et grilles gardent leur densité au loin, au lieu de "
             "s'éclaircir puis de disparaître. Surtout visible dans les forêts.",
             defaut=False, onglet="image", cout=(("GPU", 1),)),
-    # HP6, vu en jeu le 2026-10-22 avec le feuillage dense : la ligne de forêt sur
+    # HP6, vu en jeu avec le feuillage dense : la ligne de forêt sur
     # la montagne et le grand pin du cercle de pierres s'épaississent, 120 images/s
     # des deux côtés (notes/HP6.md du correctif).
     Reglage("mipmaps_fins", "Accio.Graphics", "MipmapFilter",
             "Arbres lointains plus fournis",
             "Forêts et arbres lointains gardent leur feuillage au lieu de fondre dans la pente.",
             defaut=False, onglet="image", cout=(("GPU", 1),)),
-    # HP6, [Accio.Graphics] TextureReplace du correctif (settings.cpp, lu au démarrage seulement ; texdump.cpp) :
-    # 1 = les .dds de accio_remplacements\ à côté de hp6.exe prennent la place des textures du jeu ; sans ce
-    # dossier, rien n'est trouvé et l'image ne change pas. Le pack HD bêta (Ludo, 2026-11-12, 1.3.4) se
-    # télécharge sur le Discord d'Accio, hors du launcher. Pas dans les PREREGLAGES : il dépend d'un pack posé
-    # à la main, qu'un préréglage ne peut pas promettre. Coût « RAM » comme `ombres_nettes` : la mémoire vidéo n'a
-    # pas de repère à elle.
+    # HP6, lu au démarrage seulement : 1 = les .dds de accio_remplacements\ à côté de hp6.exe prennent la place
+    # des textures du jeu ; sans ce dossier, l'image ne change pas. Pas dans les PREREGLAGES : il dépend d'un
+    # pack posé à la main. Coût « RAM » : la mémoire vidéo n'a pas de repère à elle.
     Reglage("textures_hd", "Accio.Graphics", "TextureReplace",
             "Textures HD",
             "Remplace les textures du jeu par des versions plus détaillées : murs, sols et décor plus nets de près. "
@@ -531,8 +498,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Prince de Sang-Mêlé, ×4 tache les personnages dehors quand la caméra tourne.",
             choix=(1, 2, 4), zero="D'origine", format_choix="×{}",
             onglet="image", cout=(("GPU", 2), ("RAM", 1)), beta=True),
-    # HP5, vu en jeu le 2026-10-22 depuis la DLL seule : bords des ombres de Harry
-    # et Ron adoucis, forme gardée. HP6 au catalogue 0.61 (2026-11-20) : VU le 2026-10-21 caméra fixe, avec
+    # HP5, vu en jeu depuis la DLL seule : bords des ombres de Harry
+    # et Ron adoucis, forme gardée. HP6 au catalogue 0.61 : VU caméra fixe, avec
     # ShadowTextureSize=512 ; à revoir caméra en mouvement avant la 1.4.1 (les ombres ×4 y tachaient).
     Reglage("ombres_douces", "Accio.Graphics", "SoftShadows",
             "Ombres douces",
@@ -550,10 +517,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(0, 512, 1024, 2048), zero="D'origine",
             etiquettes=((512, "Fine"), (1024, "Très fine"), (2048, "La plus fine")),
             onglet="image", cout=(("GPU", 1), ("RAM", 1)), se_voit=True),
-    # HP5 et HP6, [Accio.Graphics] ShadowBlur du correctif (2026-11-18, décision D6 de Ludo : « on peut
-    # toujours essayer ») : la carte d'ombre du jeu floutée avant d'être lue ; la valeur est l'écart entre
-    # les prélèvements, en texels de la carte. Dans la table, mais dans le `fix_settings` d'AUCUN jeu tant
-    # que la paire avant/après n'est pas jugée et que l'archive ne porte pas la DLL qui lit la clé.
+    # HP5 et HP6 : la carte d'ombre du jeu floutée avant d'être lue ; la valeur est l'écart entre les
+    # prélèvements, en texels de la carte.
     Reglage("ombres_floutees", "Accio.Graphics", "ShadowBlur",
             "Bord des ombres flouté",
             "Floute le contour des ombres portées avant que le jeu les pose sur le décor : toutes les "
@@ -561,10 +526,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(0, 1, 2, 4), zero="D'origine",
             etiquettes=((1, "Léger"), (2, "Moyen"), (4, "Fort")),
             onglet="image", cout=(("GPU", 1),), se_voit=True, beta=True),
-    # HP6 au catalogue 0.61 (2026-11-20) : stable à 120, rien de visible sur la scène essayée ; à revoir près
-    # d'un feu ou d'un sort avant la 1.4.1.
-    # HP4, vu en jeu le 2026-10-22 au camping de la Coupe du monde : plus de
-    # braises et d'escarbilles autour du feu, rien de cassé. 20 = livré.
+    # HP4 : plus de braises et d'escarbilles autour du feu, rien de cassé. HP6 : stable à
+    # 120, rien de visible sur la scène essayée. 20 = livré.
     Reglage("particules_lointaines", "Accio.Graphics", "ParticleCullDistance",
             "Braises et étincelles plus loin",
             "Le jeu ne dessine les petites particules (braises, étincelles, poussière) que "
@@ -573,13 +536,10 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(0, 60, 100), zero="D'origine",
             etiquettes=((60, "Trois fois plus loin"), (100, "Cinq fois plus loin")),
             onglet="image", cout=(("GPU", 1),), beta_pour=("hp6",)),
-    # HP6, [Accio.Graphics] ZoneCulling du correctif (2026-11-12, lu dans hp6.exe ; VU à l'image le 2026-11-13 :
-    # à 1, des pans du parc manquent, terrain de Quidditch et volière ; à 0 et 2 tout est là, sans perte
-    # d'images jusqu'à 180 par seconde) : 1 = le
-    # jeu ne dessine que les cellules qu'un passage relie à celle de la vue ; 2 = tout ce qui est chargé pendant
-    # le vol de la caméra libre ; 0 = toujours. Le premier choix (1) vaut pour une clé absente. Demande de Ludo
-    # (2026-11-12) : coupé pour le mode photo et les PC puissants, laissé pour les PC modestes. L'ini livré de HP6
-    # porte 2 (décision de Ludo, 2026-11-13), et le joueur le change ici : au catalogue de hp6 depuis le 0.57.
+    # HP6 : 1 = le jeu ne dessine que les cellules qu'un passage relie à celle de la vue (des pans du parc
+    # manquent, terrain de Quidditch et volière) ; 2 = tout ce qui est chargé pendant le vol de la caméra
+    # libre ; 0 = toujours, sans perte d'images jusqu'à 180 par seconde. Une clé absente vaut 1 ; l'ini livré
+    # porte 2.
     Reglage("decor_entier", "Accio.Graphics", "ZoneCulling",
             "Décor entier affiché",
             "Le jeu ne dessine que les parties du parc reliées par un passage à l'endroit d'où l'on regarde : hors de la vue de Harry, des objets disparaissent. "
@@ -587,8 +547,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(1, 2, 0), zero="D'origine",
             etiquettes=((2, "En caméra libre"), (0, "Toujours")),
             onglet="image", cout=(("GPU", 2), ("CPU", 2)), se_voit=True, beta=True),
-    # HP5 et HP6, [Accio.Graphics] ModelLodBias du correctif (ticket #52 ; VU le 2026-11-09). Livré allumé (Ludo,
-    # 2026-12-03) : les archives d'avant portent 0, que `livrer_modeles_detailles` passe à -8 une fois.
+    # HP5 et HP6, [Accio.Graphics] ModelLodBias du correctif (ticket #52 ; VU). Livré allumé :
+    # les archives d'avant portent 0, que `livrer_modeles_detailles` passe à -8 une fois.
     Reglage("modeles_detailles", "Accio.Graphics", "ModelLodBias",
             "Visages et modèles détaillés",
             "De loin, le jeu remplace les personnages et les objets par des versions simplifiées : les visages deviennent grossiers à quelques mètres. « Toujours » garde leur version détaillée à toute distance.",
@@ -629,12 +589,10 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=(0.75, 0.6, 0.9), zero="Les vives",
             etiquettes=((0.6, "Davantage"), (0.9, "Les plus vives")),
             chiffre=True, onglet="image", depend_de="halo"),
-    # HP5, [Accio.Graphics] NativeBloomStrength du correctif (settings.cpp, glow.h ; lu au démarrage seulement) :
-    # la part de la lueur DU JEU posée sur l'image, 0 à 100, 100 = livré et clé absente. Indépendante du FXAA et
-    # du `halo` (le Bloom du correctif). VU en jeu le 2026-11-12 (essai 73, Ron de profil) : à 100 le liseré orangé
-    # déborde des cheveux et des visages, parti dès 60 ; 30 et 0 assombrissent l'image ; 0 éteint aussi la lueur
-    # des lampes et des sorts. L'ini livré de HP5 porte 60 (décision de Ludo, 2026-11-12). Pas dans les PREREGLAGES :
-    # c'est un goût, pas un coût. Pas HP6 tant qu'il n'est pas vu.
+    # HP5, lu au démarrage seulement : la part de la lueur DU JEU posée sur l'image, 0 à 100, 100 = clé absente.
+    # Indépendante du FXAA et du `halo` (le Bloom du correctif). À 100, le liseré orangé déborde des cheveux et
+    # des visages, parti dès 60 (l'ini livré) ; 30 et 0 assombrissent l'image ; 0 éteint aussi la lueur des
+    # lampes et des sorts. Pas dans les PREREGLAGES : c'est un goût, pas un coût.
     Reglage("force_halo", "Accio.Graphics", "NativeBloomStrength",
             "Lueur du jeu",
             "La lueur que le jeu pose autour des lumières. « D'origine », elle déborde en liseré orangé autour des "
@@ -645,7 +603,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             etiquettes=((60, "Douce"), (30, "Faible"), (0, "Aucune")),
             onglet="image", se_voit=True),
     # HP5 et HP6, [Accio.Graphics] NativeBloomSize du correctif (512 livré en Qualité ; 1024 ou 2048, toute
-    # autre valeur : livré). HP5 : VU le 2026-11-12, 1024 livré. HP6 : 1024 léger sur le ciel (2026-10-21).
+    # autre valeur : livré). HP5 : VU, 1024 livré. HP6 : 1024 léger sur le ciel.
     Reglage("halo_fin", "Accio.Graphics", "NativeBloomSize",
             "Finesse de la lueur du jeu",
             "Le jeu calcule la lueur de ses lumières dans une image plus petite que l'écran. Plus grande, la "
@@ -744,20 +702,16 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "retravaillées ».",
             choix=(0, 0.5, 1), zero="Gardé", etiquettes=((0.5, "Atténué"), (1, "Retiré")),
             chiffre=True, onglet="image", se_voit=True, depend_de="couleurs"),
-    # HP6, vu en jeu le 2026-09-26 : le voile vert du décor lointain (ce que
-    # Ludo trouvait « très flou au loin, comme un brouillard »). Éteint, les
-    # collines du parc sont nettes (contraste du tiers lointain 21-27 → 25-31).
-    # Un choix d'artiste du jeu : allumé par défaut, comme livré.
+    # HP6 : le voile vert du décor lointain. Éteint, les collines du parc sont nettes. Un
+    # choix d'artiste du jeu : allumé par défaut, comme livré.
     Reglage("brouillard", "Accio.Game", "DistanceFog",
             "Brouillard lointain",
             "Le voile vert dans lequel le jeu noie le décor au loin. Éteint : collines et "
             "paysages nets et contrastés, la scène un peu plus sombre.",
             onglet="image", se_voit=True),
-    # HP6, vu en jeu le 2026-10-22 : notre retenue du vert (GreenRestraint=1)
-    # éteint la brume menthe du ciel mais grise aussi les collines. Cette part
-    # n'en garde qu'une fraction sur le relief ; le ciel garde toute la retenue.
-    # Le premier choix (1) vaut pour une clé absente ; l'ini livré porte 0,4,
-    # choisi par Ludo sur paires avant/après (2026-10-25).
+    # HP6 : notre retenue du vert (GreenRestraint=1) éteint la brume menthe du ciel mais
+    # grise aussi les collines. Cette part n'en garde qu'une fraction sur le relief. Une clé
+    # absente vaut 1 ; l'ini livré porte 0,4.
     Reglage("vert_relief", "Accio.Graphics", "GreenRestraintTerrain",
             "Vert des montagnes",
             "Rend leur herbe verte aux collines et aux montagnes, sans toucher au ciel.",
@@ -765,11 +719,10 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             etiquettes=((0.6, "Légèrement vert"), (0.4, "Vert"), (0.2, "Très vert"),
                         (0, "Vert du jeu")), chiffre=True,
             onglet="image", se_voit=True, depend_de="retenue_vert"),
-    # HP6, le ciel ([Accio.Graphics] SkyMode, SkyHour, SkyColor de source/sky.h du
-    # correctif), vu en jeu le 2026-10-26 ; relu dans la seconde, partie en cours
-    # comprise. L'ini livré porte SkyMode=1 (bleu) : le premier choix (0) vaut pour
-    # une clé absente, comme vert_relief. En heure réelle ou choisie, le jeu passe
-    # à son propre moment (timeofday.cpp du correctif) : lumière, brume, personnages.
+    # HP6, le ciel ([Accio.Graphics] SkyMode, SkyHour, SkyColor), relu dans la seconde,
+    # partie en cours comprise. L'ini livré porte SkyMode=1 (bleu) ; une clé absente vaut 0.
+    # En heure réelle ou choisie, le jeu passe à son propre moment : lumière, brume,
+    # personnages.
     Reglage("ciel", "Accio.Graphics", "SkyMode",
             "Ciel",
             "« Bleu » remplace la brume vert menthe du jour par un ciel bleu. « Heure "
@@ -797,10 +750,9 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Affiche les images par seconde dans le coin choisi. En jeu, F10 le masque ou le "
             "remet.",
             defaut=False, onglet="perfs"),
-    # Le même pour HP3 (dinput8.ini, panneau F10 VU le 2026-10-21), sous un AUTRE identifiant, comme
-    # `son_arriere_plan_hp3` : un launcher 1.3.0 masquait la page Image de HP3 dès qu'un réglage du
-    # correctif y était déclaré. Pas de `panneau_perfs` pour HP3 : son panneau n'a que le temps par image
-    # et le graphe, F10 les montre.
+    # Le même pour HP3, sous un AUTRE identifiant, comme `son_arriere_plan_hp3` : un launcher 1.3.0 masque la page
+    # Image de HP3 dès qu'un réglage du correctif y est déclaré. Pas de `panneau_perfs` : le panneau de HP3 n'a que
+    # le temps par image et le graphe.
     Reglage("compteur_fps_hp3", "Accio.Overlay", "ShowFPS",
             "Compteur d'images (FPS)",
             "Affiche les images par seconde dans le coin choisi. En jeu, F10 le masque ou le "
@@ -826,11 +778,9 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "La couleur des images par seconde, en tête du panneau.",
             choix=tuple(v for v, _ in COULEURS_COMPTEUR), zero="Or", noms_choix=COULEURS_COMPTEUR,
             onglet="perfs", correctif_min=(2, 6)),
-    # HP6, vu en jeu le 2026-09-26 : son menu de langue s'ouvre sur la langue
-    # de Windows, mais le jeu ne connaît qu'une variante de chaque langue — un
-    # Windows en français de Belgique le faisait partir en ANGLAIS (le menu se
-    # valide seul au bout de 15 s). « auto » : menu sur Français ; « es » :
-    # sur Español. HP4 et HP5 ne demandent rien à Windows : pas pour eux.
+    # HP6 : son menu de langue s'ouvre sur la langue de Windows, mais le jeu ne connaît
+    # qu'une variante de chacune : un Windows en français de Belgique partait en ANGLAIS (le
+    # menu se valide seul au bout de 15 s). HP4 et HP5 ne demandent rien à Windows.
     Reglage("langue_menu", "Accio.Game", "Language",
             "Langue au démarrage",
             "La langue sur laquelle s'ouvre le menu du jeu, qui la prend tout seul après "
@@ -839,11 +789,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "démarrer en anglais.",
             choix=tuple(v for v, _ in LANGUES_MENU), zero="Celle de Windows",
             noms_choix=LANGUES_MENU, onglet="demarrage"),
-    # HP6, mode difficile demandé par Ludo le 2026-10-23 (« activable à n'importe
-    # quel moment ») : [Accio.Hardcore] de source/hardcore.cpp du correctif,
-    # relu dans la seconde qui suit l'écriture, partie en cours comprise. Le
-    # premier choix (1) est le jeu tel que livré, comme pour une clé absente.
-    # Bêta tant qu'un essai en jeu ne l'a pas vu (IDEES § À VOIR).
+    # HP6, [Accio.Hardcore] du correctif, relu dans la seconde qui suit l'écriture, partie
+    # en cours comprise. Le premier choix (1) est le jeu tel que livré, comme une clé absente.
     Reglage("degats_recus", "Accio.Hardcore", "DamageTaken",
             "Dégâts reçus",
             "Multiplie les dégâts que Harry reçoit : à ×2, sa vie fond deux fois plus vite.",
@@ -863,13 +810,11 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             etiquettes=((1.5, "Plus vifs"), (2, "Bien plus vifs"), (3, "Redoutables"),
                         (5, "Implacables"), (10, "Sans aucun répit")),
             onglet="difficulte", beta=True),
-    # RemovedSpells (2026-10-24) : le correctif répond « non » quand le jeu demande
-    # si Harry connaît ces sorts ; les drapeaux SpellUnlock_* de la sauvegarde ne
-    # bougent pas, donc revenir au premier choix rend tout. Seulement des sorts de
-    # duel : sans Stupéfix ni les sorts d'énigme (Leviosa, Reparo…), une partie
-    # pourrait ne plus avancer. Valeurs en minuscules : `lire` compare ainsi.
-    # Aucun preset de difficulté n'y touche (Ludo, 2026-10-30) : il peut bloquer
-    # la partie, c'est au joueur de le choisir en connaissance de cause.
+    # Le correctif répond « non » quand le jeu demande si Harry connaît ces sorts ; la
+    # sauvegarde ne bouge pas, donc revenir au premier choix rend tout. Seulement des sorts
+    # de duel : sans Stupéfix ni les sorts d'énigme, une partie pourrait ne plus avancer.
+    # Valeurs en minuscules : `lire` compare ainsi. Aucun preset de difficulté n'y touche :
+    # il peut bloquer la partie, c'est au joueur de le choisir.
     Reglage("sorts_retires", "Accio.Hardcore", "RemovedSpells",
             "Sorts retirés",
             "Peut bloquer votre partie : une leçon ou un défi qui demande un sort retiré ne "
@@ -878,11 +823,9 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "et revenir à « Aucun » les rend aussitôt.",
             choix=tuple(v for v, _ in SORTS_RETIRES), zero="Aucun", noms_choix=SORTS_RETIRES,
             onglet="difficulte", beta=True),
-    # HP6, vie et régénération du joueur (correctif 2.3.0, 2026-10-30) : la branche
-    # « joueur » de la routine de vie (0x594DB0, relevée par Fable), relue dans la
-    # seconde. Les adversaires n'y passent jamais. Pas de « vie des ennemis » : les
-    # dégâts de vos sorts (`degats_infliges`) font déjà exactement cela. Déclarés au
-    # catalogue seulement après un essai en jeu : jusque-là, ils ne s'affichent pas.
+    # HP6, vie et régénération du joueur (correctif 2.3.0), relues dans la seconde. Les
+    # adversaires n'y passent jamais. Pas de « vie des ennemis » : les dégâts de vos sorts
+    # (`degats_infliges`) font déjà cela.
     Reglage("vie_joueur", "Accio.Hardcore", "PlayerHealth",
             "Vie de Harry",
             "Multiplie la vie maximale de Harry : à ×0,5, deux fois moins de coups suffisent. "
@@ -913,7 +856,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Temps pour enchaîner les sorts",
             "Le temps que met une créature à se remettre des sorts de Harry : plus il est court, plus il faut les enchaîner vite. Prend effet au prochain niveau.",
             choix=(1, 1.5, 0.7, 0.5), zero="D'origine", format_choix="×{}", onglet="difficulte", beta=True),
-    # HP1 et HP2, Quidditch plus difficile (retours de joueurs, 2026-10-26) :
+    # HP1 et HP2, Quidditch plus difficile (retours de joueurs) :
     # [Accio.Game] QuidditchDifficulty du winmm.ini (source/winmm/quidditch.h du
     # correctif), lu au démarrage du jeu seulement. Bêta tant qu'un match ne l'a pas vu.
     Reglage("quidditch", "Accio.Game", "QuidditchDifficulty",
@@ -924,10 +867,9 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             etiquettes=((1, "Difficile"), (2, "Expert")), onglet="difficulte", beta=True),
 )}
 
-# Curseurs gradués de l'onglet Image (maquette « Curseurs gradués », 2026-11-12) : (min, max, pas). Les
-# `choix` du réglage restent ses paliers NOMMÉS ; toute valeur du pas entre les bornes s'écrit aussi.
-# Bornes dans celles que le correctif accepte (Clamp de source/settings.cpp, relevés le 2026-11-13) :
-# Sharpness 0-1, Contrast 0-1, GreenRestraintTerrain 0-1, TextureLODBias -3-3, NativeBloomStrength
+# Curseurs gradués de l'onglet Image : (min, max, pas). Les `choix` du réglage restent ses paliers NOMMÉS ; toute
+# valeur du pas entre les bornes s'écrit aussi. Bornes dans celles que le correctif accepte (Clamp de
+# source/settings.cpp) : Sharpness, Contrast et GreenRestraintTerrain 0-1, TextureLODBias -3-3, NativeBloomStrength
 # 0-100, SkyHour 0-24 ; Vibrance et Vignette ne sont pas bornées par le correctif.
 CURSEURS: dict[str, tuple[float, float, float]] = {
     "nettete": (0, 0.6, 0.05),
@@ -937,7 +879,7 @@ CURSEURS: dict[str, tuple[float, float, float]] = {
     "vert_relief": (0, 1, 0.05),
     "textures_lointaines": (-1.5, 0, 0.1),
     "force_halo": (0, 100, 5),
-    # Les dosages de HP4-HP6, dans les bornes du correctif (settings.cpp, 2026-11-20) ; sans borne chez lui
+    # Les dosages de HP4-HP6, dans les bornes du correctif (settings.cpp) ; sans borne chez lui
     # (SSAOStrength, SSAORadius, BloomStrength, GodRaysStrength, Lift, Gain, Gamma), celles d'un goût sensé.
     "force_occlusion": (0.1, 1, 0.05),
     "portee_occlusion": (2, 12, 0.5),
@@ -976,13 +918,9 @@ VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
     "retenue_jaune": 0, "retenue_vert": 0,
 }
 
-# Les préréglages de « Qualité d'image » : (identifiant, nom, ce qu'il fait,
-# valeurs). Seulement ce qui COÛTE : le goût (couleurs, brouillard, netteté) et
-# l'expérimental (ombres) ne bougent pas quand on choisit un préréglage. Le MSAA
-# reste éteint partout : il exclut les ombres de contact, que les trois gardent
-# ou éteignent ensemble. Décor entier de HP6 (décision de Ludo, 2026-11-12) : d'origine
-# sur un PC modeste, coupé en caméra libre pour « Équilibrée » (la valeur de l'ini livré),
-# toujours coupé pour « Maximale ».
+# Les préréglages de « Qualité d'image » : (identifiant, nom, ce qu'il fait, valeurs).
+# Seulement ce qui COÛTE : le goût (couleurs, brouillard, netteté) et l'expérimental
+# (ombres) ne bougent pas. Le MSAA reste éteint partout : il exclut les ombres de contact.
 PREREGLAGES = (
     ("legere", "Légère",
      "Pour un PC modeste ou un portable : effets de lumière éteints, contours lissés.",

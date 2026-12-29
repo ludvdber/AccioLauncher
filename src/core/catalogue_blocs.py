@@ -3,7 +3,6 @@
 Tout ce que `games.json` déclare à côté d'une version de jeu (langues,
 manette, sauvegardes, captures, bandes-annonces, contributeurs) et les
 validateurs qui le séparent de la machine : le catalogue est DISTANT.
-`game_data` les réexporte ; sorti de `game_data` le 2026-10-03 (1 172 lignes).
 """
 import logging
 import re
@@ -18,11 +17,9 @@ log = logging.getLogger(__name__)
 
 
 def _https_ou_rien(url: object) -> str | list[str] | None:
-    """Écarte au PARSING toute URL de téléchargement non-https.
+    """Écarte au PARSING toute URL non-https (bande-annonce) ; None si écartée.
 
-    Le téléchargeur refuse déjà tout sauf https ; ceci avance le MOMENT du
-    refus : une coquille `http` donne « bientôt disponible » au lieu d'une
-    erreur technique au clic. Chaîne ou liste de parts ; None si écarté.
+    Le téléchargeur refuse déjà tout sauf https : ceci avance le refus.
     """
     if isinstance(url, str):
         return url if url.startswith("https://") else None
@@ -401,20 +398,20 @@ class ChoixRegistre:
 class Resolution:
     """Où le jeu lit la taille de sa fenêtre : deux clés d'un `.ini`.
 
-    HP1 et HP2 (UE1, 2026-10-03) : `[WinDrv.WindowsClient] WindowedViewportX/Y`,
-    VU en jeu le 2026-10-01 — le moteur ouvre sa fenêtre sans bordure à cette
-    taille. Le launcher y écrit celle de l'écran à chaque lancement, ou celle que
-    la personne a choisie (`resolution_jeu`). Même forme pour `fullscreen_size`
-    (HP3, `FullscreenViewportX/Y`, l'écran entier, sans interface).
+    HP1 et HP2 (UE1) : `[WinDrv.WindowsClient] WindowedViewportX/Y` ; le moteur
+    ouvre sa fenêtre sans bordure à cette taille. Le launcher y écrit celle de
+    l'écran à chaque lancement, ou celle que la personne a choisie
+    (`resolution_jeu`). Même forme pour `fullscreen_size` (HP3,
+    `FullscreenViewportX/Y`, l'écran entier, sans interface).
     """
     file: str       # chemin avec %DOCUMENTS% / %INSTALL_DIR%, un `.ini`
     section: str
     width: str      # clé de la largeur
     height: str     # clé de la hauteur
-    # HP5 et HP6 (2026-11-13) : le choix de résolution de leur MENU, un rang gardé dans le
-    # registre (`GameSettings\OptionResolution`). Le rang 0 est la taille que pose le correctif
-    # (`[Accio.Game] Width/Height`) ; un autre rang l'emporte sur elle (HP5 restait en 800×600
-    # avec 2560×1440 dans l'ini). Le launcher le remet à 0 au lancement, en prévenant.
+    # HP5 et HP6 : le choix de résolution de leur MENU, un rang gardé dans le registre
+    # (`GameSettings\OptionResolution`). Le rang 0 est la taille que pose le correctif
+    # (`[Accio.Game] Width/Height`) ; un autre rang l'emporte sur elle. Le launcher le
+    # remet à 0 au lancement, en prévenant.
     registre: ChoixRegistre | None = None
 
 
@@ -469,11 +466,9 @@ def _parse_resolution(data: Any) -> Resolution | None:
 class Difficulte:
     """Où le jeu range SA difficulté : une clé d'un `.ini`, trois valeurs.
 
-    HP2 (catalogue 0.50, 2026-10-30) : `[Engine.PlayerPawn] Difficulty` de
-    `User.ini`, `DifficultyEasy` / `DifficultyMedium` / `DifficultyHard`, que le
-    code du jeu prévoit mais qu'aucun de ses menus ne montre (VU le 2026-10-30). Les valeurs
-    vont du plus facile au plus difficile ; le launcher les nomme Facile, Moyen,
-    Difficile (`difficulte_jeu.NIVEAUX`).
+    HP2 : `[Engine.PlayerPawn] Difficulty` de `User.ini`, que le code du jeu
+    prévoit mais qu'aucun de ses menus ne montre. Les valeurs vont du plus facile
+    au plus difficile (`difficulte_jeu.NIVEAUX`).
     """
     file: str                        # chemin avec %DOCUMENTS% / %INSTALL_DIR%, un `.ini`
     section: str
@@ -612,10 +607,9 @@ _MAX_FICHIERS_ESSENTIELS = 64
 def _fichiers_essentiels_valides(brut: Any) -> tuple[str, ...]:
     """Fichiers dont l'absence empêche le jeu de démarrer, relatifs au dossier des jeux.
 
-    Seulement LUS (« ce fichier est-il là ? ») par `fichiers_essentiels`, mais
-    le chemin vient du dehors : la garde commune de `chemins`. Séparateur
-    ramené à « / », doublons fusionnés. Tout ou rien : une liste à moitié
-    retenue annoncerait « tout est là » sur la foi d'un catalogue abîmé.
+    Seulement LUS par `fichiers_essentiels`, mais le chemin vient du dehors : la
+    garde commune de `chemins`. Tout ou rien : une liste à moitié retenue
+    annoncerait « tout est là » sur la foi d'un catalogue abîmé.
     """
     if brut is None:
         return ()
@@ -790,7 +784,7 @@ class Trailer:
     size_mb: int = 0
     sha256: str | None = None
     # Où commence l'image (`debut_s` du catalogue) : la bande-annonce de HP6 ouvre
-    # sur 4,3 s de noir, la fiche semblait ne rien lancer (Ludo, 2026-11-02).
+    # sur 4,3 s de noir, la fiche semblait ne rien lancer.
     debut_ms: int = 0
 
     @property
@@ -893,10 +887,10 @@ HOTES_TABLES = frozenset({"raw.githubusercontent.com"})
 
 @dataclass(frozen=True, slots=True)
 class ImportJeu:
-    """Bloc `import` d'un jeu (1.6, atelier `notes/doc/import/DISTRIBUTION_PAQUETS.md` § 2).
+    """Bloc `import` d'un jeu : sa version par paquets.
 
-    Lu par la 1.6 seule. Une version par paquets a aussi son entrée dans `versions`, sans archive, pour ses nouveautés ;
-    elle n'est jamais `recommended_version`, que la 1.5.x proposerait sans archive. La table, un fichier par version jamais réécrit, est épinglée par son
+    Elle a aussi son entrée dans `versions`, pour ses nouveautés, mais n'est jamais `recommended_version` : la
+    1.5.x la proposerait sans archive. La table, un fichier par version jamais réécrit, est épinglée par son
     SHA-256 ; ses paquets portent leurs adresses complètes."""
     version: str          # numéro Accio du jeu importé
     cible: str            # identifiant de l'archive de référence dans la table

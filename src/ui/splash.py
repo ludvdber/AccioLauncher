@@ -1,18 +1,15 @@
 """Écran de démarrage : logo, ligne de progression qui nomme ses étapes, fait du jour.
 
-Maquette « Démarrage A » validée par Ludo le 2026-10-14 : le logo, une ligne
-d'or sous laquelle sont écrites les étapes (faites, en cours, à venir), une
-phrase qui dit ce qui se fait, le fait de l'almanach en bas à gauche et la
-version en bas à droite.
+Le logo, une ligne d'or sous laquelle sont écrites les étapes (faites, en cours, à
+venir), une phrase qui dit ce qui se fait, le fait de l'almanach en bas à gauche et
+la version en bas à droite.
 
-Le pack de marque impose une règle : « ne pas intégrer le statut dans une image
-fixe : il doit pouvoir évoluer pendant le chargement » (règle 123). L'écran est
-donc PEINT ; seul le logo horizontal est une image (30 Ko). Les étapes sont
-annoncées par ceux qui les font (`src/core/demarrage.py`) : rien n'est simulé.
+L'écran est PEINT (le pack de marque interdit un statut dans une image fixe, règle
+123) ; seul le logo est une image. Les étapes sont annoncées par ceux qui les font
+(`src/core/demarrage.py`) : rien n'est simulé.
 
-Les positions sont des fractions de la maquette 1280×720 ; les corps de texte,
-eux, sont plus grands qu'une simple réduction : à 720 px de large, les 14 px de
-la maquette en feraient 8, illisibles.
+Les positions sont des fractions de la maquette 1280×720 ; les corps de texte sont
+plus grands qu'une simple réduction, qui les rendrait illisibles.
 """
 
 import logging
@@ -90,15 +87,11 @@ def _en_pixels(police: QFont, pixels: float) -> QFont:
 class AccioSplash(QWidget):
     """Écran de démarrage dont l'étape se met à jour.
 
-    **Pourquoi un `QWidget` et non un `QSplashScreen`**, qui serait pourtant la
-    classe faite pour ça : `QSplashScreen.show()` coûte **≈ 1 018 ms** sur
-    Windows 11 (7 mesures, 1 005 à 1 032 ms), plateforme déjà chaude et fenêtre
-    réellement exposée. Une `QWidget` portant EXACTEMENT les mêmes drapeaux de
-    fenêtre s'affiche en 2 à 19 ms. Ce n'est ni les polices (6 ms), ni le logo,
-    ni l'icône : c'est la classe elle-même (règle 124).
+    **Un `QWidget` et non un `QSplashScreen`** : `QSplashScreen.show()` coûte
+    **≈ 1 018 ms** sur Windows 11, une `QWidget` aux MÊMES drapeaux de fenêtre
+    s'affiche en 2 à 19 ms (règle 124).
 
-    `pixmap()` est conservé parce que c'est par là que le rendu s'inspecte, ici
-    comme dans `tests/test_splash.py`.
+    `pixmap()` sert à inspecter le rendu, ici comme dans `tests/test_splash.py`.
     """
 
     def __init__(self, largeur: int = 720, fait: str = "") -> None:
@@ -122,10 +115,7 @@ class AccioSplash(QWidget):
         self._redessine()
 
     def _centrer(self) -> None:
-        """QSplashScreen se centrait tout seul ; une QWidget, non.
-
-        Sans ça le splash s'ouvre dans le coin haut-gauche — le genre de
-        régression qu'aucun test de rendu ne voit, puisque le dessin est juste.
+        """QSplashScreen se centre tout seul ; une QWidget, non.
         """
         ecran = self.screen() or QGuiApplication.primaryScreen()
         if ecran is not None:
@@ -156,8 +146,7 @@ class AccioSplash(QWidget):
     def finish(self, fenetre) -> None:
         """Referme le splash une fois la fenêtre prête.
 
-        `main.py` l'appelle APRÈS `window.show()`, donc il n'y a plus rien à
-        attendre. Le paramètre est gardé pour ne rien changer à l'appelant.
+        `main.py` l'appelle APRÈS `window.show()` : `fenetre` ne sert donc pas.
         """
         self.close()
 
@@ -187,9 +176,8 @@ class AccioSplash(QWidget):
         p.end()
 
     def _redessine(self) -> None:
-        # Peindre à la résolution PHYSIQUE : sur un écran à 125 % ou 200 %, un
-        # pixmap créé aux dimensions logiques est agrandi par Qt et le logo
-        # ressort flou.
+        # Peindre à la résolution PHYSIQUE : sinon Qt agrandit le pixmap à 125 % ou
+        # 200 %, et le logo ressort flou.
         dpr = self.devicePixelRatioF() or 1.0
         pix = QPixmap(int(self._w * dpr), int(self._h * dpr))
         pix.setDevicePixelRatio(dpr)

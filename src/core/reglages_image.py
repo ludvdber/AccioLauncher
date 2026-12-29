@@ -1,17 +1,13 @@
-"""L'onglet Image des réglages d'un jeu, rangé en six catégories (maquette « Curseurs gradués »,
-2026-11-12, choisie par Ludo) : Écran, Qualité, Éclairage et ombres, Distance d'affichage, Couleurs,
-Ciel et ambiance. Pure donnée et règles, sans Qt : `ui/page_image.py` les montre.
+"""L'onglet Image des réglages d'un jeu, rangé en six catégories : Écran, Qualité, Éclairage et ombres,
+Distance d'affichage, Couleurs, Ciel et ambiance. Pure donnée et règles, sans Qt : `ui/page_image.py` les montre.
 
-Ce qui est tranché (la maquette, « Déjà tranché ») :
-
-- une catégorie par onglet en haut, comme dans un jeu, avec une pastille qui compte les réglages
-  qui s'écartent de la valeur Accio ;
+- une catégorie par onglet en haut, avec une pastille qui compte les réglages qui s'écartent de la valeur Accio ;
 - chaque réglage montre deux repères : le jeu d'origine (argent) et la valeur Accio (or) ;
 - des boutons pour 2 à 5 choix courts, un curseur pour les nombres (`CURSEURS`), une liste
   seulement pour ce qui a trop de choix ou de trop longs noms (la résolution, le mode d'affichage).
 
-Les dosages qu'on ne touche presque jamais (Ludo, 2026-11-20 : « Avancé, repliée ») vont dans le
-groupe `GROUPE_FIN` de leur catégorie, le dernier, que la page montre replié.
+Les dosages qu'on ne touche presque jamais vont dans le groupe `GROUPE_FIN` de leur catégorie, le dernier,
+que la page montre replié.
 """
 
 from collections.abc import Iterable, Sequence

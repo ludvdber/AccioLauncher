@@ -1,28 +1,21 @@
 """La taille de l'image de HP1, HP2 et HP4 à HP6 : la plus grande que l'écran permet, ou celle
 choisie. Et le plein écran de HP3 à la taille de l'écran entier (`appliquer_plein_ecran`).
 
-HP4 à HP6 (2026-11-13) : la taille va dans l'ini de leur correctif, choisie parmi les
-modes de l'écran (`modes_ecran` : HP5 et HP6 s'arrêtent au démarrage sur une taille
-que la carte n'affiche pas), et le rang de résolution du menu de HP5 et HP6 est remis
-à 0 dans le registre (`Resolution.registre`). Leur correctif suréchantillonne ENSUITE
-cette taille (`SSAAFactor`) : la taille choisie ici est celle de l'écran, le
-suréchantillonnage n'y change rien.
+HP4 à HP6 : la taille va dans l'ini de leur correctif, choisie parmi les modes de l'écran
+(`modes_ecran`), et le rang de résolution du menu de HP5 et HP6 est remis à 0 dans le registre
+(`Resolution.registre`). Le suréchantillonnage (`SSAAFactor`) s'applique ENSUITE.
 
 Règles (mesures et récit : ARCHITECTURE_CORE.md) :
 
-- les clés viennent du CATALOGUE (`resolution`, `[WinDrv.WindowsClient]
-  WindowedViewportX/Y` chez HP1 et HP2), pas d'ici ;
-- **écrite à CHAQUE lancement**, comme les `ini_patches` : Alt+Entrée et le
-  menu vidéo du jeu changent ces clés ;
+- les clés viennent du CATALOGUE (`resolution`) ;
+- **écrite à CHAQUE lancement** : Alt+Entrée et le menu vidéo du jeu changent ces clés ;
 - **jamais le plein écran** (`StartupFullscreen` n'est pas touché) ;
-- par défaut, l'écran entier quand le correctif remplit l'écran (`FillScreen`,
-  `place_pour`), sinon la zone de travail moins le cadre de la fenêtre
-  (`AdjustWindowRectExForDpi`) ;
-- **jamais plus grand que la place disponible** : on replie, sans effacer le
-  choix, qui revaudra sur le grand écran ;
-- HP4 à HP7 (2026-11-25) : l'écran est celui que le joueur a choisi pour le jeu (`[Accio.Window] Monitor`
-  du correctif, réglage « Écran du jeu », `ecran_du_jeu`), l'écran principal sinon ou s'il est débranché,
-  comme le fait le correctif : un jeu envoyé sur l'écran 4K y prend la 4K et ses modes.
+- par défaut, l'écran entier quand le correctif remplit l'écran (`FillScreen`, `place_pour`), sinon
+  la zone de travail moins le cadre de la fenêtre (`AdjustWindowRectExForDpi`) ;
+- **jamais plus grand que la place disponible** : on replie, sans effacer le choix, qui revaudra
+  sur le grand écran ;
+- HP4 à HP7 : l'écran est celui que le joueur a choisi pour le jeu (`[Accio.Window] Monitor` du
+  correctif, `ecran_du_jeu`), l'écran principal sinon ou s'il est débranché, comme le correctif.
 """
 
 import ctypes
@@ -110,13 +103,11 @@ def modes_ecran(numero: int = 0) -> list[tuple[int, int]] | None:
     """Les tailles d'image que l'écran `\\\\.\\DISPLAY<numero>` sait afficher (0 : l'écran principal), en
     couleurs 32 bits ; un écran inconnu donne l'écran principal.
 
-    Demandées une fois : l'énumération prend 42 ms, à chaque ouverture des réglages de HP4 à
-    HP6 (2026-11-16). Un écran branché ou retiré les fait relire (`oublier_les_modes`).
+    Demandées une fois : l'énumération prend 42 ms. Un écran branché ou retiré les fait relire
+    (`oublier_les_modes`).
 
-    HP5 et HP6 cherchent leur taille de départ parmi les modes de la carte et
-    s'ARRÊTENT au démarrage s'ils ne la trouvent pas (« Couldn't find base display
-    mode », lu dans hp6.exe le 2026-11-13) : seules celles-ci se proposent. None
-    hors de Windows (sous Wine, la liste est celle de Wine, lue par le jeu).
+    HP5 et HP6 s'ARRÊTENT au démarrage sur une taille absente des modes de la carte (« Couldn't find
+    base display mode ») : seules celles-ci se proposent. None hors de Windows.
     """
     if sys.platform != "win32":
         return None
@@ -182,8 +173,7 @@ def _ecran_qt(numero: int) -> QScreen | None:
     """Le QScreen de l'écran choisi, l'écran principal sinon ; None sans application Qt.
 
     Retrouvé par la position que Windows donne à `\\\\.\\DISPLAY<numero>` : Qt garde le coin haut gauche de
-    chaque écran en pixels réels. Le nom ne suffit pas : Qt 6.11 nomme l'écran par son modèle (« PHL
-    276E8V »), pas « \\\\.\\DISPLAY2 » (séance du 2026-11-27 : l'écran 4K rendait la place de l'écran 1440p).
+    chaque écran en pixels réels. Pas par le nom : Qt 6.11 nomme l'écran par son modèle (« PHL 276E8V »).
     """
     try:
         from PyQt6.QtGui import QGuiApplication
@@ -214,7 +204,7 @@ def taille_livree(game: GameData) -> tuple[int, int]:
 
 
 _INI_TAILLE = (reglages_correctif.NOM_INI, reglages_correctif.INI_QUIDDITCH)
-# [Accio.Window] Monitor du correctif (2026-11-24) : 0 = l'écran de Windows.
+# [Accio.Window] Monitor du correctif : 0 = l'écran de Windows.
 _MONITOR = re.compile(r"^\s*Monitor\s*=\s*(\d+)", re.IGNORECASE | re.MULTILINE)
 
 
@@ -284,12 +274,10 @@ _REMPLIT = re.compile(r"^\s*FillScreen\s*=\s*(\d+)", re.IGNORECASE | re.MULTILIN
 def remplit_l_ecran(game: GameData, config: Config) -> bool:
     """Le correctif du jeu ôte-t-il le cadre d'une image à la taille de l'écran ?
 
-    Le `winmm.dll` du correctif (HP1, HP2 ; `FillScreen=1` par défaut) retire
-    le cadre de la fenêtre quand l'image couvre l'écran, et la pose sur
-    l'écran entier, barre des tâches cachée (VU sur HP1 le 2026-10-07). Avec
-    lui, la taille par défaut est celle de l'ÉCRAN ; sans lui (archive
-    d'avant), celle qui tient avec le cadre. Lu dans le dossier du jeu, et
-    non déclaré au catalogue : c'est l'archive installée qui décide.
+    Le `winmm.dll` du correctif (HP1, HP2 ; `FillScreen=1` par défaut) pose alors la fenêtre sur
+    l'écran entier, barre des tâches cachée : la taille par défaut est celle de l'ÉCRAN. Sans lui
+    (vieille installation), celle qui tient avec le cadre. Lu dans le dossier du jeu, et non au
+    catalogue : c'est la version installée qui décide.
     """
     if sys.platform != "win32":
         return False                      # sous Wine, la fenêtre est celle de Wine
@@ -368,12 +356,9 @@ def appliquer_plein_ecran(game: GameData, config: Config,
                           ecran: tuple[int, int] | None) -> tuple[int, int] | None:
     """HP3 : la taille de l'écran entier dans les clés du plein écran (`fullscreen_size`).
 
-    Le moteur se rabat sur 800×600 après un plantage de `SetRes` et l'écrit dans
-    son ini ; le catalogue y remet donc 1920×1080 à chaque lancement (patchs
-    d'ini). Sur un écran plus grand, l'image restait en 1920×1080 (Ludo,
-    2026-11-04, écran 2560×1440). Écrite APRÈS les patchs : la taille de
-    l'écran l'emporte, le 1920×1080 ne reste qu'écran inconnu. Rend la taille
-    écrite, ou None.
+    Le moteur se rabat sur 800×600 après un plantage de `SetRes` et l'écrit dans son ini ; le
+    catalogue y remet donc 1920×1080 à chaque lancement. Écrite APRÈS ces patchs : le 1920×1080
+    ne reste qu'écran inconnu. Rend la taille écrite, ou None.
     """
     spec = game.plein_ecran
     if spec is None or ecran is None:
@@ -402,10 +387,8 @@ def appliquer(game: GameData, config: Config, place: tuple[int, int] | None,
               confirmer: registre.Confirmer | None = None) -> tuple[int, int] | None:
     """Écrit la taille voulue dans l'ini du jeu ; rend celle écrite, ou None.
 
-    HP4 à HP6 (2026-11-13, Ludo : « HP6 était flou, je n'étais pas en 1440p ») : la
-    taille va dans `[Accio.Game] Width/Height` du correctif, choisie parmi les modes
-    de l'écran ; HP5 et HP6 ont aussi leur rang de résolution remis à 0 dans le
-    registre (`Resolution.registre`), sans quoi le choix de leur menu l'emporte.
+    HP5 et HP6 : leur rang de résolution est aussi remis à 0 dans le registre
+    (`Resolution.registre`), sans quoi le choix de leur menu l'emporte.
     """
     spec = game.resolution
     if spec is None:

@@ -1,6 +1,6 @@
 """Le folio de HP5 : ce que `HPOOTP` dit de chacune des trois parties.
 
-Relevé le 2026-10-15 sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
+Relevé sur la sauvegarde de Ludo, en LECTURE seule, et VU contre
 l'écran du jeu (`notes/HP5.md` de l'atelier du correctif, « Mission d'analyse ») :
 
 - l'en-tête porte trois fiches (date, pourcentage) : `sauvegardes.emplacements_hp5` ;
@@ -42,8 +42,8 @@ _FICHE, _TAILLE_FICHE, _CHAPITRE = 0x20, 0x178, 0x6C
 
 # La vignette de l'écran « Continuer aventure » : le jeu la choisit d'après le
 # numéro de chapitre de la fiche (entier à +0x6C, 4 / 3 / 2 chez Ludo), par la
-# fonction à 0x5F1C00 de `hp.exe` (relevé le 2026-10-17) ; image
-# `tf_chapter_<nom>` de `game.str`, 64 × 64. VU le 2026-10-15 sans le savoir :
+# fonction à 0x5F1C00 de `hp.exe` ; image
+# `tf_chapter_<nom>` de `game.str`, 64 × 64. VU sans le savoir :
 # deux silhouettes (4, Salle sur Demande), Dumbledore (3, Poudlard), Sirius
 # (2, square Grimmaurd).
 CHAPITRES = ("LittleWhinging", "LittleWhinging", "GrimmauldPlace", "Hogwarts",
@@ -165,7 +165,7 @@ def _images_chapitres(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
 
 
 # L'icône des points de découverte (« discovery », DXT5 32 × 32) vit dans le flux
-# de chaque langue, `game/localised/fr-fr.str` chez Ludo (relevé le 2026-10-17) :
+# de chaque langue, `game/localised/fr-fr.str` chez Ludo :
 # la version française ne livre que fr, de et it ; les autres codes pour les autres.
 _LANGUES = ("fr-fr", "en-gb", "en-us", "es-es", "de-de", "it-it", "nl-nl", "sv-se", "da-dk",
             "no-no", "fi-fi", "pl-pl", "pt-pt", "pt-br", "cs-cz", "hu-hu", "ru-ru")

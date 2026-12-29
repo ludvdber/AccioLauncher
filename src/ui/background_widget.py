@@ -15,45 +15,27 @@ from src.ui.ticker import TICK_MS, Ticker
 from src.ui import theme
 
 
-# Hauteur du raccord entre le bas de la fiche et le haut du carrousel.
-# Assez long pour que la transition soit invisible, assez court pour ne pas
-# manger l'illustration — à cette hauteur elle est de toute façon déjà noyée
-# par le dégradé bas.
+# Hauteur du raccord entre le bas de la fiche et le haut du carrousel : assez long
+# pour ne pas se voir, assez court pour ne pas manger l'illustration.
 _RACCORD_PX = 90
-# Débord opaque sous le bord bas, en pixels logiques. Deux suffisent : le
-# raccord est déjà saturé à bg_qcolor(255) bien avant, donc à 100 % ce débord
-# repeint du fond sur du fond. Il n'existe que pour les échelles fractionnaires.
+# Débord opaque sous le bord bas, en pixels logiques : sert aux échelles
+# fractionnaires (voir `_peindre`).
 _DEBORD_PX = 2
 
 # Voile d'assombrissement posé sur l'illustration ET sur la bande-annonce, avant
-# les dégradés. 38/255 = 15 % de noir.
-#
-# Il valait 77 (30 %) depuis toujours, mais il ne s'appliquait qu'à
-# l'illustration : le jour où on l'a étendu à la vidéo, la MOITIÉ DROITE des
-# bandes-annonces — celle que le voile gauche ne couvre pas — est passée de 0 à
-# 30 % d'assombrissement d'un coup. « Un peu trop violent » (Ludo, 2026-08-26),
-# et il a raison : c'est la partie de l'image où il n'y a aucun texte à
-# protéger.
-#
-# Divisé par deux, donc, et la mesure dit que ça ne coûte presque rien — parce
-# que ce n'est pas ce voile-ci qui rend le texte lisible, c'est `_VOILE_GAUCHE`.
-# Sur 8 illustrations × 195 images de bande-annonce, sous le masque d'encre :
+# les dégradés. 38/255 = 15 % de noir. C'est `_VOILE_GAUCHE` qui rend le texte
+# lisible ; celui-ci ternit aussi la moitié droite, où il n'y a aucun texte.
+# Mesuré sur 8 illustrations × 195 images de bande-annonce (part sous le seuil AA
+# / pire contraste) :
 #
 #     voile plein   titre        description   ligne méta
 #     77 (30 %)     0 % / 6,79   0 % / 5,17    0 % / 5,60
 #     38 (15 %)     0 % / 5,21   1 % / 4,29    0 % / 4,73
 #      0            0 % / 4,07   8 % / 3,59    3 % / 3,94
-#
-# (part sous le seuil AA / pire cas). Le seul prix est 1 % des plans où la
-# description passe à 4,29 au lieu de 4,50 — sur une image qui bouge, et pour
-# une bande-annonce deux fois plus visible. Le supprimer tout à fait, en
-# revanche, coûterait 8 %.
 _VOILE_ALPHA = 38
 
-# Fonds déjà décodés, par chemin, le plus récent en dernier (voir
-# `BackgroundWidget.set_image`). Les trois derniers seulement : les huit
-# gardés coûtaient 30 Mo de plus après un tour des fiches (mesuré le
-# 2026-10-14, 57 → 87 Mo), pour 12 ms par retour sur un jeu déjà vu.
+# Fonds déjà décodés, par chemin, le plus récent en dernier. Les trois derniers
+# seulement : les huit gardés coûtent 30 Mo de plus, pour 12 ms par retour.
 _FONDS_DECODES: OrderedDict[str, QPixmap | None] = OrderedDict()
 _FONDS_GARDES = 3
 
@@ -81,7 +63,7 @@ def taille_de_decodage(image: QSize, ecran: QSize) -> QSize:
     plus grand écran, zoom et parallaxe compris (`MAX_SCALE`), jamais plus que
     l'original. Les illustrations font 3840 × 1240 : couvrir la HAUTEUR d'un écran
     1080p en demande déjà toute la définition, mais un écran plus bas (1366 × 768,
-    720p) n'en garde que la moitié environ (audit UI f115, f127). Image ou écran
+    720p) n'en garde que la moitié environ. Image ou écran
     inconnus : l'original."""
     if image.isEmpty() or ecran.isEmpty():
         return image
@@ -97,13 +79,9 @@ def _decoder(chemin: str, ecran: QSize) -> QImage:
     lecteur.setScaledSize(taille_de_decodage(lecteur.size(), ecran))
     return lecteur.read()
 
-# Voile gauche : (position sur la largeur, alpha). C'est LUI qui protège
-# réellement le texte — le voile plein ci-dessus assombrit uniformément, mais
-# le panneau d'infos occupe `min(700, 50 à 64 %)` de la largeur, et l'ancien profil
-# était déjà retombé à 20 dès 55 % : les dernières lettres d'un titre ou d'une
-# ligne méta tombaient donc sur l'illustration presque nue. Sorti en constante
-# pour être étalonnable — les valeurs ci-dessous sont mesurées, pas choisies à
-# l'œil (cf. `tests/test_contraste.py`).
+# Voile gauche : (position sur la largeur, alpha). C'est LUI qui protège le texte :
+# le panneau d'infos occupe `min(700, 50 à 64 %)` de la largeur, le profil doit
+# tenir jusque-là. Valeurs mesurées, pas choisies à l'œil (`tests/test_contraste.py`).
 _VOILE_GAUCHE = ((0.0, 214), (0.32, 190), (0.47, 142), (0.60, 66),
                  (0.72, 16), (0.82, 0))
 
@@ -114,20 +92,13 @@ _ZOOM_MAX = 1.05
 _ZOOM_LEG_MS = 8000
 _ZOOM_STEP = TICK_MS / _ZOOM_LEG_MS
 
-# Fond ÉTENDU (2026-11-01). Les illustrations du dépôt sont des BANDEAUX : 1920 × 620,
-# 920 × 430 pour HP3. Pour couvrir une fenêtre de 1400 × 860 à 125 %, le cadrage
-# « cover » les agrandissait jusqu'à ×2,4 (×1,87 pour un bandeau de 1920) : c'est la
-# pixelisation de l'accueil, le visage carré de HP2. Quand l'image est nettement plus
-# large que la fenêtre ET qu'il faudrait l'agrandir, elle est posée NETTE sur toute la
-# largeur, en haut, à la résolution physique de l'écran ; en dessous, elle se prolonge
-# floutée (une copie minuscule agrandie en lissage). Le bas de l'image nette se fond
-# dans le flou sur `_ETENDU_FONDU` de sa hauteur. Une illustration 16:9 en haute
-# définition retombe toute seule sur le cadrage d'origine.
-# Depuis le 2026-11-02, les fonds du dépôt sont agrandis à 1240 px de haut (HP4 1688,
-# HP5 1096 ; Real-ESRGAN, moitié Lanczos pour les photos) : ils gardent le cadrage
-# d'origine, centré, comme en 1.3.1. L'étendu n'est plus qu'un dernier recours, quand
-# le cadrage d'origine agrandirait l'image de plus de `_ETENDU_AGRANDI_MAX` (très
-# grands écrans) : Ludo trouvait l'image déplacée vers le haut, du noir en dessous.
+# Fond ÉTENDU, dernier recours : quand l'image est nettement plus large que la
+# fenêtre ET que le cadrage « cover » l'agrandirait de plus de `_ETENDU_AGRANDI_MAX`
+# (très grands écrans), elle est posée NETTE sur toute la largeur, en haut, à la
+# résolution physique de l'écran ; en dessous, elle se prolonge floutée (une copie
+# minuscule agrandie en lissage). Le bas de l'image nette se fond dans le flou sur
+# `_ETENDU_FONDU` de sa hauteur. Sinon, cadrage centré : les fonds du dépôt font
+# 1240 px de haut (HP4 1688, HP5 1096).
 _ETENDU_RATIO = 1.2       # image plus large que la fenêtre d'au moins 20 %
 _ETENDU_AGRANDI_MAX = 1.6
 _ETENDU_MARGE = 1.06      # de quoi absorber la parallaxe sans montrer de bord
@@ -175,8 +146,8 @@ class BackgroundWidget(QWidget):
         # Cross-fade entre jeux : snapshot de l'ancien rendu peint sous le
         # nouveau fond pendant son fade-in (pas de coupe noire).
         self._old_frame: QPixmap | None = None
-        # Overlays statiques (gradients + vignette + voile) pré-rendus — ils ne
-        # dépendent que de la taille ; les rebâtir à chaque frame coûtait cher.
+        # Overlays statiques (dégradés, vignette, voile) pré-rendus : ils ne
+        # dépendent que de la taille.
         self._overlay_cache: QPixmap | None = None
         self._overlay_for: tuple[int, int] = (0, 0)
         # Mode cinéma : la bande-annonce seule, sans voile ni dégradés. Il n'y a
@@ -188,14 +159,9 @@ class BackgroundWidget(QWidget):
         self._compose_cle: tuple | None = None
         self._cle_precedente: tuple | None = None
 
-        # Zoom cinématique continu (1.0 → 1.05 → 1.0, cycle 16 s), cadencé par
-        # le Ticker partagé. Il tournait avant sur une QPropertyAnimation, donc
-        # à la cadence de l'horloge d'animation de Qt (~60 Hz) alors que tout le
-        # reste de la décoration est à 30 Hz : c'était le premier poste de
-        # peinture au repos (88 ms/s à 1200×800, une fenêtre pleine repeinte à
-        # chaque frame). La progression se fait par PAS FIXE et non d'après
-        # l'horloge : quand le Ticker s'arrête (fenêtre inactive, tray), le zoom
-        # reprend exactement où il en était, sans saut ni comptabilité de temps.
+        # Zoom cinématique (1.0 → 1.05, un seul aller), cadencé par le Ticker
+        # partagé. Par PAS FIXE et non d'après l'horloge : quand le Ticker s'arrête
+        # (fenêtre inactive, tray), le zoom reprend où il en était, sans saut.
         self._zoom = 1.0
         self._zoom_phase = 0.0
         self._zoom_ticking = False
@@ -241,14 +207,11 @@ class BackgroundWidget(QWidget):
             self._zoom_ticking = False
 
     def _advance_zoom(self) -> None:
-        """Un pas de zoom, courbe InOutSine — UN SEUL aller, puis plus rien.
+        """Un pas de zoom, courbe InOutSine : UN SEUL aller, puis plus rien.
 
-        Le zoom faisait l'aller-retour à vie, et chaque pas repeint TOUTE la
-        fenêtre (le fond est sous tous les autres widgets). Mesuré le
-        2026-09-18 sur l'exe, fenêtre au premier plan : 35 à 41 % d'un cœur au
-        repos, dont ~96 % pour ce seul zoom — pour un tiers de pixel de
-        mouvement par image. Un aller à l'arrivée sur un jeu garde l'effet ;
-        le laisser tourner ne faisait que chauffer les portables.
+        Chaque pas repeint TOUTE la fenêtre (le fond est sous tous les autres
+        widgets) : en boucle, 35 à 41 % d'un cœur au repos, pour un tiers de pixel
+        de mouvement par image.
         """
         self._zoom_phase = min(1.0, self._zoom_phase + _ZOOM_STEP)
         # InOutSine : 0.5 - 0.5*cos(pi*t), même profil que QEasingCurve.InOutSine.
@@ -283,7 +246,7 @@ class BackgroundWidget(QWidget):
         if abs(dx) < 0.05 and abs(dy) < 0.05:
             self._set_parallax_ticking(False)
             return
-        # 0.10 par tick à 30 FPS ≈ l'ancien 0.05 par frame à 60 FPS (même inertie)
+        # 0.10 par tick à 30 FPS : l'inertie de la parallaxe.
         self._parallax_cx += dx * 0.10
         self._parallax_cy += dy * 0.10
         self.update()
@@ -328,9 +291,8 @@ class BackgroundWidget(QWidget):
     def set_cinema(self, actif: bool) -> None:
         """Bascule l'affichage « bande-annonce seule ».
 
-        Le voile et les dégradés existent pour rendre lisibles le titre, la
-        description et les boutons. Quand la vue les a tous retirés, les garder
-        reviendrait à ternir l'image pour protéger un texte qui n'est plus là.
+        Le voile et les dégradés ne servent qu'à rendre lisibles le titre, la
+        description et les boutons, que la vue vient de retirer.
         """
         if actif == self._cinema:
             return
@@ -349,9 +311,8 @@ class BackgroundWidget(QWidget):
 
     def precharger(self, chemins: list[Path]) -> None:
         """Les fonds du carrousel, dans son ordre : les VOISINS du fond montré se décodent
-        d'avance sur un fil. Sans eux, chaque changement de jeu figeait l'accueil 80 à
-        150 ms sous Linux, le temps de décoder le JPEG (audit UI, 2026-11-13). Liste vide
-        (pendant une partie) : plus rien d'avance, la mémoire revient au jeu."""
+        d'avance sur un fil (décoder le JPEG au clic figeait l'accueil 80 à 150 ms sous
+        Linux). Liste vide (pendant une partie) : plus rien d'avance, la mémoire revient au jeu."""
         self._ordre = [str(c) for c in chemins if c.exists()]
         if not self._ordre:
             self._voisins.clear()
@@ -362,9 +323,7 @@ class BackgroundWidget(QWidget):
         self._decoder_voisins()
 
     def set_image(self, path: Path | None) -> None:
-        # Le JPEG était relu et décodé à chaque changement de jeu, 12 ms sur
-        # les ~60 du clic (mesuré le 2026-10-14) : les trois derniers fonds
-        # restent décodés, de quoi aller et venir entre voisins.
+        # Les derniers fonds restent décodés, de quoi aller et venir entre voisins.
         cle = str(path) if path else ""
         self._attendu = ""
         if cle in _FONDS_DECODES:
@@ -498,9 +457,8 @@ class BackgroundWidget(QWidget):
 
     def paintEvent(self, event) -> None:
         # Au repos, les particules font repeindre le fond sous elles 30 fois par
-        # seconde : l'illustration mise à l'échelle avec lissage, le voile, les
-        # dégradés, à chaque fois. Quand deux images de suite ont la même clé,
-        # le fond ne bouge plus : il est composé une fois et posé tel quel.
+        # seconde. Quand deux images de suite ont la même clé, le fond ne bouge
+        # plus : il est composé une fois et posé tel quel.
         w, h = self.width(), self.height()
         cle = self._cle_fixe(w, h)
         if cle is None:
@@ -527,8 +485,8 @@ class BackgroundWidget(QWidget):
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         rect = QRect(0, 0, w, h)
 
-        # Fond de base — teinté par le thème. En dur, il restait bleu nuit sous
-        # les voiles verts de Serpentard partout où l'illustration ne couvre pas.
+        # Fond de base, teinté par le thème : visible partout où l'illustration ne
+        # couvre pas.
         p.fillRect(rect, theme.bg_qcolor(255))
         if self._old_frame is not None:
             # Sous-couche du cross-fade : l'ancien rendu reste visible tant que
@@ -579,49 +537,26 @@ class BackgroundWidget(QWidget):
                 src_rect = QRectF(cx - crop_w * 0.5, cy - crop_h * 0.5, crop_w, crop_h)
                 p.drawPixmap(QRectF(0, 0, w, h), self._prepared, src_rect)
 
-        # Voile d'assombrissement — sur les DEUX chemins.
-        #
-        # Il était posé dans la branche `else`, donc l'illustration statique le
-        # recevait et la bande-annonce, non. Or c'est elle qui en a besoin : une
-        # image fixe est choisie une fois, un plan de bande-annonce change 25
-        # fois par seconde et personne ne l'a regardé sous le titre. Mesuré sur
-        # 195 images extraites des huit bandes-annonces, contraste WCAG relevé
-        # sur les pixels réellement situés sous chaque libellé (95e centile de
-        # luminance, donc la zone claire et non un pixel isolé) :
-        #
-        #     zone           sans voile      avec ce voile
-        #     titre          27 % sous AA     6 % sous AA
-        #     description    25 % sous AA     6 % sous AA
-        #
-        # Le voile ne recadre rien et ne réduit rien : la bande-annonce occupe
-        # toujours tout le fond. Au-delà de 30 % le rendement s'effondre (40 %
-        # ne gagne que 4 points sur le titre) pour un plan visiblement terni.
+        # Voile d'assombrissement, sur les DEUX chemins : la bande-annonce en a plus
+        # besoin que l'illustration, ses plans changent sous le titre. Sans lui, 27 %
+        # des titres et 25 % des descriptions passent sous le seuil AA (6 % avec).
         if not self._cinema:
             p.fillRect(rect, QColor(0, 0, 0, _VOILE_ALPHA))
 
         # ── Permanent elements (opacity 1.0) — pré-rendus dans un pixmap ──
         p.setOpacity(1.0)
-        # En mode cinéma, la bande-annonce est SEULE : pas de voile, pas de
-        # dégradés, pas de vignette. Rien de tout ça ne sert quand il n'y a plus
-        # un seul texte à rendre lisible par-dessus.
+        # En mode cinéma, la bande-annonce est SEULE : plus aucun texte à rendre lisible.
         if not self._cinema:
             self._ensure_overlay(w, h)
             if self._overlay_cache is not None:
                 p.drawPixmap(0, 0, self._overlay_cache)
 
-        # Bord bas — atteindre le pixel PHYSIQUE, pas le pixel logique.
-        # Sur un écran à 125 %, le bas du widget tombe sur un demi-pixel
-        # (624 px logiques posés à 47,5). L'illustration, peinte en QRectF avec
-        # antialiasing, déborde alors d'une rangée physique ; l'overlay opaque,
-        # lui, est posé depuis un pixmap à coordonnées entières et ne déborde
-        # pas. Il restait donc UNE rangée d'illustration nue entre la fiche et
-        # le carrousel — mesurée rgb(6,22,45) contre rgb(6,6,17), et rouge vif
-        # avec une illustration rouge de test. Invisible à 100 %, permanente à
-        # 125 %. On peint volontairement AU-DELÀ du bord : Qt découpe au rect
-        # réel du widget, donc le débord couvre la rangée quelle que soit la
-        # façon dont l'échelle est arrondie.
-        # Sauf en mode cinéma : le carrousel est caché, il n'y a plus de raccord
-        # à faire et ce débord poserait un trait sombre en bas de l'image.
+        # Bord bas : atteindre le pixel PHYSIQUE, pas le pixel logique. À 125 %, le
+        # bas du widget tombe sur un demi-pixel : l'illustration, peinte en QRectF
+        # avec antialiasing, déborde d'une rangée physique que l'overlay, posé à
+        # coordonnées entières, ne couvre pas, et une rangée nue reste entre la fiche
+        # et le carrousel. On peint donc AU-DELÀ du bord, Qt découpe au widget.
+        # Sauf en mode cinéma : le carrousel est caché, ce débord ferait un trait sombre.
         if not self._cinema:
             p.fillRect(QRectF(0, h - _DEBORD_PX, w, _DEBORD_PX * 2),
                        theme.bg_qcolor(255))
@@ -694,19 +629,14 @@ def construire_voiles(w: int, h: int) -> QPixmap:
         veil_grad.setColorAt(position, theme.bg_qcolor(alpha))
     p.fillRect(rect, veil_grad)
 
-    # Raccord avec le carrousel — EN DERNIER, après la vignette.
-    # Le carrousel est un widget FRÈRE : il ne montre pas l'illustration,
-    # et là où son dégradé est encore transparent on voit le fond plat du
-    # conteneur. Or le dégradé bas s'arrêtait à alpha 247 et la vignette
-    # radiale rajoutait du noir par-dessus : la dernière ligne de la fiche
-    # valait rgb(3,3,8) contre rgb(6,6,17) pour la première du carrousel —
-    # un trait CLAIR sur toute la largeur, mesuré identique sur les 8 jeux.
-    # Terminer exactement sur `bg_qcolor(255)` supprime la marche. La
-    # vignette doit passer avant, sinon elle re-creuse le raccord.
+    # Raccord avec le carrousel, EN DERNIER, après la vignette. Le carrousel est un
+    # widget FRÈRE : là où son dégradé est encore transparent, on voit le fond plat
+    # du conteneur. Terminer exactement sur `bg_qcolor(255)` évite un trait clair sur
+    # toute la largeur, que la vignette recreuserait si elle passait après.
     raccord = QLinearGradient(0, h - _RACCORD_PX, 0, h)
     raccord.setColorAt(0.0, theme.bg_qcolor(0))
-    # Saturation AVANT le bord : une rampe qui atteint 255 pile au dernier
-    # pixel s'y interpole à ~252, et il restait un niveau d'écart par canal.
+    # Saturation AVANT le bord : une rampe qui atteint 255 pile au dernier pixel
+    # s'y interpole à ~252.
     raccord.setColorAt(0.92, theme.bg_qcolor(255))
     raccord.setColorAt(1.0, theme.bg_qcolor(255))
     p.fillRect(QRectF(0, h - _RACCORD_PX, w, _RACCORD_PX), raccord)

@@ -1,14 +1,12 @@
 """Trouver un fichier du jeu sans tenir compte de la casse, sans relister le dossier.
 
-HP3 écrit « textures », HP1 « Textures » ; Linux ne pardonne pas. D'où un
-`iterdir` à chaque recherche, recopié dans six modules : le banc de rapidité
-du 2026-11-13 a compté le dossier `HP3/textures` listé 234 fois et `HP3`
-220 fois sur un parcours (une fois par carte du folio), `HP2/system` 65 fois.
+HP3 écrit « textures », HP1 « Textures » ; Linux ne pardonne pas. Un `iterdir` à
+chaque recherche listait `HP3/textures` 234 fois sur un parcours (une fois par
+carte du folio).
 
-Ici, un dossier se liste UNE fois tant que sa date de modification ne bouge
-pas (elle change quand une entrée y est créée, retirée ou renommée ; pas
-pour un dossier changé il y a moins de 2 s, `signature.fiable`), et les
-anciens sites passent tous par `trouver` / `entrees`. Borné à 64 dossiers.
+Ici, un dossier se liste UNE fois tant que sa date de modification ne bouge pas
+(elle change quand une entrée y est créée, retirée ou renommée ; pas pour un
+dossier changé il y a moins de 2 s, `signature.fiable`). Borné à 64 dossiers.
 """
 
 from functools import lru_cache

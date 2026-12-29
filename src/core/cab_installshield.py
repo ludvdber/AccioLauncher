@@ -1,9 +1,8 @@
 """Lecteur des cabinets InstallShield 6 et suivants (`data1.hdr`, `data1.cab`, `data2.cab`…), en Python pur.
 
-But : sortir les fichiers d'un jeu de son CD SANS lancer l'installeur (import « Apportez votre copie », 1.6).
-Écrit pour HP1 et HP2 (InstallShield 6.x, 2001-2002) dans l'atelier (`cab_installshield.py`, VU sur les disques
-relevés le 2026-11-18), repris ici sans sa ligne de commande. Chaque fichier porte son MD5 dans l'en-tête :
-`extraire` le vérifie, donc une extraction qui rend la main est juste à l'octet.
+But : sortir les fichiers d'un jeu de son CD SANS lancer l'installeur (import de la copie du joueur). Écrit pour
+HP1 et HP2 (InstallShield 6.x, 2001-2002). Chaque fichier porte son MD5 dans l'en-tête : `extraire` le vérifie,
+donc une extraction qui rend la main est juste à l'octet.
 
 Usage : `Cabinet(dossier_setup)` (ou `Cabinet(ouvreur)` : nom de fichier → flux binaire, pour lire les cabinets
 dans une image de disque sans les copier) puis `.fichiers` et `.extraire(fichier, destination)`.
@@ -16,7 +15,6 @@ Format (relevé sur les cabinets de HP1 et HP2, disposition connue par le projet
 """
 
 import hashlib
-import re
 import struct
 import zlib
 from collections.abc import Callable, Iterator
@@ -277,15 +275,3 @@ class Cabinet:
         if taille != fichier.taille or (any(fichier.md5) and md5.digest() != fichier.md5):
             destination.unlink()
             raise CabinetIllisible(f"{fichier.chemin} : taille ou MD5 différent de l'en-tête du cabinet")
-
-    def extraire_tout(self, racine: Path) -> list[tuple[Fichier, Path]]:
-        """Extrait chaque fichier valide dans `racine/<groupe>/<dossier>/<nom>`."""
-        faits: list[tuple[Fichier, Path]] = []
-        for fichier in self.fichiers:
-            if not fichier.valide:
-                continue
-            groupe = re.sub(r'[<>:"/\\|?*]', "_", fichier.groupe) or "_sans_groupe"
-            cible = racine.joinpath(groupe, *fichier.chemin.split("/"))
-            self.extraire(fichier, cible)
-            faits.append((fichier, cible))
-        return faits

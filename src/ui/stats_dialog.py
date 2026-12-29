@@ -1,22 +1,15 @@
 """La saga — ce que le launcher a observé de vos parties.
 
-**Refondue le 2026-10-09** sur la maquette « Mes années » validée par Ludo
-(relevé de scolarité), après la version « l'étagère » du 2026-09-19 :
+· **le relevé** (`stats_releve.py`) : une ligne par jeu sous son année, l'année VII
+  en deux lignes reliées, une section « hors des cours » pour un jeu sans année.
+  Toujours huit lignes, quelles que soient les données. On y CHOISIT un jeu ;
+· une ligne ouverte (Entrée, clic) mène au **folio** du jeu ;
+· **la colonne de la saga** (total, année, mois, plus longue partie avec sa date)
+  et **les douze derniers mois** en barres.
 
-· **le relevé** (`stats_releve.py`) — une ligne par jeu sous son année, l'année
-  VII en deux lignes reliées, une section « hors des cours » pour un jeu sans
-  année. Toujours huit lignes : c'est le squelette, il ne dépend pas des
-  données. On y CHOISIT un jeu ;
-· une ligne ouverte (Entrée, clic) mène au **folio** du jeu, qui porte ses
-  sauvegardes depuis le 2026-10-24 ;
-· **la colonne de la saga** — le total, l'année, le mois, la plus longue
-  partie avec sa date — et **les douze derniers mois** en barres.
-
-Ce qui ne revient pas, pour les raisons écrites dans la version précédente :
-la série de jours, le jour et la plage
-horaire de prédilection, les démarrages du launcher et les octets téléchargés.
-Et **aucun zéro** : une ligne sans valeur ne s'affiche pas, une sauvegarde
-dont on n'a vu aucune partie dit « — » et pourquoi, jamais une estimation.
+Écartés exprès : la série de jours, le jour et la plage horaire de prédilection,
+les démarrages du launcher et les octets téléchargés. Et **aucun zéro** : une ligne
+sans valeur ne s'affiche pas, jamais une estimation.
 """
 
 from datetime import date
@@ -40,7 +33,7 @@ from src.ui.ecu import emaux
 from src.ui.stats_releve import _HAUTEUR_LIGNE, _Releve
 from src.ui.composants import bouton_retour, feuille_de_style
 from src.ui.fonts import cinzel
-from src.ui.theme import RAYON_CARTE, current as theme_courant, themed
+from src.ui.theme import current as theme_courant, themed
 from src.ui.stats_widgets import (  # noqa: F401  (réexportés)
     _SECONDAIRE,
     _DISCRET,
@@ -75,9 +68,9 @@ class StatsDialog(QDialog):
     def __init__(self, manager: GameManager, parent=None, folio=None, integree: bool = False) -> None:
         super().__init__(parent)
         self.manager = manager
-        # Le Relevé, rubrique du Carnet (`carnet_page.py`) : `folio(game_id)` y
-        # passe au folio du jeu. Sans lui (tests, page seule), pas de bouton qui
-        # ne mènerait nulle part. `integree` : le Carnet porte déjà le retour.
+        # Le Relevé, rubrique du Carnet (`carnet_page.py`) : `folio(game_id)` y passe
+        # au folio du jeu ; sans lui, pas de bouton. `integree` : le Carnet porte
+        # déjà le retour.
         self._folio = folio
         self._integree = integree
         self._hist = stats.charger()
@@ -87,9 +80,8 @@ class StatsDialog(QDialog):
         self._temps = stats.temps_par_jeu(self._hist)
         self._parties = stats.parties_par_jeu(self._hist)
         self._dernieres = stats.derniere_par_jeu(self._hist)
-        # Le temps hérité d'avant le journal n'a pas de date : la dernière
-        # session que la fiche connaît comble le trou (colonne vide pour
-        # tous les jeux chez Ludo, 2026-10-27, alors que la fiche la disait).
+        # Le temps hérité d'avant le journal n'a pas de date : la dernière session
+        # que la fiche connaît comble le trou.
         for e in self._entrees:
             iso = manager.last_played(e.game.id)
             if e.game.id not in self._dernieres and iso:
@@ -101,9 +93,8 @@ class StatsDialog(QDialog):
         self._vues = {e.game.id: sauvegardes.vues(e.game.id, e.game.sauvegardes, stock)
                       for e in self._entrees}
         self.setWindowTitle(tr("Carnet"))
-        # Assez LARGE pour que huit jaquettes restent des images et non des
-        # timbres. Pas de plancher en HAUTEUR : la page se rétrécit à son
-        # contenu.
+        # Assez LARGE pour huit jaquettes lisibles. Pas de plancher en HAUTEUR : la
+        # page se rétrécit à son contenu.
         self.setMinimumWidth(1080)
         self._haut: QBoxLayout | None = None
         self._zone: QScrollArea | None = None
@@ -120,7 +111,7 @@ class StatsDialog(QDialog):
             self._folio(game_id)
 
     def _style(self) -> str:
-        # Dans le Carnet, son fond : le #0d0d1a d'une ancienne fenêtre tranchait (car14).
+        # Dans le Carnet, son fond : le #0d0d1a d'une ancienne fenêtre tranchait.
         fond = "transparent" if self._integree else "#0d0d1a"
         return """
         QDialog { background-color: FOND; color: #ffffff; }
@@ -128,10 +119,6 @@ class StatsDialog(QDialog):
         QLabel#titreSection {
             font-size: 12px; font-weight: bold; color: #d6a72c;
             letter-spacing: 1px;
-        }
-        QFrame#carteSave {
-            background-color: #16213e; border: 1px solid #2c3e6b;
-            border-radius: RAYON_CARTEpx;
         }
         QFrame#colonneSaga { border: none; border-left: 1px solid #2c3e6b; }
         QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
@@ -144,7 +131,7 @@ class StatsDialog(QDialog):
         QScrollBar::handle:vertical:hover { background: #d6a72c; }
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
         QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
-        """.replace("FOND", fond).replace("RAYON_CARTEpx", f"{RAYON_CARTE}px")
+        """.replace("FOND", fond)
 
     # ──────────────────── Données ────────────────────
 
@@ -158,9 +145,8 @@ class StatsDialog(QDialog):
         """Le dernier jeu JOUÉ, sinon le plus joué, sinon le premier qui a des
         sauvegardes — l'ordre de ce qu'on a envie de revoir en ouvrant.
 
-        Le manager d'abord : il départage à l'heure près, et le Folio, les Défis
-        et la bibliothèque le suivent déjà. `_dernieres` est au jour près, cinq
-        jeux joués « hier » donnaient le premier du dictionnaire."""
+        Le manager d'abord : il départage à l'heure près, comme le Folio, les Défis
+        et la bibliothèque ; `_dernieres` est au jour près."""
         dernier = self.manager.last_played_game_id()
         if dernier in possibles:
             return dernier
@@ -179,9 +165,8 @@ class StatsDialog(QDialog):
             if self._temps.get(gid):
                 legendes[gid] = _duree_courte(self._temps[gid])
             elif self._vues.get(gid):
-                # Des sauvegardes, mais aucune partie chronométrée : le temps
-                # n'est pas connu, et on ne l'invente pas. Dit en clair : le
-                # tiret cadratin a quitté les textes visibles (2026-10-29).
+                # Des sauvegardes, mais aucune partie chronométrée : le temps n'est
+                # pas connu, et on ne l'invente pas.
                 legendes[gid] = tr("Non chronométré")
         return legendes
 
@@ -189,21 +174,17 @@ class StatsDialog(QDialog):
 
     def _build(self) -> None:
         cadre = QVBoxLayout(self)
-        # La marge de l'en-tête du Carnet et des Défis (40) : le relevé avait la sienne (car14).
+        # La marge de l'en-tête du Carnet et des Défis (40) : le relevé avait la sienne.
         cadre.setContentsMargins(40, 18, 16, 0)
         cadre.setSpacing(8)
 
-        # Une PAGE depuis le 2026-10-09 (`pages.py`) : le retour dit où il mène,
-        # comme dans les Paramètres. Le « Fermer » en or plein pesait plus que
-        # tout le relevé.
+        # Le retour dit où il mène, comme dans les Paramètres.
         retour = bouton_retour(tr("Bibliothèque"), self.accept)
         cadre.addWidget(retour, alignment=Qt.AlignmentFlag.AlignLeft)
         retour.setVisible(not self._integree)
 
-        # TOUTE la page défile sous le retour (règle 52). Le relevé restait hors
-        # de la zone défilante, conçu pour une FENÊTRE qui prenait la hauteur de
-        # son contenu ; devenue une page de hauteur fixe, à 980 × 660 (un
-        # portable 1366 × 768) la zone des sauvegardes tombait à 1 px.
+        # TOUTE la page défile sous le retour (règle 52) : à 980 × 660, le relevé
+        # hors de la zone défilante ne laissait que 1 px au reste.
         contenu = QWidget()
         root = QVBoxLayout(contenu)
         root.setContentsMargins(0, 0, 10, 16)
@@ -211,7 +192,7 @@ class StatsDialog(QDialog):
         zone = QScrollArea()
         zone.setWidgetResizable(True)
         zone.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        # Pas un arrêt de Tab : elle prenait le focus sans rien montrer (audit UI f24), comme
+        # Pas un arrêt de Tab : elle prenait le focus sans rien montrer, comme
         # `utils.zone_defilable` ; le focus d'une ligne la fait défiler (`focus_visible`).
         zone.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         zone.setWidget(contenu)
@@ -221,13 +202,12 @@ class StatsDialog(QDialog):
 
         tete = QVBoxLayout()
         tete.setSpacing(6)
-        # Dans le Carnet, la rubrique cochée en haut dit déjà « Relevé » : pas de titre (car8).
+        # Dans le Carnet, la rubrique cochée en haut dit déjà « Relevé » : pas de titre.
         if not self._integree:
             titre = QLabel(tr("Relevé de scolarité"))
             titre.setFont(cinzel(16, bold=True))
             tete.addWidget(titre)
-        # Sous le titre : la maison (refonte du 2026-10-09). La phrase vivait
-        # dans la barre du haut, où elle ne tenait plus à côté des onglets.
+        # Sous le titre : la maison.
         entete = self._phrase_entete(theme_courant())
         if entete:
             tete.addWidget(_texte(entete, 13, theme_courant().accent))
@@ -235,10 +215,8 @@ class StatsDialog(QDialog):
         haut.setSpacing(16)
         haut.addLayout(tete, stretch=1)
         root.addLayout(haut)
-        # Le résumé ne s'écrit en tête que lorsque la page n'a RIEN d'autre à
-        # dire : dès qu'il y a du temps, la colonne de la saga porte le même
-        # total, et le dire deux fois (Ludo, capture du 2026-09-19) fait
-        # chercher la différence entre les deux.
+        # Le résumé ne s'écrit en tête que lorsque la page n'a RIEN d'autre à dire :
+        # sinon la colonne de la saga porte le même total.
         ouverture = self._ouverture()
         if ouverture:
             root.addWidget(_texte(ouverture, 13, _SECONDAIRE))
@@ -246,19 +224,18 @@ class StatsDialog(QDialog):
         possibles = self._selectionnables()
         self._releve = _Releve(self._entrees, self._temps, self._parties, self._dernieres,
                                self._legendes(), possibles, self._choix_initial(possibles))
-        # Les sauvegardes et les succès d'un jeu sont dans son folio (2026-10-24) :
+        # Les sauvegardes et les succès d'un jeu sont dans son folio :
         # une ligne ouverte y mène.
         self._releve.ouvert.connect(self.ouvrir_folio)
-        # Côte à côte quand la largeur le permet ; sinon la saga passe SOUS le
-        # relevé (`resizeEvent`) : à 980 px, elle lui laissait 590 px pour 634,
-        # et les noms tombaient à « À …rs », « La…ts ».
+        # Côte à côte quand la largeur le permet ; sinon la saga passe SOUS le relevé
+        # (`resizeEvent`) : à 980 px, les noms des jeux seraient coupés.
         haut = QBoxLayout(QBoxLayout.Direction.LeftToRight)
         haut.setSpacing(28)
         self._haut = haut
         gauche = QVBoxLayout()
         gauche.setSpacing(10)
         # Plus de « Vous êtes en 7ᵉ année » ni de compte des années sous le
-        # relevé (Ludo, 2026-10-14) : le relevé MONTRE déjà ce qui est fait.
+        # relevé : le relevé MONTRE déjà ce qui est fait.
         gauche.addWidget(self._releve)
         gauche.addStretch(1)
         haut.addLayout(gauche, 1)
@@ -294,7 +271,7 @@ class StatsDialog(QDialog):
             QTimer.singleShot(0, self._etirer_lignes)
 
     def _etirer_lignes(self) -> None:
-        """Dans le Carnet, les lignes du relevé prennent la hauteur libre sous le tableau (car14)."""
+        """Dans le Carnet, les lignes du relevé prennent la hauteur libre sous le tableau."""
         releve, zone = self._releve, self._zone
         if releve is None or zone is None or not releve._lignes:
             return
@@ -316,21 +293,14 @@ class StatsDialog(QDialog):
 
     @staticmethod
     def _phrase_entete(palette) -> str:
-        """« Élève de Serdaigle », sous le titre ; rien sous le thème Poudlard.
-
-        Le compte « 5 années commencées sur 7 » est parti le 2026-10-14 (Ludo) :
-        le relevé juste dessous le montre, le redire était du bruit.
-        """
+        """« Élève de Serdaigle », sous le titre ; rien sous le thème Poudlard."""
         if emaux(palette.id) is None:
             return ""
         return tr("Élève de {}").format(tr(palette.nom))
 
     def _colonne_saga(self) -> QWidget:
-        """Toute la saga : total, année, mois, plus longue partie.
-
-        Une ligne à zéro ne s'écrit pas : « En septembre : 0 » est une case
-        vide qui apprend à ne plus lire la colonne.
-        """
+        """Toute la saga : total, année, mois, plus longue partie. Une ligne à zéro
+        ne s'écrit pas."""
         cadre = QFrame()
         cadre.setObjectName("colonneSaga")
         cadre.setFixedWidth(_COLONNE_SAGA)
@@ -343,19 +313,16 @@ class StatsDialog(QDialog):
         annee = stats.temps_annee(self._hist, aujourdhui.year)
         herite = sum(self._hist.herite.values())
         # Le total AFFICHÉ est la somme des lignes AFFICHÉES du relevé, chacune
-        # arrondie à la minute (huit lignes à 5 h 27 sous un total à 5 h 26), et
-        # l'année prend l'écart d'arrondi pour que « dont X sans date » tombe
-        # juste aussi. Arrondir chaque ligne de son côté donnait, sur les
-        # données de Ludo, « 46 min au total, dont 43 cette année et 4
-        # d'avant » : 46,5 → 46, 42,9 → 43, 3,6 → 4, et 43 + 4 = 47. Un seul
-        # compte qui ne tombe pas juste suffit à faire douter de toute la page.
+        # arrondie à la minute, et l'année prend l'écart d'arrondi : arrondir chaque
+        # ligne de son côté donnait « 46 min au total, dont 43 cette année et 4
+        # d'avant ».
         autres = stats.temps_total(self._hist) - annee - herite
         total = 60 * sum(_minutes(x) for x in self._temps.values())
         annee_vue = max(0, total - 60 * (_minutes(autres) + _minutes(herite))) if annee else 0
         lignes = [(tr("Au total"), total, 17)]
         mois = stats.par_mois(self._hist).get((aujourdhui.year, aujourdhui.month), 0)
         # Une ligne qui redit le chiffre du dessus ne s'écrit pas : « Au total
-        # 13 h 18 · En 2026 13 h 18 · En octobre 13 h 18 » (Ludo, 2026-10-14).
+        # 13 h 18 · En 2026 13 h 18 · En octobre 13 h 18 ».
         if annee_vue != total:
             lignes.append((tr("En {}").format(aujourdhui.year), annee_vue, 13))
         # Le mois suit le chiffre affiché au-dessus : brut, il pouvait le dépasser d'une minute d'arrondi.
@@ -400,7 +367,7 @@ class StatsDialog(QDialog):
         reçue, qu'ils n'ont pas avant d'être montrés."""
         super().showEvent(event)
         # Dans le Carnet, la pile donne la hauteur : se rétrécir au contenu y laissait
-        # 400 px vides sous la page à 1920×1080 (car14, 2026-11-13).
+        # 400 px vides sous la page à 1920×1080.
         if not self._ajuste and not self._integree:
             self._ajuste = True
             self._ajuster_hauteur()

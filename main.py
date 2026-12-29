@@ -37,19 +37,16 @@ def _setup_logging() -> None:
         str(LOG_FILE), encoding="utf-8",
         maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT,
     )
-    # INFO dans l'exe, DEBUG depuis les sources. Le journal de l'exe est celui
-    # qu'on demande sur le Discord : en DEBUG, il racontait surtout le décor
-    # (une ligne par bouton reconstruit, une par perte de focus). Pour un cas
-    # difficile, ACCIO_JOURNAL=debug rend le détail sans republier.
+    # INFO dans l'exe, DEBUG depuis les sources : en DEBUG, le journal qu'on demande
+    # sur le Discord raconte surtout le décor. ACCIO_JOURNAL=debug rend le détail
+    # sans republier.
     detaille = (not getattr(sys, "frozen", False)
                 or os.environ.get("ACCIO_JOURNAL", "").lower() == "debug")
     file_handler.setLevel(logging.DEBUG if detaille else logging.INFO)
     file_handler.setFormatter(fmt)
     root.addHandler(file_handler)
 
-    # En-tête de session : la version et le système. Hors ligne, la version
-    # n'apparaissait JAMAIS dans le journal (seule la vérification des mises à
-    # jour l'écrivait) — c'est pourtant la première question qu'on pose.
+    # En-tête de session : la version et le système, première question qu'on pose.
     from src.core.diagnostic import identite
     # ASCII : la console Windows est en cp1252 et refusait les filets « ─ ».
     root.info("===== %s =====", identite())
@@ -92,13 +89,11 @@ _ECHELLE_DE_L_UTILISATEUR = ("QT_SCALE_FACTOR", "QT_SCREEN_SCALE_FACTORS",
 def _plafonner_echelle(environ=None, mesurer=None) -> str | None:
     """Windows : pose `QT_SCALE_FACTOR` si la fenêtre minimale déborde de l'écran.
 
-    À 175 % sur un 1920×1080, la zone de travail fait 1097×569 pixels
-    logiques ; `setMinimumSize(980, 660)` passait outre le plafond de
-    `geometrie_d_ouverture`, et la fenêtre s'ouvrait 91 px plus haute que
-    l'écran (constat du 2026-11-12). Le facteur ramène l'échelle juste assez
-    pour que 980×660 y tienne (`window_chrome.echelle_plafonnee`). À poser
-    AVANT `QApplication`, qui ne relit plus la variable ensuite. Rend la
-    valeur posée, ou None. Rien sous Linux : appelé derrière `sys.platform`.
+    À 175 % sur un 1920×1080, la zone de travail fait 1097×569 pixels logiques, moins
+    que les 980×660 de `setMinimumSize` : le facteur ramène l'échelle juste assez
+    (`window_chrome.echelle_plafonnee`). À poser AVANT `QApplication`, qui ne relit
+    plus la variable ensuite. Rend la valeur posée, ou None. Rien sous Linux :
+    appelé derrière `sys.platform`.
     """
     environ = os.environ if environ is None else environ
     if any(environ.get(nom) for nom in _ECHELLE_DE_L_UTILISATEUR):
@@ -120,16 +115,11 @@ def _sortir(code: int):
     """Quitte SANS finalisation de l'interpréteur, dès que `QApplication` existe.
 
     Pendant celle-ci, sip détruit les objets C++ restants dans un ordre qu'il ne
-    maîtrise pas : mesuré le 2026-09-18, violation d'accès dans
-    `sip.cp314-win_amd64.pyd` (offset 0x10726, aucune frame Python) à 2
-    fermetures sur 8 depuis les sources, et 5 fois dans le journal Windows
-    depuis le 30 août, exe publié compris. Invisible, la fenêtre est déjà
-    fermée, mais c'est un plantage à chaque fois. Le second lancement et
-    l'erreur au démarrage passaient encore par `sys.exit` (audit du 2026-11-02).
-    Rien n'est perdu à sauter cette étape : la config et les stats sont écrites
-    dans `closeEvent`, les threads y sont arrêtés, le journal est vidé ici, et
-    le dossier temporaire de l'exe est nettoyé par le processus parent de
-    PyInstaller.
+    maîtrise pas : violation d'accès mesurée à 2 fermetures sur 8, fenêtre déjà
+    fermée, donc un plantage invisible mais réel. Rien n'est perdu à sauter cette
+    étape : la config et les stats sont écrites dans `closeEvent`, les threads y sont
+    arrêtés, le journal est vidé ici, et le dossier temporaire de l'exe est nettoyé
+    par le processus parent de PyInstaller.
     """
     from src.core import arret_brutal
     arret_brutal.fermer()
@@ -154,7 +144,7 @@ def main():
         from src.ui.verification_exe import executer
         _sortir(executer(rapport))
 
-    # Le vérificateur d'une course (1.5) : rapport sur la sortie et à côté du journal, puis on quitte, sans
+    # Le vérificateur d'une course : rapport sur la sortie et à côté du journal, puis on quitte, sans
     # rien écrire chez l'utilisateur (l'exe n'a pas de console : le fichier `.verification.txt` est la trace).
     from src.core import course
     if (journal := course.demande_de_verification(sys.argv)) is not None:
@@ -212,28 +202,24 @@ def main():
         # pas hériter des bibliothèques embarquées. Voir `compat`.
         from src.core.compat import assainir_environnement
         assainir_environnement()
-        # Bandes-annonces : le son jouait, l'image restait celle du jeu (Ludo,
-        # Bazzite, Intel UHD, 2026-09-30). Le FFmpeg de Qt décode en MATÉRIEL
-        # (VAAPI) : l'image reste dans la carte graphique, et sans rendu GPU
-        # pour la recevoir, `QVideoFrame.toImage()` la rend vide. Une valeur
-        # VIDE coupe le décodage matériel ; une valeur de l'utilisateur reste la sienne.
+        # Le FFmpeg de Qt décode en MATÉRIEL (VAAPI) : l'image reste dans la carte
+        # graphique, et sans rendu GPU pour la recevoir, `QVideoFrame.toImage()` la
+        # rend vide (le son sans l'image). Une valeur VIDE coupe le décodage
+        # matériel ; une valeur de l'utilisateur reste la sienne.
         os.environ.setdefault("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", "")
 
     try:
         app = QApplication(sys.argv)
         if sys.platform != "win32":
-            # L'équivalent de l'AppUserModelID : sous Wayland, c'est CE nom qui
-            # relie la fenêtre à son `.desktop`, donc à son icône et à son nom
-            # dans le dock (`setWindowIcon` y est ignoré). Même identifiant
-            # que le `.desktop` de l'AppImage.
+            # L'équivalent de l'AppUserModelID : sous Wayland, c'est CE nom, celui du
+            # `.desktop` de l'AppImage, qui donne à la fenêtre son icône et son nom
+            # dans le dock (`setWindowIcon` y est ignoré).
             app.setDesktopFileName(DESKTOP_ID)
-        # Icône de TOUTE l'application, pas seulement de MainWindow :
-        # l'assistant de premier lancement s'ouvre avant elle et portait
-        # l'icône générique de Windows — la toute première fenêtre qu'on voit.
+        # Icône de TOUTE l'application, pas seulement de MainWindow : l'assistant de
+        # premier lancement s'ouvre avant elle.
         from src.ui.utils import icone_application
         app.setWindowIcon(icone_application())
-        # Écrans et mise à l'échelle : trois défauts de ce projet n'existaient
-        # qu'à 125 % (trait du carrousel, icônes rognées, fenêtre de HP7).
+        # Écrans et mise à l'échelle : certains défauts n'existent qu'à 125 %.
         from src.core.diagnostic import ecran
         log.info("Écrans : %s", " ; ".join(
             ecran(e.size().width(), e.size().height(), e.devicePixelRatio())
@@ -242,12 +228,10 @@ def main():
         from src.core import ecran_branche
         ecran_branche.lancer()
 
-        # La langue doit être active AVANT le premier texte affiché : le splash
-        # apparaît bien avant MainWindow, qui appelait jusqu'ici set_language.
+        # La langue doit être active AVANT le premier texte affiché, celui du splash.
         from src.core.config import Config as _Config
         from src.core.i18n import set_language
-        # Lue UNE fois pour tout le démarrage : config.json était lu cinq fois avant la
-        # première fenêtre (banc de rapidité, 2026-11-13). Rien ne l'écrit d'ici là.
+        # Lue UNE fois pour tout le démarrage : rien ne l'écrit d'ici là.
         _cfg = _Config.load() if _Config.exists() else None
         set_language(_cfg.langue if _cfg is not None else DEFAULT_LANGUAGE)
 
@@ -300,10 +284,9 @@ def main():
         from src.ui.main_window import MainWindow
         from src.ui.onboarding import OnboardingAnnule
 
-        # Vérifier si c'est le premier lancement AVANT de créer MainWindow
-        # pour cacher le splash qui bloquerait les dialogues de bienvenue.
-        # Même chose pour la version courte de l'assistant, montrée une fois à
-        # ceux qui avaient le launcher avant le Choixpeau.
+        # Le splash bloquerait les dialogues de l'assistant : fermé avant MainWindow
+        # au premier lancement, et pour la version courte montrée une fois à ceux
+        # qui avaient le launcher avant le Choixpeau.
         from src.core.assistant import etapes_a_rattraper
         if _cfg is None:
             splash.close()
@@ -314,11 +297,9 @@ def main():
         try:
             window = MainWindow()
         except OnboardingAnnule:
-            # L'assistant a été fermé sans aboutir. On n'écrit AUCUNE config et
-            # on ne démarre pas : la croix doit reporter l'installation, pas la
-            # sauter. Avant, des défauts étaient enregistrés, donc le launcher
-            # s'ouvrait ET `Config.exists()` devenait vrai — l'assistant ne
-            # revenait jamais (Ludo, 2026-09-23).
+            # L'assistant a été fermé sans aboutir. On n'écrit AUCUNE config et on ne
+            # démarre pas : la croix reporte l'installation. Une config par défaut
+            # rendrait `Config.exists()` vrai, et l'assistant ne reviendrait jamais.
             log.info("Premier lancement abandonné — aucune configuration écrite")
             splash.close()
             # Le Choixpeau a pu colorer la manette : elle resterait allumée.
@@ -332,16 +313,12 @@ def main():
         question_reprise.brancher(window)
 
         # `window.show()` déclenche la première mise en page ET le premier rendu
-        # complet de l'interface : 304 ms mesurées, la deuxième étape la plus
-        # coûteuse du démarrage. Elle se déroulait sous le libellé « Prêt », qui
-        # promettait donc la fin alors qu'il restait un tiers de seconde. Elle a
-        # maintenant sa propre étape, et l'écran se ferme sans « Prêt » : la
-        # fenêtre qui apparaît le dit mieux (règle 107).
+        # complet : 304 ms, la deuxième étape la plus coûteuse du démarrage. Elle a
+        # donc sa propre étape, et l'écran se ferme sans « Prêt » (règle 107).
         demarrage.annoncer(demarrage.FENETRE)
         window.show()
-        # Un démarrage de plus. Compté ICI et non à la construction de
-        # MainWindow : la suite de tests en construit des dizaines, et aucune
-        # n'est un lancement du launcher.
+        # Compté ICI et non à la construction de MainWindow : la suite de tests en
+        # construit des dizaines.
         from src.core import stats as _stats
         _stats.enregistrer_demarrage()
         splash.finish(window)
@@ -355,9 +332,8 @@ def main():
         try:
             afficher_erreur_fatale(exc)
         except Exception:
-            # Le démarrage a DÉJÀ échoué et c'est journalisé en critique :
-            # l'échec de la boîte ne change pas l'issue, mais il dit que
-            # l'utilisateur n'a rien vu à l'écran. Un `pass` le taisait.
+            # L'échec de la boîte ne change pas l'issue, mais il dit que
+            # l'utilisateur n'a rien vu à l'écran.
             log.warning("Boîte d'erreur fatale impossible à afficher",
                         exc_info=True)
         print(f"Erreur fatale : {exc}", file=sys.stderr)
@@ -368,11 +344,9 @@ def main():
 def afficher_erreur_fatale(exc: BaseException, fabrique=QMessageBox) -> bool:
     """La boîte d'un démarrage raté. Rend False quand rien ne peut s'afficher.
 
-    Elle était en français en dur, par le raccourci `QMessageBox.critical`
-    (règle 116), et ne disait pas où trouver le journal : la seule chose dont
-    l'aide sur le Discord a besoin (audit du 2026-10-07, ACT-005). La langue
-    est celle de la config si elle a eu le temps d'être posée, le français
-    sinon — `tr` ne lève jamais.
+    Elle dit où trouver le journal, la première chose que demande l'aide sur le
+    Discord. La langue est celle de la config si elle a eu le temps d'être posée, le
+    français sinon : `tr` ne lève jamais.
     """
     if QApplication.instance() is None:
         return False

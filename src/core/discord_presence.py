@@ -96,16 +96,13 @@ def _open_ipc() -> _Tuyau | None:
 def dossiers_ipc(env: Mapping[str, str] | None = None) -> list[str]:
     """Où chercher le socket de Discord sous Linux, dans l'ordre. Pure.
 
-    Discord installé en paquet le pose dans `$XDG_RUNTIME_DIR`. Mais sur
-    Bazzite, Discord s'installe le plus souvent en **Flatpak**, dont le bac à
-    sable le range dans `$XDG_RUNTIME_DIR/app/com.discordapp.Discord/` — un
-    launcher qui ne cherchait qu'à la racine n'y trouvait rien, et la présence
-    restait éteinte sans un mot. Même chose pour Discord Canary, pour Vesktop
-    (client alternatif courant en Flatpak) et pour le paquet Snap.
+    Discord installé en paquet le pose dans `$XDG_RUNTIME_DIR` ; en **Flatpak**
+    (le plus courant sur Bazzite), son bac à sable le range dans
+    `$XDG_RUNTIME_DIR/app/com.discordapp.Discord/`. Même chose pour Discord
+    Canary, Vesktop et le paquet Snap.
 
-    `/tmp` en dernier : c'est le repli du client lui-même quand
-    `XDG_RUNTIME_DIR` n'existe pas. On s'y CONNECTE seulement, sans rien y
-    créer.
+    `/tmp` en dernier : c'est le repli du client quand `XDG_RUNTIME_DIR`
+    n'existe pas. On s'y CONNECTE seulement, sans rien y créer.
     """
     env = os.environ if env is None else env
     # `/tmp` (ici et plus bas) : le repli du client lui-même, où l'on se
@@ -203,7 +200,7 @@ class DiscordPresence:
                     break
                 # Une connexion morte (Discord redémarré) ne se voit qu'à l'envoi :
                 # l'ordre est renvoyé UNE fois sur une connexion neuve, au lieu
-                # d'être perdu jusqu'au suivant (audit du 2026-11-02).
+                # d'être perdu jusqu'au suivant.
                 for _essai in range(2):
                     if ipc is None:
                         ipc = self._connect()

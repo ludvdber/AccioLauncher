@@ -1,6 +1,5 @@
-"""L'écran où le joueur choisit si, et où, le launcher écrit dans sa sauvegarde (décision C8 de Ludo,
-2026-11-17) : la difficulté propre de HP5, la Nouvelle partie+ de HP4. Le contenu et l'écriture sont dans
-`core/sauvegarde_20cm`.
+"""L'écran où le joueur choisit si, et où, le launcher écrit dans sa sauvegarde : la difficulté propre de
+HP5, la Nouvelle partie+ de HP4. Le contenu et l'écriture sont dans `core/sauvegarde_20cm`.
 
 Dans l'onglet Difficulté, sous « Une seule vie », une section « Dans votre sauvegarde » et son bouton
 (`bloc`), là seulement où le fichier du jeu est présent et lisible. Le bouton ouvre la fenêtre : la partie,

@@ -28,15 +28,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 def _attendre_contenu(marqueur: Path, delai: float = 20.0) -> str:
     """Attend que le .bat ait ÉCRIT, pas seulement OUVERT, son marqueur.
 
-    `marqueur.exists()` devient vrai dès que `cmd` ouvre le fichier pour la
-    redirection `>`, c'est-à-dire AVANT que l'`echo` n'y dépose quoi que ce
-    soit. Une boucle qui s'arrête à l'existence lit donc une chaîne vide une
-    fois de temps en temps — CI Windows 3.14, 2026-09-23 : « env inattendu :
-    '' ». La lecture peut aussi échouer franchement tant que `cmd` tient le
-    fichier ouvert (partage refusé sous Windows), d'où le `except OSError`.
-
-    Un test qui rate une fois sur dix est pire que pas de test : `build.bat`
-    s'arrête au premier échec, et on apprend à le relancer sans le lire.
+    `marqueur.exists()` devient vrai dès que `cmd` ouvre le fichier pour la redirection `>` : on lisait parfois une chaîne
+    vide (CI Windows, 2026-09-23). La lecture peut aussi échouer tant que `cmd` le tient, d'où le `except OSError`.
     """
     fin = time.monotonic() + delai
     while time.monotonic() < fin:

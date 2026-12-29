@@ -97,7 +97,7 @@ def charger(chemin: Path | None = None) -> dict[str, tuple[Morceau, ...]]:
 
 @dataclass(frozen=True, slots=True)
 class Credit:
-    """Qui a écrit la musique d'un jeu : affiché sous chaque morceau (Ludo, 2026-10-24)."""
+    """Qui a écrit la musique d'un jeu : affiché sous chaque morceau."""
     compositeur: str
     annee: int
     editeur: str
