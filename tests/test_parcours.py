@@ -13,7 +13,6 @@ suppose son contenu casse loin de ce qu'il surveille (règle 78).
 
 import subprocess
 import sys
-import zipfile
 from types import SimpleNamespace
 
 import pytest
@@ -30,7 +29,7 @@ JEU = {
     "description": "Un jeu fabriqué pour ce test.", "developer": "Accio",
     "executable": "HPParcours/System/Game.exe", "cover_image": _COUVERTURE,
     "latest_version": "1.0", "recommended_version": "1.0",
-    "versions": [{"version": "1.0", "download_url": "https://x/p.7z", "size_mb": 1}],
+    "versions": [{"version": "1.0", "size_mb": 1}],
 }
 
 
@@ -63,16 +62,8 @@ def fenetre(qtbot, tmp_path, monkeypatch):
     set_language("fr")
 
 
-def _archive(tmp_path):
-    chemin = tmp_path / "parcours.zip"
-    with zipfile.ZipFile(chemin, "w") as z:
-        z.writestr("HPParcours/System/Game.exe", b"MZ faux executable")
-        z.writestr("HPParcours/System/Game.ini", "[Engine]\r\nLanguage=fre\r\n")
-    return chemin
-
-
-class TestDuTelechargementAuRetourDePartie:
-    """Installer une archive locale → JOUER → la partie → le retour → désinstaller."""
+class TestDeLImportAuRetourDePartie:
+    """Le jeu est là → JOUER → la partie → le retour → désinstaller."""
 
     def test_le_parcours_complet(self, fenetre, qtbot, tmp_path, monkeypatch):
         from src.ui import game_detail_handlers as gdh
@@ -81,20 +72,13 @@ class TestDuTelechargementAuRetourDePartie:
         assert jeu.id == "hp_parcours"
         assert win.manager.get_state(jeu.id) == GameState.NOT_INSTALLED
 
-        # ① Installer depuis une archive : le vrai extracteur, sur un vrai fichier.
-        archive = _archive(tmp_path)
-        monkeypatch.setattr(gdh, "QFileDialog", SimpleNamespace(
-            getOpenFileName=lambda *a, **k: (str(archive), "")))
-        gdh.on_install_local(vue)
-        assert win._download_bar.isVisible(), "l'installation doit se voir en bas"
-        qtbot.waitUntil(lambda: win.manager.get_state(jeu.id) == GameState.INSTALLED,
-                        timeout=15000)
+        # ① Importer : l'import lui-même est dans `test_import_fil` ; ici, ce que la fenêtre fait de sa fin.
         exe = win.config.install_path / jeu.executable
-        assert exe.read_bytes() == b"MZ faux executable"
-        assert archive.exists(), "une archive LOCALE appartient à l'utilisateur"
-        assert win.manager.installed_version(jeu.id) == "1.0"
-        qtbot.waitUntil(lambda: not win._download_bar.isVisible(), timeout=3000)
-        assert "installé avec succès" in win._toast.text()
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(b"MZ faux executable")
+        win.manager.save_installed_version(jeu.id, "1.0")
+        win.manager.set_game_state(jeu.id, GameState.INSTALLED)
+        vue._refresh()
 
         # ② JOUER : le lancement part par le vrai `launch_game`, jusqu'au Popen.
         lances, processus = [], _FauxJeu()
@@ -150,28 +134,6 @@ class TestDuTelechargementAuRetourDePartie:
         assert not exe.parent.parent.exists()
         assert win.manager.get_playtime(jeu.id) >= 1500, "désinstaller n'efface pas l'histoire"
 
-    def test_une_archive_corrompue_ne_laisse_rien_derriere(self, fenetre, qtbot, tmp_path,
-                                                          monkeypatch):
-        """L'échec d'installation revient à l'état d'AVANT, sans dossier à moitié posé."""
-        from src.ui import game_detail_handlers as gdh
-        win, vue = fenetre, fenetre._detail
-        casse = tmp_path / "casse.zip"
-        casse.write_bytes(b"PK\x03\x04 ceci n'est pas une archive")
-        monkeypatch.setattr(gdh, "QFileDialog", SimpleNamespace(
-            getOpenFileName=lambda *a, **k: (str(casse), "")))
-        # La boîte d'erreur est MODALE : le faux, sur le nom du module, relève
-        # ce qu'elle aurait dit au lieu de bloquer la suite.
-        avertis = []
-        monkeypatch.setattr("src.ui.game_detail.avertir", lambda *a: avertis.append(a[1]))
-        gdh.on_install_local(vue)
-        qtbot.waitUntil(lambda: bool(avertis), timeout=15000)
-        assert avertis == ["Échec de l'installation"]
-        assert not vue.ops.is_busy
-        assert win.manager.get_state(vue.game.id) == GameState.NOT_INSTALLED
-        assert not (win.config.install_path / "HPParcours").exists()
-        qtbot.waitUntil(lambda: not win._download_bar.isVisible(), timeout=3000)
-
-
 class _Wine:
     """Ce que la barre du bas lit du préparateur de Wine."""
 
@@ -211,7 +173,7 @@ class TestLaBarreDuBasPendantLaPreparationDeWine:
         wine.commencee.emit(jeu)
         assert barre.en_preparation
         # Une opération qui change d'état pendant ce temps ne reprend pas la barre.
-        ops._downloader, ops._active_game = object(), jeu
+        ops._remise, ops._active_game = object(), jeu
         fenetre.manager.set_game_state(jeu.id, GameState.DOWNLOADING)
         try:
             ops.state_changed.emit()
@@ -221,7 +183,7 @@ class TestLaBarreDuBasPendantLaPreparationDeWine:
             assert not barre.en_preparation
             assert barre.current_game is jeu
         finally:
-            ops._downloader = None
+            ops._remise = None
             fenetre.manager.set_game_state(jeu.id, GameState.NOT_INSTALLED)
         ops.state_changed.emit()
         assert barre.current_game is None
@@ -237,7 +199,7 @@ class TestLaBarreDuBasPendantLaPreparationDeWine:
 
     def test_aucune_operation_ne_demarre_depuis_la_fenetre(self, fenetre, qtbot, monkeypatch):
         """Bout en bout, dans la vraie fenêtre : préparation en cours, puis
-        réparer, mettre à jour, télécharger. Seuls des toasts ; aucune opération."""
+        réparer, mettre à jour. Seuls des toasts ; aucune opération."""
         from src.ui import game_detail_handlers as gdh
         vue = fenetre._detail
         monkeypatch.setattr(gdh, "_boite", lambda *a, **k: pytest.fail("question posée"))
@@ -245,8 +207,7 @@ class TestLaBarreDuBasPendantLaPreparationDeWine:
         # fenêtre avant les finaliseurs, et sa fermeture annule la préparation.
         vue.wine._fil = object()
         try:
-            for porte in (gdh.on_repair, gdh.on_update_clicked, gdh.on_download,
-                          gdh.on_install_local):
+            for porte in (gdh.on_repair, gdh.on_update_clicked):
                 porte(vue)
                 assert not vue.ops.is_busy, porte.__name__
             assert gdh.texte_preparation_en_cours() == fenetre._toast.text()

@@ -311,17 +311,6 @@ class TestQuatreRubriques:
         assert _RANG_A_PROPOS == len(_RUBRIQUES) - 1
         assert [b.text() for b in dialogue._nav.boutons][-1] == "À propos"
 
-    def test_les_archives_a_cote_des_sauvegardes(self, dialogue):
-        """Maquette A (2026-11-15) : deux cartes d'une ligne côte à côte, sous le dossier et la langue."""
-        from src.ui.composants import Carte, Rangee
-        assert dialogue._tgl_archives.isChecked() is dialogue.config.delete_archives
-        rangee = next(r for r in dialogue.findChildren(Rangee) if r.isAncestorOf(dialogue._tgl_archives))
-        assert rangee.isAncestorOf(dialogue._tgl_copies)
-        assert not any(c.isAncestorOf(dialogue._tgl_archives) and c.isAncestorOf(dialogue._tgl_copies)
-                       for c in dialogue.findChildren(Carte)), "chacune sa carte"
-        dialogue._tgl_archives._basculer()
-        assert Config.load().delete_archives is dialogue._tgl_archives.isChecked()
-
     def test_un_seul_bouton_sous_les_numeros(self, dialogue):
         from PyQt6.QtWidgets import QLabel, QPushButton
         from src.ui.settings_panel import _RANG_A_PROPOS

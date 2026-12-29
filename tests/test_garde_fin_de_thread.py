@@ -27,7 +27,7 @@ RACINE = Path(__file__).resolve().parent.parent
 # Convention du projet : un signal de fin est NOMMÉ, jamais `finished`.
 # `error` en est un aussi : il part de run() juste avant le retour.
 MOTIF_FIN = re.compile(r"(_finished|_terminee)$|^(result|error)$")
-AIDE = "liberer_apres_fin"
+AIDES = {"liberer_apres_fin", "lacher"}      # `course_ui.lacher` appelle la première
 
 
 def _sources() -> dict[Path, str]:
@@ -72,17 +72,21 @@ def _est_wait(noeud) -> bool:
             and noeud.func.attr == "wait")
 
 
-def _oublie(noeud, emetteur: str) -> bool:
-    """`self.<emetteur> = None`, y compris dans un échange de tuple."""
+def _oublie(noeud, emetteur: str | None) -> bool:
+    """`self.<emetteur> = None` (n'importe quel attribut si None), y compris dans un échange de tuple."""
+    def vise(cible) -> bool:
+        nom = _attr_de_self(cible)
+        return nom is not None and emetteur in (None, nom)
+
     if not isinstance(noeud, ast.Assign):
         return False
     for cible in noeud.targets:
-        if _attr_de_self(cible) == emetteur and isinstance(noeud.value, ast.Constant) \
+        if vise(cible) and isinstance(noeud.value, ast.Constant) \
                 and noeud.value.value is None:
             return True
         if isinstance(cible, ast.Tuple) and isinstance(noeud.value, ast.Tuple):
             for c, v in zip(cible.elts, noeud.value.elts, strict=False):
-                if _attr_de_self(c) == emetteur and isinstance(v, ast.Constant) \
+                if vise(c) and isinstance(v, ast.Constant) \
                         and v.value is None:
                     return True
     return False
@@ -101,6 +105,11 @@ def _atteignables(methodes: dict, depart: str) -> list[ast.FunctionDef]:
     return [methodes[n] for n in sorted(vues)]
 
 
+def _protege(noeuds, parents) -> bool:
+    return any((isinstance(x, ast.Call) and (getattr(x.func, "id", None) or getattr(x.func, "attr", None)) in AIDES)
+               or (_est_wait(x) and not isinstance(parents.get(x), ast.Expr)) for x in noeuds)
+
+
 def analyser(texte: str, fichier: str, signaux: set[str]) -> tuple[list, list]:
     """Rend (connexions examinées, violations) pour un fichier."""
     arbre = ast.parse(texte)
@@ -111,6 +120,17 @@ def analyser(texte: str, fichier: str, signaux: set[str]) -> tuple[list, list]:
             continue
         methodes = {f.name: f for f in cls.body if isinstance(f, ast.FunctionDef)}
         for n in ast.walk(cls):
+            # `_signaux` rend des paires (fil.signal, self.slot) : l'émetteur n'y a pas de nom, donc le slot doit
+            # attendre le fil lui-même.
+            if (isinstance(n, ast.Tuple) and len(n.elts) == 2 and isinstance(n.elts[0], ast.Attribute)
+                    and n.elts[0].attr in signaux and _attr_de_self(n.elts[1]) in methodes):
+                slot = _attr_de_self(n.elts[1])
+                ou = f"{fichier}:{cls.name}.{slot} ({n.elts[0].attr})"
+                connexions.append(ou)
+                noeuds = [x for f in _atteignables(methodes, slot) for x in ast.walk(f)]
+                if any(_oublie(x, None) for x in noeuds) and not _protege(noeuds, parents):
+                    violations.append(f"{ou} : fil oublié sans l'attendre")
+                continue
             if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                     and n.func.attr == "connect" and n.args
                     and isinstance(n.func.value, ast.Attribute)
@@ -124,10 +144,7 @@ def analyser(texte: str, fichier: str, signaux: set[str]) -> tuple[list, list]:
             connexions.append(ou)
             corps = _atteignables(methodes, slot)
             noeuds = [x for f in corps for x in ast.walk(f)]
-            protege = any(
-                (isinstance(x, ast.Call) and getattr(x.func, "id", None) == AIDE)
-                or (_est_wait(x) and not isinstance(parents.get(x), ast.Expr))
-                for x in noeuds)
+            protege = _protege(noeuds, parents)
             for x in noeuds:
                 if (isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute)
                         and x.func.attr == "deleteLater"):
@@ -153,7 +170,7 @@ class TestGardeFinDeThread:
     def test_chaque_qthread_declare_un_signal_de_fin_reconnu(self):
         """Sinon un nouveau thread échapperait au balayage sans bruit."""
         par_classe = _signaux_de_fin(_sources())
-        assert {"Downloader", "Installer", "PreparationWine", "DiskScanWorker",
+        assert {"Downloader", "ImportCopie", "PreparationWine", "DiskScanWorker",
                 "UpdateChecker"} <= set(par_classe)
         sans = [c for c, s in par_classe.items() if not s and c != "UpdateChecker"]
         # UpdateChecker n'a pas de fin nommée : on l'attend par son `finished`
@@ -172,10 +189,8 @@ class TestGardeFinDeThread:
         attendus = ["preparateur_wine.py:PreparateurWine._on_terminee",
                     "trailer_store.py:TrailerStore._on_finished",
                     "trailer_store.py:TrailerStore._on_error",
-                    "game_operations.py:GameOperations._on_download_finished",
-                    "game_operations.py:GameOperations._on_download_error",
-                    "game_operations.py:GameOperations._on_install_finished",
-                    "game_operations.py:GameOperations._on_install_error",
+                    "game_operations.py:GameOperations._on_remise_finie",
+                    "game_operations.py:GameOperations._on_remise_error",
                     "update_dispatcher.py:UpdateDispatcher._on_finished",
                     "update_dispatcher.py:UpdateDispatcher._on_error",
                     "settings_panel.py:SettingsDialog._on_scan_done"]
@@ -208,5 +223,5 @@ class TestContreEpreuve:
     def test_ancienne_reference_oubliee(self):
         """`GameOperations` : référence oubliée, thread resté enfant."""
         v = self._violations("src/ui/game_operations.py",
-                             "            liberer_apres_fin(dl)\n", "")
-        assert any("_on_download_finished" in x and "oublié" in x for x in v), v
+                             "        fil.fermer()\n        liberer_apres_fin(fil)\n", "")
+        assert any("_on_remise_error" in x and "oublié" in x for x in v), v

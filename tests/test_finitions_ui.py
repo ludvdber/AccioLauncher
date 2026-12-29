@@ -182,7 +182,7 @@ class TestMiseEnGardeDuCatalogue:
         return widget, manager, tmp_path / "jeux"
 
     def _jeu(self, manager):
-        jeu = next(e.game for e in manager.get_games() if e.game.current_download)
+        jeu = next(e.game for e in manager.get_games() if e.game.importable)
         return dataclasses.replace(jeu, warning="Votre antivirus peut supprimer X.dll.",
                                    requires=(), executable="Jeu/jeu.exe",
                                    fichiers_essentiels=("Jeu/x.dll",))

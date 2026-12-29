@@ -2,18 +2,18 @@
 <component type="desktop-application">
   <id>be.acciolauncher.AccioLauncher</id>
   <name>Accio Launcher</name>
-  <summary>Download, install and launch the eight Harry Potter PC games</summary>
-  <summary xml:lang="fr">Télécharger, installer et lancer les huit jeux Harry Potter PC</summary>
-  <summary xml:lang="es">Descargar, instalar y lanzar los ocho juegos de Harry Potter para PC</summary>
+  <summary>Import, fix and play your own Harry Potter PC games</summary>
+  <summary xml:lang="fr">Importer, corriger et lancer vos jeux Harry Potter PC</summary>
+  <summary xml:lang="es">Importar, corregir y jugar a tus juegos de Harry Potter para PC</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="be.acciolauncher">
     <name>ASTeam</name>
   </developer>
   <description>
-    <p>Accio Launcher downloads, installs and launches the eight Harry Potter PC games (2001-2011).
+    <p>Accio Launcher imports your own copy of the Harry Potter PC games (2001-2011), fixes it and launches it.
       On Linux, the games run through umu-launcher (Proton) or Wine installed on the system.</p>
-    <p xml:lang="fr">Accio Launcher télécharge, installe et lance les huit jeux Harry Potter PC (2001-2011).
+    <p xml:lang="fr">Accio Launcher importe votre copie des jeux Harry Potter PC (2001-2011), la corrige et la lance.
       Sous Linux, les jeux tournent par umu-launcher (Proton) ou par le Wine du système.</p>
   </description>
   <launchable type="desktop-id">be.acciolauncher.AccioLauncher.desktop</launchable>

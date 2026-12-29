@@ -27,16 +27,12 @@ FULL_GAME = {
         {
             "version": "1.1",
             "date": "2026-01-01",
-            "download_url": "https://example.com/v1.1.7z",
-            "download_parts": None,
             "size_mb": 500,
             "changes": ["Fix A", "Fix B"],
         },
         {
             "version": "1.0",
             "date": "2025-01-01",
-            "download_url": "https://example.com/v1.0.7z",
-            "download_parts": None,
             "size_mb": 480,
             "changes": ["Initial release"],
         },
@@ -68,26 +64,12 @@ class TestGameVersion:
         assert v.version == "1.1"
         assert v.size_mb == 500
         assert len(v.changes) == 2
-        assert v.download_parts is None
 
     def test_from_dict_defaults(self):
         v = GameVersion.from_dict({})
         assert v.version == "1.0"
         assert v.size_mb == 0
         assert v.changes == ()
-        # Empreintes absentes → vérification désactivée (rétro-compat catalogue)
-        assert v.sha256 is None
-        assert v.sha256_parts == ()
-
-    def test_from_dict_sha256(self):
-        v = GameVersion.from_dict({
-            "version": "1.2",
-            "sha256": "a" * 64,
-            "sha256_parts": ["b" * 64, "c" * 64],
-        })
-        assert v.sha256 == "a" * 64
-        assert v.sha256_parts == ("b" * 64, "c" * 64)
-
 
 class TestIniPatch:
     def test_from_dict_with_fallback(self):
@@ -120,9 +102,9 @@ class TestGameData:
         with pytest.raises(ValueError, match="Champs manquants"):
             GameData.from_dict({"id": "x"})
 
-    def test_current_download(self):
+    def test_version_recommandee(self):
         g = GameData.from_dict(FULL_GAME)
-        dl = g.current_download
+        dl = g.version_recommandee
         assert dl is not None
         assert dl.version == "1.1"  # recommended_version
 
@@ -140,22 +122,19 @@ class TestCeQuiFinitDansUnNomDeFichier:
 
     @pytest.mark.parametrize("version", ["../../../../tmp/pwn", "1.0/../x", "", ".1", 1.5])
     def test_une_version_qui_sortirait_du_cache_est_refusee(self, version):
-        """Écartée SEULE depuis le 2026-10-30 : le jeu reste, sans cette archive."""
-        jeu = dict(FULL_GAME, versions=[{"version": version, "download_url": "https://x.test/a.7z"}])
+        """Écartée SEULE depuis le 2026-10-30 : le jeu reste, sans cette version."""
+        jeu = dict(FULL_GAME, versions=[{"version": version}])
         g = GameData.from_dict(jeu)
-        assert g.versions == () and not g.is_downloadable
+        assert g.versions == () and g.version_recommandee is None
 
     def test_une_ancienne_version_mal_formee_n_ecarte_pas_le_jeu(self):
-        """Une seule archive par jeu (Ludo, 2026-10-30, correctif 2.3.0) : le
-        catalogue peut encore porter des versions passées, le launcher ne lit
-        que la recommandée et n'en fait pas une erreur."""
-        bonne = {"version": "2.0", "date": "2026-11-01", "download_url": "https://x.test/b.7z",
+        bonne = {"version": "2.0", "date": "2026-11-01",
                  "size_mb": 5, "changes": ["Nouveau"]}
         jeu = dict(FULL_GAME, recommended_version="2.0",
                    versions=["pas un dict", {"version": "../x"}, {"version": 3}, bonne])
         g = GameData.from_dict(jeu)
         assert [v.version for v in g.versions] == ["2.0"]
-        assert g.current_download.download_url == "https://x.test/b.7z"
+        assert g.version_recommandee.changes == ("Nouveau",)
         assert GameData.from_dict(dict(FULL_GAME, versions="rien")).versions == ()
 
     @pytest.mark.parametrize("ident", ["../evil", "a/b", "a\\b", ".cache"])
@@ -241,69 +220,24 @@ class TestParseCatalog:
             _parse_catalog({"games": 42})
 
 
-class TestVersionAvailability:
-    """Un jeu peut figurer au catalogue avant que ses archives soient en ligne.
+class TestVersionImportee:
+    """`recommended_version` reste celle de la dernière archive, que lisent les launchers d'avant la 1.6."""
 
-    Sans ce contrôle, le bouton TÉLÉCHARGER restait actif, le téléchargeur
-    échouait sur « Aucune URL de téléchargement » et l'utilisateur recevait
-    « Vérifiez votre connexion internet » — accusation injuste : c'est le
-    catalogue qui est en avance sur les archives, pas le réseau.
-    """
+    IMPORT = {"version": "1.3", "cible": "hpt-v1.3", "code": "ambre", "table_sha256": "a" * 64,
+              "table": "https://raw.githubusercontent.com/o/r/main/t.json"}
 
-    @staticmethod
-    def _version(**kw) -> GameVersion:
-        base = {"version": "1.0", "date": "", "download_url": None,
-                "download_parts": None, "size_mb": 100, "changes": ()}
-        return GameVersion(**{**base, **kw})
+    def test_celle_du_bloc_import(self):
+        jeu = GameData.from_dict({**FULL_GAME, "import": self.IMPORT})
+        assert jeu.importable and jeu.version_importee == "1.3" and jeu.recommended_version == "1.1"
 
-    def test_url_simple_disponible(self):
-        assert self._version(download_url="https://ex.com/a.7z").is_available is True
+    def test_un_jeu_annonce_n_est_pas_importable(self):
+        jeu = GameData.from_dict(FULL_GAME)
+        assert not jeu.importable and jeu.version_importee == "1.1"
 
-    def test_multiparts_disponible(self):
-        v = self._version(download_parts=["https://ex.com/a.7z.001"])
-        assert v.is_available is True
-
-    def test_sans_source_indisponible(self):
-        assert self._version().is_available is False
-
-    def test_parts_vides_indisponible(self):
-        """Une liste vide n'est pas une source."""
-        assert self._version(download_parts=[]).is_available is False
-
-    def test_chaine_vide_indisponible(self):
-        assert self._version(download_url="").is_available is False
-
-    def test_jeu_telechargeable_si_une_version_lest(self):
-        game = GameData.from_dict({**FULL_GAME})
-        assert game.is_downloadable is True
-
-    def test_jeu_non_telechargeable_si_aucune_source(self):
-        """Cas réel du catalogue : hp7a / hp7b annoncés sans archive."""
-        data = {
-            **MINIMAL_GAME,
-            "recommended_version": "1.0",
-            "versions": [{"version": "1.0", "date": "2026-04-06",
-                          "download_url": None, "download_parts": None,
-                          "size_mb": 5000, "changes": ["Version originale"]}],
-        }
-        game = GameData.from_dict(data)
-        assert game.is_downloadable is False
-        assert game.current_download is not None, "la version existe, elle n'est juste pas publiée"
-        assert game.current_download.is_available is False
-
-    def test_jeu_sans_version_non_telechargeable(self):
-        assert GameData.from_dict(MINIMAL_GAME).is_downloadable is False
-
-    def test_recommandee_sans_archive_meme_si_une_ancienne_en_a(self):
-        """Audit du 2026-11-16 : la vignette disait « téléchargeable » (une
-        ancienne version a une archive) pendant que la fiche, qui ne télécharge
-        que la recommandée, affichait « Bientôt disponible »."""
-        data = {**FULL_GAME, "recommended_version": "1.2", "versions": [
-            {"version": "1.2", "date": "", "download_url": None, "size_mb": 1},
-            *FULL_GAME["versions"]]}
-        game = GameData.from_dict(data)
-        assert game.current_download.version == "1.2"
-        assert game.is_downloadable is False
+    def test_les_liens_d_archives_d_un_ancien_catalogue_sont_ignores(self):
+        ancienne = {"version": "1.1", "download_url": "https://x.test/a.7z", "sha256": 12, "download_parts": "?"}
+        jeu = GameData.from_dict({**FULL_GAME, "versions": [ancienne]})
+        assert not jeu.importable and [v.version for v in jeu.versions] == ["1.1"]
 
 
 class TestVersionDeRepli:
@@ -313,14 +247,14 @@ class TestVersionDeRepli:
     @staticmethod
     def _jeu(versions: list[str]) -> GameData:
         return GameData.from_dict({**MINIMAL_GAME, "recommended_version": "9.9", "versions": [
-            {"version": v, "date": "", "download_url": f"https://x.test/{v}.7z", "size_mb": 1}
+            {"version": v, "date": "", "size_mb": 1}
             for v in versions]})
 
     def test_la_plus_recente_dans_l_ordre_du_catalogue(self):
-        assert self._jeu(["1.7", "1.6", "1.0"]).current_download.version == "1.7"
+        assert self._jeu(["1.7", "1.6", "1.0"]).version_recommandee.version == "1.7"
 
     def test_la_plus_recente_quel_que_soit_l_ordre(self):
-        assert self._jeu(["1.0", "1.10", "1.9"]).current_download.version == "1.10"
+        assert self._jeu(["1.0", "1.10", "1.9"]).version_recommandee.version == "1.10"
 
 
 class TestCatalogueTraduit:
@@ -336,7 +270,7 @@ class TestCatalogueTraduit:
         "recommended_version": "1.0",
         "versions": [{
             "version": "1.0", "date": "2026-01-01",
-            "download_url": "https://example.org/a.7z", "size_mb": 10,
+            "size_mb": 10,
             "changes": ["Version originale du jeu"],
             "i18n": {"en": {"changes": ["Original game release"]}},
         }],
@@ -582,7 +516,7 @@ class TestJetonSansSautDeLigne:
 
     def test_version_avec_saut_de_ligne_ignoree(self):
         game = GameData.from_dict({**MINIMAL_GAME, "versions": [
-            {"version": "1.0\n", "date": "", "download_url": "https://x.test/a.7z", "size_mb": 1}]})
+            {"version": "1.0\n", "date": "", "size_mb": 1}]})
         assert game.versions == ()
 
 

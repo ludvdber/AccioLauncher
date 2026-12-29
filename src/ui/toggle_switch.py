@@ -30,7 +30,7 @@ class ToggleSwitch(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         # Sans ceci l'interrupteur était `NoFocus` : SEPT réglages ne
         # s'atteignaient qu'à la souris — lecture automatique des vidéos, son,
-        # présence Discord, suppression des archives, plus trois de l'assistant
+        # présence Discord, plus trois de l'assistant
         # de premier lancement. Un utilisateur au clavier ne pouvait ni couper
         # une bande-annonce ni refuser Discord. Mesuré le 2026-08-28.
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)

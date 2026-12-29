@@ -55,8 +55,7 @@ def confirmer_fermeture(parent, nom_du_jeu: str | None, phase: str) -> bool:
 
     Le message DIFFÈRE selon la phase, parce que la perte diffère : un
     téléchargement reprend où il s'est arrêté (`.part` + `Range`), une
-    installation est à refaire — l'archive, elle, reste en cache. « Êtes-vous
-    sûr ? » sans dire ce qu'on risque fait deviner, et qui devine clique.
+    pose est à refaire, sans retélécharger. « Êtes-vous sûr ? » sans dire ce qu'on risque fait deviner, et qui devine clique.
     """
     boite = _boite(
         parent, tr("Opération en cours"),
@@ -65,12 +64,9 @@ def confirmer_fermeture(parent, nom_du_jeu: str | None, phase: str) -> bool:
           else tr("L'installation de « {} » est en cours.")).format(nom_du_jeu) if nom_du_jeu
          else tr("Un téléchargement est en cours.") if phase == "download"
          else tr("Une installation est en cours.")),
-        tr("Le téléchargement reprendra où il s'est arrêté au prochain démarrage : rien "
-           "n'est perdu.")
+        tr("Rien n'est perdu : relancez l'opération, le téléchargement reprendra où il s'est arrêté.")
         if phase == "download" else
-        tr("L'installation devra être refaite depuis le début. L'archive "
-           "déjà téléchargée est conservée : il n'y aura rien à "
-           "retélécharger."))
+        tr("L'opération sera à refaire depuis le début. Ce qui est déjà téléchargé est conservé."))
     quitter = boite.addButton(tr("Quitter quand même"), FenetreMessage.ButtonRole.DestructiveRole)
     boite.setDefaultButton(boite.addButton(tr("Continuer"), FenetreMessage.ButtonRole.RejectRole))
     boite.exec()

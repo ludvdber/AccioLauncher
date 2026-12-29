@@ -102,7 +102,7 @@ d'utilisation prévue par la LGPL v3.
 Licence : BSD 3-clause
 Site : <https://www.python-httpx.org>
 
-Utilisé pour le téléchargement des archives de jeux et les vérifications de mise
+Utilisé pour le téléchargement des correctifs et des langues, et les vérifications de mise
 à jour.
 
 ---
@@ -294,8 +294,9 @@ Ko-fi.
 
 ## Contenu des jeux
 
-Accio Launcher **ne distribue aucun contenu de jeu**. Le launcher télécharge des
-archives depuis des sources tierces référencées dans son catalogue ; les droits
+Accio Launcher **ne distribue aucun jeu**. Le launcher part de la copie que vous
+possédez et n'y ajoute que les correctifs, les fichiers de compatibilité et les
+langues qui manquent ; les droits
 sur les jeux Harry Potter appartiennent à Warner Bros. Interactive Entertainment,
 Electronic Arts et leurs ayants droit respectifs.
 

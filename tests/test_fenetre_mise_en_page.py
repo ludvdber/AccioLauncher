@@ -88,7 +88,7 @@ class TestDescriptionEntreJeux:
         win, soon = make_window_jeu_a_venir()
         win.show()
         info = win._detail._info
-        autre = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
+        autre = next(e.game for e in win.manager.get_games() if e.game.importable)
 
         win._detail.set_game(soon)
         mise_en_page_stable(win)
@@ -933,7 +933,7 @@ class TestJouerALaMemePlace:
             win._carousel.select(i)
             mise_en_page_stable(win)
             bouton = next(b for b in win._detail.findChildren(QPushButton)
-                          if b.objectName() in ("btnPlay", "btnDownload") and b.isVisible())
+                          if b.objectName() in ("btnPlay", "btnImport") and b.isVisible())
             hauts[win._detail.game.id] = bouton.mapTo(win, bouton.rect().topLeft()).y()
         assert max(hauts.values()) - min(hauts.values()) <= 2, hauts
 

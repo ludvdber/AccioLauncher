@@ -124,7 +124,7 @@ class TestLecteur:
 
 
 def _decrit(paquet: bytes, sources: list[bytes] | None = None, nom: str = "data-big") -> dict:
-    return {"nom": nom, "sorte": ABD, "parts": [{"nom": f"{nom}.abd", "taille": len(paquet), "sha256": sha(paquet)}],
+    return {"nom": nom, "sorte": ABD, "parts": [{"nom": f"{nom}.abd", "url": f"{ADRESSE}/{nom}.abd", "taille": len(paquet), "sha256": sha(paquet)}],
             "fichiers": [sha(CIBLE)], "sources": [sha(s) for s in (sources or [SOURCE])]}
 
 
@@ -132,7 +132,7 @@ class TestPaquets:
     def test_la_table_decrit_un_paquet_de_differences(self):
         paquet = faire_abd()
         table = {"archives": {TAG: {"paquets": [_decrit(paquet)]}}}
-        p, = charger_paquets(table, TAG, ADRESSE)
+        p, = charger_paquets(table, TAG)
         assert (p.sorte, p.sources, p.contenu) == (ABD, (sha(SOURCE),), frozenset({sha(CIBLE)}))
 
     @pytest.mark.parametrize("change", [
@@ -144,7 +144,7 @@ class TestPaquets:
     def test_un_paquet_de_differences_mal_decrit_est_refuse(self, change):
         table = {"archives": {TAG: {"paquets": [_decrit(faire_abd()) | change]}}}
         with pytest.raises(ImportRefuse):
-            charger_paquets(table, TAG, ADRESSE)
+            charger_paquets(table, TAG)
 
     def test_seuls_comptent_ceux_dont_la_copie_porte_les_sources(self):
         a = Paquet("a", ("u",), 1, frozenset(), sorte=ABD, sources=("1" * 64,))

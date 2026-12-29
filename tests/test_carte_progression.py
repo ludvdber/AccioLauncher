@@ -22,9 +22,9 @@ def carte(qtbot):
 
 def test_l_etape_dit_combien_il_en_reste(carte):
     c = carte()
-    assert c._etape.text() == "ÉTAPE 1 SUR 4 · TÉLÉCHARGEMENT"
+    assert c._etape.text() == "ÉTAPE 1 SUR 2 · TÉLÉCHARGEMENT"
     c.regler_phase("install")
-    assert c._etape.text() == "ÉTAPE 3 SUR 4 · INSTALLATION"
+    assert c._etape.text() == "ÉTAPE 2 SUR 2 · INSTALLATION"
 
 
 def test_les_chiffres_sont_ceux_de_la_barre_du_bas(carte):
@@ -46,24 +46,10 @@ def test_annuler_ne_vaut_que_pendant_le_telechargement(carte):
     assert c.bouton_annuler.isHidden(), "une installation arrêtée laisserait un jeu à moitié posé"
 
 
-def test_une_phase_sans_chiffre_n_en_invente_pas(carte):
-    c = carte()
-    c.regler_phase("verify")
-    assert c.pourcentage.text() == ""
-    assert c._barre.sans_chiffre
-
-
 def test_l_installation_reprend_la_main_sans_signal_de_phase(carte):
     c = carte()
     c.regler_installation(42)
     assert c.phase == "install" and c.pourcentage.text() == "42 %"
-
-
-def test_les_parties_s_ajoutent_au_detail(carte):
-    c = carte()
-    c.regler_parties(2, 3)
-    c.regler_telechargement(10, 100, 1024 * 1024, 30)
-    assert "partie 2 sur 3" in c.detail.text()
 
 
 def test_annuler_remonte_au_panneau(carte, qtbot):

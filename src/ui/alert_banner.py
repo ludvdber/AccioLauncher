@@ -26,7 +26,7 @@ from src.core.game_data import GameData
 from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
 from src.core.system_checks import (
-    DLL_COMPILATEUR, DLL_DIRECTX9, PREREQUIS, invalidate_vcredist_cache, needed_space_mb,
+    DLL_COMPILATEUR, DLL_DIRECTX9, PREREQUIS, invalidate_vcredist_cache,
     prerequis_manquants,
 )
 from src.core.liens import GUIDE_LINUX_URL
@@ -170,15 +170,14 @@ class AlertBanner(QLabel):
     def _message(self, game: GameData, state: GameState, online: bool) -> str:
         """Le premier avertissement qui s'applique, du plus bloquant au moins."""
         if state == GameState.NOT_INSTALLED:
-            dl = game.current_download
-            if dl is not None and dl.is_available:
+            if game.importable:
                 if not online:
-                    return tr("Hors ligne : une connexion est nécessaire pour télécharger.")
-                manque = self._disque(dl)
+                    return tr("Hors ligne : une connexion est nécessaire pour importer.")
+                manque = self._disque(game)
                 if manque:
                     return manque
             # Sous Linux sans umu ni wine, le jeu ne pourra pas démarrer : le
-            # dire AVANT un téléchargement de plusieurs Go, pas après.
+            # dire AVANT un import de plusieurs Go, pas après.
             if self._sans_lanceur():
                 return self._message_sans_lanceur()
         elif state == GameState.INSTALLED:
@@ -262,18 +261,12 @@ class AlertBanner(QLabel):
         return (tr("Wine introuvable, requis pour lancer ce jeu.")
                 + " " + LIEN.format("guide_linux", WARN, tr("En savoir plus")))
 
-    def _disque(self, version) -> str:
-        """Avertissement d'espace disque, vide si la place suffit ou est inconnue.
-
-        Prend la VERSION et non un nombre de Mo : le besoin réel est la somme de
-        l'archive et du jeu installé, et seule la version permet de retrouver le
-        poids réel de l'archive. Ce chiffre doit rester identique à celui de
-        `GameOperations.check_disk_space`, sinon le bandeau prévient d'un
-        blocage qui n'arrive pas.
-        """
+    def _disque(self, game: GameData) -> str:
+        """Avertissement d'espace disque, vide si la place suffit ou est inconnue. Le minimum : le jeu lui-même. La page
+        d'import recompte avec ce que la copie du joueur apporte et ce qui se télécharge."""
+        version = game.version_recommandee
         libre = self._manager.free_space_mb()
-        besoin = needed_space_mb(version.size_mb,
-                                 self._manager.archive_size_mb(version))
+        besoin = version.size_mb if version is not None else 0
         if libre is None or libre >= besoin:
             return ""
         return (

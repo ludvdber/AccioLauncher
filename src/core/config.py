@@ -100,7 +100,7 @@ def cache_pour(install_path: Path) -> Path:
 # embarquees : permet a un traducteur de tester son fichier sans release.
 USER_I18N_DIR = LAUNCHER_DATA_PATH / "i18n"
 
-APP_VERSION = "1.6.2"
+APP_VERSION = "1.6.3"
 
 
 def _as_str(value: object, default: str) -> str:
@@ -215,7 +215,6 @@ class Config:
     # l'onglet Jeu, plus dans les Paramètres) : id → choix ; un jeu ABSENT n'a
     # pas encore répondu (menu du jeu, question après sa première partie).
     reprise: dict[str, bool] = field(default_factory=dict)
-    delete_archives: bool = True
     autoplay_videos: bool = True
     # Muet par DÉFAUT : un logiciel qui fait du bruit dès sa première
     # ouverture est une mauvaise surprise, et le son se rétablit d'un clic
@@ -329,7 +328,6 @@ class Config:
                     navigation_manette=_as_bool(data.get("navigation_manette"), True),
                     copies_sauvegardes=_as_bool(data.get("copies_sauvegardes"), True),
                     reprise=_as_reprise(data),
-                    delete_archives=_as_bool(data.get("delete_archives"), True),
                     autoplay_videos=_as_bool(data.get("autoplay_videos"), True),
                     mute_videos=_as_bool(data.get("mute_videos"), True),
                     trailers_optin=_as_bool(data.get("trailers_optin"), False),
@@ -401,7 +399,6 @@ class Config:
                 "navigation_manette": self.navigation_manette,
                 "copies_sauvegardes": self.copies_sauvegardes,
                 "reprise": self.reprise,
-                "delete_archives": self.delete_archives,
                 "autoplay_videos": self.autoplay_videos,
                 "mute_videos": self.mute_videos,
                 "trailers_optin": self.trailers_optin,

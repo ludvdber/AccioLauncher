@@ -28,7 +28,6 @@ class TestConfig:
     def test_defaults(self):
         c = Config()
         assert c.langue == DEFAULT_LANGUAGE
-        assert c.delete_archives is True
         assert c.autoplay_videos is True
         # Muet par défaut : un logiciel ne doit pas faire de bruit à sa
         # première ouverture (le son se rétablit d'un clic).
@@ -36,8 +35,8 @@ class TestConfig:
         assert c.dismissed_launcher_version == ""
         assert c.installed_versions == {}
 
-    def test_load_ignores_obsolete_resume_downloads(self, tmp_path):
-        """Tolérant aux configs antérieures avec resume_downloads."""
+    def test_load_ignores_obsolete_keys(self, tmp_path):
+        """Une config d'une version antérieure se lit, sans ses réglages disparus."""
         config_file = tmp_path / "config.json"
         config_file.write_text(
             '{"langue":"fr","resume_downloads":true,"delete_archives":false}',
@@ -45,8 +44,8 @@ class TestConfig:
         )
         with patch("src.core.config.CONFIG_FILE_PATH", config_file):
             c = Config.load()
-            assert c.delete_archives is False
-            assert not hasattr(c, "resume_downloads")
+            assert c.langue == "fr"
+            assert not hasattr(c, "resume_downloads") and not hasattr(c, "delete_archives")
 
     def test_save_and_load(self, tmp_path):
         config_file = tmp_path / "config.json"

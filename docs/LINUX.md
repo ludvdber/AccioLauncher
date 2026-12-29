@@ -118,7 +118,7 @@ quelle pull request le traite. L'état réel est aux §§ 7 et 8 (`docs/linux/ET
 
 - Les chemins du catalogue écrits à la Windows (`HP1\System\…`, `%DOCUMENTS%\…`)
   sont normalisés AVANT vérification (`chemins.refus_de_chemin`,
-  `extractors.check_path_traversal`, `pre_launch.substitute_vars`).
+  `extractors.is_unsafe_entry`, `pre_launch.substitute_vars`).
 - Les INI gardent leurs fins de ligne CRLF (`pre_launch._INI_NEWLINE`) : le jeu
   tournera sous Wine et relira ses propres fins de ligne.
 - `Running.ini` (HP1/HP2) et le sous-dossier `pc` de HP7 sont des comportements

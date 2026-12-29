@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
 
 from src.ui.composants import transparent
 from src.core.config import ASSETS_DIR
-from src.core.formatting import append_part_info, format_progress_line
+from src.core.formatting import format_progress_line
 from src.core.game_data import GameData
 from src.core.game_manager import GameState
 from src.core.i18n import tr
@@ -19,9 +19,7 @@ from src.ui.fonts import body_font, cinzel
 from src.ui.theme import themed
 
 # Étapes affichées par le stepper (clé interne → libellé tr())
-_PHASES = ("controle", "download", "verify", "install", "finalize")
-# Phases sans progression chiffrée → barre indéterminée le temps qu'elles durent.
-_INDETERMINATE_PHASES = ("verify", "finalize")
+_PHASES = ("controle", "download", "install")
 
 
 _JAQUETTE_L, _JAQUETTE_H = 28, 40
@@ -79,8 +77,7 @@ class DownloadBar(QWidget):
         text_box.addWidget(self._status)
         layout.addLayout(text_box, stretch=1)
 
-        # Stepper « 1/4 · Téléchargement » → « 2/4 · Vérification » → « 3/4 · Installation »
-        # → « 4/4 · Finalisation »
+        # Stepper « 1/2 · Téléchargement » → « 2/2 · Installation »
         self._phase_label = QLabel("")
         self._phase_label.setFont(body_font(10))
         self._phase_label.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
@@ -110,7 +107,6 @@ class DownloadBar(QWidget):
         # dernière ligne de winetricks. Sans ça, plusieurs minutes passaient
         # sous un texte figé (Ludo, Bazzite, 2026-09-30 : « on ne voit pas
         # l'avancement, on ne sait pas où ça en est »).
-        self._partie: tuple[int, int] | None = None   # « partie 2 sur 4 », gardée d'un relevé à l'autre
         self._preparation = False
         self._debut = 0.0
         self._etape = ""
@@ -189,37 +185,20 @@ class DownloadBar(QWidget):
             self._status.setText(tr("Téléchargement en cours…"))
             self._btn_cancel.show()
             self.set_phase("download")
-        elif state == GameState.INSTALLING:
-            self._status.setText(tr("Installation en cours…"))
-            self._btn_cancel.hide()
-            self.set_phase("install")
 
     def set_phase(self, phase: str) -> None:
-        """Met à jour le stepper.
-
-        La vérification (hash) et la finalisation (déblocage NTFS, copie des
-        configs) n'ont pas de progression chiffrée → barre indéterminée, ce qui
-        vaut infiniment mieux qu'une barre bloquée à 100 % sans explication.
-        """
+        """Met à jour le stepper."""
         if phase not in _PHASES:
             return
         self._phase = phase
         labels = {
             "controle": tr("Vérification des fichiers"),
-            "download": tr("1/4 · Téléchargement"),
-            "verify": tr("2/4 · Vérification"),
-            "install": tr("3/4 · Installation"),
-            "finalize": tr("4/4 · Finalisation"),
+            "download": tr("1/2 · Téléchargement"),
+            "install": tr("2/2 · Installation"),
         }
         self._phase_label.setText(labels[phase])
-        self._btn_cancel.setVisible(phase in ("controle", "download", "verify"))
-        if phase in _INDETERMINATE_PHASES:
-            self._progress.setRange(0, 0)
-            self._status.setText(
-                tr("Vérification de l'archive…") if phase == "verify"
-                else tr("Finalisation de l'installation…")
-            )
-        elif self._progress.maximum() == 0:
+        self._btn_cancel.setVisible(phase in ("controle", "download"))
+        if self._progress.maximum() == 0:
             self._progress.setRange(0, 100)
             self._progress.setValue(0)
 
@@ -227,13 +206,10 @@ class DownloadBar(QWidget):
                                   speed: float, eta_seconds: float) -> None:
         if total <= 0:
             return
-        if self._progress.maximum() == 0:  # sortie du mode indéterminé (vérification)
+        if self._progress.maximum() == 0:  # sortie du mode indéterminé (préparation)
             self._progress.setRange(0, 100)
         self._progress.setValue(downloaded * 100 // total)
-        ligne = format_progress_line(downloaded, total, speed, eta_seconds)
-        # La partie restait affichée une seule mise à jour, puis s'effaçait ; la fiche, elle,
-        # la garde (audit UI f49).
-        self._status.setText(append_part_info(ligne, *self._partie) if self._partie else ligne)
+        self._status.setText(format_progress_line(downloaded, total, speed, eta_seconds))
 
     def update_install_progress(self, pct: int) -> None:
         if self._progress.maximum() == 0:
@@ -245,14 +221,9 @@ class DownloadBar(QWidget):
         self._status.setText(tr("Installation… {} %").format(pct))
         self._btn_cancel.hide()
 
-    def update_part_info(self, current: int, total: int) -> None:
-        self._partie = (current, total) if total > 1 else None
-        self._status.setText(append_part_info(self._status.text(), current, total))
-
     def hide_bar(self) -> None:
         self._chrono.stop()
         self._preparation = False
-        self._partie = None
         self._phase = ""
         self._btn_cancel.setAccessibleName(tr("Annuler le téléchargement"))
         self._game = None

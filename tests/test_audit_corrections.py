@@ -8,13 +8,12 @@ commun d'être invisibles à la suite existante — c'est ce qui les rendait che
 import json
 import sys
 import types
-from pathlib import Path
 
 import src.core.config as cfgmod
 import src.core.self_update as self_update
 from src.core.config import Config
 from src.core.game_data import GameData, _parse_catalog
-from src.core.updater import UpdateChecker, aggregate_download_counts
+from src.core.updater import UpdateChecker
 from src.core.version_utils import compare_versions, update_disponible
 
 JEU_MINIMAL = {
@@ -89,19 +88,6 @@ class TestReponsesGitHubMalformees:
     """Une `AttributeError` sortant d'un `QThread.run()` affiche un RAPPORT DE
     PLANTAGE à l'utilisateur — vérifié. Une réponse HTTP inattendue (portail
     captif, proxy, page d'erreur) ne doit jamais en arriver là."""
-
-    def test_release_nulle(self):
-        assert aggregate_download_counts([None], {"hp1": [["u"]]}) == {}
-
-    def test_asset_non_objet(self):
-        assert aggregate_download_counts(
-            [{"assets": [None, "texte"]}], {"hp1": [["u"]]}) == {}
-
-    def test_compteur_non_numerique(self):
-        totaux = aggregate_download_counts(
-            [{"assets": [{"browser_download_url": "u", "download_count": "beaucoup"}]}],
-            {"hp1": [["u"]]})
-        assert totaux == {}
 
     def test_check_launcher_sur_une_reponse_liste(self, monkeypatch):
         """`resp.json()` peut rendre une liste : `data.get` levait alors."""
@@ -202,8 +188,8 @@ class TestConfigMalTypee:
 
     def test_booleens_coerces(self, tmp_path, monkeypatch):
         c = self._charge(tmp_path, monkeypatch,
-                         {"delete_archives": "oui", "mute_videos": 3})
-        assert c.delete_archives is True
+                         {"autoplay_videos": "oui", "mute_videos": 3})
+        assert c.autoplay_videos is True
         assert c.mute_videos is True
 
     def test_valeurs_de_dictionnaires_filtrees(self, tmp_path, monkeypatch):
@@ -222,36 +208,13 @@ class TestConfigMalTypee:
 # ──────────────── A3 / A4 · durcissement du catalogue ──────────────────────
 
 class TestCatalogueDurci:
-    def test_taille_negative_ne_leve_plus_le_plafond(self):
-        """`size_mb` négatif rendait `needed_space_mb` négatif (le contrôle
-        d'espace passait toujours) ET mettait le plafond du téléchargeur à 0,
-        c'est-à-dire DÉSACTIVÉ."""
-        from src.core.downloader import Downloader
-        from src.core.system_checks import needed_space_mb
+    def test_une_taille_negative_vaut_zero(self):
+        """`size_mb` négatif faisait passer le contrôle d'espace à tous les coups."""
 
         cat = _parse_catalog({"catalog_version": "1", "games": [dict(
-            JEU_MINIMAL, versions=[{"version": "1.0", "size_mb": -9999,
-                                    "download_url": "https://x/a.7z"}])]})
+            JEU_MINIMAL, versions=[{"version": "1.0", "size_mb": -9999}])]})
         version = cat.games[0].versions[0]
         assert version.size_mb == 0
-        assert needed_space_mb(version.size_mb) == 0
-        # size_mb == 0 signifie « taille inconnue » : le plafond est désactivé,
-        # mais plus par une valeur NÉGATIVE qui se déguisait en taille valide.
-        assert Downloader("https://x/a.7z", Path("x"),
-                          expected_size_mb=version.size_mb)._max_total_bytes == 0
-
-    def test_empreinte_mal_formee_ignoree(self):
-        """Une empreinte non-hex levait `AttributeError` sur `.lower()`."""
-        cat = _parse_catalog({"catalog_version": "1", "games": [dict(
-            JEU_MINIMAL, versions=[{"version": "1.0", "sha256": 12345,
-                                    "download_url": "https://x/a.7z"}])]})
-        assert cat.games[0].versions[0].sha256 is None
-
-    def test_empreinte_valide_normalisee(self):
-        cat = _parse_catalog({"catalog_version": "1", "games": [dict(
-            JEU_MINIMAL, versions=[{"version": "1.0", "sha256": "AB" * 32,
-                                    "download_url": "https://x/a.7z"}])]})
-        assert cat.games[0].versions[0].sha256 == "ab" * 32
 
     def test_traduction_vide_retombe_sur_le_francais(self):
         """Le nom français est validé non vide ; une traduction vide passait

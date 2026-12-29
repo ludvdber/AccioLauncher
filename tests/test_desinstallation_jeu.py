@@ -19,8 +19,7 @@ _JEU = {
     "id": "hp_test", "name": "HP Test", "year": 2001, "description": "", "developer": "Dev",
     "executable": "HPTest/System/Game.exe", "cover_image": "test.jpg",
     "latest_version": "1.0", "recommended_version": "1.0",
-    "versions": [{"version": "1.0", "date": "2026-01-01", "download_url": "https://example.com/g.7z",
-                  "download_parts": None, "size_mb": 100, "changes": []}],
+    "versions": [{"version": "1.0", "date": "2026-01-01", "size_mb": 100, "changes": []}],
 }
 
 

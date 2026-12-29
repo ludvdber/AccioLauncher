@@ -31,7 +31,7 @@ import pytest
 
 from src.core import pre_launch, self_update
 from src.core.config import Config
-from src.core.extractors import check_path_traversal
+from src.core.extractors import is_unsafe_entry
 from src.core.game_data import GameData
 
 _JEU = {
@@ -45,14 +45,14 @@ _JEU = {
 class TestZipSlipHorsWindows:
     """La normalisation doit précéder la vérification, pas dépendre de l'OS."""
 
-    def test_une_remontee_en_antislash_est_refusee(self, tmp_path):
-        assert check_path_traversal(tmp_path, r"..\..\evil.dll") is False
+    def test_une_remontee_en_antislash_est_refusee(self):
+        assert is_unsafe_entry(r"..\..\evil.dll")
 
-    def test_une_remontee_en_slash_reste_refusee(self, tmp_path):
-        assert check_path_traversal(tmp_path, "../../evil.dll") is False
+    def test_une_remontee_en_slash_reste_refusee(self):
+        assert is_unsafe_entry("../../evil.dll")
 
-    def test_un_chemin_sage_reste_accepte(self, tmp_path):
-        assert check_path_traversal(tmp_path, r"System\HP.exe") is True
+    def test_un_chemin_sage_reste_accepte(self):
+        assert not is_unsafe_entry(r"System\HP.exe")
 
 
 class TestCheminsDuCatalogue:

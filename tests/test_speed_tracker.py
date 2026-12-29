@@ -2,7 +2,7 @@
 
 from src.core.formatting import (
     format_size, format_bytes, format_speed, format_eta,
-    format_progress_line, append_part_info,
+    format_progress_line,
 )
 from src.core.speed_tracker import SpeedTracker
 
@@ -90,23 +90,6 @@ class TestFormatProgressLine:
     def test_no_eta_when_negative(self):
         result = format_progress_line(50, 100, 1024.0, -1.0)
         assert "restantes" not in result
-
-
-class TestAppendPartInfo:
-    def test_appends_when_absent(self):
-        result = append_part_info("50% · 50 Mo / 100 Mo", 1, 3)
-        assert result.endswith("(partie 1/3)")
-        assert "50%" in result
-
-    def test_replaces_existing(self):
-        line = "50% · 50 Mo / 100 Mo (partie 1/3)"
-        result = append_part_info(line, 2, 3)
-        assert result.count("partie") == 1
-        assert "partie 2/3" in result
-
-    def test_empty_line(self):
-        result = append_part_info("", 1, 5)
-        assert result == " (partie 1/5)"
 
 
 class TestSpeedTracker:

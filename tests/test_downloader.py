@@ -68,12 +68,6 @@ class TestSignals:
         assert dl.finished.signal == "2finished()"  # natif QThread, sans argument
         assert dl.download_finished.signal == "2download_finished(QString)"
 
-    def test_verifying_signal_exists(self, tmp_path):
-        """Le signal `verifying` alimente le stepper (phase 2/3 · Vérification)."""
-        dl = Downloader(url="https://x.test/a.7z", destination=tmp_path / "a.7z")
-        assert dl.verifying.signal == "2verifying()"
-
-
 class TestLazyImports:
     def test_httpx_pas_importe_au_top_level(self):
         """Régression perf : httpx (~70 ms d'import) ne doit être importé que

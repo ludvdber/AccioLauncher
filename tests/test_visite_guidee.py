@@ -129,7 +129,7 @@ class TestDansLaFenetre:
         assert win._visite.calque.rang > depart
         assert actions == [], "Entrée a lancé l'action de la fiche cachée sous le voile"
 
-    def test_sans_jeu_installe_le_bouton_principal_est_telecharger(self, make_window, qtbot):
+    def test_sans_jeu_installe_le_bouton_principal_est_importer(self, make_window, qtbot):
         win = make_window(visite_vue=False)   # dossier de jeux vide
         win.show()
         qtbot.waitExposed(win)
@@ -137,7 +137,7 @@ class TestDansLaFenetre:
         win._visite.calque.suivant()
         win._visite.calque.suivant()
         assert win._visite.calque.rang == 2, "l'étape du bouton principal a été sautée"
-        assert win._visite.calque._etapes[2].cible().objectName() == "btnDownload"
+        assert win._visite.calque._etapes[2].cible().objectName() == "btnImport"
 
     def test_le_mot_aux_nouveaux_disparait_des_qu_un_jeu_est_installe(self, make_window):
         win = make_window()   # dossier de jeux vide

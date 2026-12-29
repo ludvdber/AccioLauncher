@@ -83,7 +83,7 @@ def file_sha256(path: Path, cancelled: Callable[[], bool] | None = None) -> str:
 
 
 class Downloader(QThread):
-    """Télécharge une archive (simple ou multi-parts) en arrière-plan."""
+    """Télécharge un fichier (entier ou en volumes) en arrière-plan : paquet d'import, bande-annonce, mise à jour."""
 
     # Octets en « qlonglong » : un `int` Qt fait 32 bits, et au-delà de 2 Gio
     # le slot recevait des valeurs NÉGATIVES. Invisible tant que GitHub plafonne
@@ -92,12 +92,10 @@ class Downloader(QThread):
     # NB : pas `finished` — ça masquerait le signal natif QThread.finished
     # (utilisé par GameOperations pour le nettoyage différé des threads annulés).
     download_finished = pyqtSignal(str)  # chemin du fichier téléchargé
-    # (message pour la barre de statut, `echecs.Echec` : cause + octets conservés).
+    # (message pour la barre de statut, `echecs.Echec` : la cause).
     # La boîte d'échec affichait « vérifiez votre connexion » quelle que soit
     # la cause ; elle a maintenant de quoi dire la vraie.
     error = pyqtSignal(str, object)
-    part_info = pyqtSignal(int, int)     # (part_courante, total_parts) — multi-parts uniquement
-    verifying = pyqtSignal()             # vérification SHA-256 d'un fichier complet en cours
 
     def __init__(
         self,
@@ -131,7 +129,6 @@ class Downloader(QThread):
         """
         if not expected:
             return True
-        self.verifying.emit()
         log.info("Vérification SHA-256 de %s…", path.name)
         actual = file_sha256(path, cancelled=lambda: self._cancelled)
         if self._cancelled:
@@ -162,7 +159,7 @@ class Downloader(QThread):
         le seul mot affiché était « Échec ». Sur 4,6 Go, quelqu'un qui vient
         d'attendre vingt minutes lit ça et renonce, alors que tout est là.
         C'est la marche la plus chère de l'entonnoir (cf.
-        `GameManager.octets_deja_telecharges`) : on n'y perd pas un curieux,
+        `_octets_presents`) : on n'y perd pas un curieux,
         on y perd quelqu'un qui avait déjà payé l'attente.
 
         Rien n'est ajouté quand il n'y a rien à reprendre — un état ne
@@ -195,7 +192,7 @@ class Downloader(QThread):
             cause, code = cause_de(exc)
             # Le message part dans la barre d'état, que l'orchestrateur préfixe
             # déjà de « Erreur : » traduit.
-            self.error.emit(str(exc), Echec(cause, code_http=code))
+            self.error.emit(str(exc), Echec(cause, code))
 
     # ─── Téléchargement simple (fichier unique) ───
 
@@ -211,20 +208,20 @@ class Downloader(QThread):
         part_path = self.destination.with_suffix(self.destination.suffix + ".part")
         part_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # L'archive complète est déjà dans le cache — « garder les archives »
-        # coché, ou une installation qui a échoué APRÈS le téléchargement.
+        # Le fichier complet est déjà dans le cache : un import qui a échoué
+        # APRÈS le téléchargement.
         # Même règle que les parts d'un multi-volumes, à une différence près :
         # sans empreinte, on retélécharge. Une archive abîmée sans empreinte
         # pour le dire serait resservie à chaque essai (ACT-003).
         if self.destination.exists() and self.expected_sha256:
             if self._verify_sha256(self.destination, self.expected_sha256):
-                log.info("Archive déjà présente et conforme, rien à télécharger : %s",
+                log.info("Fichier déjà présent et conforme, rien à télécharger : %s",
                          self.destination)
                 self.download_finished.emit(str(self.destination))
                 return
             if self._cancelled:
                 return
-            log.warning("Archive en cache non conforme, re-téléchargement : %s", self.destination)
+            log.warning("Fichier en cache non conforme, re-téléchargement : %s", self.destination)
             self.destination.unlink(missing_ok=True)
 
         derniere: BaseException | None = None
@@ -259,44 +256,9 @@ class Downloader(QThread):
         cause, code = cause_de(derniere)
         self.error.emit(self._message_echec(
             tr("Échec du téléchargement après plusieurs tentatives."), conserves),
-            Echec(cause, conserves, code))
+            Echec(cause, code))
 
     # ─── Téléchargement multi-parts ───
-
-    def _migrer_part_heritee(self, url: str, part_dest: Path, index: int) -> None:
-        """Traite une part restée sous son ANCIEN nom, tiré de l'URL.
-
-        Jusqu'au 2026-08-21, une part était rangée sous le nom de son asset
-        (« hp5.7z.001 »), qui ne porte pas la version : les deux versions de HP5
-        publient des assets de même nom, si bien qu'une part de la v1.0 laissée
-        dans le cache était reprise telle quelle pour la v1.1 — et l'ancien jeu
-        s'installait sous le numéro du nouveau, sans un mot. Les parts portent
-        désormais le nom de la destination, qui porte la version.
-
-        Reste le fichier hérité. Sa provenance est justement ce qu'on ne sait
-        pas : le RÉUTILISER serait rejouer le défaut. Deux issues seulement —
-        on l'adopte si son empreinte prouve qu'il appartient bien à la version
-        demandée (et on épargne alors jusqu'à 2 Go de téléchargement), sinon on
-        le supprime, parce qu'un fichier dont personne ne peut dire à quoi il
-        correspond n'a rien à faire dans un cache.
-        """
-        heritee = part_dest.parent / Path(url.rsplit("/", 1)[-1]).name
-        if heritee == part_dest or part_dest.exists() or not heritee.exists():
-            return
-        attendu = (self.expected_sha256_parts[index]
-                   if index < len(self.expected_sha256_parts) else None)
-        if attendu and self._verify_sha256(heritee, attendu):
-            log.info("Part héritée adoptée (empreinte conforme) : %s → %s",
-                     heritee.name, part_dest.name)
-            heritee.replace(part_dest)
-            return
-        if self._cancelled:
-            return
-        log.info("Part héritée de provenance inconnue, supprimée : %s", heritee.name)
-        try:
-            heritee.unlink(missing_ok=True)
-        except OSError as exc:
-            log.warning("Impossible de supprimer %s : %s", heritee, exc)
 
     def _run_multipart(self, parts: list[str]) -> None:
         import httpx  # import différé (thread) — voir en-tête de module
@@ -319,11 +281,8 @@ class Downloader(QThread):
                 return
 
             part_dest = cache_dir / (self.destination.name + _numero_volume(url, i))
-            self._migrer_part_heritee(url, part_dest, i)
             part_paths.append(part_dest)
             part_tmp = part_dest.with_suffix(part_dest.suffix + ".part")
-
-            self.part_info.emit(i + 1, total_parts)
 
             expected_part_hash = (
                 self.expected_sha256_parts[i]
@@ -375,7 +334,7 @@ class Downloader(QThread):
                 self.error.emit(self._message_echec(
                     tr("Échec du téléchargement de la partie {}/{}.").format(
                         i + 1, total_parts), conserves),
-                    Echec(cause, conserves, code))
+                    Echec(cause, code))
                 return
 
         if self._cancelled:

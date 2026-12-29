@@ -41,44 +41,46 @@ class TestChoisir:
             choisir([A, C], [_p("complement", 10, A)])
 
 
+ADRESSE = "https://github.com/o/ressources/releases/download/t"
+
+
+def _volume(nom: str, taille: int, sha256: str) -> dict[str, object]:
+    return {"nom": nom, "url": f"{ADRESSE}/{nom}", "taille": taille, "sha256": sha256}
+
+
 class TestChargerPaquets:
     def _table(self, paquets: list[dict[str, object]]) -> dict[str, object]:
         return {"archives": {"hp2-v1.7": {"paquets": paquets}}}
 
     def test_lit_les_paquets_et_leurs_volumes(self) -> None:
         table = self._table([{"nom": "complement", "fichiers": [A.sha256],
-                              "parts": [{"nom": "hp2_complement.7z", "taille": 123, "sha256": B.sha256}]}])
-        (p,) = charger_paquets(table, "hp2-v1.7", "https://h/rel")
-        assert p.urls == ("https://h/rel/hp2_complement.7z",) and p.taille == 123 and p.contenu == {A.sha256}
+                              "parts": [_volume("hp2_complement.7z", 123, B.sha256)]}])
+        (p,) = charger_paquets(table, "hp2-v1.7")
+        assert p.urls == (f"{ADRESSE}/hp2_complement.7z",) and p.taille == 123 and p.contenu == {A.sha256}
         assert p.sha256_volumes == (B.sha256,)
 
     def test_volume_sans_empreinte_refuse(self) -> None:
-        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": "c.7z", "taille": 1}]}])
+        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": "c.7z", "url": f"{ADRESSE}/c.7z", "taille": 1}]}])
         with pytest.raises(ImportRefuse, match="SHA-256"):
-            charger_paquets(table, "hp2-v1.7", "https://h")
+            charger_paquets(table, "hp2-v1.7")
 
     def test_sans_paquets_zero(self) -> None:
-        assert charger_paquets({"archives": {"hp2-v1.7": {}}}, "hp2-v1.7", "https://h") == []
+        assert charger_paquets({"archives": {"hp2-v1.7": {}}}, "hp2-v1.7") == []
 
     @pytest.mark.parametrize("nom", ["../x.7z", "a/b.7z", "", ".cache"])
     def test_volume_mal_nomme_refuse(self, nom: str) -> None:
-        table = self._table([{"nom": "c", "fichiers": [], "parts": [{"nom": nom, "taille": 1, "sha256": A.sha256}]}])
+        table = self._table([{"nom": "c", "fichiers": [], "parts": [_volume(nom, 1, A.sha256)]}])
         with pytest.raises(ImportRefuse):
-            charger_paquets(table, "hp2-v1.7", "https://h")
+            charger_paquets(table, "hp2-v1.7")
 
     def test_sha_invalide_refuse(self) -> None:
-        table = self._table([{"nom": "c", "fichiers": ["zz"], "parts": [{"nom": "c.7z", "taille": 1, "sha256": A.sha256}]}])
+        table = self._table([{"nom": "c", "fichiers": ["zz"], "parts": [_volume("c.7z", 1, A.sha256)]}])
         with pytest.raises(ImportRefuse, match="SHA-256"):
-            charger_paquets(table, "hp2-v1.7", "https://h")
-
-    def test_adresse_http_refusee(self) -> None:
-        paquet = {"nom": "c", "fichiers": [A.sha256], "parts": [{"nom": "c.7z", "taille": 1, "sha256": A.sha256}]}
-        with pytest.raises(ImportRefuse, match="HTTPS"):
-            charger_paquets(self._table([paquet]), "hp2-v1.7", "http://h")
+            charger_paquets(table, "hp2-v1.7")
 
     def test_version_absente(self) -> None:
         with pytest.raises(ImportRefuse, match="pas d'archive"):
-            charger_paquets(self._table([]), "hp2-v9", "https://h")
+            charger_paquets(self._table([]), "hp2-v9")
 
 
 class TestDepuisPaquets:

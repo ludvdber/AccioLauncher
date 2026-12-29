@@ -8,9 +8,8 @@ gauche, à droite la colonne des gestes (récapitulatif, bouton principal en bas
 s'alignent sur le bandeau et finissent à la même hauteur ; le bouton principal est toujours au même endroit.
 
 La page ne fait que montrer une `import_copie_ui.SessionImport` : fermée pendant un import, elle ne l'arrête pas, et une
-autre page ouverte sur la même session reprend où il en est. Un refus dit pourquoi et propose le téléchargement du
-jeu (`telecharger`, avec son poids quand il est téléchargeable) ou, sans archive, le Discord ; une autre copie dans
-les deux cas.
+autre page ouverte sur la même session reprend où il en est. Un refus dit pourquoi et propose une autre copie ou l'aide du
+Discord.
 """
 
 import shutil
@@ -201,14 +200,12 @@ def _barre() -> QProgressBar:
 
 class ImportPage(QDialog):
     jouer = pyqtSignal()
-    telecharger = pyqtSignal()
     langue = pyqtSignal(str)          # le code choisi sur l'écran « Fini » ; la fiche l'applique
     reglages = pyqtSignal()           # « Tous les réglages du jeu » sur l'écran « Fini »
     vers_autre_jeu = pyqtSignal(object, object, bool)    # le jeu que porte la copie, la copie, l'y importer
 
-    def __init__(self, session: SessionImport, parent: QWidget | None = None, poids_du_jeu: str = "") -> None:
+    def __init__(self, session: SessionImport, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._poids_du_jeu = poids_du_jeu
         entree_suit_le_focus(self)
         self.session = session
         self.game = session.game
@@ -566,14 +563,10 @@ class ImportPage(QDialog):
         lay.addWidget(visuel.grand_titre(titre, 24, visuel.CREME))
         lay.addWidget(visuel.libelle(texte, 15, visuel.GRIS_CLAIR, retour=True))
         self._faits = [self._ligne_copie()]
-        cartes: list[QWidget] = []
         autre = (tr("Choisir une autre copie"), self.session.revenir)
         note = tr("Rien n'a été copié ni téléchargé.")
-        if self._poids_du_jeu:
-            return self._colonne(cartes, (tr("Télécharger le jeu · {}").format(self._poids_du_jeu), self._telecharger),
-                                 autre, note)
-        # plus d'archive à proposer : l'équipe aide à trouver la copie qui passe
-        return self._colonne(cartes, autre, (tr("Demander sur le Discord"), lambda: open_url(DISCORD_URL)), note)
+        # L'équipe aide à trouver la copie qui passe.
+        return self._colonne([], autre, (tr("Demander sur le Discord"), lambda: open_url(DISCORD_URL)), note)
 
     def _ecran_autre_jeu(self, lay: QVBoxLayout, autre_jeu: GameData) -> QWidget:
         """Une copie d'un autre jeu de la série (HP4 apporté à HP3) : la reconnaître et proposer son import."""
@@ -925,10 +918,6 @@ class ImportPage(QDialog):
     def _jouer(self) -> None:
         self.accept()
         self.jouer.emit()
-
-    def _telecharger(self) -> None:
-        self.accept()
-        self.telecharger.emit()
 
     # ── Le disque dans le lecteur ──
 

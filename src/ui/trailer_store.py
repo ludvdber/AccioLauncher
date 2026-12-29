@@ -1,10 +1,8 @@
 """Téléchargement des bandes-annonces, une par une, en arrière-plan.
 
-Séparé de `GameOperations` volontairement : une bande-annonce ne s'installe
-pas, ne change pas l'état d'un jeu et ne doit jamais occuper la barre de
-téléchargement — qui affiche un parcours « 1/4 · Téléchargement → … →
-4/4 · Finalisation » qui n'a aucun sens ici. Elle a donc sa propre surface,
-dans les Paramètres, et un toast quand c'est fini.
+Séparé de `GameOperations` volontairement : une bande-annonce ne s'installe pas, ne change pas l'état d'un jeu et ne doit
+jamais occuper la barre de téléchargement, qui affiche les étapes d'une opération sur un jeu. Elle a donc sa propre
+surface, dans les Paramètres, et un toast quand c'est fini.
 """
 
 import logging
@@ -191,8 +189,8 @@ class TrailerStore(QObject):
         dest.parent.mkdir(parents=True, exist_ok=True)
         self._downloader = Downloader(
             url=trailer.url, destination=dest,
-            expected_size_mb=self._manager.trailer_size_mb(trailer),
-            expected_sha256=self._manager.trailer_hash(trailer),
+            expected_size_mb=trailer.size_mb,
+            expected_sha256=trailer.sha256,
             parent=self,
         )
         self._downloader.progress.connect(self._on_progress)

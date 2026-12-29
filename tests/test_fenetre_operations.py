@@ -22,37 +22,23 @@ class TestPhaseWiring:
     def test_ops_phase_drives_download_bar(self, make_window):
         win = make_window()
         ops = win._detail.ops
+        ops._set_phase("controle")
+        assert win._download_bar._phase_label.text() == "Vérification des fichiers"
         ops._set_phase("download")
-        assert win._download_bar._phase_label.text().startswith("1/4")
-        ops._set_phase("verify")
-        assert win._download_bar._phase_label.text().startswith("2/4")
-        assert win._download_bar._progress.maximum() == 0  # indéterminé
-        ops._set_phase("verify")  # dédupliqué : pas de double émission
+        assert win._download_bar._phase_label.text().startswith("1/2")
         ops._set_phase("install")
-        assert win._download_bar._phase_label.text().startswith("3/4")
-        ops._set_phase("finalize")
-        assert win._download_bar._phase_label.text().startswith("4/4")
-        assert win._download_bar._progress.maximum() == 0  # indéterminé aussi
-
-    def test_installer_finalizing_declenche_la_phase(self, make_window):
-        """Le signal Installer.finalizing doit remonter jusqu'au stepper."""
-        win = make_window()
-        ops = win._detail.ops
-        ops._set_phase("install")
-        ops._on_finalizing()
-        assert ops._phase == "finalize"
-        assert win._download_bar._phase_label.text().startswith("4/4")
+        assert win._download_bar._phase_label.text().startswith("2/2")
 
 
 class TestCarteRebatieEnRoute:
     """Un aller-retour de jeu rebâtit la carte : elle repartait à « 0 % » pendant
-    que la barre du bas disait 57 %, et perdait « partie 2 sur 3 »."""
+    que la barre du bas disait 57 %."""
 
-    def _en_cours(self, win, etat, phase):
+    def _en_cours(self, win, phase):
         from src.core.game_manager import GameState
         jeu = win._detail.game
         ops = win._detail.ops
-        win.manager.set_game_state(jeu.id, getattr(GameState, etat))
+        win.manager.set_game_state(jeu.id, GameState.DOWNLOADING)
         ops._active_game = jeu
         ops._set_phase(phase)
         win._detail.refresh_actions()
@@ -64,25 +50,23 @@ class TestCarteRebatieEnRoute:
 
     def test_installation(self, make_window):
         win = make_window()
-        ops = self._en_cours(win, "INSTALLING", "install")
+        ops = self._en_cours(win, "install")
         ops._on_install_progress(57)
         self._aller_retour(win)
         assert win._detail._action_panel._carte.pourcentage.text() == "57 %"
 
-    def test_telechargement_et_parties(self, make_window):
+    def test_telechargement(self, make_window):
         win = make_window()
-        ops = self._en_cours(win, "DOWNLOADING", "download")
-        ops._on_part_info(2, 3)
+        ops = self._en_cours(win, "download")
         ops._speed_tracker.should_update_ui = lambda: True
         ops._on_download_progress(500_000_000, 1_000_000_000)
         self._aller_retour(win)
         carte = win._detail._action_panel._carte
         assert carte.pourcentage.text() == "50 %"
-        assert "partie 2 sur 3" in carte.detail.text()
 
     def test_une_nouvelle_operation_repart_de_zero(self, make_window):
         win = make_window()
-        ops = self._en_cours(win, "INSTALLING", "install")
+        ops = self._en_cours(win, "install")
         ops._on_install_progress(57)
         ops._relacher_operation()
         assert ops.derniere_progression == {}
@@ -196,16 +180,14 @@ class TestJeuBientotDisponible:
     rebranchés sur `make_window_jeu_a_venir`, qui fabrique le cas.
     """
 
-    def test_la_fixture_produit_bien_un_jeu_sans_source(self, make_window_jeu_a_venir):
+    def test_la_fixture_produit_bien_un_jeu_a_venir(self, make_window_jeu_a_venir):
         """Sans cette garde, les trois tests suivants passeraient à vide.
 
-        Ils cherchent tous « le jeu non téléchargeable » : si la fixture cessait
+        Ils cherchent tous « le jeu à venir » : si la fixture cessait
         d'en produire un, ils ne testeraient plus rien tout en restant verts.
         """
         _, jeu = make_window_jeu_a_venir()
-        assert jeu.is_downloadable is False
-        assert jeu.current_download is not None, (
-            "le jeu doit garder une version : c'est sa SOURCE qui manque, pas elle")
+        assert not jeu.importable
 
     @staticmethod
     def _noms_du_layout(panel) -> list[str]:
@@ -228,26 +210,15 @@ class TestJeuBientotDisponible:
         win._carousel.select(_IDS.index(game.id))
         noms = self._noms_du_layout(win._detail._action_panel)
         assert "btnComingSoon" in noms, f"attendu btnComingSoon, trouvé {noms}"
-        assert "btnDownload" not in noms, "le bouton Télécharger ne doit pas être proposé"
+        assert "btnImport" not in noms, "l'import ne doit pas être proposé"
 
-    def test_download_refuse_par_lorchestrateur(self, make_window_jeu_a_venir):
-        """Garde de dernier recours : même en appelant download() directement."""
-        win, game = make_window_jeu_a_venir()
-        ops = win._detail.ops
-        messages: list[str] = []
-        ops.status_message.connect(messages.append)
-        ops.download(game, game.current_download)
-        assert not ops.is_busy, "aucun Downloader ne doit démarrer sans source"
-        assert ops.active_game is None
-        assert messages and "bient" in messages[-1].lower()
-
-    def test_jeu_normal_reste_telechargeable(self, make_window_jeu_a_venir):
+    def test_un_jeu_normal_s_importe(self, make_window_jeu_a_venir):
         """Contrôle négatif : le durcissement ne doit rien casser ailleurs."""
         win, _ = make_window_jeu_a_venir()
-        game = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
+        game = next(e.game for e in win.manager.get_games() if e.game.importable)
         win._carousel.select(_IDS.index(game.id))
         noms = self._noms_du_layout(win._detail._action_panel)
-        assert "btnDownload" in noms
+        assert "btnImport" in noms
         assert "btnComingSoon" not in noms
 
 
@@ -387,7 +358,7 @@ class TestNoteBientotDisponible:
         mise_en_page_stable(win)
         vus = 0
         for entry in win.manager.get_games():
-            if entry.game.is_downloadable:
+            if entry.game.importable:
                 continue
             win._detail.set_game(entry.game)
             mise_en_page_stable(win)

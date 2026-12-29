@@ -27,7 +27,7 @@ def _jeu(bloc: object = BLOC) -> GameData:
     return GameData.from_dict({
         "id": "hpx", "name": "X", "year": 2002, "description": "d", "developer": "d",
         "executable": "HPX/x.exe", "cover_image": "c.jpg", "recommended_version": "1.4",
-        "versions": [{"version": "1.4", "download_url": "https://exemple.org/releases/download/hpx-v1.4/hpx.7z"}],
+        "versions": [{"version": "1.4"}],
         "import": bloc})
 
 
@@ -62,9 +62,6 @@ class TestBloc:
 
 
 class TestTable:
-    def test_avec_bloc_la_cible_est_celle_du_bloc(self):
-        assert ip._version_cible(_jeu()) == ("hpx-v1.5", "")
-
     def test_la_table_en_cache_d_abord(self, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "DOSSIER_TABLES", tmp_path / "tables")
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "embarquees")
@@ -83,15 +80,16 @@ class TestTable:
         bon = _jeu(BLOC | {"table_sha256": hashlib.sha256(brut).hexdigest()})
         assert ip.chemin_table(bon) == tmp_path / "hpx_empreintes.json"
 
-    def test_sans_bloc_l_embarquee(self, tmp_path, monkeypatch):
+    def test_sans_bloc_aucune_table(self, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
-        assert ip.chemin_table(_jeu(None)) == tmp_path / "hpx_empreintes.json"
+        (tmp_path / "hpx_empreintes.json").write_text("{}", encoding="utf-8")
+        assert ip.chemin_table(_jeu(None)) is None
 
 
 class TestAdresses:
     def test_un_volume_a_son_adresse_complete(self):
         part = {"nom": "grenat-noyau-1.5.7z", "url": NOYAU, "taille": 10, "sha256": "c" * 64}
-        (paquet,) = charger_paquets(_table(part), "hpx-v1.5", "")
+        (paquet,) = charger_paquets(_table(part), "hpx-v1.5")
         assert paquet.urls == (NOYAU,)
 
     @pytest.mark.parametrize("url", [
@@ -103,15 +101,14 @@ class TestAdresses:
     def test_une_adresse_douteuse_est_refusee(self, url):
         part = {"nom": "grenat-noyau-1.5.7z", "url": url, "taille": 10, "sha256": "c" * 64}
         with pytest.raises(ImportRefuse):
-            charger_paquets(_table(part), "hpx-v1.5", "")
+            charger_paquets(_table(part), "hpx-v1.5")
 
-    def test_sans_adresse_ni_release_refus(self):
+    def test_un_volume_sans_adresse_est_refuse(self):
         part = {"nom": "grenat-noyau-1.5.7z", "taille": 10, "sha256": "c" * 64}
         with pytest.raises(ImportRefuse):
-            charger_paquets(_table(part), "hpx-v1.5", "")
+            charger_paquets(_table(part), "hpx-v1.5")
 
 
-@pytest.mark.tables_embarquees
 class TestCatalogueEmbarque:
     def test_chaque_version_par_paquets_dit_ses_nouveautes(self):
         """La mise à jour de HP7 du 2026-12-17 est partie sans rien dire au joueur. Son entrée n'a pas d'archive et
@@ -122,7 +119,7 @@ class TestCatalogueEmbarque:
                 continue
             version = g.get_version(g.import_.version)
             assert version is not None and version.changes, g.id
-            assert g.is_downloadable, g.id
+            assert g.importable, g.id
 
     def test_chaque_table_embarquee_est_a_l_octet_celle_du_catalogue(self):
         """Hors ligne, l'import ne vit que de la table embarquée : son SHA-256 doit être celui du bloc (`-text`
@@ -216,6 +213,6 @@ def test_une_copie_sans_les_autres_langues_reste_reconnue(chemin):
     table = json.loads(chemin.read_text(encoding="utf-8"))
     commun = {f["sha256"] for f in table.get("commun", [])}
     for version in table["archives"]:
-        for paquet in charger_paquets(table, version, "https://exemple.org"):
+        for paquet in charger_paquets(table, version):
             if "langues" in paquet.nom:
                 assert not commun & paquet.contenu, f"{chemin.name} {version} {paquet.nom}"

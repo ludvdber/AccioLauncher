@@ -554,13 +554,13 @@ class TestConfirmationAvantDeFermer:
         reseau, et un thread rendrait ces tests lents et capricieux.
         """
         ops = fen._detail.ops
-        ops._downloader = object()
+        ops._remise = object()
         ops._phase = phase
         ops._active_game = fen.manager.get_games()[0].game
         try:
             yield ops
         finally:
-            ops._downloader = None
+            ops._remise = None
             ops._phase = ""
 
     @staticmethod
@@ -617,8 +617,8 @@ class TestConfirmationAvantDeFermer:
         vu = {}
         with self._occupe(fen, "install"), self._repond("Continuer", vu):
             fen._confirmer_fermeture()
-        assert "refaite" in vu["detail"], vu
-        assert "conserv" in vu["detail"], "il faut dire que l'archive est gardee"
+        assert "à refaire" in vu["detail"], vu
+        assert "conserv" in vu["detail"], "il faut dire que le telechargement est garde"
 
     def test_repondre_continuer_annule_la_fermeture(self, make_window):
         fen = make_window()

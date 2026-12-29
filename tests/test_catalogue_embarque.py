@@ -328,7 +328,7 @@ VSync=0
 
     def test_hors_des_sept_annees(self, catalogue):
         jeu = GameData.from_dict(_jeu(catalogue, "qwc"))
-        assert jeu.annee == 0 and jeu.is_downloadable
+        assert jeu.annee == 0 and jeu.importable
 
     def test_le_launcher_1_6_0_ne_touche_pas_a_sa_taille(self, catalogue):
         """Elle ne connaît pas `d3d8.ini` : elle y écrirait une taille qui n'est pas un mode de l'écran."""

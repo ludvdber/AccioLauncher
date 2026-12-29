@@ -242,61 +242,6 @@ class TestRegistreQuiNePrendPas:
         assert vue.notify.recus == ["Dossier introuvable : le jeu a peut-être été déplacé."]
 
 
-class TestTelechargerRefuse:
-    """Les cinq raisons de ne PAS lancer un téléchargement, et ce qui est dit."""
-
-    def _version(self, disponible=True):
-        return SimpleNamespace(is_available=disponible, size_mb=900)
-
-    def _vue_dl(self, tmp_path, **ops):
-        lances = []
-        vue = _vue(tmp_path, _jeu(current_download=self._version()), archive_size_mb=lambda v: 700)
-        vue._ops = SimpleNamespace(is_busy=False, active_game=None, check_disk_space=lambda v: None,
-                                   download=lambda g, v: lances.append((g.id, v)))
-        for nom, valeur in ops.items():
-            setattr(vue._ops, nom, valeur)
-        return vue, lances
-
-    def test_un_autre_jeu_en_cours_un_toast_qui_le_nomme(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path, is_busy=True, active_game=SimpleNamespace(id="hp2", name="HP2"))
-        h.on_download(vue)
-        assert not lances and "HP2" in vue.notify.recus[0]
-
-    def test_ce_jeu_deja_en_cours(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path, is_busy=True, active_game=SimpleNamespace(id="hpx", name="HPX"))
-        h.on_download(vue)
-        assert not lances and vue.notify.recus == ["Téléchargement déjà en cours pour ce jeu."]
-
-    def test_sans_version(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path)
-        vue.game.current_download = None
-        h.on_download(vue)
-        assert not lances and vue.status_message.recus
-
-    def test_pas_encore_publie_ne_parle_pas_de_connexion(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path)
-        h.on_download(vue, self._version(disponible=False))
-        assert not lances
-        assert "connexion" not in vue.status_message.recus[0].lower()
-
-    def test_place_insuffisante_dit_les_deux_tailles(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path, check_disk_space=lambda v: 300)
-        h.on_download(vue)
-        assert not lances
-        assert "300" in vue.notify.recus[0]
-
-    def test_tout_va_bien_le_telechargement_part(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path)
-        h.on_download(vue)
-        assert lances == [("hpx", vue.game.current_download)]
-
-    def test_pendant_la_preparation_de_wine_rien_ne_part(self, tmp_path):
-        vue, lances = self._vue_dl(tmp_path)
-        vue.preparation_en_cours = True
-        h.on_download(vue)
-        assert not lances and vue.notify.recus
-
-
 @pytest.fixture
 def boites_de_la_remise(boites, monkeypatch):
     from src.ui import remise_ui
@@ -308,11 +253,11 @@ class TestMiseAJourDuJeu:
     def _vue_maj(self, tmp_path):
         changes = []
         ver = SimpleNamespace(version="1.2", changes=["Textures HD", "Correctif son"])
-        jeu = _jeu(recommended_version="1.2", current_download=ver, get_version=lambda _v: ver, import_=None)
-        vue = _vue(tmp_path, jeu, installed_version=lambda _id: "1.1", version_visee=lambda _jeu: "1.2")
+        jeu = _jeu(version_importee="1.2", get_version=lambda _v: ver)
+        vue = _vue(tmp_path, jeu, installed_version=lambda _id: "1.1")
         vue.partie_en_cours = lambda: ""
         vue._ops = SimpleNamespace(is_busy=False,
-                                   mettre_a_jour=lambda g: changes.append(g.current_download.version))
+                                   mettre_a_jour=lambda g: changes.append(g.version_importee))
         return vue, changes
 
     def test_la_question_dit_ce_qui_change(self, tmp_path, boites):
@@ -332,7 +277,7 @@ class TestMiseAJourDuJeu:
         assert not boites and not changes
         assert vue.notify.recus == ["Téléchargement déjà en cours pour HP2 : un seul à la fois."]
 
-    @pytest.mark.parametrize("porte", ["on_repair", "on_install_local", "on_import_existing"])
+    @pytest.mark.parametrize("porte", ["on_repair", "on_import_existing"])
     def test_les_autres_portes_le_disent_aussi(self, tmp_path, boites, porte):
         """Elles se taisaient (`return` sans un mot) : le clic semblait ne rien faire."""
         vue, _changes = self._vue_maj(tmp_path)
@@ -340,15 +285,11 @@ class TestMiseAJourDuJeu:
         getattr(h, porte)(vue)
         assert not boites and vue.notify.recus == ["Téléchargement déjà en cours pour HP2 : un seul à la fois."]
 
-    def test_accepter_met_a_jour_vers_la_recommandee(self, tmp_path, boites):
+    def test_accepter_met_a_jour_vers_la_version_importee(self, tmp_path, boites):
         vue, changes = self._vue_maj(tmp_path)
         boites.repondre(0)
         h.on_update_clicked(vue)
         assert changes == ["1.2"]
-
-    def test_plus_de_retour_a_une_ancienne_archive(self):
-        """Une seule archive par jeu (Ludo, 2026-10-30, correctif 2.3.0)."""
-        assert not hasattr(h, "on_switch_version")
 
 
 class TestDesinstaller:
@@ -447,11 +388,11 @@ class TestLangueEtActionPrincipale:
         h.on_language_clicked(vue)
         assert "une seule langue" in vue.notify.recus[0]
 
-    @pytest.mark.parametrize("etat, attendu", [("NOT_INSTALLED", "download"), ("INSTALLED", "play")])
+    @pytest.mark.parametrize("etat, attendu", [("NOT_INSTALLED", "import"), ("INSTALLED", "play")])
     def test_entree_fait_l_action_du_bouton(self, tmp_path, monkeypatch, etat, attendu):
         from src.core.game_manager import GameState
         faits = []
-        monkeypatch.setattr(h, "on_download", lambda v: faits.append("download"))
+        monkeypatch.setattr("src.ui.import_copie_ui.ouvrir", lambda v: faits.append("import"))
         monkeypatch.setattr(h, "on_play", lambda v: faits.append("play"))
         vue = _vue(tmp_path, get_state=lambda _id: GameState[etat])
         h.trigger_primary_action(vue)

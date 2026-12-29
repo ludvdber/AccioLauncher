@@ -28,7 +28,7 @@ def test_l_ecran_de_fin_tient_a_toutes_les_largeurs(qtbot, tmp_path, jeu):
     manager = SimpleNamespace(langues_disponibles=lambda _g: langues,
                               game_language=lambda _g: langues[0].code if langues else "")
     session = SessionImport(game, SimpleNamespace(jeu=jeu, dossier_jeu=jeu), tmp_path, manager)
-    page = page_import.ImportPage(session, None, "")
+    page = page_import.ImportPage(session)
     qtbot.addWidget(page)
     session.etat = FINI
     for largeur, hauteur in ((1920, 1080), (1536, 800), (1100, 700), composants.TAILLE_MINIMALE_PAGE):
@@ -50,7 +50,7 @@ def test_l_ecran_de_fin_tient_a_toutes_les_largeurs(qtbot, tmp_path, jeu):
 
 def _page(qtbot, tmp_path):
     session = SessionImport(JEUX["qwc"], SimpleNamespace(jeu="qwc", dossier_jeu="QWC"), tmp_path, None)
-    page = page_import.ImportPage(session, None, "")
+    page = page_import.ImportPage(session)
     qtbot.addWidget(page)
     return page, session
 

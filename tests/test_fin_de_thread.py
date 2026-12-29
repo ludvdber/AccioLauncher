@@ -1,6 +1,6 @@
 """Un `QThread` ne se détruit pas depuis le slot de son propre signal de fin.
 
-Les signaux de fin nommés (`download_finished`, `install_finished`, `error`,
+Les signaux de fin nommés (`download_finished`, `import_finished`, `error`,
 `preparation_terminee`) partent de `run()` JUSTE AVANT son retour. Le slot
 s'exécute sur le thread principal, donc peut tourner pendant que le thread vit
 encore. Le détruire à ce moment — `deleteLater()`, ou la mort du parent dont il
@@ -17,7 +17,7 @@ Sous-processus obligatoire : un qFatal emporterait pytest (cf.
 
 Le mode « naif » rétablit l'ancien code — `deleteLater()` nu pour la file des
 bandes-annonces et la préparation de Wine, référence simplement oubliée pour
-`GameOperations` et `UpdateDispatcher` — et DOIT planter : sans cette
+`UpdateDispatcher` — et DOIT planter : sans cette
 contre-épreuve, ce fichier ne prouverait pas qu'il sait voir le défaut.
 """
 
@@ -54,7 +54,6 @@ cfgmod.CONFIG_FILE_PATH = tmp / "config.json"
 
 from src.core.downloader import Downloader
 from src.core.echecs import Echec
-from src.core.installer import Installer
 from src.core.preparation_wine import PreparationWine
 
 
@@ -76,24 +75,6 @@ def detruire_bientot(proprietaire):
     QTimer.singleShot(100, lambda: sip.delete(proprietaire))
 
 
-def ops_et_jeu():
-    from src.core.game_data import Catalog, GameData
-    jeu = GameData.from_dict({
-        "id": "hp_test", "name": "Jeu de test", "year": 2001,
-        "description": "d", "developer": "dev",
-        "executable": "HPTest/System/Game.exe", "cover_image": "c.png",
-        "latest_version": "1.0", "recommended_version": "1.0",
-        "versions": [{"version": "1.0", "download_url": "https://x/a.7z", "size_mb": 10}],
-    })
-    import src.core.game_manager as gm
-    gm.load_catalog = lambda *a, **k: Catalog("1.0", "", (jeu,))
-    from src.core.config import Config
-    config = Config(install_path=tmp / "jeux", cache_path=tmp / "cache")
-    config.cache_path.mkdir(parents=True)
-    from src.ui import game_operations as mod
-    return mod, mod.GameOperations(gm.GameManager(config)), jeu
-
-
 if CAS == "trailer_fini" or CAS == "trailer_erreur":
     from src.core import trailers as store
     from src.core.game_data import Trailer
@@ -104,39 +85,9 @@ if CAS == "trailer_fini" or CAS == "trailer_erreur":
                       else lent(Downloader, "error", "hors ligne", Echec()))
     if MODE == "naif":
         naif(mod, lambda th: th.deleteLater())
-    manager = SimpleNamespace(trailers=lambda: (t,), trailer_hash=lambda _t: None,
-                              trailer_size_mb=lambda _t: 1)
+    manager = SimpleNamespace(trailers=lambda: (t,))
     proprietaire = mod.TrailerStore(manager, None)
     proprietaire.start([t])
-
-elif CAS in ("ops_telechargement_erreur", "ops_installation"):
-    mod, proprietaire, jeu = ops_et_jeu()
-    if CAS == "ops_telechargement_erreur":
-        mod.Downloader = lent(Downloader, "error", "hors ligne", Echec())
-    else:
-        # Fin de téléchargement → installation → fin d'installation : les deux
-        # slots de fin réussie, enchaînés comme en vrai.
-        archive = tmp / "cache" / "a.7z"
-        mod.Downloader = lent(Downloader, "download_finished", str(archive))
-        mod.Installer = lent(Installer, "install_finished", str(tmp / "jeux"))
-    if MODE == "naif":
-        naif(mod, lambda th: None)
-    proprietaire.download(jeu, jeu.current_download)
-    if CAS == "ops_installation":
-        # Détruire après la FIN D'INSTALLATION, pas après le téléchargement.
-        proprietaire.state_changed.connect(
-            lambda: proprietaire._installer is None and proprietaire._active_game is None
-            and detruire_bientot(proprietaire))
-    else:
-        detruire_bientot(proprietaire)
-
-elif CAS in ("ops_installation_erreur",):
-    mod, proprietaire, jeu = ops_et_jeu()
-    mod.Installer = lent(Installer, "error", "archive corrompue", "archive")
-    if MODE == "naif":
-        naif(mod, lambda th: None)
-    proprietaire.install(jeu, tmp / "cache" / "a.7z")
-    detruire_bientot(proprietaire)
 
 elif CAS in ("maj_fini", "maj_erreur"):
     from src.ui import update_dispatcher as mod
@@ -176,7 +127,6 @@ print("SORTIE PROPRE", flush=True)
 
 CAS = [
     "trailer_fini", "trailer_erreur",
-    "ops_telechargement_erreur", "ops_installation", "ops_installation_erreur",
     "maj_fini", "maj_erreur",
     "preparation_wine",
 ]

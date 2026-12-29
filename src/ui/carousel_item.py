@@ -154,7 +154,6 @@ class CarouselItem(QWidget):
         self._cached_has_update: bool = False
         self._cached_is_new: bool = False
         self._cached_coming_soon: bool = False
-        self._cached_reprise: float = 0.0   # part déjà reçue, 0 = rien en attente
         # Quand la scène dessine le double (`carrousel_gpu`), ce widget reste la
         # source de vérité (clic, survol, géométrie) mais ne se peint plus.
         self._jumeau: Callable[[], None] | None = None
@@ -199,14 +198,9 @@ class CarouselItem(QWidget):
         self._cached_installed = self.manager.is_installed(self.game.id)
         self._cached_has_update = self.manager.has_update(self.game.id)
         self._cached_is_new = self.manager.is_new(self.game.id)
-        # Jeu annoncé dont aucune archive n'est publiée : signalé dans la
-        # vignette pour que l'utilisateur le sache AVANT de cliquer.
-        self._cached_coming_soon = not self.game.is_downloadable
-        # Téléchargement INTERROMPU qui attend dans le cache. Le calcul (et son
-        # seuil) vit dans `GameManager.reprise` : le bouton de la fiche
-        # l'affiche aussi, et deux règles jumelles finissent par diverger.
-        reprise = self.manager.reprise(self.game)
-        self._cached_reprise = reprise[0] if reprise is not None else 0.0
+        # Jeu annoncé, pas encore importable : signalé dans la vignette pour que l'utilisateur le sache AVANT de
+        # cliquer.
+        self._cached_coming_soon = not self.game.importable
         self.update()
         self._signaler_jumeau()
 
@@ -333,8 +327,6 @@ class CarouselItem(QWidget):
             self._peindre_ruban_nouveau(p, geo)
         if self._cached_coming_soon:
             self._peindre_voile_bientot(p, geo)
-        if self._cached_reprise > 0:
-            self._peindre_filet_reprise(p, geo)
 
         p.end()
 
@@ -496,20 +488,6 @@ class CarouselItem(QWidget):
         p.setPen(QColor(200, 200, 220, 230))
         p.drawText(QRectF(bx, by, bw, bh), Qt.AlignmentFlag.AlignCenter, text)
 
-    def _peindre_filet_reprise(self, p: QPainter, geo: _Geo) -> None:
-        """Téléchargement interrompu : un filet au bas de la jaquette, rempli
-        à hauteur de ce qui est déjà reçu (`GameManager.reprise`, règle 98).
-        Un filet et non un chiffre : sur une vignette de 88 px, un pourcentage
-        serait illisible ; pas de pictogramme non plus (règle 59)."""
-        p.setOpacity(1.0)
-        ep = max(2.0, geo.h * 0.022)
-        y_filet = geo.y + geo.h - ep
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(theme.bg_qcolor(190))
-        p.drawRect(QRectF(geo.x, y_filet, geo.w, ep))
-        p.setBrush(accent_qcolor(235))
-        p.drawRect(QRectF(geo.x, y_filet, geo.w * self._cached_reprise, ep))
-
     # ── Le double sur la carte graphique (`carrousel_gpu`) ─────────────
 
     def brancher_jumeau(self, rappel: Callable[[], None],
@@ -550,8 +528,6 @@ class CarouselItem(QWidget):
             marques.append(self._peindre_ruban_nouveau)
         if self._cached_coming_soon:
             marques.append(self._peindre_voile_bientot)
-        if self._cached_reprise > 0:
-            marques.append(self._peindre_filet_reprise)
         return marques
 
     def cle_marques(self) -> str:
@@ -559,8 +535,7 @@ class CarouselItem(QWidget):
         if not self._marques():
             return ""
         return (f"{int(self._cached_has_update)}{int(self._cached_is_new)}"
-                f"{int(self._cached_installed)}{int(self._cached_coming_soon)}"
-                f"/{self._cached_reprise:.4f}")
+                f"{int(self._cached_installed)}{int(self._cached_coming_soon)}")
 
     def _calque(self, gestes: list[Callable[[QPainter, _Geo], None]], dpr: float) -> QImage:
         """Une image transparente de la taille de la jaquette, peinte par les MÊMES
@@ -579,7 +554,7 @@ class CarouselItem(QWidget):
         return image
 
     def image_marques(self, dpr: float) -> QImage:
-        """Pastilles, voile « bientôt », filet de reprise."""
+        """Pastilles et voile « bientôt »."""
         return self._calque(self._marques(), dpr)
 
     def image_fond_repli(self, dpr: float) -> QImage:
@@ -614,4 +589,3 @@ class CarouselItem(QWidget):
     def largeur_base(self) -> int:
         """La largeur dont dépend le rayon cuit dans l'image de la jaquette."""
         return self._thumb_w
-

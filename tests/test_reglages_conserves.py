@@ -1,6 +1,5 @@
 """Les réglages du joueur survivent à un changement de version et à une réparation."""
 
-from pathlib import Path
 
 import pytest
 
@@ -102,13 +101,6 @@ class TestConfigsDeDocuments:
         joueur = self._poser(tmp_path, monkeypatch)
         apply_config_files(tmp_path / "Jeux", "HP3", [("config/User.ini", "~/Documents/HP3/User.ini")])
         assert joueur.read_text() == "modele"
-
-
-def test_l_installeur_garde_les_configs():
-    """Le point de passage de TOUTE installation (neuve, réparation, version)."""
-    source = (Path(__file__).resolve().parent.parent / "src" / "core" / "installer.py").read_text(
-        encoding="utf-8")
-    assert "garder_existants=True" in source
 
 
 class TestSeulementCeQueLeJoueurAChange:

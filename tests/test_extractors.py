@@ -4,22 +4,17 @@ import os
 import subprocess
 import sys
 import time
-from pathlib import Path
 
 import pytest
 
 from src.core import extractors
 from src.core.extractors import (
-    ArchiveRefusee,
-    check_path_traversal,
     extract_7z,
-    extract_zip,
     find_7z_exe,
     is_unsafe_entry,
     list_7z_entries,
     verify_archive_entries,
 )
-from src.core.installer import Installer
 
 
 class TestIsUnsafeEntry:
@@ -58,32 +53,6 @@ class TestIsUnsafeEntry:
         assert is_unsafe_entry("Game/..bizarre/x") is False
 
 
-class TestCheckPathTraversal:
-    def test_safe_path(self, tmp_path):
-        assert check_path_traversal(tmp_path, "HP1/System/Game.exe") is True
-
-    def test_traversal(self, tmp_path):
-        assert check_path_traversal(tmp_path, "../../etc/passwd") is False
-
-    def test_absolute_in_archive(self, tmp_path):
-        assert check_path_traversal(tmp_path, "/etc/passwd") is False
-
-    def test_nested_safe(self, tmp_path):
-        assert check_path_traversal(tmp_path, "game/data/maps/level1.unr") is True
-
-    def test_backslash_traversal(self, tmp_path):
-        assert check_path_traversal(tmp_path, "..\\..\\evil.dll") is False
-
-
-class TestInstallerSignals:
-    def test_finished_not_shadowed(self, tmp_path):
-        """Régression : le signal métier ne doit PAS s'appeler `finished` —
-        ça masquerait QThread.finished."""
-        inst = Installer(tmp_path / "a.7z", tmp_path / "dest")
-        assert inst.finished.signal == "2finished()"  # natif QThread, sans argument
-        assert inst.install_finished.signal == "2install_finished(QString)"
-
-
 def _make_7z(tmp_path, *, volume_size: str | None = None):
     """Crée une archive 7z de test via 7z.exe (py7zr retiré du projet)."""
     exe = find_7z_exe()
@@ -104,16 +73,6 @@ def _make_7z(tmp_path, *, volume_size: str | None = None):
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
     result = subprocess.run(cmd, **kwargs)
     assert result.returncode == 0, result.stdout
-    return archive
-
-
-def _zip(tmp_path, noms: list[str]):
-    """Petite archive zip réelle (l'extracteur zip n'a pas besoin de 7-Zip)."""
-    import zipfile
-    archive = tmp_path / "archive.zip"
-    with zipfile.ZipFile(archive, "w") as zf:
-        for nom in noms:
-            zf.writestr(nom, "contenu")
     return archive
 
 
@@ -191,247 +150,6 @@ class TestVerifyArchiveEntries:
         with pytest.raises(ValueError, match="Archive refusée"):
             extract_7z(archive, dest, lambda _: None, lambda: False)
         assert not (dest / "Game").exists(), "rien ne doit être extrait"
-
-
-def _archive_7z(tmp_path, racine: Path, *noms: str, liens: bool = False) -> Path:
-    """Archive 7z réelle des `noms` (relatifs à `racine`) ; `-snl` garde les liens."""
-    archive = tmp_path / "essai.7z"
-    cmd = [find_7z_exe(), "a", str(archive), *noms, *(["-snl"] if liens else [])]
-    subprocess.run(cmd, cwd=str(racine), capture_output=True, check=True, timeout=60)
-    return archive
-
-
-@pytest.mark.skipif(find_7z_exe() is None, reason="7-Zip embarqué introuvable")
-class TestExtractionConfineeAuDossierDuJeu:
-    """La destination est le dossier des JEUX : `_Launcher/`, les autres jeux,
-    le préfixe Wine. Une archive ne doit écrire QUE dans le dossier de son
-    jeu, sans chemin absolu, sans `..`, sans lien (audit du 2026-10-29)."""
-
-    def test_une_entree_hors_du_dossier_du_jeu_est_refusee(self, tmp_path):
-        src = tmp_path / "src"
-        (src / "HP1").mkdir(parents=True)
-        (src / "HP1" / "a.txt").write_text("x", encoding="utf-8")
-        (src / "_Launcher").mkdir()
-        (src / "_Launcher" / "config.json").write_text("{}", encoding="utf-8")
-        archive = _archive_7z(tmp_path, src, "HP1", "_Launcher")
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        with pytest.raises(ArchiveRefusee):
-            extract_7z(archive, dest, lambda _: None, lambda: False, "HP1")
-        assert not (dest / "_Launcher").exists()
-        assert not (dest / "HP1").exists(), "rien ne doit être extrait"
-
-    def test_le_dossier_du_jeu_se_compare_sans_la_casse(self, tmp_path):
-        src = tmp_path / "src"
-        (src / "hp1").mkdir(parents=True)
-        (src / "hp1" / "a.txt").write_text("x", encoding="utf-8")
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        extract_7z(_archive_7z(tmp_path, src, "hp1"), dest, lambda _: None, lambda: False, "HP1")
-        assert (dest / "hp1" / "a.txt").is_file()
-
-    @pytest.mark.skipif(sys.platform == "win32", reason="lien symbolique : privilège sous Windows")
-    def test_un_lien_dans_l_archive_est_refuse(self, tmp_path):
-        src = tmp_path / "src"
-        (src / "HP1").mkdir(parents=True)
-        (src / "HP1" / "evasion").symlink_to(tmp_path / "ailleurs")
-        archive = _archive_7z(tmp_path, src, "HP1", liens=True)
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        with pytest.raises(ArchiveRefusee):
-            extract_7z(archive, dest, lambda _: None, lambda: False, "HP1")
-        assert not (dest / "HP1").exists()
-
-    @pytest.mark.skipif(sys.platform == "win32", reason="lien symbolique : privilège sous Windows")
-    def test_un_lien_deja_present_qui_sort_est_refuse(self, tmp_path):
-        """Une réparation extrait PAR-DESSUS : 7-Zip écrit à travers un lien
-        existant, donc hors du dossier du jeu."""
-        ailleurs = tmp_path / "ailleurs"
-        ailleurs.mkdir()
-        dest = tmp_path / "jeux"
-        (dest / "HP1").mkdir(parents=True)
-        (dest / "HP1" / "System").symlink_to(ailleurs, target_is_directory=True)
-        src = tmp_path / "src"
-        (src / "HP1" / "System").mkdir(parents=True)
-        (src / "HP1" / "System" / "Core.dll").write_text("x", encoding="utf-8")
-        with pytest.raises(ArchiveRefusee):
-            extract_7z(_archive_7z(tmp_path, src, "HP1"), dest,
-                       lambda _: None, lambda: False, "HP1")
-        assert not (ailleurs / "Core.dll").exists()
-
-    def test_zip_hors_du_dossier_du_jeu_refuse(self, tmp_path):
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        with pytest.raises(ArchiveRefusee):
-            extract_zip(_zip(tmp_path, ["HP1/a.txt", "_Launcher/config.json"]), dest,
-                        lambda _: None, lambda: False, "HP1")
-        assert not (dest / "_Launcher").exists()
-
-    def test_zip_avec_lien_refuse(self, tmp_path):
-        import zipfile
-        archive = tmp_path / "lien.zip"
-        with zipfile.ZipFile(archive, "w") as zf:
-            info = zipfile.ZipInfo("HP1/evasion")
-            info.external_attr = (0o120777 << 16)
-            zf.writestr(info, "/etc")
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        with pytest.raises(ArchiveRefusee):
-            extract_zip(archive, dest, lambda _: None, lambda: False, "HP1")
-
-    def test_l_installeur_passe_son_dossier_de_jeu(self, tmp_path):
-        from src.core.installer import Installer
-        dest = tmp_path / "jeux"
-        inst = Installer(_zip(tmp_path, ["HP1/a.txt", "HP2/b.txt"]), dest, game_dir="HP1")
-        erreurs = []
-        inst.error.connect(erreurs.append)
-        inst.run()
-        assert erreurs, "l'installeur doit refuser une archive qui écrit dans HP2"
-        assert not (dest / "HP2").exists()
-
-
-class TestDeblocageSurReparation:
-    """Une réparation ou une mise à jour extrait par-dessus un dossier qui
-    EXISTE DÉJÀ. `_extracted_dirs` était calculé par différence d'inventaire :
-    la différence était donc vide, et `unblock_extracted` ne débloquait plus
-    rien (mesuré : 0 fichier sur 3). Un .dll qui garde son Zone.Identifier fait
-    échouer UE1 sur « Can't find file for package ».
-    """
-
-    @staticmethod
-    def _installer(archive, destination, game_dir="HP1"):
-        from src.core.installer import Installer
-        return Installer(archive, destination, game_dir=game_dir)
-
-    # Ces deux tests RECOPIAIENT le calcul de `run()` au lieu de l'appeler : ils
-    # restaient verts quoi qu'on fasse de `run()` (audit du 2026-10-07, ACT-010).
-    # Ils passent maintenant par une vraie extraction.
-
-    def test_premiere_installation(self, tmp_path):
-        dest = tmp_path / "jeux"
-        inst = self._installer(_zip(tmp_path, ["HP1/System/Core.dll"]), dest)
-        inst.run()
-        assert inst._created_dirs == [dest / "HP1"]
-        assert inst._extracted_dirs == [dest / "HP1"]
-
-    def test_le_dossier_du_jeu_est_debloque_meme_s_il_preexiste(self, tmp_path):
-        """Le cœur du correctif : ce qu'on DÉBLOQUE et ce qu'on peut SUPPRIMER
-        sont deux questions différentes."""
-        dest = tmp_path / "jeux"
-        (dest / "HP1" / "System").mkdir(parents=True)
-        inst = self._installer(_zip(tmp_path, ["HP1/System/Core.dll"]), dest)
-        inst.run()
-        assert inst._created_dirs == [], "aucun dossier n'a été créé"
-        assert inst._extracted_dirs == [dest / "HP1"], (
-            "le dossier du jeu doit être débloqué même s'il préexistait")
-
-    @staticmethod
-    def _annulee_des_la_premiere_entree(inst):
-        """Lance `inst`, annulé dès la première entrée extraite ; rend (fins, erreurs)."""
-        inst.progress.connect(lambda _pct: inst.cancel())
-        fins, erreurs = [], []
-        inst.install_finished.connect(fins.append)
-        inst.error.connect(lambda *e: erreurs.append(e))
-        inst.run()
-        return fins, erreurs
-
-    def test_annuler_une_reparation_garde_le_jeu_installe(self, tmp_path):
-        """M-01 : vraie archive, annulation posée depuis la progression ; le jeu déjà installé reste intact.
-
-        L'ancienne version de ce test mettait un dossier `Extras/` dans l'archive : depuis que l'extraction
-        est confinée au dossier du jeu, l'archive était REFUSÉE avant d'être lue, et le test passait sans
-        jamais annuler (audit des tests du 2026-12-18). Aucune erreur ne doit donc sortir ici.
-        """
-        dest = tmp_path / "jeux"
-        jeu = dest / "HP1" / "System"
-        jeu.mkdir(parents=True)
-        (jeu / "Game.exe").write_text("precieux")
-        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
-        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
-        assert erreurs == [], erreurs
-        assert fins == [], "une installation annulée ne doit pas s'annoncer finie"
-        assert (jeu / "Game.exe").read_text() == "precieux"
-        assert not (jeu / "Engine.dll").exists(), "l'extraction devait s'arrêter à l'annulation"
-
-    def test_annuler_une_premiere_installation_retire_le_dossier_cree(self, tmp_path):
-        dest = tmp_path / "jeux"
-        (dest / "HP2").mkdir(parents=True)
-        archive = _zip(tmp_path, ["HP1/System/Core.dll", "HP1/System/Engine.dll"])
-        fins, erreurs = self._annulee_des_la_premiere_entree(self._installer(archive, dest))
-        assert erreurs == [] and fins == []
-        assert not (dest / "HP1").exists(), "le dossier créé par l'extraction devait partir"
-        assert (dest / "HP2").is_dir(), "un autre jeu ne bouge pas"
-
-    def test_le_nettoyage_refuse_le_dossier_racine_d_installation(self, tmp_path, caplog):
-        """M-02 : même si la liste des dossiers créés venait à contenir la racine."""
-        dest = tmp_path / "jeux"
-        dest.mkdir()
-        (dest / "HP2").mkdir()
-        inst = self._installer(tmp_path / "a.7z", dest)
-        inst._created_dirs = [dest]
-        with caplog.at_level("CRITICAL", logger="src.core.installer"):
-            inst._cleanup()
-        assert (dest / "HP2").is_dir()
-        assert any("REFUS" in r.getMessage() for r in caplog.records)
-
-    def test_le_nettoyage_ne_touche_pas_un_dossier_preexistant(self, tmp_path):
-        """Annuler une réparation ne doit JAMAIS emporter l'installation que
-        l'utilisateur avait déjà."""
-        dest = tmp_path / "jeux"
-        jeu = dest / "HP1" / "System"
-        jeu.mkdir(parents=True)
-        (jeu / "Game.exe").write_text("precieux")
-        inst = self._installer(tmp_path / "a.7z", dest)
-        inst._extracted_dirs = [dest / "HP1"]    # à débloquer
-        inst._created_dirs = []                  # mais rien à supprimer
-
-        inst._cleanup()
-
-        assert (jeu / "Game.exe").exists(), (
-            "le nettoyage a supprimé une installation préexistante")
-
-
-class TestSuppressionDeLArchive:
-    """M-03 : « supprimer les archives après installation » sur un multi-volumes."""
-
-    @staticmethod
-    def _parts(dossier, nom, n):
-        for i in range(1, n + 1):
-            (dossier / f"{nom}.{i:03d}").write_bytes(b"x")
-
-    def test_toutes_les_parts_sont_supprimees_et_elles_seules(self, tmp_path):
-        from src.core.installer import supprimer_archive
-        self._parts(tmp_path, "hp1_v1.3.7z", 3)
-        self._parts(tmp_path, "hp2_v1.2.7z", 1)
-        supprimer_archive(tmp_path / "hp1_v1.3.7z.001")
-        assert sorted(p.name for p in tmp_path.iterdir()) == ["hp2_v1.2.7z.001"]
-
-    def test_une_part_verrouillee_ne_fait_pas_echouer(self, tmp_path, monkeypatch, caplog):
-        from pathlib import Path
-
-        from src.core.installer import supprimer_archive
-        self._parts(tmp_path, "hp1_v1.3.7z", 3)
-        vrai_unlink = Path.unlink
-
-        def unlink(self, missing_ok=False):
-            if self.name.endswith(".002"):
-                raise PermissionError(32, "fichier utilisé par un autre processus")
-            return vrai_unlink(self, missing_ok=missing_ok)
-        monkeypatch.setattr(Path, "unlink", unlink)
-
-        with caplog.at_level("WARNING", logger="src.core.installer"):
-            supprimer_archive(tmp_path / "hp1_v1.3.7z.001")
-
-        assert sorted(p.name for p in tmp_path.iterdir()) == ["hp1_v1.3.7z.002"]
-        assert any("verrouillé" in r.getMessage() for r in caplog.records)
-
-    def test_l_installeur_supprime_apres_une_vraie_installation(self, tmp_path):
-        from src.core.installer import Installer
-        archive = _zip(tmp_path, ["HP1/System/Core.dll"])
-        inst = Installer(archive, tmp_path / "jeux", game_dir="HP1", delete_archive=True)
-        inst.run()
-        assert (tmp_path / "jeux" / "HP1" / "System" / "Core.dll").exists()
-        assert not archive.exists()
 
 
 class TestProgressionDu7ZipLinux:

@@ -20,6 +20,7 @@ from src.core import (
 from src.core.config import Config
 from src.core.game_data import Catalog, GameData, load_catalog
 from src.core.game_manager import GameManager
+from tests.test_game_manager import desinstaller
 from src.core.pre_launch import resolve_safe_path
 
 _JEUX = load_catalog().games
@@ -151,7 +152,7 @@ def test_installe_detecte_puis_desinstalle_sans_toucher_aux_autres(tmp_path, jeu
             patch("src.core.game_manager.load_catalog", return_value=catalogue):
         manager = GameManager(config)
         assert all(manager.is_installed(g.id) for g in _JEUX)
-        assert manager.uninstall_game(jeu.id)
+        assert desinstaller(manager, jeu.id)
         assert not manager.is_installed(jeu.id)
         assert not (tmp_path / Path(jeu.executable).parts[0]).exists()
         for autre in _JEUX:

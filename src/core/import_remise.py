@@ -17,7 +17,7 @@ from src.core.import_copie import FichierCible, Piece
 from src.core.import_fil import (
     INVENTAIRE, POSE, Extraire, Fabrique, ImportCopie, extraire_7z, pour_le_joueur, telechargeur)
 from src.core.import_maj import Constat, Remise
-from src.core.import_preparation import Preparation, version_importee
+from src.core.import_preparation import Preparation
 
 
 @dataclass(frozen=True)
@@ -112,7 +112,7 @@ class RemiseAuPropre(ImportCopie):
             import_maj.poser_par_dessus(remise, self.racine, depuis, self._annule.is_set,
                                         lambda fait, total: self._avance(POSE, fait, total))
         # Même incomplète : tout ce qu'Accio change entre deux versions est posé, la prochaine mise à jour part de là.
-        import_maj.garder_le_releve(self.game.id, version_importee(self.game), self.preparation.cible)
+        import_maj.garder_le_releve(self.game.id, self.game.version_importee, self.preparation.cible)
         self._finir()
 
     def reglages_a_reposer(self, gardes: dict[Path, bytes]) -> dict[Path, bytes]:

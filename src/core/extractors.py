@@ -1,6 +1,6 @@
-"""Extracteurs d'archives 7z et zip avec protection Zip Slip.
+"""Extraction des paquets d'import (.7z), avec protection Zip Slip.
 
-Indépendant de Qt — l'orchestrateur (Installer) injecte les callbacks de progression
+Indépendant de Qt — l'appelant (`import_fil`) injecte les callbacks de progression
 et le check d'annulation.
 
 7z.exe (bundlé avec l'app) est l'unique extracteur 7z : progression fine,
@@ -17,7 +17,6 @@ import shutil
 import subprocess
 import sys
 import threading
-import zipfile
 from collections import deque
 from pathlib import Path
 from typing import IO, Any
@@ -56,7 +55,7 @@ class SeptZipIntrouvable(RuntimeError):
 class ArchiveRefusee(ValueError):
     """Une entrée sortirait du dossier d'installation (avant ou après extraction)."""
 
-# Callbacks injectés depuis l'Installer.
+# Callbacks injectés par l'appelant.
 ProgressCb = Callable[[int], None]
 CancelledCb = Callable[[], bool]
 
@@ -66,19 +65,6 @@ _LIST_TIMEOUT_S = 120
 # Ce n'est pas une limite de durée d'extraction : à ce point-là, 7z.exe a
 # déjà fini d'écrire.
 _REAP_TIMEOUT_S = 30
-
-
-def check_path_traversal(destination: Path, member_name: str) -> bool:
-    r"""Vérifie qu'un fichier extrait ne sort pas du dossier de destination (Zip Slip).
-
-    Les « \ » sont normalisés d'abord, comme le fait déjà `chemins.refus_de_chemin`.
-    Nos archives sont fabriquées sous Windows et leurs entrées portent donc des
-    antislashs — or sous POSIX ce n'est PAS un séparateur : « ..\..\evil.dll »
-    y passait pour un nom de fichier ordinaire, et la vérification le déclarait
-    sûr. Le garde-fou anti-Zip-Slip était donc inopérant hors Windows.
-    """
-    target = (destination / member_name.replace("\\", "/")).resolve()
-    return target.is_relative_to(destination.resolve())
 
 
 def is_unsafe_entry(name: str) -> bool:
@@ -255,45 +241,7 @@ def liens_de_l_archive(sortie_slt: str) -> list[str]:
     return sorted(set(liens))
 
 
-def refus_d_entree(nom: str, dossier_du_jeu: str | None) -> str | None:
-    """Pourquoi une entrée d'archive est refusée, ou None. Pure.
-
-    La destination est le dossier des JEUX : il contient `_Launcher/` (config,
-    copies de sauvegardes), les autres jeux et, sous Linux, le préfixe Wine.
-    Une entrée doit donc rester DANS le dossier du jeu (le premier composant
-    de son `executable`), pas seulement dans la destination (audit du
-    2026-10-29). Relevé sur les 38 archives publiées, toutes versions : chacune
-    n'a qu'un premier niveau, ce dossier-là.
-    """
-    if is_unsafe_entry(nom):
-        return "chemin hors destination"
-    if dossier_du_jeu is None:
-        return None
-    parties = [x for x in nom.replace("\\", "/").split("/") if x not in ("", ".")]
-    if not parties or parties[0].casefold() != dossier_du_jeu.casefold():
-        return f"hors du dossier {dossier_du_jeu}"
-    return None
-
-
-def liens_sortants(dossier: Path) -> list[Path]:
-    """Les liens (symboliques, jonctions) DÉJÀ présents dans `dossier` qui mènent
-    hors de lui. 7-Zip écrit À TRAVERS un lien existant (prouvé avec `7zzs`) :
-    une extraction par-dessus (réparation) écrirait ailleurs."""
-    if not dossier.exists() and not dossier.is_symlink():
-        return []
-    racine = dossier.resolve()
-    sortants = []
-    candidats = [dossier]
-    for parent, dossiers, fichiers in os.walk(dossier, followlinks=False):
-        candidats += [Path(parent) / n for n in (*dossiers, *fichiers)]
-    for chemin in candidats:
-        est_lien = chemin.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(chemin))
-        if est_lien and (chemin == dossier or not chemin.resolve().is_relative_to(racine)):
-            sortants.append(chemin)
-    return sortants
-
-
-def verify_archive_entries(archive: Path, exe: str, dossier_du_jeu: str | None = None) -> list[str]:
+def verify_archive_entries(archive: Path, exe: str) -> list[str]:
     """Refuse une archive dont une entrée sortirait du dossier de destination.
 
     Contrôle AVANT extraction : c'est le seul moment où l'on peut encore
@@ -305,11 +253,11 @@ def verify_archive_entries(archive: Path, exe: str, dossier_du_jeu: str | None =
     """
     sortie = _sortie_slt(archive, exe)
     entries = noms_des_entrees(sortie)
-    unsafe = [n for n in entries if refus_d_entree(n, dossier_du_jeu) is not None]
+    unsafe = [n for n in entries if is_unsafe_entry(n)]
     # Un lien, même interne, est refusé : une entrée suivante écrirait à travers.
     unsafe += [n for n in liens_de_l_archive(sortie) if n not in unsafe]
     if unsafe:
-        log.critical("Archive refusée : %d entrée(s) hors du dossier du jeu ou liens : %s",
+        log.critical("Archive refusée : %d entrée(s) hors de la destination ou liens : %s",
                      len(unsafe), unsafe[:5])
         raise ArchiveRefusee(
             f"Archive refusée : {len(unsafe)} entrée(s) tentent de sortir du "
@@ -368,7 +316,7 @@ def verify_extracted_paths(destination: Path, racines: Iterable[str] | None = No
 
 def extract_7z_subprocess(
     archive: Path, destination: Path,
-    progress: ProgressCb, cancelled: CancelledCb, dossier_du_jeu: str | None = None,
+    progress: ProgressCb, cancelled: CancelledCb,
 ) -> None:
     """Extraction via 7z.exe — progression parsée sur stdout (-bsp1), kill sur annulation."""
     exe = find_7z_exe()
@@ -379,9 +327,7 @@ def extract_7z_subprocess(
         )
 
     # Valider le contenu AVANT d'écrire quoi que ce soit sur le disque.
-    entries = verify_archive_entries(archive, exe, dossier_du_jeu)
-    if dossier_du_jeu is not None:
-        _refuser_les_liens_sortants(destination / dossier_du_jeu)
+    entries = verify_archive_entries(archive, exe)
 
     # Sous Linux, CHEMIN compris : embarqué ou celui du système, ce n'est pas
     # le même 7-Zip, et c'est la première chose à savoir d'une extraction ratée.
@@ -469,49 +415,6 @@ def extract_7z_subprocess(
             proc.wait(timeout=10)
 
 
-def _refuser_les_liens_sortants(dossier: Path) -> None:
-    sortants = liens_sortants(dossier)
-    if sortants:
-        log.critical("Extraction refusée : lien(s) hors du dossier du jeu : %s", sortants[:5])
-        raise ArchiveRefusee(
-            f"Extraction refusée : {len(sortants)} lien(s) du dossier du jeu mènent "
-            f"ailleurs (premier : {sortants[0]})")
-
-
-def extract_7z(archive: Path, destination: Path,
-               progress: ProgressCb, cancelled: CancelledCb, dossier_du_jeu: str | None = None) -> None:
-    """Extrait une archive .7z (ou multi-volumes .7z.001) via 7z.exe, confinée au
-    dossier du jeu quand il est connu (toujours, depuis l'installeur)."""
-    extract_7z_subprocess(archive, destination, progress, cancelled, dossier_du_jeu)
-
-
-def extract_zip(archive: Path, destination: Path,
-                progress: ProgressCb, cancelled: CancelledCb, dossier_du_jeu: str | None = None) -> None:
-    """Extrait une archive .zip avec progression et protection Zip Slip."""
-    with zipfile.ZipFile(archive, "r") as zf:
-        members = zf.infolist()
-        total = len(members)
-        if total == 0:
-            return
-
-        # Valider TOUTES les entrées avant d'en écrire une seule — même contrat
-        # que verify_archive_entries côté 7z.
-        unsafe = [m.filename for m in members if refus_d_entree(m.filename, dossier_du_jeu)
-                  or not check_path_traversal(destination, m.filename)
-                  # Le type Unix est dans les 16 bits hauts : 0o12 = lien symbolique.
-                  or (m.external_attr >> 28) == 0o12]
-        if dossier_du_jeu is not None:
-            _refuser_les_liens_sortants(destination / dossier_du_jeu)
-        if unsafe:
-            log.critical("Archive zip refusée — %d entrée(s) hors destination : %s",
-                         len(unsafe), unsafe[:5])
-            raise ArchiveRefusee(
-                f"Archive refusée : {len(unsafe)} entrée(s) tentent de sortir du "
-                f"dossier d'installation (première : {unsafe[0]!r})"
-            )
-
-        for i, member in enumerate(members, 1):
-            if cancelled():
-                return
-            zf.extract(member, destination)
-            progress(i * 100 // total)
+def extract_7z(archive: Path, destination: Path, progress: ProgressCb, cancelled: CancelledCb) -> None:
+    """Extrait une archive .7z (ou multi-volumes .7z.001) via 7z.exe."""
+    extract_7z_subprocess(archive, destination, progress, cancelled)

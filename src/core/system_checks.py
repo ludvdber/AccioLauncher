@@ -111,23 +111,6 @@ def check_vcredist_2010_x86() -> bool:
 _CRT_JETON = "1fc8b3b9a1e18e3b"
 
 
-# Coussin sur le besoin calculé : le catalogue déclare une taille installée qui
-# dérive de la réalité, et le système de fichiers a ses propres frais.
-_MARGE = 1.05
-
-
-def needed_space_mb(size_mb: int, archive_mb: int = 0) -> int:
-    """Place à prévoir pour installer un jeu, en Mo. Pure.
-
-    Pic = taille INSTALLÉE + archive (elles cohabitent jusqu'au nettoyage),
-    plus `_MARGE` (la taille déclarée dérive : HP5 +2,4 %). Sans `archive_mb`,
-    le double. Fonction unique pour le clic et l'avertissement en amont.
-    """
-    if archive_mb <= 0:
-        return size_mb * 2
-    return int((size_mb + archive_mb) * _MARGE)
-
-
 def crt_x86_present(winsxs: Path, version: str) -> bool:
     """True si l'assembly CRT x86 de `version` ("vc80", "vc90") est installée. Pure.
 

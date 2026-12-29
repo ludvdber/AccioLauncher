@@ -20,7 +20,6 @@ import re
 import sys
 from dataclasses import dataclass
 
-from src.core.formatting import format_bytes
 from src.core.i18n import tr
 
 
@@ -69,7 +68,6 @@ class Echec:
     """Ce que la fenêtre a besoin de savoir d'un téléchargement raté."""
 
     cause: str = "inconnu"
-    conserves: int = 0          # octets sur le disque, repris au prochain essai
     code_http: int = 0
 
 
@@ -106,12 +104,8 @@ def cause_de(exc: BaseException | None) -> tuple[str, int]:
     return "inconnu", 0
 
 
-def explication(echec: Echec, avec_reste: bool = True) -> str:
-    """Le texte de la boîte d'échec : la cause, ce qu'on peut faire, ce qui reste.
-
-    `avec_reste=False` : sans la phrase sur ce qui est conservé, que la fenêtre
-    de message pose à part, sur sa ligne verte (`reste`).
-    """
+def explication(echec: Echec) -> str:
+    """Le texte de la boîte d'échec : la cause et ce qu'on peut faire."""
     code = echec.code_http
     textes = {
         "connexion": tr("La connexion a été interrompue.\n"
@@ -136,20 +130,9 @@ def explication(echec: Echec, avec_reste: bool = True) -> str:
         "serveur": tr("Le serveur de téléchargement a répondu par une erreur ({}).\n"
                       "Réessayez plus tard.").format(code),
     }
-    texte = textes.get(echec.cause, tr(
+    return textes.get(echec.cause, tr(
         "Le téléchargement a échoué.\nRéessayez ; si ça recommence, "
         "le Discord peut vous aider."))
-    if avec_reste and echec.conserves > 0:
-        texte += "\n\n" + reste(echec)
-    return texte
-
-
-def reste(echec: Echec) -> str:
-    """Ce que l'échec n'a pas emporté : les octets déjà reçus, s'il y en a."""
-    if echec.conserves <= 0:
-        return ""
-    return tr("{} sont conservés : relancez pour reprendre là où ça s'est arrêté.").format(
-        format_bytes(echec.conserves))
 
 
 # ─── Installation ────────────────────────────────────────────────────────────
@@ -214,33 +197,14 @@ def cause_installation(exc: BaseException | None, octets_libres: int | None = No
     return "inconnu"
 
 
-def explication_installation(cause: str, archive_du_launcher: bool = True) -> str:
-    """Le texte de la boîte d'échec d'installation.
-
-    `archive_du_launcher` : l'archive vient du cache du launcher (et non d'un
-    fichier choisi par la personne). Seule une archive abîmée du cache est
-    supprimée, donc seule elle peut être retéléchargée par un nouvel essai.
-    """
-    if cause == "archive":
-        if archive_du_launcher:
-            return tr("L'archive téléchargée est abîmée. Elle a été supprimée : "
-                      "relancez l'installation pour la télécharger à nouveau.")
-        return tr("L'archive choisie est abîmée ou incomplète.\nVérifiez-la, "
-                  "ou installez le jeu depuis le launcher.")
-    textes = {
-        "disque_plein": tr("Le disque est plein.\nLibérez de la place, ou choisissez "
-                           "un autre dossier d'installation dans les Paramètres."),
-        "antivirus": tr("Votre antivirus a bloqué un fichier du jeu pendant "
-                        "l'installation.\nConsultez sa quarantaine, puis réessayez."),
+def explication_installation(cause: str) -> str:
+    """Ce qu'on peut faire quand le système a empêché de poser le jeu (`cause_installation`)."""
+    return {
         "acces_refuse": tr("Le système a refusé l'écriture dans le dossier d'installation (un antivirus, ou "
                            "un dossier protégé).\nRéessayez ; si ça recommence, choisissez un autre "
                            "dossier dans les Paramètres."),
         "chemin_long": tr("Le chemin du dossier d'installation est trop long pour "
                           "le système.\nChoisissez un dossier plus court dans les Paramètres."),
-        "refusee": tr("Cette archive a été refusée par sécurité : elle voulait écrire "
-                      "hors du dossier d'installation.\nSignalez-le sur le Discord."),
         "outil": tr("7-Zip est introuvable : le launcher ne peut pas décompresser ce "
                     "jeu.\nRéinstallez Accio Launcher."),
-    }
-    return textes.get(cause, tr("L'installation a échoué.\nRéessayez ; si ça "
-                                "recommence, le Discord peut vous aider."))
+    }[cause]

@@ -24,7 +24,7 @@ def manager(tmp_path, monkeypatch):
 @pytest.fixture
 def jeu(manager):
     return next(e.game for e in manager.get_games()
-                if e.game.current_download and e.game.current_download.is_available)
+                if e.game.importable)
 
 
 @pytest.fixture
@@ -46,11 +46,11 @@ def actions(manager, qtbot):
 
 def _poids(jeu):
     from src.ui.info_panel import _insecable
-    return _insecable(format_size(jeu.current_download.size_mb))
+    return _insecable(format_size(jeu.version_recommandee.size_mb))
 
 
 class TestUnSeulPoids:
-    """« 7,0 GO » au-dessus de « Installer 3,4 Go », sans rien pour les distinguer."""
+    """La place occupée ne se dit qu'une fois le jeu installé."""
 
     def test_pas_de_poids_dans_la_meta_avant_l_installation(self, info, jeu):
         info.apply_game(jeu)
@@ -69,18 +69,11 @@ class TestUnSeulPoids:
         qtbot.waitUntil(lambda: not info.lecture_en_cours(), timeout=5000)
         assert _poids(jeu) in info._meta.text()
 
-    def test_l_infobulle_du_bouton_dit_la_place_occupee(self, actions, jeu):
-        from src.ui.glow_button import GlowButton
-        actions.set_game(jeu)
-        actions.refresh()
-        bouton = actions.findChild(GlowButton, "btnDownload")
-        assert bouton.toolTip() == f"{format_size(jeu.current_download.size_mb)} une fois installé"
-
     def test_hors_ligne_l_infobulle_dit_pourquoi(self, actions, jeu):
         from src.ui.glow_button import GlowButton
         actions.set_game(jeu)
         actions.set_online(False)
-        boutons = [b for b in actions.findChildren(GlowButton, "btnDownload") if not b.isHidden()]
+        boutons = [b for b in actions.findChildren(GlowButton, "btnImport") if not b.isHidden()]
         assert "Hors ligne" in boutons[0].toolTip()
 
 

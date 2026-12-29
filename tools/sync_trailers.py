@@ -6,13 +6,14 @@ assets de release et déclarées par le catalogue, qui se met à jour à distanc
 Ce script fait la déclaration — pour qu'aucune URL ni aucune taille ne soit
 recopiée à la main.
 
-Trois choses qu'il ne faut pas saisir soi-même :
+Quatre choses qu'il ne faut pas saisir soi-même :
 
 * **l'URL** : elle se déduit du tag et du nom de fichier, une faute de frappe
   donne un 404 silencieux au premier utilisateur qui accepte les vidéos ;
 * **la taille** : `size_mb` sert de PLAFOND au téléchargement
   (`SIZE_OVERHEAD_FACTOR`, ×1,5). Sous-estimée, elle fait avorter un
   téléchargement parfaitement sain ;
+* **l'empreinte** : le launcher refuse un fichier qui n'a pas la sienne ;
 * **la liste** : n'y déclarer que ce qui EXISTE. Annoncer huit vidéos dont six
   répondent 404 fait six échecs à chaque tentative.
 
@@ -89,6 +90,10 @@ def bloc_trailers(assets: list[dict], anciens: dict, version: str | None) -> tup
             # arrondi vers le bas coupe le téléchargement qu'il devait protéger.
             "size_mb": -(-octets // (1024 * 1024)),
         }
+        # GitHub calcule l'empreinte de chaque asset ; une vieille release n'en a pas.
+        algorithme, _, empreinte = str(asset.get("digest") or "").partition(":")
+        if algorithme == "sha256" and empreinte:
+            trailers[jeu]["sha256"] = empreinte
         # Écrit à la main (où l'image commence, mesuré sur la vidéo) : la release ne le
         # connaît pas, il ne doit pas disparaître à la synchronisation suivante.
         if "debut_s" in ancien:

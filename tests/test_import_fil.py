@@ -33,17 +33,22 @@ DISQUE = {**{c: v for c, v in JEU.items() if v is not CORRECTIF}, "System/Game.e
           "Setup.exe": b"installeur" * 10}
 SIGNATURE = {"System/Core.u": JEU["System/Core.u"]}
 TAG = "hpx-v1.7"
-ADRESSE = f"https://exemple.org/releases/download/{TAG}"
+ADRESSE = f"https://github.com/o/ressources/releases/download/{TAG}"
 TAILLE_COMPLEMENT = 1_000
 SHA_COMPLEMENT, SHA_LANGUE = "c" * 64, "d" * 64      # un SHA-256 par volume publié
 
 
-def _jeu(url: str | None = f"{ADRESSE}/hpx.7z", sha256: str | None = None) -> GameData:
-    version = {"version": "1.7"} | ({"download_url": url} if url else {}) | ({"sha256": sha256} if sha256 else {})
+def _jeu(cible: str = TAG, table: bytes = b"") -> GameData:
     return GameData.from_dict({
         "id": "hpx", "name": "Harry Potter X", "year": 2002, "description": "d", "developer": "d",
         "executable": "HPX/System/Game.exe", "cover_image": "c.jpg", "recommended_version": "1.7",
-        "versions": [version]})
+        "versions": [{"version": "1.7"}],
+        "import": {"version": "1.7", "cible": cible, "code": "grenat", "table_sha256": sha(table),
+                   "table": "https://raw.githubusercontent.com/o/catalogue/main/tables/hpx-1.7.json"}})
+
+
+def _volume(nom: str, taille: int, sha256: str) -> dict:
+    return {"nom": nom, "url": f"{ADRESSE}/{nom}", "taille": taille, "sha256": sha256}
 
 
 def _table(cible: dict[str, bytes] = JEU, prefixe: str = "HPX/") -> dict:
@@ -54,8 +59,7 @@ def _table(cible: dict[str, bytes] = JEU, prefixe: str = "HPX/") -> dict:
                                 "signature": [{"chemin": c, "sha256": sha(v)} for c, v in SIGNATURE.items()]}},
         "archives": {TAG: {
             "fichiers": [{"chemin": f"{prefixe}{c}", "taille": len(v), "sha256": sha(v)} for c, v in cible.items()],
-            "paquets": [{"nom": "complement", "parts": [{"nom": "complement.7z", "taille": TAILLE_COMPLEMENT,
-                                                     "sha256": SHA_COMPLEMENT}],
+            "paquets": [{"nom": "complement", "parts": [_volume("complement.7z", TAILLE_COMPLEMENT, SHA_COMPLEMENT)],
                          "fichiers": [sha(CORRECTIF), sha(NOTRE_EXE)]}],
         }},
     }
@@ -65,7 +69,7 @@ def _avec_langue() -> dict:
     """La même table, avec l'allemand dans un paquet à part : le disque ne l'a pas."""
     table = _table({**JEU, "Sounds/voix.de": VOIX})
     table["archives"][TAG]["paquets"].append(
-        {"nom": "langue-de", "parts": [{"nom": "de.7z", "taille": 500, "sha256": SHA_LANGUE}], "fichiers": [sha(VOIX)]})
+        {"nom": "langue-de", "parts": [_volume("de.7z", 500, SHA_LANGUE)], "fichiers": [sha(VOIX)]})
     return table
 
 
@@ -76,7 +80,7 @@ def _avec_accio(commun: bool = True) -> dict:
     """La même table, avec le petit paquet de ce qui change dans un dossier installé par Accio (IMPORT_1.6 § 11.2)."""
     table = _table()
     table["archives"][TAG]["paquets"].append(
-        {"nom": "noyau", "parts": [{"nom": "hpx_noyau.7z", "taille": TAILLE_ACCIO, "sha256": "e" * 64}],
+        {"nom": "noyau", "parts": [_volume("hpx_noyau.7z", TAILLE_ACCIO, "e" * 64)],
          "fichiers": [sha(CORRECTIF), sha(NOTRE_EXE)]})
     # Comme dans les vraies tables : la signature d'une édition est un fichier du disque, pas du jeu installé.
     table["editions"]["hpx_fr"]["signature"] = [{"chemin": "Setup.exe", "sha256": sha(DISQUE["Setup.exe"])}]
@@ -187,13 +191,14 @@ class TestPreparation:
         with pytest.raises(ImportRefuse, match="hors du dossier"):
             ip.preparer(_jeu(), _table(prefixe="AUTRE/"))
 
-    def test_disponible_seulement_avec_une_table_qui_decrit_l_archive(self, tmp_path, monkeypatch):
+    def test_disponible_seulement_avec_une_table_qui_decrit_la_cible(self, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path)
-        assert not ip.disponible(_jeu())
-        (tmp_path / "hpx_empreintes.json").write_text(json.dumps(_table()), encoding="utf-8")
-        assert ip.disponible(_jeu())
-        assert not ip.disponible(_jeu(None))
-        assert not ip.disponible(_jeu(f"{ADRESSE.replace('1.7', '1.8')}/hpx.7z"))
+        table = json.dumps(_table()).encode()
+        assert not ip.disponible(_jeu(table=table))
+        (tmp_path / "hpx_empreintes.json").write_bytes(table)
+        assert ip.disponible(_jeu(table=table))
+        assert not ip.disponible(_jeu()), "une autre table que celle du catalogue"
+        assert not ip.disponible(_jeu("hpx-v1.8", table))
 
 
 class TestPourLeJoueur:
@@ -288,7 +293,7 @@ class TestFil:
         paquets = table["archives"][TAG]["paquets"]
         for p in paquets:
             p["fichiers"] = [sha(NOTRE_EXE), sha(b"correctif d'avant")]
-        paquets.append({"nom": "correctif-1.1", "parts": [{"nom": "c.7z", "taille": 10, "sha256": "f" * 64}],
+        paquets.append({"nom": "correctif-1.1", "parts": [_volume("c.7z", 10, "f" * 64)],
                         "fichiers": [sha(CORRECTIF)]})
         ancien = _dossier(tmp_path, {**JEU, "System/dinput8.dll": b"correctif d'avant"})
         fil = _fil(tmp_path, ancien, table)
@@ -518,9 +523,9 @@ class TestPage:
         monkeypatch.setattr(ui, "cache_pour", lambda _install: tmp_path / "cache")
         monkeypatch.setattr("src.core.lecteurs.disques", list)
 
-        def _make(table: dict | None = None, poids: str = "", manager=None):
+        def _make(table: dict | None = None, manager=None):
             session = ui.SessionImport(_jeu(), ip.preparer(_jeu(), table or _table()), tmp_path / "jeux", manager)
-            p = page_import.ImportPage(session, None, poids)
+            p = page_import.ImportPage(session)
             qtbot.addWidget(p)
             return p
         yield _make
@@ -696,15 +701,6 @@ class TestPage:
         next(b for b in p.findChildren(QPushButton) if b.text() == "Partager ma version sur le Discord").click()
         assert ouverts == [page_import.DISCORD_URL]
 
-    def test_un_refus_propose_le_telechargement_du_jeu_quand_il_est_telechargeable(self, qtbot, tmp_path, page):
-        p = page(poids="978 Mo")
-        self._lire(qtbot, p, _image(tmp_path, {c: v for c, v in DISQUE.items() if c != "Maps/Entry.unr"}))
-        assert p.principal.text() == "Télécharger le jeu · 978 Mo"
-        autre = next(b for b in p.findChildren(QPushButton) if b.text() == "Choisir une autre copie")
-        with qtbot.waitSignal(p.telecharger):
-            p.principal.click()
-        assert autre is not None
-
     def test_un_echec_garde_la_verification(self, qtbot, tmp_path, page):
         p = page()
         self._lire(qtbot, p, _image(tmp_path))
@@ -742,7 +738,7 @@ def _nom(w) -> str:
 
 
 class TestFiche:
-    """Le lien « J'ai déjà le jeu » sur la fiche d'un jeu non installé : seulement avec une table pour son archive."""
+    """Le bouton « Importer mon jeu » sur la fiche d'un jeu non installé."""
 
     @staticmethod
     def _poser_table(monkeypatch, tmp_path, jeu, table: dict) -> None:
@@ -750,12 +746,7 @@ class TestFiche:
         embarqué en a un pour chaque jeu), jamais dans le vrai dossier du launcher."""
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "embarquees")
         monkeypatch.setattr(ip, "DOSSIER_TABLES", tmp_path / "tables")
-        chemin = ip.chemin_en_cache(jeu.import_.table_sha256) if jeu.import_ else ip.chemin_embarque(jeu.id)
-        if jeu.import_:   # une table de bloc `import` porte l'adresse complète de chaque volume
-            for archive in table["archives"].values():
-                for p in archive.get("paquets", []):
-                    for part in p["parts"]:
-                        part["url"] = f"https://github.com/o/r/releases/download/t/{part['nom']}"
+        chemin = ip.chemin_en_cache(jeu.import_.table_sha256)
         chemin.parent.mkdir(parents=True, exist_ok=True)
         chemin.write_text(json.dumps(table), encoding="utf-8")
 
@@ -765,7 +756,7 @@ class TestFiche:
         win.manager._states[jeu.id] = GameState.NOT_INSTALLED
         win._detail.set_game(jeu)
         win._detail._action_panel.refresh()
-        return [w for w in TestFiche._widgets(win) if _nom(w) in ("importCopie", "btnImport")]
+        return [w for w in TestFiche._widgets(win) if _nom(w) == "btnImport"]
 
     @staticmethod
     def _widgets(win) -> list:
@@ -776,17 +767,18 @@ class TestFiche:
             widgets += [layout.itemAt(i).widget() for i in range(layout.count())]
         return [w for w in widgets if isinstance(w, QPushButton)]
 
-    def test_absent_sans_table(self, make_window, tmp_path, monkeypatch):
+    def test_grise_tant_que_la_table_n_est_pas_la(self, make_window, tmp_path, monkeypatch):
         monkeypatch.setattr(ip, "IMPORT_DIR", tmp_path / "vide")
         monkeypatch.setattr(ip, "DOSSIER_TABLES", tmp_path / "vide")
         win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
-        assert self._liens(win, jeu) == []
+        jeu = next(e.game for e in win.manager.get_games() if e.game.importable)
+        (importer,) = self._liens(win, jeu)
+        assert not importer.isEnabled() and "connexion" in importer.toolTip()
 
     def test_present_avec_une_table_et_ouvre_la_page(self, make_window, tmp_path, monkeypatch):
         win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
-        tag = ip._version_cible(jeu)[0]
+        jeu = next(e.game for e in win.manager.get_games() if e.game.importable)
+        tag = jeu.import_.cible
         table = _table()
         table["archives"] = {tag: table["archives"][TAG]}
         self._poser_table(monkeypatch, tmp_path, jeu, table)
@@ -798,38 +790,20 @@ class TestFiche:
         liens[0].click()
         assert ouverts == [win._detail]
 
-    def test_importer_porte_le_discord_et_l_archive_en_lien(self, make_window, tmp_path, monkeypatch):
+    def test_importer_porte_le_discord(self, make_window, tmp_path, monkeypatch):
         win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        jeu = next(e.game for e in win.manager.get_games() if e.game.importable)
         table = _table()
-        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        table["archives"] = {jeu.import_.cible: table["archives"][TAG]}
         self._poser_table(monkeypatch, tmp_path, jeu, table)
         ouverts: list = []
         from src.ui import action_panel
         monkeypatch.setattr(action_panel, "open_url", ouverts.append)
         self._liens(win, jeu)
         noms = {_nom(w): w for w in self._widgets(win)}
-        assert "btnDownload" not in noms and {"discordImport", "jeuComplet"} <= set(noms)
+        assert set(noms) == {"btnImport", "discordImport"}
         noms["discordImport"].click()
         assert ouverts == [action_panel.DISCORD_URL]
-
-    def test_l_avertissement_suit_le_lien_du_jeu_complet(self, make_window, tmp_path, monkeypatch):
-        """1.6.0 : la dernière occasion se dit là où le jeu complet se télécharge, et nulle part ailleurs."""
-        import dataclasses
-        win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
-        table = _table()
-        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
-        self._poser_table(monkeypatch, tmp_path, jeu, table)
-        panneau = win._detail._action_panel
-        self._liens(win, jeu)
-        texte = panneau._urgence.text()
-        assert not panneau._urgence.isHidden() and "Dernière occasion" in texte and "Discord" in texte
-        assert panneau._urgence.height() >= panneau._urgence.heightForWidth(panneau._urgence.width())
-        assert panneau.alert_height() >= panneau._urgence.height()
-        self._liens(win, dataclasses.replace(jeu, versions=tuple(
-            dataclasses.replace(v, download_url=None, download_parts=None) for v in jeu.versions)))
-        assert panneau._urgence.isHidden()
 
     def test_un_dossier_deja_la_mene_a_la_reparation(self, make_window, tmp_path, monkeypatch):
         """Un antivirus a retiré le programme : le jeu passe pour absent, l'import refuserait ce dossier."""
@@ -837,10 +811,10 @@ class TestFiche:
         from src.ui import import_copie_ui as ui
         from src.ui import remise_ui
         win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
+        jeu = next(e.game for e in win.manager.get_games() if e.game.importable)
         dossier = jeu.executable.replace(chr(92), "/").split("/")[0]
         table = _table({Path(jeu.executable).name: NOTRE_EXE}, prefixe=f"{dossier}/")
-        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
+        table["archives"] = {jeu.import_.cible: table["archives"][TAG]}
         self._poser_table(monkeypatch, tmp_path, jeu, table)
         (win.manager.config.install_path / dossier).mkdir(parents=True)
         win.manager._states[jeu.id] = GameState.NOT_INSTALLED
@@ -851,27 +825,13 @@ class TestFiche:
         ui.ouvrir(win._detail)
         assert repares == [jeu] and win._detail.session_import is None
 
-    def test_sans_archive_en_ligne_seul_l_import_reste(self, make_window, tmp_path, monkeypatch):
-        """Les archives retirées du catalogue : plus de « Bientôt disponible », l'import et le Discord."""
-        win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable and e.game.import_)
-        table = _table()
-        table["archives"] = {ip._version_cible(jeu)[0]: table["archives"][TAG]}
-        self._poser_table(monkeypatch, tmp_path, jeu, table)
-        import dataclasses
-        jeu = dataclasses.replace(jeu, versions=tuple(dataclasses.replace(v, download_url=None, download_parts=None)
-                                                      for v in jeu.versions))
-        self._liens(win, jeu)
-        noms = {_nom(w) for w in self._widgets(win)}
-        assert noms == {"btnImport", "discordImport"}
-
     def test_la_fiche_ouvre_la_page_et_marque_le_jeu_installe(self, make_window, qtbot, tmp_path, monkeypatch):
         from src.core.game_manager import GameState
         from src.ui import import_copie_ui as ui
         from src.ui.page_import import ImportPage
         win = make_window()
-        jeu = next(e.game for e in win.manager.get_games() if e.game.is_downloadable)
-        tag = ip._version_cible(jeu)[0]
+        jeu = next(e.game for e in win.manager.get_games() if e.game.importable)
+        tag = jeu.import_.cible
         table = _table({Path(jeu.executable).name: NOTRE_EXE, "carte": JEU["Maps/Entry.unr"]},
                        prefixe=f"{jeu.executable.replace(chr(92), '/').split('/')[0]}/")
         table["archives"] = {tag: table["archives"][TAG]}

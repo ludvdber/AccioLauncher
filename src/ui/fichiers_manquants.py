@@ -60,8 +60,8 @@ def signaler_fichiers_manquants(view: GameDetailView, game: GameData) -> bool:
         tr("Ces fichiers du jeu ne sont plus dans son dossier :\n{}\n\n"
            "Le plus souvent, c'est l'antivirus qui les a mis en quarantaine. Restaurez-les "
            "depuis son historique, puis ajoutez le dossier des jeux à ses exclusions : "
-           "sinon il les retirera encore.").format("\n".join(noms)) + "\n\n" + remise_ui.phrase_si_fichiers(game),
-        (remise_ui.bouton_reparer(game), tr("Ouvrir le dossier du jeu"), tr("Fermer")), 2,
+           "sinon il les retirera encore.").format("\n".join(noms)) + "\n\n" + remise_ui.phrase_si_fichiers(),
+        (tr("Vérifier les fichiers"), tr("Ouvrir le dossier du jeu"), tr("Fermer")), 2,
         conserve=tr("Vos sauvegardes ne sont pas touchées, quoi que vous choisissiez."),
     )
     if choix == 0:

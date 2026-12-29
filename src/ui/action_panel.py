@@ -19,11 +19,8 @@ from src.ui.composants import feuille_de_style, lien, transparent
 from src.ui.alert_banner import AlertBanner
 from src.ui.carte_progression import CarteProgression
 from src.ui.fonts import cinzel, body_font
-from src.ui.glow_button import ECART_DETAIL, GlowButton, TAILLE_ICONE, ECART_ICONE
+from src.ui.glow_button import GlowButton, TAILLE_ICONE, ECART_ICONE
 from src.ui.icon_button import IconButton
-from src.core.formatting import (
-    format_size,
-)
 from src.ui.theme import current as palette_courante, themed
 from src.ui.utils import clear_layout, open_url
 
@@ -32,7 +29,7 @@ from src.ui.utils import clear_layout, open_url
 # largeur-là — deux valeurs qui divergent, et la note se fait rogner.
 _COMING_SOON_W = 300
 # L'action principale d'un jeu, d'un état à l'autre : le focus de l'une passe à l'autre.
-_PRINCIPAUX = ("btnPlay", "btnDownload", "btnImport")
+_PRINCIPAUX = ("btnPlay", "btnImport")
 
 # Bornes du bouton d'action principal. Il suit son libellé (les traductions
 # s'allongent) mais reste imposant quand il est court, et ne dépasse jamais la
@@ -40,7 +37,7 @@ _PRINCIPAUX = ("btnPlay", "btnDownload", "btnImport")
 _BOUTON_MIN_W = 240
 _BOUTON_MAX_W = 460
 _MARGE_BOUTON = 34   # respiration intérieure de part et d'autre du texte
-# Bouton JOUER et engrenage à la même hauteur que TÉLÉCHARGER (piste A,
+# Bouton JOUER et engrenage à la même hauteur qu'IMPORTER (piste A,
 # 2026-10-09). À 48, l'espagnol de HP7 débordait de 2 px à 980×660.
 _HAUTEUR_JOUER = 46
 _VERT_JOUER = "#2b8c53"
@@ -57,11 +54,6 @@ def _police_action():
     return police
 
 
-# Largeur imposée : la hauteur d'un texte replié se calcule à cette largeur-là. Deux lignes au plus : quatre
-# faisaient défiler la fiche en petite fenêtre (`tools/audit_geometrie.py`, CI du 2026-12-16).
-_LARGEUR_URGENCE = 540
-
-
 class _BoutonIcone(IconButton):
     """Bouton encadré de la rangée : le contour reste discret, l'encre se lit. `vif` : un
     état qui dévie de l'habituel (la difficulté hors Normal), cadre et encre à l'accent."""
@@ -76,9 +68,8 @@ class _BoutonIcone(IconButton):
 
 
 class ActionPanel(QWidget):
-    """Panneau d'actions qui s'adapte à l'état du jeu (télécharger/installer/jouer)."""
+    """Panneau d'actions qui s'adapte à l'état du jeu (importer, mettre à jour, jouer)."""
 
-    download_clicked = pyqtSignal()
     cancel_clicked = pyqtSignal()
     play_clicked = pyqtSignal()
     update_clicked = pyqtSignal()
@@ -95,7 +86,7 @@ class ActionPanel(QWidget):
     # ABSENT là où aucun preset ne change encore rien : grisé sur HP3, il
     # passait pour un bouton cassé (Ludo, 2026-10-31 : « l'épée fonctionne pas »).
     difficulte_clicked = pyqtSignal()
-    # « J'ai déjà le jeu » (1.6) : seulement quand une table d'empreintes décrit l'archive à installer.
+    # « Importer mon jeu » : la page « Apporter votre copie ».
     import_copie_clicked = pyqtSignal()
     # La course (1.5) : seulement là où le correctif installé la connaît (`mode_course.ini`).
     course_clicked = pyqtSignal()
@@ -154,16 +145,6 @@ class ActionPanel(QWidget):
         self._update_row_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._layout.addWidget(self._update_row)
 
-        # 1.6.0 : le jeu complet se télécharge pour la dernière fois (Ludo, 2026-12-13 : « met quand même l'urgence »).
-        # Part avec le lien qu'il accompagne.
-        self._urgence = QLabel()
-        self._urgence.setObjectName("urgenceJeuComplet")
-        self._urgence.setFont(body_font(12))
-        self._urgence.setWordWrap(True)
-        self._urgence.setStyleSheet("color: #f0b27a; background: transparent;")
-        self._urgence.hide()
-        self._layout.addWidget(self._urgence)
-
         # Widgets dynamiques. La carte de progression vit tant que le jeu se
         # télécharge ou s'installe ; `phase_courante` dit où en est l'opération
         # quand la fiche se reconstruit en route (retour sur ce jeu).
@@ -209,8 +190,7 @@ class ActionPanel(QWidget):
         propriété de CE layout, que le widget n'a pas à connaître.
         """
         hauteur = self._alert.hauteur_reservee()
-        hauteur += self._layout.spacing() if hauteur else 0
-        return hauteur if self._urgence.isHidden() else hauteur + self._urgence.height() + self._layout.spacing()
+        return hauteur + self._layout.spacing() if hauteur else 0
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -257,7 +237,7 @@ class ActionPanel(QWidget):
             QTimer.singleShot(0, self.focus_principal)
 
     def focus_principal(self) -> None:
-        """Le focus à l'action principale (Jouer, Installer), sans anneau."""
+        """Le focus à l'action principale (Jouer, Importer), sans anneau."""
         self._rendre_focus(_PRINCIPAUX[0], False)
 
     def _rendre_focus(self, nom: str, anneau: bool) -> None:
@@ -274,7 +254,6 @@ class ActionPanel(QWidget):
         self._clear_layout(self._action_layout)
         self._clear_layout(self._update_row_layout)
         self._update_row.hide()
-        self._urgence.hide()
         self._carte = None
         self._coming_soon_note = None
         self._btn_reglages = None
@@ -291,9 +270,7 @@ class ActionPanel(QWidget):
             case GameState.NOT_INSTALLED:
                 self._build_not_installed()
             case GameState.DOWNLOADING:
-                self._build_downloading()
-            case GameState.INSTALLING:
-                self._build_installing()
+                self._build_progression()
             case GameState.INSTALLED:
                 self._build_installed()
 
@@ -308,10 +285,6 @@ class ActionPanel(QWidget):
         if self._carte is not None:
             self._carte.regler_installation(pct)
 
-    def update_part_info(self, current: int, total: int) -> None:
-        if self._carte is not None:
-            self._carte.regler_parties(current, total)
-
     def set_phase(self, phase: str) -> None:
         if self._carte is not None:
             self._carte.regler_phase(phase)
@@ -319,87 +292,19 @@ class ActionPanel(QWidget):
     # ── Construction des états ──
 
     def _build_not_installed(self) -> None:
-        from src.core import import_preparation
-        # 1.6 : un jeu que le catalogue décrit pour l'import s'importe d'abord. Le joueur apporte
-        # sa copie, Accio ne télécharge que ce qui manque ; l'archive complète, tant qu'elle
-        # existe, n'est plus qu'un lien discret (`_build_importer`).
-        if self._game.import_ is not None and import_preparation.disponible(self._game):
+        if self._game.importable:
             self._build_importer()
-            return
-        dl = self._game.current_download
-        if dl is None or not dl.is_available:
-            self._build_coming_soon()
-            return
-        # Le poids, et RIEN d'autre. Le bouton portait aussi une durée estimée
-        # (« ≈ 18 s ») : elle allongeait le libellé jusqu'à le faire déborder,
-        # et elle promettait un temps calculé sur la vitesse du DERNIER
-        # téléchargement — une valeur qui n'a aucune raison de valoir encore.
-        # Écartée à la demande de Ludo le 2026-08-20.
-        # Le poids RÉEL de l'archive quand GitHub l'a publié, et non le
-        # `size_mb` du catalogue : celui-ci est la taille du jeu une fois
-        # INSTALLÉ, soit de 1,77 à 2,30 fois le téléchargement (mesuré sur les
-        # six jeux en ligne). Le bouton promettait « 4,4 Go » là où la barre de
-        # progression comptait ensuite jusqu'à 2,1 Go — l'interface se
-        # contredisait d'un écran à l'autre. Repli sur le catalogue tant que
-        # l'API n'a pas répondu.
-        poids = self._manager.archive_size_mb(dl) or dl.size_mb
-        # Reprise : le téléchargeur la fait depuis toujours (`.part` + Range),
-        # mais RIEN ne le disait. Le bouton l'annonce quand — et seulement
-        # quand — il y a réellement quelque chose à reprendre : c'est la règle
-        # du projet, un état ne s'affiche que lorsqu'il DÉVIE de la normale.
-        # Le CALCUL, lui, vit dans `GameManager.reprise` : la vignette du
-        # carrousel l'affiche aussi, et deux seuils recopiés divergent.
-        reprise = self._manager.reprise(self._game)
-        # « INSTALLER », et le poids à côté, plus discret (audit UI, 2026-10-14).
-        # « TÉLÉCHARGER — 4,6 GO » en grandes capitales dorées, c'était le faux
-        # bouton des sites douteux (« fait vraiment virus », Ludo), et le tiret
-        # cadratin faisait texte généré. Installer est ce que le clic accomplit
-        # (télécharger, extraire, corriger), et le mot de Steam, GOG et Epic.
-        # Deuxième passe le même jour (Ludo : « ressemble trop à un bouton virus
-        # des sites internet ») : minuscules de Gelasio, pictogramme devant, fond
-        # uni (`glow_button.py`), comme Steam et GOG.
-        if reprise is not None:
-            _, restant = reprise
-            libelle = tr("Reprendre")
-            detail = tr("{} restants").format(format_size(round(restant)))
         else:
-            libelle = tr("Installer")
-            detail = format_size(poids)
-        # PLEIN, dans l'accent de la maison (ACT-055, 2026-10-08) : c'est l'action
-        # principale d'un jeu absent, elle doit peser autant que le JOUER vert
-        # d'un jeu installé. En contour, elle pesait MOINS que le DÉSINSTALLER
-        # voisin. Texte sombre : du blanc sur l'or ne passe pas le contraste.
-        btn = GlowButton(libelle, text_color=palette_courante().bg,
-                         detail=detail, detail_font=body_font(14), icone="telechargement")
-        btn.setObjectName("btnDownload")
-        btn.setAccessibleName(tr("Installer {}").format(self._game.name) + f" ({detail})")
-        btn.setFont(_police_action())
-        # Largeur SUIVIE SUR LE CONTENU (libellé + détail) : les traductions
-        # s'allongent.
-        btn.setFixedSize(self._largeur_bouton(libelle, _police_action(),
-                                              detail, body_font(14)), 46)
-        btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.clicked.connect(self.download_clicked)
-        # Le détail est le poids à télécharger ; la place prise sur le disque,
-        # autre chiffre (règle 86), se dit ici tant que la ligne méta la tait.
-        btn.setToolTip(tr("{} une fois installé").format(format_size(dl.size_mb)))
-        if not self._online:
-            # Le bandeau au-dessus dit pourquoi. Laisser le bouton actif ne
-            # ferait qu'échanger une explication contre une erreur réseau
-            # générique quelques secondes plus tard.
-            btn.setEnabled(False)
-            btn.setToolTip(tr("Hors ligne : une connexion est nécessaire pour télécharger."))
-        self._action_layout.addWidget(btn)
-        self._ajouter_import_copie()
+            self._build_coming_soon()
 
     def _build_importer(self) -> None:
         """« Importer mon jeu » en action principale, l'aide du Discord juste dessous.
 
-        Le bouton garde la place, la couleur et la taille d'« Installer » (maquette validée,
-        `Main.dc.html`) : seuls le verbe et le pictogramme du disque changent. La seconde
-        ligne porte le Discord, toujours visible (Ludo, 2026-12-11 : conseiller l'aide du
-        Discord partout), et l'archive complète tant que le catalogue la publie encore.
+        PLEIN, dans l'accent de la maison (ACT-055, 2026-10-08) : c'est l'action principale d'un jeu absent, elle pèse
+        autant que le JOUER vert d'un jeu installé. Le Discord reste toujours visible (Ludo, 2026-12-11 : conseiller son
+        aide partout).
         """
+        from src.core import import_preparation     # différé : le lecteur Rust, inutile au démarrage
         libelle = tr("Importer mon jeu")
         btn = GlowButton(libelle, text_color=palette_courante().bg, icone="disque")
         btn.setObjectName("btnImport")
@@ -410,7 +315,8 @@ class ActionPanel(QWidget):
         btn.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers qui manquent "
                           "se téléchargent."))
         btn.clicked.connect(self.import_copie_clicked)
-        if not self._online:
+        # La table d'empreintes d'un catalogue neuf arrive au démarrage, avec le réseau : sans elle, rien à comparer.
+        if not self._online or not import_preparation.disponible(self._game):
             btn.setEnabled(False)
             btn.setToolTip(tr("Hors ligne : une connexion est nécessaire pour importer."))
         self._action_layout.addWidget(btn)
@@ -421,38 +327,10 @@ class ActionPanel(QWidget):
         aide.setToolTip(tr("Ouvrir le Discord"))
         aide.clicked.connect(lambda: open_url(DISCORD_URL))
         self._update_row_layout.addWidget(aide)
-        dl = self._game.current_download
-        if dl is not None and dl.is_available:
-            poids = self._manager.archive_size_mb(dl) or dl.size_mb
-            complet = lien(tr("Télécharger le jeu complet · {}").format(format_size(poids)), discret=True)
-            complet.setProperty("role", "jeuComplet")
-            complet.setStyleSheet(feuille_de_style())
-            complet.setEnabled(self._online)
-            complet.clicked.connect(self.download_clicked)
-            self._update_row_layout.addWidget(complet)
-            self._urgence.setText(tr(
-                "Dernière occasion : pour des raisons de droits d'auteur, ce téléchargement va disparaître. "
-                "Il faudra importer votre copie, avec l'aide du Discord."))
-            self._urgence.setFixedSize(_LARGEUR_URGENCE, self._urgence.heightForWidth(_LARGEUR_URGENCE))
-            self._urgence.show()
         self._update_row.show()
 
-    def _ajouter_import_copie(self) -> None:
-        from src.core import import_preparation
-        if not import_preparation.disponible(self._game):
-            return
-        lien_import = lien(tr("J'ai déjà le jeu"), discret=True)
-        lien_import.setProperty("role", "importCopie")
-        lien_import.setStyleSheet(feuille_de_style())
-        lien_import.setToolTip(tr("Votre disque, son image ou un dossier installé : seuls les fichiers identiques aux "
-                                  "nôtres sont repris, le reste se télécharge."))
-        lien_import.setEnabled(self._online)
-        lien_import.clicked.connect(self.import_copie_clicked)
-        self._action_layout.addWidget(lien_import)
-
-    def _largeur_bouton(self, libelle: str, police, detail: str = "",
-                        police_detail=None) -> int:
-        """Largeur qu'il faut au bouton pour afficher `libelle` (et son détail) en entier.
+    def _largeur_bouton(self, libelle: str, police) -> int:
+        """Largeur qu'il faut au bouton pour afficher `libelle` en entier.
 
         Bornée des deux côtés : jamais moins que la largeur historique (le
         bouton principal doit rester imposant même avec un libellé court),
@@ -461,20 +339,12 @@ class ActionPanel(QWidget):
         """
         besoin = (QFontMetrics(police).horizontalAdvance(libelle) + _MARGE_BOUTON
                   + TAILLE_ICONE + ECART_ICONE)
-        if detail:
-            besoin += ECART_DETAIL + QFontMetrics(police_detail or police).horizontalAdvance(detail)
         dispo = self._action_container.width() or self.width()
         plafond = max(_BOUTON_MIN_W, dispo) if dispo else _BOUTON_MAX_W
         return max(_BOUTON_MIN_W, min(besoin, plafond, _BOUTON_MAX_W))
 
     def _build_coming_soon(self) -> None:
-        """Jeu au catalogue dont aucune archive n'est encore publiée.
-
-        Un bouton désactivé plutôt qu'un bouton actif qui échoue : le message
-        d'erreur générique accusait la connexion de l'utilisateur alors que le
-        launcher fonctionne très bien — c'est le catalogue qui est en avance
-        sur les archives.
-        """
+        """Jeu annoncé au catalogue, pas encore importable : un bouton désactivé plutôt qu'un bouton qui échoue."""
         # En colonne, et non côte à côte : à droite d'un bouton de 300 px fixes
         # il ne restait que ~266 px pour une phrase qui en réclame 428, et elle
         # était coupée en plein mot — à TOUTES les tailles de fenêtre.
@@ -529,22 +399,14 @@ class ActionPanel(QWidget):
         note.setMinimumHeight(0)
         note.setMinimumHeight(note.heightForWidth(largeur))
 
-    def _build_downloading(self) -> None:
-        self._build_progression("download")
-
-    def _build_installing(self) -> None:
-        self._build_progression("install")
-
-    def _build_progression(self, par_defaut: str) -> None:
+    def _build_progression(self) -> None:
         """La carte de progression à la place du bouton (`carte_progression.py`)."""
-        phase = self.phase_courante() or par_defaut
+        phase = self.phase_courante() or "download"
         self._carte = CarteProgression(phase)
         self._carte.annuler.connect(self.cancel_clicked)
         self._action_layout.addWidget(self._carte, stretch=1)
         # Rebâtie en route : elle reprend les derniers chiffres au lieu de 0 %.
         chiffres = self.progression_courante()
-        if "parties" in chiffres:
-            self._carte.regler_parties(*chiffres["parties"])
         if phase == "download" and "telechargement" in chiffres:
             self._carte.regler_telechargement(*chiffres["telechargement"])
         elif phase in ("install", "controle") and "installation" in chiffres:
@@ -606,7 +468,7 @@ class ActionPanel(QWidget):
 
         if self._manager.has_update(self._game.id):
             installed_ver = self._manager.installed_version(self._game.id) or "?"
-            recommended = self._manager.version_visee(self._game)
+            recommended = self._game.version_importee
             lbl = QLabel(tr("Mise à jour disponible : v{} → v{}").format(installed_ver, recommended))
             lbl.setFont(body_font(12))
             lbl.setStyleSheet(themed("color: #d6a72c; background: transparent;"))

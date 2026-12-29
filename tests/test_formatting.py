@@ -5,7 +5,6 @@ from datetime import date
 import pytest
 
 from src.core.formatting import (
-    append_part_info,
     format_bytes,
     format_eta,
     format_progress_line,
@@ -67,15 +66,6 @@ class TestFormatRelativeDate:
 
     def test_invalid_passthrough(self):
         assert format_relative_date("???", today=self._TODAY) == "???"
-
-
-class TestAppendPartInfo:
-    def test_appends_suffix(self):
-        assert append_part_info("42%", 2, 3) == "42% (partie 2/3)"
-
-    def test_replaces_existing_suffix(self):
-        line = append_part_info("42% (partie 1/3)", 2, 3)
-        assert line == "42% (partie 2/3)"
 
 
 class TestFormatProgressLine:

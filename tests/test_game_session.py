@@ -26,8 +26,7 @@ GAME = {
     "cover_image": "hp1.jpg", "recommended_version": "1.0",
     "versions": [{
         "version": "1.0", "date": "2026-01-01",
-        "download_url": "https://x.test/a.7z",
-        "download_parts": None, "size_mb": 100, "changes": [],
+        "size_mb": 100, "changes": [],
     }],
 }
 

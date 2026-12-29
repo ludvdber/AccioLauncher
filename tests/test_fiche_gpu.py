@@ -122,11 +122,11 @@ def test_un_bouton_recree_par_un_refresh_ne_se_peint_pas(make_window, monkeypatc
     win, detail, jumeau = _detail_allume(make_window, monkeypatch, qtbot)
     _attendre(jumeau, qtbot)
     panneau = detail._action_panel
-    vieux = panneau.findChild(QWidget, "btnDownload") or panneau.findChild(QWidget, "btnPlay")
+    vieux = panneau.findChild(QWidget, "btnImport") or panneau.findChild(QWidget, "btnPlay")
     assert vieux is not None
     panneau.refresh()
     _attendre(jumeau, qtbot)
-    neuf = panneau.findChild(QWidget, "btnDownload") or panneau.findChild(QWidget, "btnPlay")
+    neuf = panneau.findChild(QWidget, "btnImport") or panneau.findChild(QWidget, "btnPlay")
     assert neuf is not None and neuf is not vieux
     assert not neuf.updatesEnabled()
     compte = _ComptePeintures()
@@ -187,7 +187,7 @@ def test_le_double_suit_le_defilement(make_window, monkeypatch, qtbot):
 def test_le_survol_d_un_bouton_refait_son_image_sans_toucher_le_reste(make_window, monkeypatch, qtbot):
     _, detail, jumeau = _detail_allume(make_window, monkeypatch, qtbot)
     _attendre(jumeau, qtbot)
-    bouton = detail._action_panel.findChild(QWidget, "btnDownload")
+    bouton = detail._action_panel.findChild(QWidget, "btnImport")
     if bouton is None:      # selon l'état du catalogue de test : le bouton de jeu installé
         bouton = detail._action_panel.findChild(QWidget, "btnPlay")
     assert bouton is not None
@@ -221,13 +221,13 @@ def test_la_barre_de_progression_change_par_son_update(make_window, monkeypatch,
 def test_un_refresh_oublie_les_vieux_boutons_et_montre_les_nouveaux(make_window, monkeypatch, qtbot):
     _, detail, jumeau = _detail_allume(make_window, monkeypatch, qtbot)
     _attendre(jumeau, qtbot)
-    vieux = detail._action_panel.findChild(QWidget, "btnDownload") or detail._action_panel.findChild(QWidget, "btnPlay")
+    vieux = detail._action_panel.findChild(QWidget, "btnImport") or detail._action_panel.findChild(QWidget, "btnPlay")
     assert vieux is not None
     cle = _noeud(jumeau, vieux).cle
     detail._action_panel.refresh()
     qtbot.wait(50)
     assert cle not in jumeau._noeuds
-    neuf = detail._action_panel.findChild(QWidget, "btnDownload") or detail._action_panel.findChild(QWidget, "btnPlay")
+    neuf = detail._action_panel.findChild(QWidget, "btnImport") or detail._action_panel.findChild(QWidget, "btnPlay")
     assert neuf is not None
     assert _noeud(jumeau, neuf).pose["visible"] is True
 

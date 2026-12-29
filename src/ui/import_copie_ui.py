@@ -1,7 +1,6 @@
 """« J'ai déjà le jeu » (1.6, « Apportez votre copie ») : la session d'un import, de la fiche au jeu installé.
 
-Depuis la fiche d'un jeu NON installé, et seulement quand une table d'empreintes décrit l'archive que la fiche
-installerait (`import_preparation.disponible`). L'écran est `page_import.ImportPage` ; ici, ce qui lui survit : un
+Depuis la fiche d'un jeu NON installé dont la table d'empreintes est là (`import_preparation.disponible`). L'écran est `page_import.ImportPage` ; ici, ce qui lui survit : un
 import en cours continue quand le joueur ferme la page pour parcourir le launcher, et le lien de la fiche y ramène.
 
 `SessionImport` tient le fil `core/import_fil.ImportCopie` et dit où il en est (`etat`) ; la page ne fait que le montrer.
@@ -21,7 +20,6 @@ from src.core import import_preparation as ip
 from src.core import reglages_conserves
 from src.core.config import cache_pour
 from src.core.game_data import GameData
-from src.core.formatting import format_size
 from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
 from src.core.import_copie import ImportRefuse, Piece
@@ -200,12 +198,9 @@ def ouvrir(view: GameDetailView) -> None:
         session.change.connect(lambda s=session: _reserver(view, s))
         session.importe.connect(lambda s=session: finir(view, s))
         view.session_import = session
-    dl = game.current_download
-    poids = format_size(view.manager.archive_size_mb(dl) or dl.size_mb) if dl is not None and dl.is_available else ""
-    page = filtres_globaux.batie(lambda: ImportPage(session, view, poids))
+    page = filtres_globaux.batie(lambda: ImportPage(session, view))
     page.finished.connect(lambda _r, s=session: _page_fermee(view, s))
     page.jouer.connect(lambda: handlers.on_play(view))
-    page.telecharger.connect(lambda: handlers.on_download(view))
     page.langue.connect(lambda code: handlers._appliquer_langue(view, code))
     page.reglages.connect(lambda: handlers.on_game_settings(view))
     page.vers_autre_jeu.connect(lambda autre, source, importer: _vers_autre_jeu(view, autre, source, importer))
@@ -243,17 +238,17 @@ def _page_fermee(view: GameDetailView, session: SessionImport) -> None:
 
 
 def finir(view: GameDetailView, session: SessionImport) -> None:
-    """Ce que fait la fin d'une installation (`GameOperations._on_install_finished`), pour un jeu importé."""
+    """Le jeu est posé : rangement, configurations, réglages d'origine, état et version."""
     game, dossier = session.game, session.preparation.dossier_jeu
     install = session.install_path
-    # Le même ordre que `Installer.run` : ranger d'abord, les configs se lisent dans l'arborescence définitive.
+    # Ranger d'abord : les configs se lisent dans l'arborescence définitive.
     if game.post_install.sous_dossier:
         ranger_dans_sous_dossier(install / dossier, game.post_install.sous_dossier)
     apply_config_files(install, dossier, [(cf.source, cf.destination) for cf in game.post_install.config_files],
                        garder_existants=True)
     reglages_conserves.garder_les_origines(game, install)
     view.manager.set_game_state(game.id, GameState.INSTALLED)
-    version = ip.version_importee(game)
+    version = game.version_importee
     view.manager.save_installed_version(game.id, version)
     import_maj.garder_le_releve(game.id, version, session.preparation.cible)
     view.session_import = None

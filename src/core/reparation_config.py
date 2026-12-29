@@ -4,7 +4,7 @@ Remarque de Ludo (2026-10-03) : « parfois les gens font une vérification du je
 mais c'est leur .ini qui est corrompu à cause qu'ils ont touché aux paramètres
 graphiques dans le jeu ». Le cas type : HP1/HP2, menu vidéo du jeu → « Assertion
 failed: RenDev », et le jeu ne redémarre plus (mémoire « options vidéo UE1 »).
-Or « Vérifier / réparer » retélécharge l'archive (des gigaoctets) et réinstalle
+Or « Vérifier les fichiers » ne regarde que
 le dossier du JEU, alors que ce fichier vit dans DOCUMENTS : la réparation ne
 le touchait pas.
 
