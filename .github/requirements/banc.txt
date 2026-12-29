@@ -1,0 +1,3 @@
+# banc.in, figé à la main : la roue Linux x86-64 abi3, la seule que le workflow installe.
+psutil==7.2.2 \
+    --hash=sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9

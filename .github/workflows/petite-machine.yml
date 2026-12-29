@@ -55,7 +55,7 @@ jobs:
             libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xkb1 xvfb
       - name: Dépendances et module Rust
         run: |
-          pip install --require-hashes -r .github/requirements/tests.txt
+          pip install --require-hashes -r .github/requirements/tests.txt -r .github/requirements/banc.txt
           python build/module_rust.py
       - name: Mesurer
         env:
