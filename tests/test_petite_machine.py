@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from src.core.assistant import etapes_a_rattraper
 from src.core.game_data import load_catalog
 from tools import petite_machine as pm
 
@@ -22,6 +23,7 @@ def test_la_maison_preparee_a_tous_les_jeux_et_une_config_muette(tmp_path):
     jeux = tmp_path / "Games" / "AccioLauncher"
     config = json.loads((jeux / "_Launcher" / "config.json").read_text(encoding="utf-8"))
     assert config["son_coupe"] is True and config["discord_presence"] is False
+    assert etapes_a_rattraper(config["etapes_assistant"], config["theme"], False) == (), "une question figerait le banc"
     catalogue = load_catalog().games
     assert set(config["installed_versions"]) == {jeu.id for jeu in catalogue}
     assert all((jeux / jeu.executable).is_file() for jeu in catalogue)

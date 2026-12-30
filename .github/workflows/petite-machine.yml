@@ -102,6 +102,7 @@ jobs:
             echo '```'
             sed -n 1,60p sortie/mesure.md
           } >> "$GITHUB_STEP_SUMMARY" || true
+          if ! grep -q "" sortie/mesure.md || grep "processus sans résultat" sortie/mesure.md; then exit 1; fi
           exit "$code"
       - name: Garder les mesures
         if: always()

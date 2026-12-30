@@ -59,6 +59,7 @@ def etalon() -> float:
 def preparer(maison: Path) -> None:
     """Les neuf jeux « installés » (exécutables vides) et une config muette : ce que le banc copie et lit."""
     sys.path.insert(0, str(DEPOT))
+    from src.core.assistant import ETAPES_RATTRAPABLES
     from src.core.game_data import load_catalog
     jeux = maison / "Games" / "AccioLauncher"
     donnees = jeux / "_Launcher"
@@ -71,7 +72,9 @@ def preparer(maison: Path) -> None:
         versions[jeu.id] = "1.0"
     (donnees / "config.json").write_text(json.dumps({
         "install_path": str(jeux), "cache_path": str(donnees / "cache"), "langue": "fr", "theme": "serdaigle",
-        "son_coupe": True, "discord_presence": False, "visite_vue": True, "installed_versions": versions},
+        "son_coupe": True, "discord_presence": False, "visite_vue": True, "installed_versions": versions,
+        # Sans elles, l'assistant pose ses dernières questions et le banc attend une réponse.
+        "etapes_assistant": list(ETAPES_RATTRAPABLES)},
         indent=1), encoding="utf-8")
 
 
