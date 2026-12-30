@@ -21,10 +21,11 @@ ombrage plat, mêmes drapeaux de matériau) ; l'image y gagne un anticrénelage
 """
 
 import logging
+import threading
 from array import array
 from itertools import chain
 
-from PyQt6.QtCore import QSize
+from PyQt6.QtCore import QRect, QSize
 from PyQt6.QtGui import QGuiApplication, QImage, QOffscreenSurface, QOpenGLContext, QSurfaceFormat
 from PyQt6.QtOpenGL import (
     QOpenGLBuffer, QOpenGLFramebufferObject, QOpenGLFramebufferObjectFormat, QOpenGLShader,
@@ -128,14 +129,35 @@ class _Contexte:
 
 _CONTEXTE: _Contexte | None = None
 _ESSAYE = False
+_REVEIL: threading.Thread | None = None
+
+
+def _hors_ecran() -> bool:
+    return QGuiApplication.platformName() in ("offscreen", "minimal")
+
+
+def reveiller() -> None:
+    """Fait charger le pilote OpenGL sur un fil : 350 des 500 ms que coûtait la première fiche 3D.
+    Le contexte d'essai ne sert qu'à cela ; le vrai naît sur le fil de l'interface (`_contexte`)."""
+    global _REVEIL
+    if _REVEIL is None and not _ESSAYE and not _hors_ecran():
+        _REVEIL = threading.Thread(target=lambda: QOpenGLContext().create(), name="opengl-reveil", daemon=True)
+        _REVEIL.start()
+
+
+def preparer_le_contexte() -> None:
+    """Le contexte ouvert d'avance (`prechauffe`), avant la première fiche."""
+    _contexte()
 
 
 def _contexte() -> _Contexte | None:
     global _CONTEXTE, _ESSAYE
     if not _ESSAYE:
         _ESSAYE = True
-        if QGuiApplication.platformName() in ("offscreen", "minimal"):
+        if _hors_ecran():
             return None
+        if _REVEIL is not None:
+            _REVEIL.join()
         try:
             _CONTEXTE = _Contexte()
         except (RuntimeError, ImportError, AttributeError) as exc:
@@ -162,6 +184,7 @@ class RenduGPU:
         self._coins = array("i")
         self._envoyes: object = None      # les derniers points envoyés
         self._fbo = None
+        self._lisible = None              # la même image, une fois lissée : seule celle-ci se relit
         self._loc: dict[str, int] = {}
 
     @classmethod
@@ -184,7 +207,7 @@ class RenduGPU:
                     objet.destroy()
             for texture in self._textures.values():
                 texture.destroy()
-            self._fbo = None
+            self._fbo = self._lisible = None
             self._c.ctx.doneCurrent()
         self._uv = self._points = None
         self._textures = {}
@@ -243,14 +266,17 @@ class RenduGPU:
         fmt.setAttachment(QOpenGLFramebufferObject.Attachment.CombinedDepthStencil)
         fmt.setSamples(4)
         self._fbo = QOpenGLFramebufferObject(taille, fmt)
+        # Gardée : `toImage()` d'une image multiéchantillonnée en refaisait une à chaque pas.
+        self._lisible = QOpenGLFramebufferObject(taille, QOpenGLFramebufferObjectFormat())
 
     # ── Dessiner ──
 
-    def image(self, points: tuple[maillages_ue1.Point, ...], camera, largeur: int, hauteur: int,
-              dpr: float, lumiere: tuple[float, float, float]) -> QImage | None:
-        """Le modèle posé sur fond transparent, ou None (rien à montrer)."""
+    def image(self, points: tuple[maillages_ue1.Point, ...], camera, cadre: QRect, dpr: float,
+              lumiere: tuple[float, float, float]) -> QImage | None:
+        """Le modèle posé sur fond transparent, ou None (rien à montrer). `cadre` : la part du widget
+        à dessiner, en pixels physiques."""
         modele = self._modele
-        if modele is None or largeur <= 0 or hauteur <= 0:
+        if modele is None or cadre.isEmpty():
             return None
         c = self._c
         if not c.ctx.makeCurrent(c.surface):
@@ -258,21 +284,20 @@ class RenduGPU:
         try:
             if not self._pret:
                 self._preparer(modele)
-            taille = QSize(max(1, round(largeur * dpr)), max(1, round(hauteur * dpr)))
-            self._cadre(taille)
+            self._cadre(cadre.size())
             self._fbo.bind()
-            self._dessiner(modele, points, camera, largeur, hauteur, taille, lumiere)
+            self._dessiner(modele, points, camera, cadre, dpr, lumiere)
             self._fbo.release()
-            image = self._fbo.toImage()
+            QOpenGLFramebufferObject.blitFramebuffer(self._lisible, self._fbo)
+            image = self._lisible.toImage()
         finally:
             c.ctx.doneCurrent()
         image.setDevicePixelRatio(dpr)
         return image
 
-    def _dessiner(self, modele: Maillage, points, camera, largeur: int, hauteur: int,
-                  taille: QSize, lumiere) -> None:
+    def _dessiner(self, modele: Maillage, points, camera, cadre: QRect, dpr: float, lumiere) -> None:
         f, p, loc = self._c.f, self._programme, self._loc
-        f.glViewport(0, 0, taille.width(), taille.height())
+        f.glViewport(0, 0, cadre.width(), cadre.height())
         f.glClearColor(0.0, 0.0, 0.0, 0.0)
         f.glClear(_GL_COLOR_BUFFER_BIT | _GL_DEPTH_BUFFER_BIT)
         f.glEnable(_GL_DEPTH_TEST)
@@ -300,7 +325,8 @@ class RenduGPU:
         p.setUniformValue(loc["u_rot"], camera.cl, camera.sl, camera.ct, camera.st)
         p.setUniformValue(loc["u_centre"], *camera.centre)
         p.setUniformValue(loc["u_cadre"], camera.k, camera.souffle, camera.distance, camera.focale)
-        p.setUniformValue(loc["u_ecran"], camera.ox, camera.oy, float(largeur), float(hauteur))
+        p.setUniformValue(loc["u_ecran"], camera.ox - cadre.x() / dpr, camera.oy - cadre.y() / dpr,
+                          cadre.width() / dpr, cadre.height() / dpr)
         p.setUniformValue(loc["u_lumiere"], *lumiere)
         p.setUniformValue(loc["u_tex"], 0)
         p.setUniformValue(loc["u_couleur"], *_SANS_TEXTURE)
