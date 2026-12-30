@@ -22,12 +22,12 @@ sys.path.insert(0, str(RACINE / "build"))
 from telechargement import telecharger  # noqa: E402
 
 ROUES = RACINE / "build" / "rust"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 URL = f"https://github.com/ludvdber/accio-lecteurs/releases/download/v{VERSION}/"
 # Système → (étiquette de la roue, SHA-256).
 EMPREINTES = {
-    "win32": ("win_amd64", "609fec930f0b857b9fbc225f441fb7d0c508d43c70fb8bf86d12ef7c18aa49b8"),
-    "linux": ("manylinux_2_35_x86_64", "e37b1337905e0f038aaf60e75fdf9b3ff00cf01b13ee4771cd4e1dcc91d685d3"),
+    "win32": ("win_amd64", "abf3068f7902e2db1ebebba3d53c90378e53176491f3225a7c432a96b7fbbebc"),
+    "linux": ("manylinux_2_35_x86_64", "93dd0913cff4657a51c2ead2cd0e79b04e262cd983bd22d6bf1e0e1fe8b6ae2a"),
 }
 
 
