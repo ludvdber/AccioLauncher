@@ -81,6 +81,62 @@ def test_une_pause_voulue_ne_reprend_pas_au_retour(qtbot):
     lecteur._player = None
 
 
+class TestFenetreReduitePendantUnSaut:
+    """Un saut dans une cinématique d'EA se prépare sur un fil : la fenêtre peut être réduite
+    entre la demande et l'arrivée de la copie."""
+
+    @staticmethod
+    def _lecteur(monkeypatch, joue: bool):
+        lecteur, faux = VideoPlayer(), _FauxLecteur()
+        faux.setPlaybackRate = lambda _v: None
+
+        def ouvrir(_chemin, _muet, _volume):
+            lecteur._player = faux
+            faux.play()
+            lecteur._paused = lecteur._pause_reduite = False
+        monkeypatch.setattr(lecteur, "_ouvrir", ouvrir)
+        monkeypatch.setattr(lecteur, "_liberer", lambda: setattr(lecteur, "_player", None))
+        lecteur._player = faux if joue else None
+        lecteur._attente, lecteur._demandes = 0, 1
+        return lecteur, faux
+
+    def test_elle_repart_quand_la_fenetre_revient(self, qtbot, monkeypatch):
+        lecteur, faux = self._lecteur(monkeypatch, joue=True)
+        lecteur.set_reduite(True)
+        lecteur._poser_saut(1, (object(), "", 0))
+        assert lecteur.paused and faux.appels[-1] == "pause"
+        lecteur.set_reduite(False)
+        assert not lecteur.paused and faux.appels[-1] == "play"
+        lecteur._player = None
+
+    def test_une_ouverture_a_une_position_attend_la_fenetre(self, qtbot, monkeypatch):
+        lecteur, faux = self._lecteur(monkeypatch, joue=False)
+        lecteur.set_reduite(True)
+        lecteur._poser_saut(1, (object(), "", 0))
+        assert lecteur.paused and faux.appels[-1] == "pause", "rien ne se joue fenêtre réduite"
+        lecteur.set_reduite(False)
+        assert not lecteur.paused and faux.appels[-1] == "play"
+        lecteur._player = None
+
+    def test_sans_copie_la_pause_tient_aussi(self, qtbot, monkeypatch):
+        lecteur, faux = self._lecteur(monkeypatch, joue=False)
+        lecteur.set_reduite(True)
+        lecteur._poser_saut(1, None)
+        assert lecteur.paused and faux.appels[-1] == "pause"
+        lecteur.set_reduite(False)
+        assert not lecteur.paused
+        lecteur._player = None
+
+    def test_une_pause_voulue_tient_au_retour(self, qtbot, monkeypatch):
+        lecteur, _faux = self._lecteur(monkeypatch, joue=True)
+        lecteur.pause()
+        lecteur.set_reduite(True)
+        lecteur._poser_saut(1, (object(), "", 0))
+        lecteur.set_reduite(False)
+        assert lecteur.paused
+        lecteur._player = None
+
+
 class _Image:
     def __init__(self, us: int) -> None:
         self.us = us

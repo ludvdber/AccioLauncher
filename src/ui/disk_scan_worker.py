@@ -1,32 +1,21 @@
 """Worker QThread pour scanner la taille des jeux installés en arrière-plan."""
 
 import os
+from functools import partial
 from pathlib import Path
 
-from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtCore import QThread, QTimer, pyqtSignal
 
-# Les fils encore bloqués sur un disque lent quand les Paramètres se ferment :
-# vivants ici jusqu'à leur vraie fin, jamais détruits en cours de route (même
-# contrat que `GameOperations._zombies`).
-_gares: list[DiskScanWorker] = []
-
-
-def garer(fil: DiskScanWorker) -> None:
-    """Déparente `fil` et le garde jusqu'à son `finished`.
-
-    Ses signaux sont rouverts : l'appelant les bloque pour taire `result`, déjà
-    débranché, et un `finished` bloqué laissait le fil garé à jamais.
-    """
-    fil.setParent(None)
-    _gares.append(fil)
-    fil.finished.connect(lambda: _liberer(fil))
-    fil.blockSignals(False)
+# Les fils en marche, tenus ici jusqu'à leur vraie fin : un `QThread` détruit pendant qu'il tourne arrête net le
+# programme, sans pile Python. Enfant de sa fenêtre, il mourait avec elle dès qu'une fermeture évitait `done()` :
+# des Paramètres jamais affichés, cinq plantages de la CI Windows en décembre 2026.
+_en_marche: list[DiskScanWorker] = []
 
 
-def _liberer(fil: DiskScanWorker) -> None:
-    if fil in _gares:
-        _gares.remove(fil)
-    fil.deleteLater()
+def _lacher(fil: DiskScanWorker) -> None:
+    fil.wait()
+    if fil in _en_marche:
+        _en_marche.remove(fil)
 
 
 class DiskScanWorker(QThread):
@@ -38,9 +27,18 @@ class DiskScanWorker(QThread):
     # bibliothèque de jeux dépasse 4 Gio (13,04 Go arrivaient en 154,5 Mo).
     result = pyqtSignal(int, "qlonglong")  # (count, total_bytes)
 
-    def __init__(self, game_paths: list[Path], parent=None) -> None:
-        super().__init__(parent)
+    def __init__(self, game_paths: list[Path]) -> None:
+        super().__init__()
         self._game_paths = game_paths
+        self.finished.connect(self._fini)
+
+    def start(self, priority: QThread.Priority = QThread.Priority.InheritPriority) -> None:
+        _en_marche.append(self)
+        super().start(priority)
+
+    def _fini(self) -> None:
+        # Au tour suivant : lâché ici, le fil serait détruit pendant son propre signal.
+        QTimer.singleShot(0, partial(_lacher, self))
 
     def run(self) -> None:
         count = len(self._game_paths)

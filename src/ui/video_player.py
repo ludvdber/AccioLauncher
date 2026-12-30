@@ -4,7 +4,7 @@ QVideoFrame relayées à un VideoOutput de la carte graphique (`set_sortie`)."""
 import logging
 from pathlib import Path
 
-from PyQt6.QtCore import QUrl, pyqtSignal, QObject
+from PyQt6.QtCore import QObject, Qt, QUrl, pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
 from src.core import vp6_ea
@@ -59,6 +59,7 @@ class VideoPlayer(QObject):
 
     video_frame = pyqtSignal(object)  # QImage
     playback_ended = pyqtSignal()
+    _illisible = pyqtSignal(object)      # le QMediaPlayer qui n'a pas pu ouvrir sa vidéo
     # Millisecondes, pour une barre de lecture (Médiathèque) : une cinématique
     # dure au plus quelques minutes, loin de la limite d'un int (règle 32).
     position_changed = pyqtSignal(int)
@@ -110,6 +111,7 @@ class VideoPlayer(QObject):
         # La dernière image reste à l'arrêt : c'est au propriétaire de la sortie de
         # la retirer. Le mode cinéma en a besoin (voir `_liberer`).
         self._garder_image = False
+        self._illisible.connect(self._abandonner, Qt.ConnectionType.QueuedConnection)
 
     @staticmethod
     def _recepteur(sortie: QObject | None):
@@ -142,7 +144,7 @@ class VideoPlayer(QObject):
 
     def set_reduite(self, oui: bool) -> None:
         """Fenêtre réduite : rien ne se voit, inutile de décoder. La position est gardée."""
-        if oui and self._player is not None and not self._paused:
+        if oui and self.is_playing and not self._paused:
             self.pause()
             self._pause_reduite = True
         elif not oui and self._pause_reduite:
@@ -241,11 +243,15 @@ class VideoPlayer(QObject):
         if not isinstance(resultat, tuple):
             # Ni index ni copie : depuis le début, comme un lecteur ordinaire.
             if self._player is None:
+                pause, reduite = self._paused, self._pause_reduite
                 self._ouvrir(self._source, self._muted, self._volume)
+                if pause:
+                    self.pause()
+                self._pause_reduite = reduite
             return
         index, chemin, debut = resultat
         self._complet = index
-        pause, precedente = self._paused, self._copie
+        pause, reduite, precedente = self._paused, self._pause_reduite, self._copie
         self._liberer()
         self._ouvrir(chemin, self._muted, self._volume)
         self._copie = Path(chemin) if chemin != self._source else None
@@ -259,6 +265,7 @@ class VideoPlayer(QObject):
             self._player.setPlaybackRate(_RATTRAPAGE)
         elif pause:
             self.pause()
+        self._pause_reduite = reduite       # `_ouvrir` l'oublie : la lecture ne repartirait pas au retour
 
     def _jeter(self, chemin: str) -> None:
         """Efface une copie de saut (jamais la cinématique elle-même)."""
@@ -456,5 +463,15 @@ class VideoPlayer(QObject):
             self._player.setPosition(self._position_en_attente)
             self._position_en_attente = -1
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
+            self.stop()
+            self.playback_ended.emit()
+        elif status == QMediaPlayer.MediaStatus.InvalidMedia:
+            # `setSource` peut le dire avant que `_ouvrir` ait fini : on arrête au tour suivant.
+            log.warning("Vidéo illisible : %s", Path(self._source).name)
+            self._illisible.emit(self._player)
+
+    def _abandonner(self, lecteur: object) -> None:
+        """Une vidéo illisible n'a pas de fin : sans ce signal, la page l'attendrait pour toujours."""
+        if lecteur is self._player and lecteur is not None:
             self.stop()
             self.playback_ended.emit()

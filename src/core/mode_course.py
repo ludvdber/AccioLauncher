@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from src.core import course, une_vie
+from src.core import course, json_garde, une_vie
 from src.core import reglages_correctif as rc
 from src.core.config import APP_VERSION
 from src.core.ecriture_atomique import ecrire_atomique
@@ -231,7 +231,7 @@ def _depuis_json(brut: dict[str, Any]) -> EnCours | None:
 def _lire_avant(dossier_course: Path) -> EnCours | None:
     """La course en cours de ce dossier, None si ses réglages sont rendus (ou son fichier illisible)."""
     try:
-        brut = json.loads((dossier_course / course.AVANT).read_text(encoding="utf-8"))
+        brut = json_garde.decoder((dossier_course / course.AVANT).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     return _depuis_json(brut) if isinstance(brut, dict) else None

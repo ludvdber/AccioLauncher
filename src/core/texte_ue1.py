@@ -39,6 +39,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.core import json_garde
 from src.core.config import Config, cache_pour
 from src.core.ecriture_atomique import ecrire_atomique, ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -502,7 +503,7 @@ def appliquer(game: GameData, config: Config, hauteur: int | None) -> float | No
     racine = (config.install_path / game.executable).parent.parent
     cache = _dossier_cache(game, config)
     try:
-        etat = json.loads((cache / "etat.json").read_text(encoding="utf-8"))
+        etat = json_garde.decoder((cache / "etat.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         etat = {}
     if not isinstance(etat, dict):

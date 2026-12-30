@@ -188,6 +188,22 @@ class TestRevenir:
         assert cs.revenir("hp2", HP2, cs.versions("hp2")["Slot1/Save0.usa"][0])
         assert os.access(save, os.W_OK)
 
+    def test_une_copie_abimee_refuse_le_retour_sans_lever(self, save_dir, tmp_path):
+        """Des octets compressés faux lèvent `zlib.error`, qui n'est pas une OSError."""
+        from src.core import partage_sauvegardes
+        save = save_dir / "Slot1" / "Save0.usa"
+        _ecrire(save, b"ancienne " * 2000, T0)
+        cs.avant_partie("hp2", HP2)
+        version = cs.versions("hp2")["Slot1/Save0.usa"][0]
+        octets = bytearray(version.chemin.read_bytes())
+        debut = 10 + len("Save0.usa") + 1                 # l'en-tête de gzip, nom compris
+        octets[debut:debut + 6] = b"\xff" * 6
+        version.chemin.write_bytes(octets)
+        _ecrire(save, b"actuelle", T0 + timedelta(hours=1))
+        assert not cs.revenir("hp2", HP2, version)
+        assert save.read_bytes() == b"actuelle" and [p.name for p in save.parent.iterdir()] == ["Save0.usa"]
+        assert not partage_sauvegardes.exporter_version("hp2", version, tmp_path / "x.zip")
+
 
 HP2_AVEC = Sauvegardes(racine="documents", dossiers=("Harry Potter II/Save",),
                        fichiers="Slot*/Save0.usa", premier=1,
