@@ -437,3 +437,30 @@ class TestUnJsonValideDUnMauvaisType:
             {"jeu": "hp1", "fichier": "Save1.usa", "parties": parties}]}), encoding="utf-8")
         assert sauvegardes.charger(chemin)[("hp1", "Save1.usa")]["parties"] == [
             (datetime(2026, 10, 1, 20, 0, 0), 600)]
+
+
+class TestReleveAbime:
+    def test_une_date_a_fuseau_ne_fait_pas_tomber_la_page(self, tmp_path):
+        chemin = tmp_path / sauvegardes.FICHIER
+        chemin.write_text('{"sauvegardes": [{"jeu": "hp1", "fichier": "Save0.usa",'
+                          ' "parties": [{"debut": "2026-01-02T00:00:00+01:00", "duree": 60}],'
+                          ' "nouvelles": ["2026-01-01T00:00:00", "2026-01-01T00:00:00+01:00"]}]}', encoding="utf-8")
+        entree = sauvegardes.charger(chemin)[("hp1", "Save0.usa")]
+        assert len(entree["nouvelles"]) == 2
+        assert all(d.tzinfo is None for d in [*entree["nouvelles"], entree["parties"][0][0]])
+
+    def test_un_fichier_tenu_ouvert_n_est_ni_deplace_ni_ecrase(self, tmp_path, monkeypatch):
+        """Un antivirus tient le fichier un instant : l'historique des parties doit rester entier."""
+        chemin = tmp_path / sauvegardes.FICHIER
+        debut = datetime(2026, 1, 1, 12, 0)
+        sauvegardes.attribuer("hp1", {}, {}, debut, 60, chemin)
+        avant = chemin.read_bytes()
+        with monkeypatch.context() as m:
+            def tenu(_chemin):
+                raise PermissionError("tenu")
+            m.setattr(sauvegardes.json_garde, "lire", tenu)
+            assert sauvegardes.charger(chemin) == {}
+            sauvegardes.attribuer("hp1", {}, {}, debut, 90, chemin)
+        assert chemin.read_bytes() == avant and [p.name for p in tmp_path.iterdir()] == [chemin.name]
+        sauvegardes.attribuer("hp1", {}, {}, debut, 90, chemin)
+        assert len(sauvegardes.charger(chemin)[("hp1", "")]["parties"]) == 2, "relu : l'écriture reprend"

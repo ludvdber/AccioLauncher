@@ -151,8 +151,14 @@ class TestLauncherDigest:
             def raise_for_status(self):
                 pass
 
-            def json(self):
-                return payload
+            def iter_bytes(self, taille):
+                yield json.dumps(payload).encode()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
 
         class Client:
             def __init__(self, *a, **kw):
@@ -164,7 +170,7 @@ class TestLauncherDigest:
             def __exit__(self, *a):
                 return False
 
-            def get(self, url, **kw):
+            def stream(self, methode, url, **kw):
                 return _Resp()
 
         mod.HTTPError = HTTPError

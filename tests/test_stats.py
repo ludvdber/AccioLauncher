@@ -458,3 +458,12 @@ class TestCoutureVersionsFutures:
         assert premiere["preset"] == "hardcore"
         assert stats.charger(journal).sessions[0] == stats.Session(
             "hp1", datetime(2026, 10, 1, 20), 600)
+
+
+def test_un_octet_abime_met_le_journal_de_cote_sans_empecher_le_demarrage(tmp_path):
+    chemin = tmp_path / stats.JOURNAL_NAME
+    chemin.write_bytes(b'{"version": 1, "sessions": [], "x": "\xff"}')
+    stats.enregistrer_demarrage(chemin)
+    assert stats.charger(chemin).demarrages == 1
+    cotes = list(tmp_path.glob("*.corrompu"))
+    assert len(cotes) == 1 and b"\xff" in cotes[0].read_bytes(), "l'ancien journal est gardé"

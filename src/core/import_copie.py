@@ -19,11 +19,10 @@ encore ici.
 import hashlib
 import json
 import shutil
-import struct
 import time
 import zipfile
 from collections.abc import Callable, Iterator
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path, PurePosixPath
@@ -32,8 +31,8 @@ from typing import IO, Any, BinaryIO, Self
 
 import accio_lecteurs
 
-from src.core import memoire_4go, reglages_graphiques
-from src.core.cab_installshield import Cabinet, CabinetIllisible
+from src.core import disque_tournant, memoire_4go, reglages_graphiques
+from src.core.cab_installshield import Cabinet
 from src.core.chemins import chemin_relatif_sur
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 from src.core.i18n import tr
@@ -146,10 +145,12 @@ def _sha(morceaux: Iterator[bytes], annule: Annule = _jamais) -> tuple[str, int]
 
 def empreintes(chemins: list[Path], annule: Annule = _jamais,
                avance: Callable[[int, str], None] | None = None) -> list[tuple[str, int]]:
-    """(SHA-256, taille) de chaque fichier, dans l'ordre, calculés en Rust par plusieurs fils. `avance` reçoit les
+    """(SHA-256, taille) de chaque fichier, dans l'ordre, calculés en Rust par plusieurs fils, ou un seul sur un
+    disque dur (`disque_tournant`). `avance` reçoit les
     octets lus et le dernier fichier commencé ; une annulation arrête les fils au bloc suivant. Un fichier illisible
     lève `OSError`, comme une lecture ici."""
-    travail = accio_lecteurs.Empreintes([str(c) for c in chemins])
+    fils = 1 if chemins and disque_tournant.tournant(chemins[0]) else 0       # 0 : les cœurs de la machine
+    travail = accio_lecteurs.Empreintes([str(c) for c in chemins], fils)
     while not travail.fini():
         if annule():
             travail.annuler()
@@ -178,6 +179,11 @@ def _morceaux(ouvrir: Callable[[], IO[bytes]]) -> Iterator[bytes]:
     with ouvrir() as flux:
         while bloc := flux.read(MORCEAU):
             yield bloc
+
+
+def _variante(chemin: Path, rang: int, sommes: tuple[int, ...] = ()) -> Iterator[bytes]:
+    """L'exe d'avant le drapeau, relu quand il sert : gardés en mémoire, ceux d'une copie pèseraient plusieurs jeux."""
+    yield memoire_4go.lire_avant_le_drapeau(chemin, sommes)[rang]
 
 
 def _ouvrir_fichier(chemin: Path) -> IO[bytes]:
@@ -273,10 +279,19 @@ class Inventaire:
             elif chemin.suffix.lower() == ".zip":
                 self._zip(nom, ouvrir, total)
         for chemin, image in images.items():
-            try:
+            with self._ou_illisible(chemin.name):
                 self._contenu_image(image, total, f"{chemin.relative_to(racine).as_posix()} → ")
-            except (ImageIllisible, OSError) as erreur:
-                self.illisibles.append(f"{chemin.name} : {erreur}")
+
+    @contextmanager
+    def _ou_illisible(self, origine: str) -> Iterator[None]:
+        """Un contenant abîmé se signale et le reste de la copie se lit. `zipfile` lève selon le défaut : mot de passe,
+        compression inconnue, flux zlib, lzma ou zstd corrompu."""
+        try:
+            yield
+        except ImportRefuse:
+            raise
+        except Exception as erreur:
+            self.illisibles.append(f"{origine} : {erreur}")
 
     def _images_du_dossier(self, fichiers: list[Path]) -> dict[Path, ImageDisque]:
         """Les images de disque rangées dans un dossier (ou dans l'archive du joueur) : leur contenu compte, pas elles.
@@ -300,17 +315,17 @@ class Inventaire:
         """Un exe d'un dossier installé par Accio porte le drapeau 4 Go (`memoire_4go`, posé à chaque lancement) :
         l'exe d'avant le drapeau est une pièce de plus, que `poser` écrit à la place du fichier du joueur."""
         try:
-            variantes = memoire_4go.avant_le_drapeau(chemin.read_bytes())
+            variantes = memoire_4go.lire_avant_le_drapeau(chemin)
         except OSError:
             return
         if variantes:
             self._avec_drapeau.append((nom, chemin))
-        for octets in variantes:
-            self._piece_sans_le_drapeau(nom, octets)
+        for rang, octets in enumerate(variantes):
+            self._piece_sans_le_drapeau(nom, octets, partial(_variante, chemin, rang))
 
-    def _piece_sans_le_drapeau(self, nom: str, octets: bytes) -> Piece:
+    def _piece_sans_le_drapeau(self, nom: str, octets: bytes, lire: Callable[[], Iterator[bytes]]) -> Piece:
         sha, taille = _sha(iter((octets,)))
-        piece = Piece(f"{nom} (sans le drapeau 4 Go)", taille, sha, partial(iter, (octets,)))
+        piece = Piece(f"{nom} (sans le drapeau 4 Go)", taille, sha, lire)
         self.pieces.append(piece)
         return piece
 
@@ -322,20 +337,20 @@ class Inventaire:
             try:
                 if chemin.stat().st_size != f.taille:
                     continue
-                octets = memoire_4go.avant_le_drapeau(chemin.read_bytes(), (f.somme_pe,))[-1:]
+                octets = memoire_4go.lire_avant_le_drapeau(chemin, (f.somme_pe,))[-1:]
             except OSError:
                 continue
             if octets and hashlib.sha256(octets[0]).hexdigest() == f.sha256:
-                return self._piece_sans_le_drapeau(nom, octets[0])
+                return self._piece_sans_le_drapeau(nom, octets[0], partial(_variante, chemin, -1, (f.somme_pe,)))
         return None
 
     def _image(self, chemin: Path) -> None:
         try:
             image = self._pile.enter_context(ImageDisque(chemin))
+            self._contenu_image(image, sum(entree.taille for entree in image.fichiers()))
         except (ImageIllisible, OSError) as erreur:
             raise RefusDit(tr("{} : l'image du disque ne se lit pas, elle est peut-être abîmée ou incomplète.\n"
                               "Vérifiez-la, ou choisissez une autre copie.").format(chemin.name)) from erreur
-        self._contenu_image(image, sum(entree.taille for entree in image.fichiers()))
 
     def _contenu_image(self, image: ImageDisque, total: int, prefixe: str = "") -> None:
         entrees = image.fichiers()
@@ -354,23 +369,19 @@ class Inventaire:
                 self._zip(nom_entier, partial(image.ouvrir, entree), total)
 
     def _cabinet(self, origine: str, ouvrir: Callable[[], Cabinet], total: int) -> None:
-        try:
+        with self._ou_illisible(origine):
             cabinet = ouvrir()
             for f in cabinet.fichiers:
                 if f.valide:
                     self._ajouter(f"{origine} → {f.chemin}", partial(cabinet.contenu, f), total)
-        except (CabinetIllisible, OSError, ValueError, struct.error) as erreur:
-            self.illisibles.append(f"{origine} : {erreur}")
 
     def _zip(self, origine: str, ouvrir: Callable[[], IO[bytes]], total: int) -> None:
-        try:
+        with self._ou_illisible(origine):
             archive = self._pile.enter_context(zipfile.ZipFile(self._pile.enter_context(ouvrir())))
             for info in archive.infolist():
                 if not info.is_dir():
                     self._ajouter(f"{origine} → {info.filename}",
                                   partial(_morceaux, partial(archive.open, info)), total)
-        except (zipfile.BadZipFile, OSError, ValueError) as erreur:
-            self.illisibles.append(f"{origine} : {erreur}")
 
 
 @dataclass(frozen=True)

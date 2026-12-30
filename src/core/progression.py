@@ -126,7 +126,7 @@ def cible(spec: Sauvegardes | None, rel: str) -> tuple[Path, int] | None:
     if racine is None or spec is None:
         return None
     fichier, _, emplacement = rel.partition("#")
-    n = int(emplacement) if emplacement.isdigit() else (
+    n = int(emplacement) if emplacement.isascii() and emplacement.isdigit() else (
         sauvegardes.numero(fichier, spec, 2) or 1)
     return racine / fichier, n
 

@@ -215,8 +215,9 @@ class ImportCopie(QThread):
                 self._analyser()
         except ImportAnnule:
             self.fermer()
-        except (ImportRefuse, OSError, ValueError, RuntimeError) as exc:     # RuntimeError : 7-Zip a échoué
-            log.warning("Import de %s : %s (%r)", self.preparation.jeu, exc, exc.__cause__)
+        except Exception as exc:     # quoi qu'il arrive, la page doit savoir que c'est fini
+            log.warning("Import de %s : %s (%r)", self.preparation.jeu, exc, exc.__cause__,
+                        exc_info=not isinstance(exc, (ImportRefuse, OSError, RuntimeError)))
             self.detail = f"{exc!r}, {exc.__cause__!r}"
             self.antivirus = isinstance(exc, BloqueParAntivirus) or cause_installation(exc) == "antivirus"
             if not self._importer:

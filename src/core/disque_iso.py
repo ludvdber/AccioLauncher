@@ -27,6 +27,11 @@ JOLIET = (b"%/@", b"%/C", b"%/E")
 DOSSIER = 0x02
 SUITE = 0x80   # le fichier continue dans l'enregistrement suivant (fichiers de plus de 4 Gio)
 MORCEAU = 1 << 20
+# Bien au-dessus de tout vrai disque ; au-delà, l'image est abîmée ou fabriquée, et la lire viderait la mémoire.
+CUE_MAX = 1 << 20
+DOSSIER_MAX = 1 << 24
+ENTREES_MAX = 200_000
+CHEMIN_MAX = 1024
 
 
 class ImageIllisible(Exception):
@@ -44,7 +49,8 @@ class EntreeDisque:
 
 def bin_du_cue(cue: Path) -> tuple[Path, str]:
     """Le `.bin` qu'un `.cue` désigne et le mode de sa première piste (`MODE1/2352`…)."""
-    texte = cue.read_text(encoding="latin-1")
+    with cue.open("rb") as flux:
+        texte = flux.read(CUE_MAX).decode("latin-1")
     fichier = re.search(r'^\s*FILE\s+"([^"]+)"', texte, re.MULTILINE | re.IGNORECASE)
     piste = re.search(r"^\s*TRACK\s+\d+\s+(\S+)", texte, re.MULTILINE | re.IGNORECASE)
     if fichier is None or piste is None:
@@ -96,7 +102,7 @@ class ImageDisque:
         self._flux.seek(0)
         tete = self._flux.read(16)
         if tete[:12] == SYNC:
-            return SECTEUR_BRUT, 24 if tete[15] == 2 else 16
+            return SECTEUR_BRUT, 24 if tete[15:16] == b"\x02" else 16
         return SECTEUR, 0
 
     def secteurs(self, premier: int, nombre: int) -> bytes:
@@ -128,6 +134,8 @@ class ImageDisque:
 
     def _enregistrements(self, premier: int, longueur: int) -> Iterator[tuple[str, int, int, int]]:
         """(nom, premier secteur, octets, drapeaux) de chaque entrée d'un dossier, sans `.` ni `..`."""
+        if longueur > DOSSIER_MAX:
+            raise ImageIllisible(f"{self.chemin.name} : un dossier de {longueur} octets")
         donnees = self.secteurs(premier, -(-longueur // SECTEUR))[:longueur]
         pos = 0
         while pos < len(donnees):
@@ -135,6 +143,8 @@ class ImageDisque:
             if taille == 0:   # un enregistrement ne déborde jamais d'un secteur : la suite est au secteur suivant
                 pos = (pos // SECTEUR + 1) * SECTEUR
                 continue
+            if taille < 34 or pos + 33 > len(donnees) or 33 + donnees[pos + 32] > taille:
+                raise ImageIllisible(f"{self.chemin.name} : un dossier abîmé")
             secteur, octets = struct.unpack_from("<I4xI", donnees, pos + 2)
             drapeaux, long_nom = donnees[pos + 25], donnees[pos + 32]
             brut = donnees[pos + 33 : pos + 33 + long_nom]
@@ -148,6 +158,7 @@ class ImageDisque:
         secteur, octets = struct.unpack_from("<I4xI", self._racine, 2)
         trouves: list[EntreeDisque] = []
         a_voir: list[tuple[str, int, int]] = [("", secteur, octets)]
+        nombre = 0
         vus: set[int] = set()
         while a_voir:
             prefixe, secteur, octets = a_voir.pop()
@@ -157,6 +168,9 @@ class ImageDisque:
             suite: tuple[str, list[tuple[int, int]]] | None = None
             for nom, s, o, drapeaux in self._enregistrements(secteur, octets):
                 chemin = f"{prefixe}{nom}"
+                nombre += 1
+                if nombre > ENTREES_MAX or len(chemin) > CHEMIN_MAX:
+                    raise ImageIllisible(f"{self.chemin.name} : trop de fichiers ou de dossiers")
                 if drapeaux & DOSSIER:
                     a_voir.append((f"{chemin}/", s, o))
                     continue

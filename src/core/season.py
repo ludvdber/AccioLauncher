@@ -52,6 +52,11 @@ class Profil:
 
 _ORDINAIRE = Profil()
 
+# Effets animés coupés (`effets.saison_des_particules`) : aucune particule. Ce n'est pas une ambiance à choisir :
+# « aucune » garde les poussières dorées ordinaires.
+SANS_PARTICULES = "sans_particules"
+_VIDE = Profil(nombre=0)
+
 PROFILS: dict[str, Profil] = {
     "aucune": _ORDINAIRE,
 
@@ -195,7 +200,7 @@ _NOEL_JANVIER = 6
 def profil(season: str) -> Profil:
     """Le `Profil` d'une ambiance ; l'ordinaire si elle est inconnue (une config
     écrite par une version plus récente du launcher)."""
-    return PROFILS.get(season, _ORDINAIRE)
+    return _VIDE if season == SANS_PARTICULES else PROFILS.get(season, _ORDINAIRE)
 
 
 def current_season(today: date | None = None) -> str:

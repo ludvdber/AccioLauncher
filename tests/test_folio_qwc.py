@@ -128,8 +128,8 @@ def test_l_album_montre_les_cartes_gagnees(qtbot, tmp_path, monkeypatch, jeu):
     for largeur in (980, 1536):
         page.resize(largeur, 700)
         page.show()
-        qtbot.wait(1)
-        assert page._zone.widget().minimumSizeHint().width() <= page._zone.viewport().width()
+        # Les cases se règlent en plusieurs passages : sur une machine chargée, un seul montrait l'état d'avant.
+        qtbot.waitUntil(lambda: page._zone.widget().minimumSizeHint().width() <= page._zone.viewport().width())
 
 
 def _page(qtbot, tmp_path, monkeypatch):

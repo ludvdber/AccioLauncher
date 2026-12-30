@@ -107,6 +107,7 @@ class ParticleOverlay(QWidget):
         self._particles: list[_Particle] = []
         self._time = 0.0
         self._ticking = False
+        self._en_marche = False              # `resume` et `pause` ; le Ticker n'est branché que s'il y a des particules
         self._season = "aucune"
         self._profil = profil_de("aucune")
         # Ce que les particules contournent (`masquer`) : rien par défaut.
@@ -137,6 +138,7 @@ class ParticleOverlay(QWidget):
         self._season = season
         self._profil = profil_de(season)
         self._particles.clear()
+        self._brancher()
         self.update()
         log.info("Particules saisonnières : %s", season)
 
@@ -351,14 +353,20 @@ class ParticleOverlay(QWidget):
         super().hideEvent(event)
 
     def pause(self) -> None:
-        if self._ticking:
-            Ticker.detach(self._advance)
-            self._ticking = False
+        self._en_marche = False
+        self._brancher()
 
     def resume(self) -> None:
-        if not self._ticking:
+        self._en_marche = True
+        self._brancher()
+
+    def _brancher(self) -> None:
+        voulu = self._en_marche and self._profil.nombre > 0
+        if voulu and not self._ticking:
             Ticker.instance().tick.connect(self._advance)
-            self._ticking = True
+        elif self._ticking and not voulu:
+            Ticker.detach(self._advance)
+        self._ticking = voulu
 
 
 # Aiguillage de peinture. Une forme absente retombe sur le point : une
