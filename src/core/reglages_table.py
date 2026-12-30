@@ -655,6 +655,21 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "rend des coins aussi clairs que le reste. Seulement avec « Couleurs retravaillées ».",
             choix=tuple(v for v, _ in VIGNETTES), zero="Aucune", etiquettes=VIGNETTES, chiffre=True,
             onglet="image", se_voit=True, depend_de="couleurs"),
+    # HP4 à HP7 partie 2 : la correction de Machado (2009), dernière étape de l'image, même sans « Couleurs
+    # retravaillées ». Le compteur du correctif est dessiné après : ses couleurs ne changent pas.
+    Reglage("daltonien", "Accio.Graphics", "ColorFilter",
+            "Aide pour daltoniens",
+            "Décale les couleurs qu'on confond vers celles qu'on distingue. Le noir, le blanc et les gris ne changent pas. "
+            "Rouge difficile à voir : protanopie. Vert difficile à voir : deutéranopie. Bleu et jaune confondus : "
+            "tritanopie.",
+            choix=(0, 1, 2, 3), zero="Aucune",
+            etiquettes=((1, "Rouge difficile à voir"), (2, "Vert difficile à voir"), (3, "Bleu et jaune confondus")),
+            onglet="image", se_voit=True, correctif_min=(2, 6, 14)),
+    Reglage("daltonien_force", "Accio.Graphics", "ColorFilterStrength",
+            "Force de l'aide pour daltoniens",
+            "À baisser si les couleurs changent trop.",
+            choix=(1, 0.75, 0.5, 0.25), zero="Entière", etiquettes=((0.75, "Forte"), (0.5, "Moyenne"), (0.25, "Légère")),
+            onglet="image", depend_de="daltonien", correctif_min=(2, 6, 14)),
     # HP4-HP6, l'étalonnage du correctif (shaders/fxaa.hlsl, `grade`) : Gain multiplie, Lift ajoute, Gamma
     # est l'exposant (sous 1 = plus clair) ; Temperature et Tint -1 à 1, SplitTone et YellowRestraint 0 à 1.
     # Le premier choix est le neutre, la valeur d'une clé absente. Le jeu d'origine n'a pas d'étalonnage :

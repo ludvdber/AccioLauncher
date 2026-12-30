@@ -89,6 +89,8 @@ _PLACES: dict[str, tuple[str, str]] = {
     "vignette": ("couleurs", "Couleurs"),
     "tons_moyens": ("couleurs", "Couleurs"),
     "temperature": ("couleurs", "Couleurs"),
+    "daltonien": ("couleurs", "Aide pour daltoniens"),
+    "daltonien_force": ("couleurs", "Aide pour daltoniens"),
     "retenue_vert": ("couleurs", "Couleurs"),
     "vert_relief": ("couleurs", "Couleurs"),
     "noirs_releves": ("couleurs", GROUPE_FIN),
