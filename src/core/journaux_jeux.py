@@ -157,8 +157,15 @@ def rapport(game: GameData, config: Config, entete: list[str], racine: Path | No
     """Le rapport d'UN jeu : en-tête, réglages d'aujourd'hui, journaux actuels, puis chaque lancement gardé ;
     chemins personnels cachés."""
     from src.core import diagnostic
+    return diagnostic.rapport_complet("\n".join(entete), pieces(game, config, racine))
+
+
+def pieces(game: GameData, config: Config, racine: Path | None = None,
+           anterieurs: int = LANCEMENTS) -> list[tuple[str, str]]:
+    """(titre, texte) de tout ce qu'on garde d'un jeu ; `anterieurs` : combien de lancements d'avant le dernier."""
+    from src.core import diagnostic
     journaux: list[tuple[str, str]] = [("Réglages actuels", parametres(game, config))]
-    gardes = lancements(game.id, racine)
+    gardes = lancements(game.id, racine)[:anterieurs + 1]
     # Le plus récent est celui de la dernière partie : ses journaux sont encore à côté du jeu.
     journaux += [(f"Dernière partie · {f.name}", diagnostic.lire_la_fin(f))
                  for f in fichiers_journaux(game, config.install_path)]
@@ -169,4 +176,4 @@ def rapport(game: GameData, config: Config, entete: list[str], racine: Path | No
             if f.is_file():
                 titre = "réglages" if f.name == PARAMETRES else f.name
                 journaux.append((f"Lancement du {quand} · {titre}", diagnostic.lire_la_fin(f)))
-    return diagnostic.rapport_complet("\n".join(entete), journaux)
+    return journaux

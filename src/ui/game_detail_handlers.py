@@ -25,10 +25,10 @@ from src.core.system_checks import (
     DLL_COMPILATEUR, DLL_DIRECTX9, PREREQUIS, VCREDIST_URL, VERBES_WINETRICKS,
     prerequis_manquants,
 )
-from src.ui.about_page import enregistrer_rapport, presse_papiers, texte_diagnostic
+from src.ui.about_page import enregistrer_rapport, texte_diagnostic
 from src.ui.preparateur_wine import noms_des_verbes
 from src.ui.fenetre_message import message
-from src.ui.utils import open_local_path, open_url
+from src.ui.utils import open_local_path, presse_papiers, open_url
 from src.ui.copies_dialog import CopiesDialog
 from src.ui.fichiers_manquants import (
     constat_complet, ouvrir_dossier_du_jeu as _ouvrir_dossier_du_jeu, signaler_fichiers_manquants)

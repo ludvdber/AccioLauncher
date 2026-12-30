@@ -350,10 +350,10 @@ class ImportPage(QDialog):
             a.refus or (a.edition is None and not a.depuis_accio))))
 
     def _copier_le_rapport(self) -> None:
-        ecrit = rapport_import.copier(self.session)
+        rapport_import.copier(self.session)
         if self._rapport is not None:
             self._rapport.setText(tr("Copié : Ctrl+V sur le Discord"))
-            self._rapport.setToolTip(tr("Il est aussi sur votre Bureau.") if ecrit else "")
+            self._rapport.setToolTip("")
 
     def _aide(self) -> QWidget:
         """Sous chaque écran, le Discord : une copie qui ne passe pas, une édition inconnue ou une question

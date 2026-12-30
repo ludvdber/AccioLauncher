@@ -2,25 +2,23 @@
 
 Contrairement au rapport global (Paramètres → À propos), il ne parle que du jeu : en-tête (launcher, système, matériel,
 écrans, version du jeu), réglages actuels, journaux de la dernière partie, puis des lancements gardés
-(`core/journaux_jeux`). Posé sur le Bureau et dans le presse-papiers comme fichier : un Ctrl+V le joint sur Discord
+(`core/journaux_jeux`). Écrit dans `_Launcher/logs/` et mis au presse-papiers comme fichier : un Ctrl+V le joint sur Discord
 ou dans une issue GitHub.
 """
-import logging
 from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtGui import QGuiApplication
 
-from src.core import diagnostic, journaux_jeux
+from src.core import diagnostic, journaux_jeux, rapports
 from src.core.game_data import GameData
 from src.core.i18n import tr
 from src.ui.reglages_rubriques import ActionFichier
-
-log = logging.getLogger(__name__)
+from src.ui.utils import presse_papiers
 
 
 def nom_du_fichier(game: GameData) -> str:
-    # Nom FIXE par jeu : chaque copie remplace la précédente, rien ne s'accumule sur le Bureau.
+    # Nom FIXE par jeu : chaque copie remplace la précédente, rien ne s'accumule.
     return f"Accio Launcher - {game.id} - rapport.txt"
 
 
@@ -32,27 +30,18 @@ def entete(game: GameData, version: str | None) -> list[str]:
             *(f"Écran : {e}" for e in ecrans)]
 
 
-def enregistrer(view, game: GameData) -> Path | None:
-    from src.ui.about_page import dossier_du_rapport
-    tete = entete(game, view.manager.installed_version(game.id))
-    chemin = dossier_du_rapport() / nom_du_fichier(game)
-    try:
-        chemin.write_text(journaux_jeux.rapport(game, view.manager.config, tete), encoding="utf-8")
-    except OSError as exc:
-        log.warning("Rapport de %s non écrit (%s) : %s", game.id, chemin, exc)
-        return None
-    return chemin
+def enregistrer(manager, game: GameData) -> Path | None:
+    tete = entete(game, manager.installed_version(game.id))
+    return rapports.ecrire(nom_du_fichier(game), journaux_jeux.rapport(game, manager.config, tete))
 
 
 def copier(view, game: GameData) -> None:
-    from src.ui.about_page import presse_papiers
-    chemin = enregistrer(view, game)
+    chemin = enregistrer(view.manager, game)
     if chemin is None:
-        view.notify.emit(tr("Le rapport n'a pas pu être écrit sur le Bureau."))
+        view.notify.emit(tr("Le rapport n'a pas pu être écrit."))
         return
     QGuiApplication.clipboard().setMimeData(presse_papiers("\n".join(entete(game, None)[:1]), chemin))
-    view.notify.emit(tr("Rapport de {} copié : un Ctrl+V le joint sur Discord ou GitHub. "
-                        "Il est aussi sur votre Bureau.").format(game.name))
+    view.notify.emit(tr("Rapport de {} copié : un Ctrl+V le joint sur Discord ou GitHub.").format(game.name))
 
 
 def action(view, game: GameData) -> ActionFichier:

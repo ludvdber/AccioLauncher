@@ -138,9 +138,9 @@ class TestBouton:
     def test_copier_ecrit_le_rapport_et_le_met_dans_le_presse_papiers(self, qapp, tmp_path, monkeypatch):
         from PyQt6.QtGui import QGuiApplication
 
-        from src.ui import about_page, rapport_jeu
+        from src.ui import rapport_jeu
         _installer(tmp_path)
-        monkeypatch.setattr(about_page, "dossier_du_rapport", lambda: tmp_path)
+        monkeypatch.setattr("src.core.rapports.dossier", lambda: tmp_path)
         recus: list[str] = []
         vue = SimpleNamespace(manager=SimpleNamespace(installed_version=lambda _id: "1.7",
                                                       config=_config(tmp_path)),

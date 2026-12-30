@@ -17,6 +17,7 @@ LOG_FILE = LOG_DIR / "accio_launcher.log"
 DESKTOP_ID = "be.acciolauncher.AccioLauncher"
 LOG_MAX_BYTES = 5 * 1024 * 1024  # 5 Mo
 LOG_BACKUP_COUNT = 3
+_ETAT_APRES_MS = 8000
 
 
 def _setup_logging() -> None:
@@ -47,9 +48,9 @@ def _setup_logging() -> None:
     root.addHandler(file_handler)
 
     # En-tête de session : la version et le système, première question qu'on pose.
-    from src.core.diagnostic import identite
+    from src.core.rapports import entete_de_session
     # ASCII : la console Windows est en cp1252 et refusait les filets « ─ ».
-    root.info("===== %s =====", identite())
+    root.info("%s", entete_de_session())
     if sys.platform != "win32":
         # Sous Linux, la seconde question est « avec quoi le jeu tourne-t-il ? ».
         from src.core.diagnostic import ligne_compatibilite
@@ -173,6 +174,10 @@ def main():
     except OSError as exc:
         print(f"Impossible d'initialiser le logging : {exc}", file=sys.stderr)
 
+    # Dès le journal ouvert : l'exe n'a pas de console, une erreur dans un fil s'y perdait.
+    from src.core import arret_brutal
+    arret_brutal.surveiller_les_fils()
+
     log = logging.getLogger(__name__)
     log.info("Imports paresseux : %s", "actifs" if _paresseux else "absents de cet interpréteur")
     if _deplaces:
@@ -268,7 +273,6 @@ def main():
 
         # Un plantage de Qt ne laisse rien à l'écran : le dire au démarrage suivant. AVANT `MainWindow`, pour que le
         # rapport s'ouvre aussi quand c'est elle qui plante.
-        from src.core import arret_brutal
         if (arret := arret_brutal.ouvrir()) is not None:
             from src.ui.crash_dialog import signaler_arret_brutal
             signaler_arret_brutal(arret)
@@ -322,13 +326,22 @@ def main():
         from src.core import stats as _stats
         _stats.enregistrer_demarrage()
         splash.finish(window)
+        from PyQt6.QtCore import QTimer
+        from src.core import etat_processus
+        # Une fois tout chargé : les programmes qui s'accrochent au launcher le font à sa première image.
+        QTimer.singleShot(_ETAT_APRES_MS, lambda: etat_processus.noter_en_fond("démarré"))
         if jouer:
-            from PyQt6.QtCore import QTimer
             QTimer.singleShot(0, lambda: raccourci_jouer.jouer_demande(window, jouer))
         _sortir(app.exec())
 
     except Exception as exc:
         log.critical("Erreur fatale au démarrage : %s", exc, exc_info=True)
+        try:
+            from src.ui.crash_dialog import rapport_de_cette_session
+            from src.core import rapports
+            rapports.ecrire_plantage(rapport_de_cette_session(traceback.format_exc()))
+        except Exception:
+            log.warning("Rapport de plantage non écrit", exc_info=True)
         try:
             afficher_erreur_fatale(exc)
         except Exception:
