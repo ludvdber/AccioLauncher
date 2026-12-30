@@ -15,6 +15,7 @@ Sortie : une ligne par erreur, code 1 s'il y en a.
 """
 
 import re
+import shutil
 import subprocess
 import sys
 from functools import cache
@@ -29,10 +30,18 @@ _COMMANDE = re.compile(r"\b(?:python|py -3\.\d+)\s+((?:[\w-]+/)+[\w-]+\.py)\b")
 _BLOC = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 
 
+def _git(racine: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+    git = shutil.which("git")
+    if git is None:
+        raise FileNotFoundError("git est introuvable")
+    return subprocess.run([git, *args], cwd=racine, capture_output=True, check=False)  # nosec B603  # noqa: S603
+
+
 @cache
 def suivis(racine: Path) -> frozenset[str]:
-    sortie = subprocess.run(["git", "ls-files", "-z"], cwd=racine, capture_output=True, check=True).stdout
-    return frozenset(n for n in sortie.decode("utf-8").split("\0") if n)
+    reponse = _git(racine, "ls-files", "-z")
+    reponse.check_returncode()
+    return frozenset(n for n in reponse.stdout.decode("utf-8").split("\0") if n)
 
 
 def presents(racine: Path) -> set[str]:
@@ -56,8 +65,7 @@ def ancres(texte: str) -> set[str]:
 
 def _ignore(racine: Path, chemin: str) -> bool:
     """Un fichier fabriqué (`dist/`, `build/rust/`) : absent d'un clone, mais prévu par `.gitignore`."""
-    essais = [chemin, f"{chemin}/x"]
-    return subprocess.run(["git", "check-ignore", *essais], cwd=racine, capture_output=True, check=False).returncode == 0
+    return _git(racine, "check-ignore", chemin, f"{chemin}/x").returncode == 0
 
 
 def erreurs(racine: Path, voisins: tuple[Path, ...] = ()) -> list[str]:
