@@ -158,7 +158,7 @@ def depuis_le_dossier(game: GameData, cible: Iterable[FichierCible], racine: Pat
 def _au_drapeau_pres(f: FichierCible, chemin: Path) -> bool:
     if chemin.suffix.lower() != ".exe":
         return False
-    variantes = memoire_4go.avant_le_drapeau(chemin.read_bytes(), () if f.somme_pe is None else (f.somme_pe,))
+    variantes = memoire_4go.lire_avant_le_drapeau(chemin, () if f.somme_pe is None else (f.somme_pe,))
     return any(hashlib.sha256(v).hexdigest() == f.sha256 for v in variantes)
 
 

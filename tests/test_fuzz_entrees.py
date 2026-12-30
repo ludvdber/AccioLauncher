@@ -59,6 +59,11 @@ class TestInvariants:
     def test_paquets_partages_refuses_proprement(self, contenu):
         entrees.paquet(contenu)
 
+    @pytest.mark.parametrize("contenu", [b"", b"PK\x05\x06" + bytes(18), b"ISc(" + b"\xff" * 200,
+                                         bytes(16 * 2048) + b"\x01CD001" + b"\xff" * 4096])
+    def test_copies_abimees(self, contenu):
+        entrees.copie(contenu)
+
     def test_paquet_dont_le_manifeste_est_tres_imbrique(self):
         """`RecursionError` hérite de `RuntimeError`, que `_lire_zip` rattrape : refus propre."""
         tampon = io.BytesIO()

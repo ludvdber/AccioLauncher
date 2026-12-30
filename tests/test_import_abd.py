@@ -16,7 +16,7 @@ from src.core.import_abd import lire_entete, reconstruire
 from src.core.import_copie import ImportAnnule, ImportRefuse
 from src.core.import_fil import ImportCopie
 from src.core.import_paquets import ABD, Paquet, charger_paquets, utilisables
-from tests.test_import_copie import sha
+from tests.fabrique_copies import sha
 from tests.test_import_fil import (
     ADRESSE,
     DISQUE,

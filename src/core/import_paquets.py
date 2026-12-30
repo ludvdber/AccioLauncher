@@ -13,6 +13,7 @@ Le contenu d'un fichier compte, jamais son nom : un fichier tiré d'un paquet es
 """
 
 import hashlib
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,7 @@ SEPT_Z, ABD = "7z", "abd"
 # Noyau : un dossier installé par Accio et réimporté ne télécharge que lui. Complément : ce qu'aucun disque ne porte.
 # `correctif-<version>` : le petit paquet d'une mise à jour ; une table peut en citer plusieurs (l'exe de la 1.11, la
 # DLL de la 1.12), d'où la version dans le nom, qui sert aussi de dossier de travail.
+_NOM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 NOYAU, COMPLEMENT, CORRECTIF = "noyau", "complement", "correctif"
 
 
@@ -78,6 +80,8 @@ def charger_paquets(table: dict[str, Any], version: str) -> list[Paquet]:
         raise ImportRefuse(f"pas d'archive {version} dans la table") from erreur
     paquets: list[Paquet] = []
     for p in decrits:
+        if not _NOM.fullmatch(str(p.get("nom", ""))):
+            raise ImportRefuse(f"paquet {p.get('nom')!r} : nom refusé")
         parts = p.get("parts", [])
         noms = [part.get("nom", "") for part in parts]
         if not parts or any(not n or "/" in n or "\\" in n or n.startswith(".") for n in noms):
@@ -93,7 +97,7 @@ def charger_paquets(table: dict[str, Any], version: str) -> list[Paquet]:
         if sorte == ABD and (len(parts) != 1 or len(fichiers) != 1):
             raise ImportRefuse(f"paquet {p.get('nom')!r} : un paquet de différences refait un seul fichier")
         paquets.append(Paquet(
-            nom=str(p.get("nom", "")),
+            nom=str(p["nom"]),
             urls=tuple(_adresse_du_volume(part) for part in parts),
             taille=sum(int(part.get("taille", 0)) for part in parts),
             contenu=frozenset(fichiers),
