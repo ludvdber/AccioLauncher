@@ -152,3 +152,10 @@ def test_une_archive_trop_grosse_pour_le_disque_n_ecrit_rien(tmp_path, monkeypat
     with pytest.raises(OSError) as leve:
         extractors.extract_7z(archive, tmp_path / "sortie", lambda _p: None, lambda: False)
     assert leve.value.errno == errno.ENOSPC
+
+
+def test_un_bin_reduit_a_sa_synchro_est_un_fichier_comme_un_autre(tmp_path):
+    """Trouvé par la cible de fuzz « copie » : l'en-tête d'un secteur brut, coupé avant son mode."""
+    (tmp_path / "x.bin").write_bytes(disque_iso.SYNC + b"\0\0")
+    with Inventaire(tmp_path) as inventaire:
+        assert [p.origine for p in inventaire.pieces] == ["x.bin"]

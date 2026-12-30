@@ -102,7 +102,7 @@ class ImageDisque:
         self._flux.seek(0)
         tete = self._flux.read(16)
         if tete[:12] == SYNC:
-            return SECTEUR_BRUT, 24 if tete[15] == 2 else 16
+            return SECTEUR_BRUT, 24 if tete[15:16] == b"\x02" else 16
         return SECTEUR, 0
 
     def secteurs(self, premier: int, nombre: int) -> bytes:
