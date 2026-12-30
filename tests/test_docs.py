@@ -5,13 +5,26 @@ Rien ici ne lit une tournure de phrase : seuls des faits que le dépôt connaît
 
 import json
 import re
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from tools import verifier_docs
 
 RACINE = Path(__file__).resolve().parent.parent
+
+
+def _git_lit_le_depot() -> bool:
+    git = shutil.which("git")
+    return git is not None and subprocess.run([git, "ls-files", "-z"], cwd=RACINE, capture_output=True).returncode == 0
+
+
+# La fabrication d'une release n'a pas Git (PATH réduit de l'exe) ou il y refuse le dépôt (conteneur de l'AppImage).
+# Les documents sont vérifiés avant, par le workflow « tests ».
+avec_git = pytest.mark.skipif(not _git_lit_le_depot(), reason="Git ne lit pas ce dépôt ici")
 
 
 def _depot(dossier: Path, **fichiers: str) -> Path:
@@ -24,10 +37,12 @@ def _depot(dossier: Path, **fichiers: str) -> Path:
     return dossier
 
 
+@avec_git
 def test_les_documents_du_depot_sont_justes():
     assert verifier_docs.erreurs(RACINE) == []
 
 
+@avec_git
 def test_les_erreurs_sont_vues(tmp_path):
     depot = _depot(tmp_path, README="# Un Titre\n[a](absent.md) [b](#rien) `outils/b.py`\npython outils/c.py\n")
     faux = verifier_docs.erreurs(depot)
@@ -35,6 +50,7 @@ def test_les_erreurs_sont_vues(tmp_path):
     assert all(f.startswith("README.md:") for f in faux)
 
 
+@avec_git
 def test_ce_qui_est_juste_passe(tmp_path):
     texte = ("# Un Titre : l'été\n[a](NOTES.md) [b](#un-titre--lété) [c](https://exemple.org) [d](../../issues)\n"
              "`outils/a.py` `autre/chose.txt`\n")
