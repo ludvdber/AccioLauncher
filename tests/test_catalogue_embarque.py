@@ -83,10 +83,11 @@ class TestReglages:
             porteurs = {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())}
             assert porteurs == {"hp4", "hp5", "hp6", "hp7a", "hp7b"}
 
-    def test_ecran_large_et_sous_titres_sur_hp5_et_hp6(self, catalogue):
-        for ident in ("hauteur_gardee", "taille_sous_titres"):
-            porteurs = {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())}
-            assert porteurs == {"hp5", "hp6"}
+    def test_ecran_large_et_sous_titres(self, catalogue):
+        """HP4 prend l'angle de vue en hauteur : rien n'y est coupé en écran large."""
+        attendus = {"hauteur_gardee": {"hp5", "hp6"}, "taille_sous_titres": {"hp4", "hp5", "hp6"}}
+        for ident, jeux in attendus.items():
+            assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
 
     def test_decor_entier_sur_hp6_seulement(self, catalogue):
         """Catalogue 0.57 (2026-11-13) : `ZoneCulling` n'existe que dans le correctif de HP6 ; l'ini livré porte

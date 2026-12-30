@@ -2510,6 +2510,7 @@
         "mode_fenetre",
         "format_image",
         "champ_vision",
+        "taille_sous_titres",
         "ecran_jeu",
         "ecran_principal",
         "premier_plan",
