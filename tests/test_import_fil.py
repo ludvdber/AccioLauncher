@@ -567,7 +567,7 @@ class TestPage:
     def test_un_refus_se_rapporte_en_un_clic(self, qtbot, tmp_path, page, monkeypatch):
         """Le rapport nomme ce qui manque, ce que la copie porte sous ce nom, et chaque fichier lu."""
         from PyQt6.QtGui import QGuiApplication
-        monkeypatch.setattr("src.ui.about_page.dossier_du_rapport", lambda: tmp_path)
+        monkeypatch.setattr("src.core.rapports.dossier", lambda: tmp_path)
         p = page()
         self._lire(qtbot, p, _image(tmp_path, {**DISQUE, "Music/Theme.umx": b"autre musique"}, "copie.iso"))
         assert p.session.analyse.refus

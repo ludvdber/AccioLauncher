@@ -215,7 +215,7 @@ class TestBoutonDiagnostic:
         qtbot.addWidget(page)
         monkeypatch.setattr(about_page.diagnostic, "rapport",
                             lambda manager, **kw: "DIAGNOSTIC-TEST")
-        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda m: [])
+        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda *_a: [])
         btn = _copier(page)
         largeur = btn.minimumWidth()
         btn.click()

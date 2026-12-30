@@ -78,7 +78,7 @@ class TestLireLaFin:
 
 
 class TestJournauxDesJeux:
-    def test_seuls_les_jeux_installes(self, tmp_path):
+    def test_seuls_les_jeux_installes(self, tmp_path, monkeypatch):
         for dossier in ("HP4", "HP5"):
             (tmp_path / dossier).mkdir()
             (tmp_path / dossier / "d3d9_accio.log").write_text("x", encoding="utf-8")
@@ -88,8 +88,10 @@ class TestJournauxDesJeux:
         manager = SimpleNamespace(
             catalog=SimpleNamespace(games=jeux), get_state=etats.get,
             config=SimpleNamespace(install_path=tmp_path))
+        monkeypatch.setattr("src.core.journaux_jeux.parametres", lambda *_a: "réglages")
+        monkeypatch.setattr("src.core.journaux_jeux.DOSSIER", tmp_path / "gardes")
         assert [nom for nom, _ in diagnostic.journaux_des_jeux(manager)] == [
-            "hp4 · d3d9_accio.log"]
+            "hp4 · Réglages actuels", "hp4 · Dernière partie · d3d9_accio.log"]
 
 
 class TestRapportComplet:
@@ -115,15 +117,17 @@ class TestBoutonDiagnostic:
         logs.mkdir()
         (logs / "accio_launcher.log").write_text("ERROR: panne", encoding="utf-8")
         monkeypatch.setattr(about_page, "LOG_DIR", logs)
-        monkeypatch.setattr(about_page, "dossier_du_rapport", lambda: tmp_path)
-        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda m: [])
+        monkeypatch.setattr("src.core.rapports.dossier", lambda: tmp_path)
+        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda *_a: [])
         chemin = about_page.enregistrer_rapport(None, "résumé")
         texte = chemin.read_text(encoding="utf-8")
         assert texte.startswith("résumé") and "ERROR: panne" in texte
 
-    def test_un_bureau_en_lecture_seule_ne_casse_rien(self, qtbot, tmp_path, monkeypatch):
+    def test_un_dossier_interdit_ne_casse_rien(self, qtbot, tmp_path, monkeypatch):
         from src.ui import about_page
+        fichier = tmp_path / "pas_un_dossier"
+        fichier.write_text("", encoding="utf-8")
         monkeypatch.setattr(about_page, "LOG_DIR", tmp_path)
-        monkeypatch.setattr(about_page, "dossier_du_rapport", lambda: tmp_path / "absent")
-        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda m: [])
+        monkeypatch.setattr("src.core.rapports.dossier", lambda: fichier / "absent")
+        monkeypatch.setattr(about_page.diagnostic, "journaux_des_jeux", lambda *_a: [])
         assert about_page.enregistrer_rapport(None, "résumé") is None

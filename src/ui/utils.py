@@ -4,8 +4,9 @@ import logging
 import threading
 from collections.abc import Callable
 from functools import lru_cache
+from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QObject, QPointF, QSize, Qt, QTimer, QUrl
+from PyQt6.QtCore import QEvent, QMimeData, QObject, QPointF, QSize, Qt, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QImageReader, QPainter, QPaintEvent, QPen
 from PyQt6.QtWidgets import (
     QAbstractScrollArea, QApplication, QComboBox, QLayout, QListView, QMessageBox, QScrollArea,
@@ -112,10 +113,30 @@ def open_local_path(path: str) -> None:
     QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
 
+def ouvrir_les_rapports() -> None:
+    """Le dossier des rapports dans l'explorateur, créé s'il n'existe pas encore."""
+    from src.core import rapports
+    dossier = rapports.dossier()
+    try:
+        dossier.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        log.warning("Dossier des rapports impossible à créer : %s", exc)
+        return
+    open_local_path(str(dossier))
+
+
+def presse_papiers(resume: str, fichier: Path | None) -> QMimeData:
+    """Le FICHIER (Ctrl+V sur Discord le joint) et le résumé en texte, pour
+    tout endroit qui n'accepte pas de fichier."""
+    donnees = QMimeData()
+    if fichier is not None:
+        donnees.setUrls([QUrl.fromLocalFile(str(fichier))])
+    donnees.setText(resume)
+    return donnees
+
+
 def is_writable_dir(path) -> bool:
     """Crée le dossier si nécessaire et vérifie qu'on peut y écrire."""
-    from pathlib import Path
-
     path = Path(path)
     try:
         path.mkdir(parents=True, exist_ok=True)

@@ -217,7 +217,7 @@ PROUVÉ : `/app/lib/AccioLauncher/_internal/assets/7z/linux/7zzs` garde son droi
 |---|---|
 | Captures (`Images/Accio Launcher`) | `--filesystem=xdg-pictures/Accio Launcher:create`. PROUVÉ : le fichier arrive sur l'hôte. Flatpak recopie le `user-dirs.dirs` de l'hôte : avec `XDG_PICTURES_DIR="$HOME/Images"` (Bazzite en français), la cible est bien `~/Images/Accio Launcher` (relevé). Lecture par `QStandardPaths` : SUPPOSÉ conforme |
 | Musiques exportées (`Musique/Accio`) | `--filesystem=xdg-music/Accio:create`. PROUVÉ (fichier arrivé sur l'hôte) |
-| Rapport de diagnostic (Bureau) | pas de permission : le Bureau est invisible, `about_page.dossier_du_rapport` retombe sur `_Launcher/logs` (code lu) |
+| Rapport de diagnostic | aucune permission : il s'écrit dans `_Launcher/logs` (`core/rapports.py`) |
 | Liens web, « Ouvrir le dossier » | par le portail `OpenURI` du bureau (Qt le fait seul dans un Flatpak). SUPPOSÉ : le conteneur n'a pas de portail |
 | Zone de notification | `--talk-name=org.kde.StatusNotifierWatcher`. SUPPOSÉ (pas de KDE ici) |
 | Instance unique | PROUVÉ d'un bac à sable à l'autre |

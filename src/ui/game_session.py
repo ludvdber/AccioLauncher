@@ -24,6 +24,7 @@ from src.core import (
     compteur_morts,
     config_cassee,
     diagnostic_plantage,
+    etat_processus,
     folio,
     journal_correctif,
     mode_course,
@@ -275,6 +276,7 @@ class GameSession(QObject):
         self._une_vie = False
         self._presence.clear()
         self.terminee.emit(game_name, partie, arret is not None)
+        etat_processus.noter_en_fond("au retour du jeu")
         if cassee:
             self.configuration_cassee.emit(game_id, cassee)
         elif arret is not None:
