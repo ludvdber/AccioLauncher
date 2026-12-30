@@ -17,8 +17,8 @@ use std::thread;
 use sha2::{Digest, Sha256};
 
 /// La taille d'un bloc lu : assez grande pour qu'un disque lise d'un trait, assez petite pour que l'annulation
-/// réponde vite.
-const BLOC: usize = 1 << 20;
+/// réponde vite. Sous Miri, qui interprète chaque instruction : de petits blocs, le même chemin.
+const BLOC: usize = if cfg!(miri) { 1 << 12 } else { 1 << 20 };
 
 /// L'empreinte d'un fichier lu jusqu'au bout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
