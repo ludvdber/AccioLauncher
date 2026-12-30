@@ -36,8 +36,9 @@ MODES = ("auto", "oui", "non")
 _SPI_GETCLIENTAREAANIMATION = 0x1042
 
 # Agrandir un million de pixels en lissé : 1,3 ms sur un Ryzen 7 2700X, où une image complète de l'accueil en 1366 × 768
-# en prend 8. À 5, cette image dépasse les 33 ms entre deux pas du Ticker : l'animation occuperait tout le cœur.
-_LENT_MS_PAR_MILLION = 5.0
+# en prend 8. À 4, elle prend 25 des 33 ms entre deux pas du Ticker : il ne reste rien pour répondre aux clics.
+# Un processeur récent bridé à 1 GHz est à 5,3.
+_LENT_MS_PAR_MILLION = 4.0
 _MESURE_S = 0.002
 
 _animes = True
