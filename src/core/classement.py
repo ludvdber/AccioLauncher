@@ -169,7 +169,7 @@ def garder(brut: bytes) -> bool:
     try:
         chemin = chemin_cache()
         chemin.parent.mkdir(parents=True, exist_ok=True)
-        ecrire_octets_atomique(chemin, brut)
+        ecrire_octets_atomique(chemin, brut, jetable=True)
     except OSError:
         log.warning("Classement : cache non écrit", exc_info=True)
         return False

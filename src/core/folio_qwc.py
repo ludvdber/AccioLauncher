@@ -149,7 +149,7 @@ def releve(chemin: Path, emplacement: int = 1) -> Partie | None:
     except OSError:
         log.warning("Folio Quidditch : %s illisible", chemin, exc_info=True)
         return None
-    ecrite = datetime.fromtimestamp(infos.st_mtime)
+    ecrite = folio.date(infos.st_mtime)
     try:
         possedees, gagnees, records, defis = accio_lecteurs.partie_qwc(contenu)
     except ValueError as exc:

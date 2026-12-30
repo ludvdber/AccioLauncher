@@ -16,13 +16,13 @@ refaite, pour ne plus dépendre des images de Warner). Celles que
 priorité » dans l'atelier).
 """
 
-import json
 import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from src.core import json_garde
 from src.core.config import ATELIER_PATH
 from src.core.i18n import get_language, texte_dans
 from src.core.images_a_refaire import jaquette_a_refaire, fond_a_refaire
@@ -110,7 +110,7 @@ def charger(mesures: list[Besoin] | None = None, langue: str | None = None,
     """
     langue = langue or get_language()
     try:
-        data = json.loads(chemin.read_text(encoding="utf-8"))
+        data = json_garde.decoder(chemin.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         log.warning("Atelier illisible (%s) : %s", chemin, exc)
         return []

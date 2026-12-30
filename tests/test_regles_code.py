@@ -91,3 +91,13 @@ def test_regle_135_aucun_stop_sur_un_qmediaplayer():
 def test_regle_135_le_garde_fou_voit_un_stop():
     assert _stop_sur_un_lecteur("self._player.stop()\nlecteur.stop()\n") == [1, 2]
     assert _stop_sur_un_lecteur("self._chargeur.stop()\nself.stop()\n") == []
+
+
+def test_le_json_se_decode_par_json_garde():
+    """`json.loads` lève RecursionError sur `[[[[…`, que `except ValueError` ne rattrape pas : `json_garde.decoder`.
+    Les modules listés la rattrapent eux-mêmes, ou lisent une donnée livrée avec le launcher."""
+    permis = {"atelier", "classement", "discographie", "encyclopedie", "game_data", "i18n", "import_copie", "import_maj",
+              "json_garde", "nouveautes", "partage_sauvegardes", "updater", "vignettes_fiches"}
+    fautifs = [p.name for p in Path("src").rglob("*.py")
+               if p.stem not in permis and "json.loads(" in p.read_text(encoding="utf-8")]
+    assert fautifs == []

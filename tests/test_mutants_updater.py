@@ -64,9 +64,6 @@ class _Reseau:
                 if self.status_code >= 400:
                     raise HTTPStatusError(str(self.status_code))
 
-            def json(self):
-                return self._corps
-
             def iter_bytes(self, taille):
                 brut = self._corps if isinstance(self._corps, bytes) else json.dumps(self._corps).encode()
                 for i in range(0, len(brut), taille):
@@ -100,7 +97,7 @@ class _Reseau:
         for nom, val in (("HTTPError", HTTPError), ("TransportError", TransportError),
                          ("HTTPStatusError", HTTPStatusError), ("Timeout", Timeout), ("Client", Client)):
             setattr(mod, nom, val)
-        self.mod = mod
+        self.mod, self.reponse = mod, _Resp
         monkeypatch.setitem(sys.modules, "httpx", mod)
 
 
@@ -250,6 +247,25 @@ class TestNouveautesDeLaVersion:
         reseau = _Reseau(monkeypatch, {})
         assert _verificateur()._nouveautes("v9/../../autre") == ""
         assert reseau.requetes == []
+
+
+class TestReponseEnorme:
+    """Un serveur qui envoie sans fin ne remplit pas la mémoire : la lecture s'arrête au plafond."""
+
+    @pytest.mark.parametrize("adresse, verifier", [
+        (updater._LAUNCHER_API, "_check_launcher"), (liens.RELEASES_PAQUETS_API, "_check_download_counts")])
+    def test_la_lecture_s_arrete_au_plafond(self, monkeypatch, adresse, verifier):
+        reseau = _Reseau(monkeypatch, {adresse: b""})
+        lus = []
+
+        def sans_fin(_resp, taille):
+            while len(lus) < 1000:
+                lus.append(taille)
+                yield b" " * taille
+
+        monkeypatch.setattr(reseau.reponse, "iter_bytes", sans_fin)
+        getattr(_verificateur(), verifier)()
+        assert 0 < sum(lus) <= updater._API_MAX_BYTES + max(lus)
 
 
 class TestAssetsPublies:

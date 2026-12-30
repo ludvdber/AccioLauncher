@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -181,6 +182,16 @@ class TestQuestion:
         assert not question_reprise.a_demander(win, "hp1", True, True), "arrêt fatal"
         sans = self._fenetre(make_window, monkeypatch, sauvegarde=False)
         assert not question_reprise.a_demander(sans, "hp1", True, False), "rien à rouvrir"
+
+
+    def test_un_autre_jeu_relance_entre_temps_remet_la_question(self, make_window, monkeypatch):
+        """800 ms séparent la fin de la partie de la question : elle ne s'ouvre pas sur un jeu qui démarre."""
+        from src.ui import question_reprise
+        win = self._fenetre(make_window, monkeypatch)
+        monkeypatch.setattr(win._session, "_monitor", SimpleNamespace(game_name="HP2"))
+        assert not question_reprise.a_demander(win, "hp1", True, False)
+        monkeypatch.setattr(win._session, "_monitor", SimpleNamespace(game_name=""))
+        assert question_reprise.a_demander(win, "hp1", True, False), "posée après la partie suivante"
 
 
 class TestReglageDuJeu:

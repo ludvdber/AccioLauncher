@@ -13,7 +13,6 @@ nom de texture pour HP1-HP3, position d'une image 0x7B dans un flux de
 """
 
 import hashlib
-import json
 import logging
 import struct
 from collections.abc import Iterable
@@ -23,7 +22,7 @@ from pathlib import Path
 
 import accio_lecteurs
 
-from src.core import folio_hp4, sans_casse, textures_ue1
+from src.core import folio_hp4, json_garde, sans_casse, textures_ue1
 from src.core.config import ENCYCLOPEDIE_PATH
 from src.core.i18n import TexteTraduit, texte_traduit
 from src.core.images_ea import entree_big
@@ -95,7 +94,7 @@ def charger(chemin: Path | None = None) -> dict[str, dict[str, tuple[Fiche, ...]
     """{rubrique: {jeu: fiches}} ; vide si le fichier manque ou ne se lit pas."""
     chemin = chemin or ENCYCLOPEDIE_PATH
     try:
-        brut = json.loads(chemin.read_text(encoding="utf-8"))
+        brut = json_garde.decoder(chemin.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         log.warning("Encyclopédie illisible : %s", chemin, exc_info=True)
         return {}
