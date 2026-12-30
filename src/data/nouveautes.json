@@ -129,6 +129,14 @@
             "en": "A damaged or locked file no longer blocks a page or causes data loss.",
             "es": "Un archivo dañado o bloqueado ya no bloquea una página ni hace perder datos."
           }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP3 : les parties de tous les emplacements du menu sont copiées et relevées ; celles du deuxième étaient oubliées.",
+            "en": "HP3: saves from every menu slot are now backed up and listed; those in the second slot were left out.",
+            "es": "HP3: las partidas de todos los espacios del menú se copian y aparecen; las del segundo quedaban fuera."
+          }
         }
       ]
     },

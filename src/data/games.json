@@ -2034,9 +2034,6 @@
           "Harry Potter*Azkaban/Save"
         ],
         "files": "Save*.usa",
-        "exclude": [
-          "Save1??.usa"
-        ],
         "first": 0
       },
       "language_files_v2": {
