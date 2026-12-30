@@ -21,7 +21,7 @@ def test_chaque_reponse_du_formulaire_a_son_etiquette():
     jeux = {e["jeu"] for e in ETIQUETTES if "jeu" in e}
     for modele in ("bug.yml", "idee.yml"):
         options = _options_jeu(modele)
-        assert len(options) == 9, modele
+        assert len(options) == 10, modele  # le launcher et les neuf jeux
         assert set(options) == jeux, modele
 
 

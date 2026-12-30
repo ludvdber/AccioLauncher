@@ -1,7 +1,7 @@
 <!-- Brouillon créé par le workflow « release ». Écrivez les nouveautés, puis « Publish release ».
      Ces lignes sont de l'INTERFACE : les launchers jusqu'à la 1.6.2 les affichent dans leur
-     boîte de mise à jour (les suivants lisent `src/data/nouveautes.json`). Pas d'emoji dans les titres (Windows les rend en couleur, hors palette), et
-     des phrases courtes — douze lignes au plus arrivent à l'écran. -->
+     boîte de mise à jour (les suivants lisent `src/data/nouveautes.json`). Pas d'emoji dans les
+     titres (Windows les rend en couleur, hors palette), et des phrases courtes — douze lignes au plus arrivent à l'écran. -->
 
 ## Nouveautés
 
@@ -19,15 +19,18 @@
 **Windows 10 et 11** — téléchargez **AccioLauncher.exe** ci-dessous et
 lancez-le, aucune installation n'est nécessaire.
 
-**Linux (Bazzite, Steam Deck, Fedora, Ubuntu…) — préversion** — téléchargez
+**Linux** — téléchargez
 **AccioLauncher-x86_64.AppImage**, rendez-le exécutable (clic droit →
 Propriétés, ou `chmod +x`) et lancez-le. Les jeux tournent par Proton (via
 `umu-run`) ou Wine : voir
 [Linux / Bazzite](https://github.com/ludvdber/AccioLauncher#linux--bazzite).
-Cette version Linux n'a pas encore été essayée sur une vraie machine : vos
-retours sont les bienvenus sur le [Discord](https://discord.gg/TNwDQd7KGe).
+Essayée surtout sous Bazzite ; pas encore sur Steam Deck. Vos retours sont les
+bienvenus sur le [Discord](https://discord.gg/TNwDQd7KGe).
 
 Si vous avez déjà le launcher, il vous propose la mise à jour tout seul.
+
+**Il faut posséder les jeux** — Accio ne distribue aucun jeu : il part de votre
+copie légale et la corrige pour Windows 10, 11 et Linux.
 
 **Analyse antivirus** — les deux fichiers sont envoyés à VirusTotal, qui les
 passe dans des dizaines d'antivirus :

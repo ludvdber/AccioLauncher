@@ -68,8 +68,8 @@ assets/vgmstream/*.exe
 # cache) ne quittaient jamais la machine où elles avaient été écrites. Un clone
 # frais repartait sans elles, donc reproduisait les mêmes défauts.
 # `.claudeignore` est suivi pour la même raison : il évite à quiconque ouvre ce
-# dépôt de faire lire ses binaires à son assistant (10,5 Mo suivis dans assets, relevé le
-# 2026-10-25 : 7-Zip, images, polices ; vgmstream n'est plus suivi).
+# dépôt de faire lire ses binaires à un assistant qui en tient compte (Claude Code, lui, l'ignore :
+# essai du 2026-12-30).
 
 # OS
 Thumbs.db

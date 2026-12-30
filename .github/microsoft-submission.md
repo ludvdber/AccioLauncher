@@ -18,14 +18,14 @@
 **Additional information** :
 
 ```text
-AccioLauncher.exe {TAG} is a free, open-source (GNU GPL v3) launcher that downloads, installs and starts classic PC games on Windows 10/11. Publisher: ASTeam. SmartScreen flags it only because it is new and unsigned; it contains no malware.
+AccioLauncher.exe {TAG} is a free, open-source (GNU GPL v3) launcher that patches the user's own copy of classic PC games for Windows 10/11 and starts it. It ships no game. By: ASTeam. SmartScreen flags it only because it is new and unsigned; it contains no malware.
 
 - Source: https://github.com/ludvdber/AccioLauncher
 - Warning URL: https://github.com/ludvdber/AccioLauncher/releases/download/{TAG}/AccioLauncher.exe
 - Website: https://acciolauncher.be/
 - SHA-256: {SHA256}
 - Built by GitHub Actions from the public source (release.yml), with a Sigstore build provenance attestation: gh attestation verify AccioLauncher.exe --repo ludvdber/AccioLauncher
-- PyInstaller onefile (Python 3.15, PyQt6), no UPX. Bundles 7-Zip.
+- PyInstaller onefile (Python, PyQt6), no UPX. Bundles 7-Zip.
 
 Expected behaviour:
 - HTTPS only (github.com, raw.githubusercontent.com, download.microsoft.com); Windows certificate store; downloads SHA-256 checked.
@@ -33,11 +33,11 @@ Expected behaviour:
 - On first use, downloads vgmstream-cli (ISC, SHA-256 checked); runs it (no window) to convert game music to WAV.
 - On request: missing VC++/DirectX redistributables from Microsoft, Authenticode-checked (PowerShell), run elevated (UAC).
 - Self-update: a .bat waits for exit, swaps the exe, restarts it.
-- Removes Zone.Identifier from extracted game files.
+- Removes Zone.Identifier from game DLLs.
 - Two games, after asking: language/install path under HKLM\SOFTWARE\WOW6432Node\Electronic Arts\... via elevated regedit (UAC).
 - Optional Discord Rich Presence (local named pipe).
 - After a game crash only: wevtutil.exe qe (read-only).
-- Reads the controller via winmm joyGetPosEx.
+- Reads controllers (joyGetPosEx).
 - Gzips save copies before each session; exports/imports saves as .zip on request.
 - Reads saves for progress; lists WinSxS for VC++ 2005/2008.
 - Moves screenshots to Pictures\Accio Launcher; saves music to Music\Accio on request.

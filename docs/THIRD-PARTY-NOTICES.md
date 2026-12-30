@@ -17,7 +17,7 @@ voir [TRADEMARKS.md](../TRADEMARKS.md).
 
 Fichiers : `assets/7z/7z.exe`, `assets/7z/7z.dll`
 Licence : GNU LGPL v2.1+, avec restriction unRAR et portions BSD 2/3-clause
-Texte complet : **[`assets/7z/License.txt`](assets/7z/License.txt)** (copie verbatim
+Texte complet : **[`assets/7z/License.txt`](../assets/7z/License.txt)** (copie verbatim
 de la distribution officielle 7-Zip 26.00)
 Site : <https://7-zip.org>
 
@@ -38,7 +38,7 @@ n'utilise que la décompression 7z et zip — jamais le moteur RAR.
 Fichier : `assets/7z/linux/7zzs` (build Linux uniquement : `accio_launcher.spec`
 l'écarte de l'exe Windows, comme il écarte `7z.exe` du build Linux)
 Licence : GNU LGPL v2.1+, avec restriction unRAR et portions BSD 2/3-clause
-Texte complet : **[`assets/7z/linux/License.txt`](assets/7z/linux/License.txt)**
+Texte complet : **[`assets/7z/linux/License.txt`](../assets/7z/linux/License.txt)**
 (copie verbatim de l'archive officielle)
 Site : <https://7-zip.org>
 
@@ -103,7 +103,47 @@ Licence : BSD 3-clause
 Site : <https://www.python-httpx.org>
 
 Utilisé pour le téléchargement des correctifs et des langues, et les vérifications de mise
-à jour.
+à jour. httpx amène avec lui cinq paquets, embarqués sans modification :
+
+| Paquet | Licence |
+|---|---|
+| httpcore — <https://github.com/encode/httpcore> | BSD 3-clause |
+| h11 — <https://github.com/python-hyper/h11> | MIT |
+| anyio — <https://github.com/agronholm/anyio> | MIT |
+| idna — <https://github.com/kjd/idna> | BSD 3-clause |
+| certifi — <https://github.com/certifi/python-certifi> | Mozilla Public License 2.0 |
+
+---
+
+## truststore — Seth Michael Larson
+
+Licence : MIT
+Site : <https://github.com/sethmlarson/truststore>
+
+Vérifie les connexions HTTPS avec les certificats du système.
+
+---
+
+## Module Rust `accio_lecteurs`
+
+Nos lecteurs de formats de jeux, compilés dans le launcher. Ils s'appuient sur des
+bibliothèques de [crates.io](https://crates.io), surtout
+[PyO3](https://github.com/PyO3/pyo3) (MIT ou Apache 2.0) et
+[sha2](https://github.com/RustCrypto/hashes) (MIT ou Apache 2.0). La liste exacte est
+dans [`rust/Cargo.lock`](../rust/Cargo.lock), et la CI refuse une licence hors de
+[`rust/deny.toml`](../rust/deny.toml).
+
+---
+
+## vgmstream r2117
+
+Licence : ISC
+Texte complet : **[`assets/vgmstream/License.txt`](../assets/vgmstream/License.txt)**
+Source : <https://github.com/vgmstream/vgmstream>
+
+Convertit la musique de *l'Ordre du Phénix* et du *Prince de Sang-Mêlé*. Il n'est pas
+dans l'exécutable : le launcher le télécharge à la première écoute, depuis la version
+officielle, et vérifie son empreinte.
 
 ---
 
@@ -213,7 +253,7 @@ vendues seules et que la licence accompagne la distribution.
 
 Fichier : `assets/fonts/Gelasio-Variable.ttf`
 Licence : SIL Open Font License 1.1
-Texte complet : **[`assets/fonts/Gelasio-OFL.txt`](assets/fonts/Gelasio-OFL.txt)**
+Texte complet : **[`assets/fonts/Gelasio-OFL.txt`](../assets/fonts/Gelasio-OFL.txt)**
 (copie verbatim de la distribution officielle)
 Source : <https://fonts.google.com/specimen/Gelasio> · <https://github.com/SorkinType/Gelasio>
 
@@ -225,12 +265,23 @@ identique sous Linux, où Georgia n'existe pas.
 
 ---
 
+## Liberation Serif et Liberation Sans 2.1.5 — Red Hat
+
+Fichiers : `assets/fonts/LiberationSerif-Bold.ttf`, `assets/fonts/LiberationSans-Bold.ttf`
+Licence : SIL Open Font License 1.1
+Texte complet : **[`assets/fonts/Liberation-OFL.txt`](../assets/fonts/Liberation-OFL.txt)**
+Source : <https://github.com/liberationfonts/liberation-fonts>
+
+Servent à redessiner plus finement le texte des deux premiers jeux.
+
+---
+
 ## Phosphor Icons — Helena Zhang & Tobias Fried
 
 Fichiers : `assets/icons/phosphor/*.svg` (paquet `@phosphor-icons/core` 2.1.1,
 graisse Bold ; lecture et pause en graisse Fill)
 Licence : MIT
-Texte complet : **[`assets/icons/phosphor/LICENSE.txt`](assets/icons/phosphor/LICENSE.txt)**
+Texte complet : **[`assets/icons/phosphor/LICENSE.txt`](../assets/icons/phosphor/LICENSE.txt)**
 (copie verbatim du paquet)
 Source : <https://phosphoricons.com> · <https://github.com/phosphor-icons/core>
 
@@ -246,7 +297,7 @@ toute copie, d'où la licence placée à côté des fichiers, dans l'exécutable
 Fichiers : `assets/icons/drapeaux/fr.svg`, `gb.svg`, `es.svg` (flag-icons 7.6.0,
 format 4 × 3)
 Licence : MIT
-Texte complet : **[`assets/icons/drapeaux/LICENSE.txt`](assets/icons/drapeaux/LICENSE.txt)**
+Texte complet : **[`assets/icons/drapeaux/LICENSE.txt`](../assets/icons/drapeaux/LICENSE.txt)**
 (copie verbatim du dépôt)
 Source : <https://github.com/lipis/flag-icons>
 

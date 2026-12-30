@@ -116,7 +116,7 @@ def commande_d_installation(paquets: Iterable[Paquet], source: Path) -> tuple[st
     """(programme, paramètres) : UN `cmd.exe` élevé qui lance chaque installeur, l'un après l'autre. Pure.
 
     Jamais de PowerShell élevé : `-ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand` est la forme que
-    Defender classe cheval de Troie (règle 133). Les installeurs restent dans `source`, que l'utilisateur peut
+    Defender classe cheval de Troie (règle 146). Les installeurs restent dans `source`, que l'utilisateur peut
     modifier : `verrouiller` les tient de la vérification de signature à la fin de l'exécution élevée, rien ne
     peut les remplacer pendant l'invite UAC. `&` : un échec n'arrête pas les suivants ; la relecture fait foi.
     `cmd` par son chemin système absolu (règle 1). ValueError si un chemin porte ce que `cmd` interpréterait.
