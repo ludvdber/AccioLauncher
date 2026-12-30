@@ -35,6 +35,7 @@ from typing import Any
 from src.core import json_garde
 from src.core.catalogue_blocs import Sauvegardes
 from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -444,6 +445,6 @@ def _ecrite_apres(spec: Sauvegardes | None, rel: str, moment: datetime) -> bool:
     if ou is None:
         return False
     try:
-        return datetime.fromtimestamp(ou[0].stat().st_mtime) > moment
+        return date_locale(ou[0].stat().st_mtime) > moment
     except OSError:
         return False

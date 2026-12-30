@@ -11,7 +11,6 @@ qu'on exporte le plus souvent (`partage_sauvegardes`, .zip ou non). Importer
 remplace un emplacement après l'avoir copié, ou en remplit un libre.
 """
 
-from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import QDate, QLocale, Qt, QTime
@@ -29,6 +28,7 @@ from PyQt6.QtWidgets import (
 
 from src.core import copies_sauvegardes, partage_sauvegardes, sauvegardes
 from src.core.config import APP_VERSION
+from src.core.formatting import date_locale
 from src.core.game_data import GameData
 from src.core.i18n import get_language, tr, trn
 from src.core.phonographe import nom_de_fichier
@@ -240,7 +240,7 @@ class CopiesDialog(QDialog):
             try:
                 st = chemin.stat()
                 texte = tr("Telle qu'elle est maintenant, écrite le {} ({})").format(
-                    _quand(datetime.fromtimestamp(st.st_mtime)), _taille(st.st_size))
+                    _quand(date_locale(st.st_mtime)), _taille(st.st_size))
                 item = QListWidgetItem(texte)
                 item.setData(Qt.ItemDataRole.UserRole, _ACTUELLE)
                 self._liste.addItem(item)
@@ -330,7 +330,7 @@ class CopiesDialog(QDialog):
             quand = donnee.quand
         else:
             try:
-                quand = datetime.fromtimestamp(self._presents[rel].stat().st_mtime)
+                quand = date_locale(self._presents[rel].stat().st_mtime)
             except (KeyError, OSError):
                 return
         nom = nom_de_fichier(f"{self.game.name} - {self._nom_courant()} - {quand:%Y-%m-%d %H%M}") + ".zip"

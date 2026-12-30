@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.core import captures
+from src.core.formatting import date_locale
 from src.core.game_data import GameData
 
 
@@ -27,9 +28,9 @@ def _quand(chemin: Path) -> datetime:
     correctif écrit au moment de F12, `captures.ramasser` déplace sans toucher
     à la date)."""
     try:
-        return datetime.fromtimestamp(chemin.stat().st_mtime)
+        return date_locale(chemin.stat().st_mtime)
     except OSError:
-        return datetime.fromtimestamp(0)
+        return date_locale(0)
 
 
 def lister(jeux: list[GameData]) -> list[Capture]:

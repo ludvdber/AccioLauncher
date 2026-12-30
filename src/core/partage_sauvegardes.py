@@ -38,6 +38,7 @@ from pathlib import Path
 
 from src.core import copies_sauvegardes, sauvegardes
 from src.core.catalogue_blocs import Sauvegardes
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -135,7 +136,7 @@ def _ecrire_zip(jeu: str, rel: str, fichiers: list[Fichier], destination: Path, 
     manifeste = {
         "format": FORMAT, "jeu": jeu, "emplacement": rel, "sauvegarde": principal.nom,
         "compagnons": [f.nom for f in fichiers[1:]],
-        "ecrite": datetime.fromtimestamp(principal.quand).isoformat(timespec="seconds") if principal.quand else None,
+        "ecrite": date_locale(principal.quand).isoformat(timespec="seconds") if principal.quand else None,
         "launcher": version,
     }
     tmp = None
@@ -145,7 +146,7 @@ def _ecrire_zip(jeu: str, rel: str, fichiers: list[Fichier], destination: Path, 
         with os.fdopen(fd, "wb") as brut, zipfile.ZipFile(brut, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr(MANIFESTE, json.dumps(manifeste, ensure_ascii=False, indent=2))
             for f in fichiers:
-                quand = datetime.fromtimestamp(f.quand) if f.quand else datetime.now()
+                quand = date_locale(f.quand) if f.quand else datetime.now()
                 info = zipfile.ZipInfo(f.nom, date_time=(max(1980, quand.year), quand.month, quand.day,
                                                          quand.hour, quand.minute, quand.second))
                 info.compress_type = zipfile.ZIP_DEFLATED

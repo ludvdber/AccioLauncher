@@ -39,6 +39,7 @@ from src.core import (
     sons_cartes_hp4,
 )
 from src.core.config import cache_pour
+from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.i18n import get_language, tr, trn
 from src.ui.carte_3d import Carte3D
 from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, police, surtitre, survol, texte, transparent, LARGEUR_RAIL
@@ -904,7 +905,7 @@ class FolioPageHP4(FolioPage):
         try:
             if not chemin.is_file():
                 chemin.parent.mkdir(parents=True, exist_ok=True)
-                chemin.write_bytes(donnees)
+                ecrire_octets_atomique(chemin, donnees, jetable=True)
         except OSError:
             return
         sortie = QAudioOutput(self)

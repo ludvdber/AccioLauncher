@@ -30,6 +30,7 @@ from PyQt6.QtCore import QStandardPaths
 from PyQt6.QtGui import QImage
 
 from src.core import reglages_correctif
+from src.core.formatting import date_locale
 from src.core.game_data import GameData
 
 log = logging.getLogger(__name__)
@@ -125,7 +126,7 @@ def preparer(game: GameData, install_path: Path) -> bool:
 def _destination(dans: Path, source: Path, extension: str) -> Path:
     """Nom daté d'après le fichier (sa date d'écriture), jamais un écrasement."""
     try:
-        quand = datetime.fromtimestamp(source.stat().st_mtime)
+        quand = date_locale(source.stat().st_mtime)
     except OSError:
         quand = datetime.now()
     base = quand.strftime("%Y-%m-%d_%H-%M-%S")
