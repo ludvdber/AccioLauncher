@@ -215,6 +215,30 @@ def test_les_fonds_sont_decodes_d_avance(qtbot, tmp_path):
     assert "sourceSize: modelData.taille" in bloc
     couche = qml[qml.index("component Couche"):qml.index("Bandeau étendu")]
     assert "sourceSize: couche.taille" in couche and "fillMode: Image.PreserveAspectCrop" in couche
+    # Le bandeau étendu aussi (écrans 1440p et plus) : l'image nette et ses bandes.
+    bandeau = qml[qml.index("id: bandeau"):qml.index("Tous les fonds décodés")]
+    assert bandeau.count("sourceSize: couche.taille") == bandeau.count("Image {") == 2
+    assert bandeau.count("fillMode: Image.PreserveAspectCrop") == 2
+
+
+def test_la_sous_couche_ne_relit_pas_l_image_d_avant(qtbot, monkeypatch, tmp_path):
+    """Elle charge sans attendre : régler son cadrage pendant qu'elle porte encore l'image du jeu
+    PRÉCÉDENT la redécodait pour rien, 100 ms à chaque changement de jeu (2026-12-30)."""
+    from PyQt6.QtGui import QColor, QImage
+    fond = fond_gpu.FondGPU()
+    qtbot.addWidget(fond)
+    fond.resize(800, 500)
+    image = QImage(400, 300, QImage.Format.Format_RGB32)
+    image.fill(QColor(200, 0, 0))
+    image.save(str(tmp_path / "a.png"))
+    fond.set_image(tmp_path / "a.png")
+    fond.begin_crossfade()
+    poses = []
+    vraie = fond._poser
+    monkeypatch.setattr(fond, "_poser", lambda nom, valeur: (poses.append((nom, valeur)), vraie(nom, valeur)))
+    fond.begin_crossfade()
+    assert poses[0][0] == "ancienne" and poses[0][1].isEmpty()
+    assert poses[-1][0] == "ancienne" and poses[-1][1].toLocalFile().endswith("a.png")
 
 
 def test_le_fond_affiche_demande_la_taille_prechargee(qtbot, monkeypatch):

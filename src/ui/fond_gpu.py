@@ -297,7 +297,11 @@ class FondGPU(QQuickWidget if QUICK_DISPONIBLE else QWidget):  # type: ignore[mi
     def begin_crossfade(self) -> None:
         """L'image courante passe en sous-couche, FIGÉE où elle est : zoom, parallaxe
         et cadrage du moment. Sans eux, elle reprenait sa place de départ pendant le
-        fondu, un saut visible à chaque changement de jeu."""
+        fondu, un saut visible à chaque changement de jeu.
+
+        L'adresse part d'abord : cette couche charge sans attendre, et chaque réglage posé sur
+        l'image d'AVANT la relisait du disque pour rien (100 ms de blocage par changement de jeu)."""
+        self._poser("ancienne", QUrl())
         self._poser("ancienneZoom", self._zoom)
         self._poser("ancienneParallaxeX", -self._parallax_cx)
         self._poser("ancienneParallaxeY", -self._parallax_cy)
