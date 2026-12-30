@@ -31,7 +31,7 @@ from typing import IO, Any, BinaryIO, Self
 
 import accio_lecteurs
 
-from src.core import memoire_4go, reglages_graphiques
+from src.core import disque_tournant, memoire_4go, reglages_graphiques
 from src.core.cab_installshield import Cabinet
 from src.core.chemins import chemin_relatif_sur
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
@@ -145,10 +145,12 @@ def _sha(morceaux: Iterator[bytes], annule: Annule = _jamais) -> tuple[str, int]
 
 def empreintes(chemins: list[Path], annule: Annule = _jamais,
                avance: Callable[[int, str], None] | None = None) -> list[tuple[str, int]]:
-    """(SHA-256, taille) de chaque fichier, dans l'ordre, calculés en Rust par plusieurs fils. `avance` reçoit les
+    """(SHA-256, taille) de chaque fichier, dans l'ordre, calculés en Rust par plusieurs fils, ou un seul sur un
+    disque dur (`disque_tournant`). `avance` reçoit les
     octets lus et le dernier fichier commencé ; une annulation arrête les fils au bloc suivant. Un fichier illisible
     lève `OSError`, comme une lecture ici."""
-    travail = accio_lecteurs.Empreintes([str(c) for c in chemins])
+    fils = 1 if chemins and disque_tournant.tournant(chemins[0]) else 0       # 0 : les cœurs de la machine
+    travail = accio_lecteurs.Empreintes([str(c) for c in chemins], fils)
     while not travail.fini():
         if annule():
             travail.annuler()
