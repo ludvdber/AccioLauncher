@@ -24,6 +24,8 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import octets_gardes
 from src.core import folio, images_ea, sauvegardes
 from src.core.images_ea import entree_big as _entree_big
@@ -226,28 +228,8 @@ def _cartes(globales: dict[int, bytes]) -> frozenset[int]:
 def _entites(corps: bytes) -> dict[str, dict[int, bytes]]:
     """nom d'entité → {indice d'attribut : charge}."""
     entites: dict[str, dict[int, bytes]] = {}
-    p = 0
-    while p + 12 <= len(corps):
-        genre, taille, _ = struct.unpack_from("<III", corps, p)
-        if genre == 0 and taille == 0:
-            break
-        if p + 12 + taille > len(corps):
-            raise ValueError("morceau hors du corps")
-        if genre == _ENTITE:
-            bloc = corps[p + 12:p + 12 + taille]
-            nom, attributs, j = "", {}, 0
-            while j + 8 <= len(bloc):
-                longueur, indice = struct.unpack_from("<II", bloc, j)
-                if longueur < 8 or j + longueur > len(bloc):
-                    break
-                charge = bloc[j + 8:j + longueur]
-                if indice == 0x80000000:
-                    nom = charge.split(b"\0", 1)[0].decode("ascii", "replace")
-                elif indice != 0x40000000:
-                    attributs[indice] = charge
-                j += longueur
-            entites.setdefault(nom, attributs)
-        p += 12 + taille
+    for nom, attributs in accio_lecteurs.entites_hp4(corps):
+        entites.setdefault(nom, dict(attributs))
     return entites
 
 
@@ -289,7 +271,7 @@ def lire(contenu: bytes) -> list[Partie]:
         corps = contenu[0x220 + k * 0x2800:0x220 + (k + 1) * 0x2800]
         try:
             entites = _entites(corps)
-        except (ValueError, struct.error):
+        except ValueError:
             log.warning("Folio HP4 : emplacement %d illisible", k + 1, exc_info=True)
             entites = {}
         maitrise = entites.get("MagicMastery", {})
@@ -317,28 +299,6 @@ _FRONT = "{1025472C-AB8F-438C-87FB-E0AA3DFE4007}.str"
 _REPERE = (149, "Wingardium Leviosa")
 
 
-def _table_loc(flux: bytes) -> tuple[str, ...]:
-    """La plus grande table « LOCH/LOCL » du flux : textes UTF-16 LE par indice."""
-    meilleure: tuple[str, ...] = ()
-    p = flux.find(b"LOCH")
-    while p >= 0:
-        locl = p + 0x14
-        if flux[locl:locl + 4] == b"LOCL" and locl + 16 <= len(flux):
-            n = struct.unpack_from("<I", flux, locl + 12)[0]
-            if 0 < n < 100000 and locl + 16 + 4 * n <= len(flux):
-                textes = []
-                for o in struct.unpack_from(f"<{n}I", flux, locl + 16):
-                    a = locl + o
-                    q = a
-                    while q + 1 < len(flux) and flux[q:q + 2] != b"\0\0":
-                        q += 2
-                    textes.append(flux[a:q].decode("utf-16-le", "replace"))
-                if len(textes) > len(meilleure):
-                    meilleure = tuple(textes)
-        p = flux.find(b"LOCH", p + 4)
-    return meilleure
-
-
 # La table EN JEU (pensine, Folio Universitas) : 2 763 textes, un autre flux
 # que le front-end ; repère identique dans les quatre langues relevées.
 _JEU = "{3932FD6C-38F4-4867-BC66-CE9355A07CF5}.str"
@@ -358,27 +318,13 @@ def textes_jeu(system: Path, langue: str) -> tuple[str, ...]:
 # Le jeu ne cherche pas ses textes par rang : son résolveur (0x44C440, relevé,
 # `notes/HP4.md`) hache la clé sans « $ » (h = 0xFFFFFFFF, puis
 # h × 33 + octet SIGNÉ) et cherche le hachage dans un bloc de paires (hachage,
-# rang) qui précède la table LOCH/LOCL : « 19 05 04 20 », compte, paires.
-_BLOC_HACHAGES = b"\x19\x05\x04\x20"
-
-
+# rang) qui précède la table LOCH/LOCL.
 def hachage_cle(cle: str) -> int:
     """Le hachage d'une clé de texte, tel que l'exe le calcule."""
     h = 0xFFFFFFFF
     for octet in cle.encode("latin-1"):
         h = (h * 33 + (octet - 256 if octet > 127 else octet)) & 0xFFFFFFFF
     return h
-
-
-def index_hachages(flux: bytes) -> dict[int, int]:
-    """Hachage de clé → rang dans la table LOCL ; {} sans le bloc."""
-    p = flux.find(_BLOC_HACHAGES)
-    if p < 0 or p + 8 > len(flux):
-        return {}
-    n = struct.unpack_from("<I", flux, p + 4)[0]
-    if p + 8 + 8 * n > len(flux):
-        return {}
-    return dict(struct.iter_unpack("<II", flux[p + 8:p + 8 + 8 * n]))
 
 
 def index_jeu(system: Path, langue: str) -> dict[int, int]:
@@ -396,8 +342,8 @@ def _index(system_txt: str, langue: str) -> dict[int, int]:
     if big is None:
         return {}
     try:
-        return index_hachages(_entree_big(big, f"{dossier}/{_JEU}"))
-    except (OSError, struct.error):
+        return dict(accio_lecteurs.rangs_loc(_entree_big(big, f"{dossier}/{_JEU}")))
+    except OSError:
         log.warning("Folio HP4 : index des textes illisible", exc_info=True)
         return {}
 
@@ -412,8 +358,8 @@ def _textes(system_txt: str, langue: str, flux: str, repere: Nom) -> tuple[str, 
     if big is None:
         return ()
     try:
-        table = _table_loc(_entree_big(big, f"{dossier}/{flux}"))
-    except (OSError, struct.error):
+        table = tuple(accio_lecteurs.textes_loc(_entree_big(big, f"{dossier}/{flux}")))
+    except OSError:
         log.warning("Folio HP4 : textes du jeu illisibles", exc_info=True)
         return ()
     # Une autre version du jeu rangerait autrement : alors on se tait.
@@ -428,46 +374,6 @@ def _textes(system_txt: str, langue: str, flux: str, repere: Nom) -> tuple[str, 
 # bloc attaché 0x2A qui porte la palette en B, V, R, A.
 _DRAGEE = 5          # la rouge
 _DOSSIERS_IMAGES = ("French", "English", "Spanish", "German", "Italian", "Portuguese_Portugal")
-
-
-def images_shpi(flux: bytes, nom: bytes) -> list[tuple[int, int, bytes]]:
-    """Les images 0x7B des blocs SHPI à image unique nommée `nom`, dans
-    l'ordre du flux : (largeur, hauteur, pixels B V R A)."""
-    trouvees = []
-    p = flux.find(b"SHPI")
-    while 0 <= p <= len(flux) - 24:
-        if struct.unpack_from("<I", flux, p + 8)[0] == 1 and flux[p + 16:p + 20] == nom:
-            image = image_7b(flux, p + struct.unpack_from("<I", flux, p + 20)[0])
-            if image is not None:
-                trouvees.append(image)
-        p = flux.find(b"SHPI", p + 4)
-    return trouvees
-
-
-def image_7b(flux: bytes, q: int) -> tuple[int, int, bytes] | None:
-    if q + 16 > len(flux) or flux[q] & 0x7F != 0x7B:
-        return None
-    largeur, hauteur = struct.unpack_from("<HH", flux, q + 4)
-    if not (0 < largeur <= 512 and 0 < hauteur <= 512):
-        return None
-    indices = flux[q + 16:q + 16 + largeur * hauteur]
-    saut, r = int.from_bytes(flux[q + 1:q + 4], "little"), q
-    while saut and r + saut + 16 <= len(flux):
-        r += saut
-        if flux[r] & 0x7F == 0x2A:
-            nombre = struct.unpack_from("<H", flux, r + 4)[0]
-            palette = flux[r + 16:r + 16 + 4 * nombre]
-            if len(indices) < largeur * hauteur or len(palette) < 4 * nombre or \
-                    max(indices) >= nombre:
-                return None
-            # Une table par canal (`bytes.translate`, en C) : la jointure pixel par pixel prenait
-            # 14 ms par carte de 512 × 256.
-            pixels = bytearray(4 * len(indices))
-            for canal in range(4):
-                pixels[canal::4] = indices.translate(palette[canal::4].ljust(256, b"\0"))
-            return largeur, hauteur, bytes(pixels)
-        saut = int.from_bytes(flux[r + 1:r + 4], "little")
-    return None
 
 
 def image_dragee(system: Path) -> tuple[int, int, bytes] | None:
@@ -485,9 +391,10 @@ def _image_dragee(system_txt: str) -> tuple[int, int, bytes] | None:
         for dossier in _DOSSIERS_IMAGES:
             flux = _entree_big(big, f"{dossier}/{_FRONT}")
             if flux:
-                dragees = images_shpi(flux, b"BEAN")
+                dragees = [image for q in accio_lecteurs.uniques_shpi(flux, b"BEAN")
+                           if (image := accio_lecteurs.image_palette_shpi(flux, q)) is not None]
                 return dragees[_DRAGEE] if len(dragees) > _DRAGEE else None
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP4 : images du menu illisibles", exc_info=True)
     return None
 
@@ -516,11 +423,11 @@ def _images_menu(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
             positions = images_nommees(flux)
             for cle, nom in ICONES.items():
                 q = positions.get(nom)
-                image = image_7b(flux, q) if q is not None else None
+                image = accio_lecteurs.image_palette_shpi(flux, q) if q is not None else None
                 if image is not None:
                     images[cle] = image
             break
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP4 : icônes du menu illisibles", exc_info=True)
     return images
 
@@ -636,7 +543,7 @@ def _image_carte(system_txt: str, flux: str, nom_image: str, cote: int) -> tuple
         donnees, positions = _flux_cartes(system_txt, flux)
         q = positions.get(nom_image)
         return images_ea.image(donnees, q, cote_max=cote) if q is not None else None
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP4 : carte %s illisible", nom_image, exc_info=True)
         return None
 

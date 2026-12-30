@@ -9,8 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.core import cab_installshield as cab
-from src.core import disque_iso, extractors, import_paquets, memoire_4go
+from src.core import cab_installshield, disque_iso, extractors, import_paquets, memoire_4go
 from src.core.import_copie import FichierCible, ImportRefuse, Inventaire, planifier
 from tests.fabrique_copies import (
     BON,
@@ -29,8 +28,8 @@ from tests.test_import_copie import _exe_d_origine
 from tests.test_import_fil import _fil, _image
 
 def test_le_cabinet_fabrique_se_lit(tmp_path):
-    c = cab.Cabinet(cabinet(tmp_path, [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}]))
-    assert [(f.chemin, b"".join(c.contenu(f))) for f in c.fichiers] == [
+    c = cab_installshield.ouvrir(cabinet(tmp_path, [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}]))
+    assert [(chemin, b"".join(c.contenu(i))) for i, (chemin, _, _) in enumerate(c.fichiers())] == [
         ("Core.u", b"noyau" * 100), ("Copie.u", b"noyau" * 100)]
 
 
@@ -53,13 +52,13 @@ def test_un_cabinet_abime_se_signale_et_le_reste_se_lit(tmp_path, fichiers):
 def test_une_liste_chainee_qui_boucle_est_refusee(tmp_path):
     # Le maillon se désigne lui-même comme suivant ; son descripteur est lisible.
     maillon = struct.pack("<3I", 0, MAILLON + 16, MAILLON).ljust(64, b"\0")
-    with pytest.raises(cab.CabinetIllisible):
-        cab.Cabinet(cabinet(tmp_path, [BON], maillon))
+    with pytest.raises(ValueError):
+        cab_installshield.ouvrir(cabinet(tmp_path, [BON], maillon))
 
 
 def test_un_nom_de_cabinet_sans_fin_est_refuse(tmp_path):
     with pytest.raises(ValueError):
-        cab._chaine(b"a" * (1 << 20) + b"\0", 0)
+        cab_installshield.ouvrir(cabinet(tmp_path, [{**BON, "nom": "a" * 2000}]))
 
 
 # --- Images de disque ----------------------------------------------------------------------------------------------

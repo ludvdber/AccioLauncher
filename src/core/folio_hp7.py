@@ -20,10 +20,11 @@ rien. Noms communs aux deux parties : `Completed_ns01` … `Completed_ns27`
 import logging
 import math
 import re
-import struct
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+
+import accio_lecteurs
 
 from src.core import octets_gardes
 from src.core import folio
@@ -71,44 +72,13 @@ class Partie:
         return max(0, int(v)) if math.isfinite(v) else 0
 
 
-def _noms(contenu: bytes) -> list[str]:
-    debut = contenu.find(_PREMIER)
-    if debut < 8:
-        return []
-    nombre = struct.unpack_from("<i", contenu, debut - 8)[0]
-    if not 0 < nombre <= 4096:
-        return []
-    noms, pos = [], debut
-    for k in range(nombre):
-        fin = contenu.find(b"\x00", pos)
-        if fin < 0 or fin - pos > 128:
-            return []
-        noms.append(contenu[pos:fin].decode("latin-1"))
-        pos = fin + 1 + (4 if k < nombre - 1 else 0)
-    return noms
-
-
 def lire(contenu: bytes) -> tuple[dict[str, float], tuple[str, ...]] | None:
     """(valeurs par nom, noms des missions annexes) ; None sans table de noms."""
     try:
-        noms = _noms(contenu)
-    except struct.error:
+        lues = accio_lecteurs.partie_hp7(contenu)
+    except ValueError:
         return None
-    if not noms:
-        return None
-    valeurs: dict[str, float] = {}
-    for etiquette, format_ in ((_ENTIER, "<i"), (_REEL, "<f")):
-        pos = contenu.find(etiquette)
-        while 0 <= pos <= len(contenu) - 16:
-            indice = struct.unpack_from("<i", contenu, pos + 8)[0]
-            if 0 <= indice < len(noms):
-                valeurs.setdefault(noms[indice], struct.unpack_from(format_, contenu, pos + 12)[0])
-            pos = contenu.find(etiquette, pos + 16)
-    # Un nom de la table sans valeur lue vaut zéro ; un nom ABSENT de la table
-    # (les combats, dans HP8) reste absent : `Partie.entier` rend None.
-    for nom in noms:
-        valeurs.setdefault(nom, 0)
-    return valeurs, tuple(n for n in noms if _MISSION.fullmatch(n))
+    return dict(lues), tuple(nom for nom, _ in lues if _MISSION.fullmatch(nom))
 
 
 def resume(fichiers: dict[str, Path]) -> folio.Resume | None:

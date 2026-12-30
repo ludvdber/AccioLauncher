@@ -159,14 +159,14 @@ def lire_harry_hp1(contenu: bytes) -> dict[str, Any] | None:
     from src.core import textures_ue1
     try:
         props = textures_ue1.Paquet(contenu).proprietes("Harry")
-    except (ValueError, IndexError, struct.error):
+    except ValueError:
         log.warning("Folio : acteur d'Harry illisible", exc_info=True)
         return None
     if props is None:
         return None
     valeurs: dict[str, int] = {}
     cartes: set[int] = set()
-    for nom, indice, valeur in props:
+    for nom, indice, _, valeur in props:
         if not isinstance(valeur, bytes):
             continue
         if nom == "WizardCards":

@@ -4,6 +4,8 @@ import struct
 from datetime import datetime
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import folio_hp4
 
 
@@ -218,11 +220,12 @@ class TestImagesDuMenu:
         rouge, bleu = b"\x00\x00\xff\xff", b"\xff\x00\x00\xff"
         flux = b"xx" + self._shpi(b"BEAN", bytes([0, 1, 1, 0]), [rouge, bleu]) \
             + self._shpi(b"PLAY", bytes([1, 1, 1, 1]), [rouge, bleu])
-        assert folio_hp4.images_shpi(flux, b"BEAN") == [(2, 2, rouge + bleu + bleu + rouge)]
+        (position,) = accio_lecteurs.uniques_shpi(flux, b"BEAN")
+        assert accio_lecteurs.image_palette_shpi(flux, position) == (2, 2, rouge + bleu + bleu + rouge)
 
     def test_un_indice_hors_palette_est_refuse(self):
         flux = self._shpi(b"BEAN", bytes([0, 5, 0, 0]), [b"\x00\x00\x00\xff"])
-        assert folio_hp4.images_shpi(flux, b"BEAN") == []
+        assert accio_lecteurs.image_palette_shpi(flux, 24) is None
 
     def test_sans_le_jeu(self, tmp_path):
         assert folio_hp4.image_dragee(tmp_path / "absent") is None
@@ -307,7 +310,7 @@ class TestIndexDesTextes:
     def test_index_et_texte_par_cle(self):
         flux = self._flux({"GUI_CARD_NAME_GROUP_23": 1, "GUI_CARD_DESCRIPTION_GROUP_23": 2,
                            "GUI_CARD_NAME_DUGBOG_05": 3, "GUI_CARD_DESCRIPTION_DUGBOG_05": 4})
-        index = folio_hp4.index_hachages(flux)
+        index = dict(accio_lecteurs.rangs_loc(flux))
         assert len(index) == 4
         table = ("", "Extérieur de Poudlard", "Lancez un sort sur toutes les statues…",
                  "Fangieux (Orbis)", "Soulevez un Fangieux et lancez-lui un Orbis.")
@@ -321,8 +324,8 @@ class TestIndexDesTextes:
             "Le joueur peut ensorceler un Fangieux…\nSoulevez un Fangieux et lancez-lui un Orbis.")
 
     def test_sans_bloc_ou_tronque(self):
-        assert folio_hp4.index_hachages(b"rien") == {}
-        assert folio_hp4.index_hachages(b"\x19\x05\x04\x20" + struct.pack("<I", 9)) == {}
+        assert accio_lecteurs.rangs_loc(b"rien") == []
+        assert accio_lecteurs.rangs_loc(b"\x19\x05\x04\x20" + struct.pack("<I", 9)) == []
         assert folio_hp4.index_jeu(Path("absent"), "fr") == {}
 
 

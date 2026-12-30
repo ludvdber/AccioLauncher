@@ -19,7 +19,6 @@ Ce qui n'y est PAS, exprès :
 """
 
 import re
-import struct
 from pathlib import Path
 
 from src.core.catalogue_blocs import Sauvegardes
@@ -46,7 +45,7 @@ def _debut(chemin: Path, acteur: str | None) -> bool:
     try:
         paquet = textures_ue1.Paquet(chemin.read_bytes())
         return acteur is None or paquet.proprietes(acteur) is not None
-    except (OSError, ValueError, IndexError, struct.error):
+    except (OSError, ValueError):
         return False
 
 
