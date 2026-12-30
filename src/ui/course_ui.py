@@ -110,7 +110,7 @@ class EmpreinteThread(QThread):
                 if emp is not None:
                     cache_chemin.parent.mkdir(parents=True, exist_ok=True)
                     from src.core.ecriture_atomique import ecrire_atomique
-                    ecrire_atomique(cache_chemin, json.dumps(cache))
+                    ecrire_atomique(cache_chemin, json.dumps(cache), jetable=True)
         except OSError as exc:
             log.warning("Course : empreinte de %s impossible", self._jeu, exc_info=True)
             self.error.emit(str(exc))

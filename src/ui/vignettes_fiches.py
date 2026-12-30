@@ -30,7 +30,7 @@ from pathlib import Path
 from PyQt6.QtCore import QBuffer, QIODevice, QObject, QRect, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage, QPainter
 
-from src.core import encyclopedie, maillages_ue1
+from src.core import encyclopedie, json_garde, maillages_ue1
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.ui.modele_3d import Modele3D
 from src.ui.theme import accent_qcolor
@@ -67,7 +67,7 @@ def lire(planche_png: Path, empreinte: str) -> dict[str, QImage]:
     if planche.isNull():
         return {}
     try:
-        index = json.loads(planche.text(_TEXTE))
+        index = json_garde.decoder(planche.text(_TEXTE))
     except ValueError:
         return {}
     if not isinstance(index, dict) or index.get("empreinte") != empreinte or not isinstance(index.get("cases"), dict):
@@ -105,7 +105,7 @@ def ecrire(planche_png: Path, empreinte: str, vignettes: dict[str, QImage]) -> N
         return
     try:
         planche_png.parent.mkdir(parents=True, exist_ok=True)
-        ecrire_octets_atomique(planche_png, bytes(tampon.data()))
+        ecrire_octets_atomique(planche_png, bytes(tampon.data()), jetable=True)
     except OSError:
         log.warning("Vignettes des fiches : %s ne s'écrit pas", planche_png, exc_info=True)
 

@@ -291,7 +291,7 @@ class UpdateChecker(QThread):
                         continue
                     destination = chemin_en_cache(imp.table_sha256)
                     destination.parent.mkdir(parents=True, exist_ok=True)
-                    ecrire_octets_atomique(destination, brut)
+                    ecrire_octets_atomique(destination, brut, jetable=True)
                     gardees += 1
                     log.info("Table d'import gardée : %s", imp.table)
         except (httpx.HTTPError, OSError, ValueError) as exc:
@@ -332,7 +332,7 @@ class UpdateChecker(QThread):
                     # tronqué. Les octets reçus tels quels : `json.dumps(raw, indent=2)`
                     # coûte la profondeur AU CARRÉ (14 Go sur un JSON imbriqué 100 000
                     # fois).
-                    ecrire_octets_atomique(_LOCAL_CATALOG_PATH, brut)
+                    ecrire_octets_atomique(_LOCAL_CATALOG_PATH, brut, jetable=True)
                 except OSError as exc:
                     log.warning("Impossible de sauvegarder le catalogue local : %s", exc)
 
