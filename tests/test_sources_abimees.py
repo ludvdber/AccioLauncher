@@ -159,3 +159,16 @@ def test_un_bin_reduit_a_sa_synchro_est_un_fichier_comme_un_autre(tmp_path):
     (tmp_path / "x.bin").write_bytes(disque_iso.SYNC + b"\0\0")
     with Inventaire(tmp_path) as inventaire:
         assert [p.origine for p in inventaire.pieces] == ["x.bin"]
+
+
+def test_un_refus_de_l_import_n_est_pas_un_contenant_illisible(tmp_path):
+    """Une annulation, ou un refus, arrête l'inventaire ; une autre erreur se note et le reste se lit."""
+    (tmp_path / "copie").mkdir()
+    (tmp_path / "copie" / "z.txt").write_bytes(b"lisible")
+    with Inventaire(tmp_path / "copie") as inventaire:
+        with pytest.raises(ImportRefuse), inventaire._ou_illisible("a.iso"):
+            raise ImportRefuse("annulé")
+        assert not inventaire.illisibles
+        with inventaire._ou_illisible("b.iso"):
+            raise RuntimeError("mot de passe")
+        assert inventaire.illisibles == ["b.iso : mot de passe"]
