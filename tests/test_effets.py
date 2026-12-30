@@ -14,16 +14,50 @@ _NVIDIA = "NVIDIA NVIDIA GeForce RTX 4070 — pilote 32.0.15.6094"
 
 # ─── La règle ───
 
-@pytest.mark.parametrize(("mode", "animations", "pilote_absent", "attendu"), [
-    ("auto", True, False, True),
-    ("auto", False, False, False),     # Windows a coupé ses animations
-    ("auto", True, True, False),       # tout est dessiné par le processeur
-    ("oui", False, True, True),        # le joueur force
-    ("non", True, False, False),
-    ("inconnu", True, False, True),    # config écrite à la main : comme « Selon ce PC »
+@pytest.mark.parametrize(("mode", "animations", "pilote_absent", "lent", "attendu"), [
+    ("auto", True, False, False, True),
+    ("auto", True, False, True, False),       # le processeur ne suivrait pas
+    ("auto", False, False, False, False),     # Windows a coupé ses animations
+    ("auto", True, True, False, False),       # tout est dessiné par le processeur
+    ("oui", False, True, True, True),         # le joueur force
+    ("non", True, False, False, False),
+    ("inconnu", True, False, False, True),    # config écrite à la main : comme « Selon ce PC »
 ])
-def test_la_regle(mode, animations, pilote_absent, attendu):
-    assert effets.choisir(mode, animations, pilote_absent) is attendu
+def test_la_regle(mode, animations, pilote_absent, lent, attendu):
+    assert effets.choisir(mode, animations, pilote_absent, lent) is attendu
+
+
+@pytest.fixture
+def vrai_processeur_lent(monkeypatch):
+    """La fonction d'origine, que `conftest` remplace, sans son cache."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("effets_a_part", effets.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("plateforme, mesure, attendu", [
+    ("linux", 1.3, False), ("linux", 10.0, True), ("win32", 10.0, False)])
+def test_un_processeur_lent_ne_compte_que_la_ou_il_dessine(vrai_processeur_lent, monkeypatch, plateforme, mesure, attendu):
+    monkeypatch.setattr(vrai_processeur_lent, "_ms_par_million", lambda: mesure)
+    monkeypatch.setattr(vrai_processeur_lent.sys, "platform", plateforme)
+    assert vrai_processeur_lent.processeur_lent() is attendu
+
+
+def test_un_choix_du_joueur_ne_mesure_rien(monkeypatch):
+    def jamais():
+        raise AssertionError("mesure inutile")
+    monkeypatch.setattr(effets, "processeur_lent", jamais)
+    assert effets.selon("oui") is True and effets.selon("non") is False
+
+
+def test_la_mesure_est_courte_et_plausible(qapp, vrai_processeur_lent):
+    import time
+    debut = time.perf_counter()
+    mesure = vrai_processeur_lent._ms_par_million()
+    assert 0.05 < mesure < 1000
+    assert time.perf_counter() - debut < 2
 
 
 def test_sans_pilote_seul_l_adaptateur_de_base():

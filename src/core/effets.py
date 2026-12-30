@@ -2,32 +2,39 @@
 du carrousel, rotation au repos des modèles 3D (audit UI f116).
 
 Le joueur choisit dans Paramètres > Son et image : « Selon ce PC » (défaut),
-« Oui » ou « Non ». Selon ce PC, ils se coupent d'office dans deux cas qui se
-lisent sans rien mesurer :
+« Oui » ou « Non ». Selon ce PC, ils se coupent d'office dans trois cas :
 
 - Windows a éteint ses propres animations (Accessibilité > Effets visuels >
   Effets d'animation) : le joueur a déjà dit qu'il n'en veut pas ;
 - aucune carte graphique n'a de pilote (seul l'adaptateur de base de
   Microsoft) : tout est alors dessiné par le processeur, 15 % d'un cœur au
-  repos mesurés en rendu logiciel.
-
-Un « PC modeste » (puce intégrée, peu de mémoire) n'en fait PAS partie : il
-faudrait des seuils mesurés sur une vraie puce.
+  repos mesurés en rendu logiciel ;
+- hors Windows, où le processeur dessine l'accueil, ce processeur est trop lent
+  (`processeur_lent`, mesuré en 20 ms au démarrage).
 
 Décidé UNE fois au démarrage (`decider`), comme le thème : changer le réglage
 demande de redémarrer. Les widgets lisent `animes()`.
 """
 
 import functools
+import logging
 import sys
+import time
 
 from src.core import diagnostic
 from src.core.season import resolve as resoudre_saison
+
+log = logging.getLogger(__name__)
 
 MODES = ("auto", "oui", "non")
 
 # SystemParametersInfo : « Effets d'animation » de Windows (winuser.h).
 _SPI_GETCLIENTAREAANIMATION = 0x1042
+
+# Agrandir un million de pixels en lissé : 1,3 ms sur un Ryzen 7 2700X, où une image complète de l'accueil en 1366 × 768
+# en prend 8. À 5, cette image dépasse les 33 ms entre deux pas du Ticker : l'animation occuperait tout le cœur.
+_LENT_MS_PAR_MILLION = 5.0
+_MESURE_S = 0.010
 
 _animes = True
 
@@ -52,18 +59,49 @@ def sans_pilote() -> bool:
     return diagnostic.sans_pilote_graphique()
 
 
-def choisir(mode: str, animations: bool, pilote_absent: bool) -> bool:
-    """La règle, pure : « oui » et « non » forcent ; sinon les deux cas du module."""
+def _ms_par_million() -> float:
+    """Le temps d'un agrandissement lissé d'un million de pixels. Deux mesures, la meilleure : un programme qui passe au
+    mauvais moment ne coupe rien."""
+    from PyQt6.QtCore import QRectF
+    from PyQt6.QtGui import QImage, QPainter
+    source = QImage(480, 270, QImage.Format.Format_RGB32)
+    source.fill(0xFF203040)
+    cible = QImage(512, 288, QImage.Format.Format_ARGB32_Premultiplied)
+    essais = []
+    for _ in range(2):
+        debut, tours = time.perf_counter(), 0
+        while (ecoule := time.perf_counter() - debut) < _MESURE_S:
+            peintre = QPainter(cible)
+            peintre.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            peintre.drawImage(QRectF(cible.rect()), source, QRectF(1.5, 1.5, 470.0, 264.0))
+            peintre.end()
+            tours += 1
+        essais.append(ecoule * 1000 / tours / (cible.width() * cible.height() / 1e6))
+    return min(essais)
+
+
+@functools.cache
+def processeur_lent() -> bool:
+    """Hors Windows, le processeur dessine-t-il l'accueil trop lentement pour l'animer ? Mesuré une fois."""
+    if sys.platform == "win32":
+        return False                      # l'accueil passe par la carte graphique, ou `sans_pilote` a déjà répondu
+    mesure = _ms_par_million()
+    log.info("Dessin au processeur : %.1f ms par million de pixels", mesure)
+    return mesure > _LENT_MS_PAR_MILLION
+
+
+def choisir(mode: str, animations: bool, pilote_absent: bool, lent: bool) -> bool:
+    """La règle, pure : « oui » et « non » forcent ; sinon les trois cas du module."""
     if mode == "oui":
         return True
     if mode == "non":
         return False
-    return animations and not pilote_absent
+    return animations and not pilote_absent and not lent
 
 
 def selon(mode: str) -> bool:
     """Ce que `mode` donnerait sur ce PC (les Paramètres : redémarrer changerait-il quelque chose ?)."""
-    return choisir(mode, animations_windows(), sans_pilote())
+    return choisir(mode, animations_windows(), sans_pilote(), mode not in ("oui", "non") and processeur_lent())
 
 
 def decider(mode: str) -> bool:

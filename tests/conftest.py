@@ -79,6 +79,7 @@ def _effets_hors_de_la_machine(monkeypatch):
     from src.core import effets
     monkeypatch.setattr(effets, "animations_windows", lambda: True)
     monkeypatch.setattr(effets, "sans_pilote", lambda: False)
+    monkeypatch.setattr(effets, "processeur_lent", lambda: False)
     monkeypatch.setattr(effets, "_animes", True)
     yield
 

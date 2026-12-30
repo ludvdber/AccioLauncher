@@ -79,6 +79,22 @@ def _decoder(chemin: str, ecran: QSize) -> QImage:
     lecteur.setScaledSize(taille_de_decodage(lecteur.size(), ecran))
     return lecteur.read()
 
+
+def _a_la_fenetre(image: QImage | QPixmap, w: int, h: int) -> QImage | QPixmap:
+    """L'illustration à la taille de la fenêtre, marge du zoom et de la parallaxe comprise."""
+    return image.scaled(int(w * BackgroundWidget.MAX_SCALE), int(h * BackgroundWidget.MAX_SCALE),
+                        Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation)
+
+
+def _decoder_et_preparer(chemin: str, ecran: QSize, w: int, h: int, dpr: float) -> tuple[QImage, QImage | None]:
+    """Sur le fil : le fond et sa version à la taille de la fenêtre (9 ms de moins au clic, dix fois plus sur un vieux
+    processeur). Pas de version prête pour un fond étendu, rare et fait autrement."""
+    image = _decoder(chemin, ecran)
+    if image.isNull() or w <= 0 or h <= 0 or doit_etendre(image.width(), image.height(), w, h, dpr,
+                                                          BackgroundWidget.MAX_SCALE):
+        return image, None
+    return image, _a_la_fenetre(image, w, h)
+
 # Voile gauche : (position sur la largeur, alpha). C'est LUI qui protège le texte :
 # le panneau d'infos occupe `min(700, 50 à 64 %)` de la largeur, le profil doit
 # tenir jusque-là. Valeurs mesurées, pas choisies à l'œil (`tests/test_contraste.py`).
@@ -130,7 +146,8 @@ class BackgroundWidget(QWidget):
         # et les voisins du fond montré décodés sur un fil (`precharger`, `set_image`).
         self._ordre: list[str] = []
         self._fil: ThreadPoolExecutor | None = None
-        self._voisins: dict[str, Future[QImage]] = {}
+        self._voisins: dict[str, Future[tuple[QImage, QImage | None]]] = {}
+        self._tailles: dict[str, tuple[int, int]] = {}      # la fenêtre pour laquelle un voisin est préparé
         self._attendu = ""
         self._courant = ""         # la clé du fond montré
         self._attente = QTimer(self)
@@ -332,7 +349,7 @@ class BackgroundWidget(QWidget):
             # Pas de décodage sur le fil de l'interface : l'ancien fond reste le temps
             # que le fil livre le nouveau (le plus souvent déjà prêt, c'est un voisin).
             if cle not in self._voisins:
-                self._voisins[cle] = self._fil.submit(_decoder, cle, ecran_le_plus_grand())
+                self._demander(cle)
             self._attendu = cle
             self._poser_attendu()
             return
@@ -364,9 +381,12 @@ class BackgroundWidget(QWidget):
         self._attente.stop()
         cle, self._attendu = self._attendu, ""
         del self._voisins[cle]
-        image = None if futur.cancelled() or futur.exception() is not None else futur.result()
+        image, prete = (None, None) if futur.cancelled() or futur.exception() is not None else futur.result()
         self._garder(cle, QPixmap.fromImage(image) if image is not None and not image.isNull() else None)
         self._montrer(cle)
+        if prete is not None and self._tailles.get(cle) == (self.width(), self.height()):
+            self._etendu, self._flou = False, None
+            self._prepared, self._prepared_for = QPixmap.fromImage(prete), (self.width(), self.height())
 
     def _decoder_voisins(self) -> None:
         """Le fond d'avant et celui d'après, dans l'ordre du carrousel, décodés d'avance."""
@@ -382,7 +402,13 @@ class BackgroundWidget(QWidget):
                 self._voisins.pop(cle).cancel()
         for cle in voulus:
             if cle not in _FONDS_DECODES and cle not in self._voisins:
-                self._voisins[cle] = self._fil.submit(_decoder, cle, ecran_le_plus_grand())
+                self._demander(cle)
+
+    def _demander(self, cle: str) -> None:
+        if self._fil is not None:
+            w, h = self._tailles[cle] = self.width(), self.height()
+            self._voisins[cle] = self._fil.submit(_decoder_et_preparer, cle, ecran_le_plus_grand(), w, h,
+                                                  self.devicePixelRatioF())
 
     def _ensure_prepared(self) -> None:
         if self._pixmap is None or self._pixmap.isNull():
@@ -401,13 +427,7 @@ class BackgroundWidget(QWidget):
             self._preparer_etendu(self._pixmap, w, h)
             return
         self._flou = None
-        tw = int(w * self.MAX_SCALE)
-        th = int(h * self.MAX_SCALE)
-        self._prepared = self._pixmap.scaled(
-            tw, th,
-            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-            Qt.TransformationMode.SmoothTransformation,
-        )
+        self._prepared = QPixmap(_a_la_fenetre(self._pixmap, w, h))
         self._prepared_for = (w, h)
 
     def _doit_etendre(self, w: int, h: int) -> bool:
