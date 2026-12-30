@@ -370,7 +370,8 @@ class GameManager:
             arguments = une_vie.arguments(joue)
         if arguments is None:
             arguments = reprise.arguments(joue) if self.config.reprise.get(game.id, False) else ()
-        log.info("Lancement de %s (%s) %s", game.name, exe_path, " ".join(arguments))
+        log.info("Lancement de %s v%s (%s) %s", game.name, self.installed_version(game_id) or "?", exe_path,
+                 " ".join(arguments))
         popen_kwargs: dict[str, Any] = {"cwd": str(exe_path.parent)}
         if sys.platform != "win32":
             return self._lancer_sous_wine(game, exe_path, lanceur, popen_kwargs, arguments)

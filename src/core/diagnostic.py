@@ -601,14 +601,14 @@ def lire_la_fin(chemin: Path, n: int = JOURNAL_MAX) -> str:
     return texte
 
 
-def journaux_des_jeux(manager: GameManager) -> list[tuple[str, Path]]:
-
-    """Les `.log` des jeux installés (`journaux_jeux.fichiers_journaux`)."""
+def journaux_des_jeux(manager: GameManager, anterieurs: int = 1) -> list[tuple[str, str]]:
+    """Réglages et journaux de chaque jeu installé (`journaux_jeux.pieces`), la dernière partie et `anterieurs`
+    d'avant : un jeu relancé après son plantage a déjà réécrit ses journaux."""
     from src.core.game_manager import GameState
-    from src.core.journaux_jeux import fichiers_journaux
-    return [(f"{g.id} · {f.name}", f) for g in manager.catalog.games
+    from src.core.journaux_jeux import pieces
+    return [(f"{g.id} · {titre}", texte) for g in manager.catalog.games
             if manager.get_state(g.id) != GameState.NOT_INSTALLED
-            for f in fichiers_journaux(g, Path(manager.config.install_path))]
+            for titre, texte in pieces(g, manager.config, anterieurs=anterieurs)]
 
 
 def rapport_complet(resume: str, journaux: list[tuple[str, str]]) -> str:

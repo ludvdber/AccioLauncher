@@ -6,8 +6,10 @@ le process sans jamais pouvoir copier le rapport — l'exact contraire du but.
 """
 
 import sys
+import threading
 
 import pytest
+from PyQt6.QtCore import QThread
 
 pytest.importorskip("pytestqt")  # QApplication requis par le hook
 
@@ -50,6 +52,23 @@ class TestDialogueUneSeuleFois:
         sys.excepthook(*_boom("deuxième"))
         assert len(hooked) == 1
         assert "première" in hooked[0]
+
+
+def test_une_erreur_d_un_qthread_s_affiche_dans_le_fil_de_l_interface(hooked, qtbot, monkeypatch):
+    """PyQt appelle le hook dans le fil fautif : la fenêtre s'y ouvrait."""
+    fils = []
+    monkeypatch.setattr(crash_dialog, "_show_crash_dialog",
+                        lambda rapport: fils.append((threading.current_thread(), rapport)))
+
+    class Fil(QThread):
+        def run(self):
+            raise ValueError("dans le fil")
+
+    fil = Fil()
+    fil.start()
+    qtbot.waitUntil(lambda: bool(fils), timeout=5000)
+    fil.wait()
+    assert fils[0][0] is threading.main_thread() and "dans le fil" in fils[0][1]
 
 
 class TestReentrance:

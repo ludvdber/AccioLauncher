@@ -14,6 +14,7 @@ change ce qu'elle montre (une partie, un jeu installé…) passe par `oublier`. 
 opération se suit depuis n'importe où.
 """
 
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
@@ -22,6 +23,8 @@ from PyQt6.QtWidgets import QDialog, QStackedWidget, QVBoxLayout, QWidget
 from src.core import memoire
 from src.ui import filtres_globaux
 from src.ui.title_bar import BIBLIOTHEQUE
+
+log = logging.getLogger(__name__)
 
 
 class Pages(QStackedWidget):
@@ -149,6 +152,7 @@ class Pages(QStackedWidget):
 
     def _montrer(self, dlg: QDialog, cle: str) -> None:
         self.cle = cle
+        log.info("Page ouverte : %s", type(dlg).__name__)
         self.setCurrentWidget(dlg)
         dlg.show()
         dlg.setFocus(Qt.FocusReason.OtherFocusReason)

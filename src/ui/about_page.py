@@ -11,27 +11,29 @@ extérieur, jamais interprété.
 """
 
 import logging
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 from urllib.parse import urlparse
 
-from PyQt6.QtCore import QMimeData, QSize, QStandardPaths, Qt, QTimer, QUrl
+from PyQt6.QtCore import QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QGuiApplication, QPixmap
 from PyQt6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
     QVBoxLayout, QWidget,
 )
 
 from src.core import diagnostic
 from src.core.config import APP_VERSION, ASSETS_DIR, LOG_DIR
 from src.core.i18n import tr, translator_credits
-from src.core import nouveautes
+from src.core import nouveautes, rapports
 from src.core.liens import DEPOT_URL, DISCORD_URL, KOFI_URL, NOTES_VERSIONS_URL, SITE_URL
+from src.ui import menu_rapports
 from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, html_lien, lien, police, texte, lien_au_clavier
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
 from src.ui.theme import RAYON_CARTE, accent_qcolor, encrer, themed
-from src.ui.utils import open_url
+from src.ui.utils import open_url, ouvrir_les_rapports, presse_papiers
 
 log = logging.getLogger(__name__)
 
@@ -299,43 +301,37 @@ def texte_diagnostic(manager) -> str:
 
 # Nom FIXE : chaque copie remplace la précédente, rien ne s'accumule.
 NOM_RAPPORT = "Accio Launcher - rapport.txt"
-
-
-def dossier_du_rapport() -> Path:
-    """Le Bureau : c'est là qu'on retrouve un fichier qu'on n'a pas cherché."""
-    bureau = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation)
-    return Path(bureau) if bureau and Path(bureau).is_dir() else LOG_DIR
+NOM_RAPPORT_LAUNCHER = "Accio Launcher - launcher - rapport.txt"
+_PLANTAGES_JOINTS = 3
+# Discord refuse une pièce jointe de plus de 10 Mo.
+_RAPPORT_MAX = 8_000_000
 
 
 def enregistrer_rapport(manager, resume: str) -> Path | None:
-    """Écrit le rapport complet (résumé + tous les journaux) ; None si impossible."""
-    journaux = [("launcher · " + f.name, f) for f in sorted(LOG_DIR.glob("*.log"))]
-    journaux += diagnostic.journaux_des_jeux(manager)
-    texte_complet = diagnostic.rapport_complet(
-        resume, [(nom, diagnostic.lire_la_fin(f)) for nom, f in journaux])
-    chemin = dossier_du_rapport() / NOM_RAPPORT
-    try:
-        chemin.write_text(texte_complet, encoding="utf-8")
-    except OSError as exc:
-        log.warning("Rapport complet non écrit (%s) : %s", chemin, exc)
-        return None
-    return chemin
+    """Écrit TOUT en un fichier : résumé, journaux et derniers plantages du launcher, réglages et journaux de chaque
+    jeu ; None si impossible."""
+    du_launcher = _pieces_du_launcher()
+    for anterieurs in (1, 0):          # trop lourd pour Discord : sans les lancements d'avant
+        contenu = diagnostic.rapport_complet(resume, du_launcher + diagnostic.journaux_des_jeux(manager, anterieurs))
+        if len(contenu) < _RAPPORT_MAX:
+            break
+    return rapports.ecrire(NOM_RAPPORT, contenu)
 
 
-def presse_papiers(resume: str, fichier: Path | None) -> QMimeData:
-    """Le FICHIER (Ctrl+V sur Discord le joint) et le résumé en texte, pour
-    tout endroit qui n'accepte pas de fichier."""
-    donnees = QMimeData()
-    if fichier is not None:
-        donnees.setUrls([QUrl.fromLocalFile(str(fichier))])
-    donnees.setText(resume)
-    return donnees
+def _pieces_du_launcher() -> list[tuple[str, str]]:
+    fichiers = rapports.plantages()[:_PLANTAGES_JOINTS] + sorted(LOG_DIR.glob("*.log"))
+    return [(f"launcher · {f.name}", diagnostic.lire_la_fin(f)) for f in fichiers]
 
 
-def _bouton_diagnostic(manager) -> QPushButton:
+def _rapport_du_launcher(manager) -> tuple[str, Path | None]:
+    resume = texte_diagnostic(manager)
+    return resume, rapports.ecrire(NOM_RAPPORT_LAUNCHER, diagnostic.rapport_complet(resume, _pieces_du_launcher()))
+
+
+def _bouton_diagnostic(manager) -> tuple[QPushButton, Callable[[], None]]:
     """« Copier le rapport » : la réponse à la première question de tout
     dépannage sur le Discord (version, Windows, jeux, erreurs), sans rien avoir
-    à dicter. Rien n'est envoyé : c'est le presse-papiers, et la personne voit
+    à dicter. Rendu avec ce qui affiche sa confirmation, que « Choisir un rapport… » partage. Rien n'est envoyé : c'est le presse-papiers, et la personne voit
     ce qu'elle colle.
     """
     libelle = tr("Copier le rapport")
@@ -357,32 +353,47 @@ def _bouton_diagnostic(manager) -> QPushButton:
     retour.setInterval(_CONFIRMATION_MS)
     retour.timeout.connect(lambda: btn.setText(libelle))
 
+    def confirmer():
+        btn.setText(confirmation)
+        retour.start()
+
     def copier():
         resume = texte_diagnostic(manager)
         QGuiApplication.clipboard().setMimeData(
             presse_papiers(resume, enregistrer_rapport(manager, resume)))
-        btn.setText(confirmation)
-        retour.start()
+        confirmer()
 
     btn.clicked.connect(copier)
-    return btn
+    return btn, confirmer
 
 
 def _depannage(manager) -> QFrame:
     cadre = QFrame()
     cadre.setObjectName("depannage")
-    lay = QHBoxLayout(cadre)
+    lay = QGridLayout(cadre)
     lay.setContentsMargins(16, 10, 16, 10)
-    lay.setSpacing(14)
+    lay.setHorizontalSpacing(14)
+    lay.setVerticalSpacing(6)
+    lay.setColumnStretch(1, 1)
     image = QLabel()
     image.setPixmap(pixmap_icone("rapport", 18, QColor("#a9a7c4")))
-    lay.addWidget(image, alignment=Qt.AlignmentFlag.AlignVCenter)
+    lay.addWidget(image, 0, 0, Qt.AlignmentFlag.AlignVCenter)
     phrase = texte(tr(
-        "Un souci ? Copiez le rapport de dépannage, une copie va aussi sur votre "
-        "Bureau, et collez-le sur le Discord. Il est anonymisé."), 13, "#a9a7c4", retour=True)
+        "Un souci ? Copiez le rapport de dépannage et collez-le sur le Discord. "
+        "Il est anonymisé."), 13, "#a9a7c4", retour=True)
     phrase.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-    lay.addWidget(phrase, stretch=1)
-    lay.addWidget(_bouton_diagnostic(manager), alignment=Qt.AlignmentFlag.AlignVCenter)
+    lay.addWidget(phrase, 0, 1)
+    liens = QHBoxLayout()
+    liens.setSpacing(18)
+    tout, confirmer = _bouton_diagnostic(manager)
+    liens.addWidget(menu_rapports.bouton(manager, lambda: _rapport_du_launcher(manager), confirmer))
+    dossier = lien(tr("Ouvrir le dossier"))
+    dossier.setToolTip(tr("Le journal et les rapports de plantage y sont gardés."))
+    dossier.clicked.connect(ouvrir_les_rapports)
+    liens.addWidget(dossier)
+    liens.addStretch()
+    liens.addWidget(tout)
+    lay.addLayout(liens, 1, 1)
     return cadre
 
 

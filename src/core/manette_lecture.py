@@ -6,7 +6,9 @@ ni Qt.
 
 - Windows : WinMM (`joyGetPosEx`), qui voit TOUTES les manettes, PlayStation
   comprises, là où XInput ne voit que les Xbox. Le tout premier appel coûte
-  15-17 ms (d'où `prechauffer`) ; mesures : ARCHITECTURE_CORE.md.
+  15-17 ms (d'où `prechauffer`) ; mesures : ARCHITECTURE_CORE.md. Il n'est
+  interrogé que si Windows liste un périphérique de jeu (`peripheriques_de_jeu`) :
+  sans manette, le launcher le sondait pour rien, et s'y est arrêté (#132).
 - Linux : `/dev/input/js*`, lu sans attendre. Les numéros de boutons y suivent
   l'ordre des codes evdev (sud, est, nord, ouest, L1, R1…) pour `xpad` comme
   pour `hid-playstation` : croix et A valent 0 tous les deux. Les axes se
@@ -228,6 +230,62 @@ def etat_winmm(info: _JOYINFOEX, caps: _JOYCAPSW, disposition: Disposition) -> E
     )
 
 
+# (page, usage) HID d'un périphérique de jeu : manette, joystick, multi-axes ; et les pages « simulation »
+# (volant, manche d'avion) et « jeu » en entier. Large exprès : un de trop revient à sonder WinMM comme avant.
+_USAGES_DE_JEU = frozenset({(1, 4), (1, 5), (1, 8)})
+_PAGES_DE_JEU = frozenset({2, 5})
+_RIM_TYPEHID, _RIDI_DEVICEINFO = 2, 0x2000000B
+
+
+class _RAWINPUTDEVICELIST(ctypes.Structure):
+    _fields_ = [("hDevice", ctypes.c_void_p), ("dwType", ctypes.c_uint32)]
+
+
+class _RID_DEVICE_INFO(ctypes.Structure):
+    # Seule la branche HID de l'union est lue ; `reste` lui donne la taille de la plus grande (clavier).
+    _fields_ = [("cbSize", ctypes.c_uint32), ("dwType", ctypes.c_uint32),
+                ("vendeur", ctypes.c_uint32), ("produit", ctypes.c_uint32), ("version", ctypes.c_uint32),
+                ("page", ctypes.c_uint16), ("usage", ctypes.c_uint16), ("reste", ctypes.c_uint32 * 2)]
+
+
+def est_de_jeu(page: int, usage: int) -> bool:
+    return page in _PAGES_DE_JEU or (page, usage) in _USAGES_DE_JEU
+
+
+def peripheriques_de_jeu() -> frozenset[str] | None:
+    """Les manettes que Windows liste (« 054C:09CC »), sans les ouvrir ; None s'il ne répond pas."""
+    if sys.platform != "win32":
+        return None
+    u32 = ctypes.WinDLL("user32")
+    u32.GetRawInputDeviceList.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint32]
+    u32.GetRawInputDeviceList.restype = ctypes.c_uint32
+    u32.GetRawInputDeviceInfoW.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+                                           ctypes.POINTER(ctypes.c_uint32)]
+    u32.GetRawInputDeviceInfoW.restype = ctypes.c_uint32
+    echec, taille = 0xFFFFFFFF, ctypes.sizeof(_RAWINPUTDEVICELIST)
+    combien = ctypes.c_uint32()
+    if u32.GetRawInputDeviceList(None, ctypes.byref(combien), taille) == echec:
+        return None
+    # De la marge : un périphérique branché entre les deux appels ferait refuser le second.
+    combien.value += 16
+    liste = (_RAWINPUTDEVICELIST * combien.value)()
+    lus = u32.GetRawInputDeviceList(liste, ctypes.byref(combien), taille)
+    if lus == echec:
+        return None
+    trouves = set()
+    for element in liste[:lus]:
+        if element.dwType != _RIM_TYPEHID:
+            continue
+        info = _RID_DEVICE_INFO(ctypes.sizeof(_RID_DEVICE_INFO))
+        place = ctypes.c_uint32(ctypes.sizeof(info))
+        if u32.GetRawInputDeviceInfoW(element.hDevice, _RIDI_DEVICEINFO, ctypes.byref(info),
+                                      ctypes.byref(place)) in (0, echec):
+            continue                 # débranché entre-temps
+        if est_de_jeu(info.page, info.usage):
+            trouves.add(f"{info.vendeur:04X}:{info.produit:04X}")
+    return frozenset(trouves)
+
+
 class LecteurWindows:
     """Les manettes WinMM. Les emplacements sont re-sondés chaque seconde
     (une manette branchée en cours de route) ; entre-temps, seuls les
@@ -240,12 +298,14 @@ class LecteurWindows:
     _manettes: dict[int, tuple[_JOYCAPSW, Disposition]]
     _sonde_a: float
     _verrou: threading.Lock
+    _vus: frozenset[str] | None
 
     def __init__(self) -> None:
         if sys.platform != "win32":     # aussi pour mypy --platform linux
             raise OSError("Windows seulement")
         self._winmm = ctypes.WinDLL("winmm")
         self._manettes = {}
+        self._vus = None
         self._sonde_a = -1.0
         self._verrou = threading.Lock()
 
@@ -256,6 +316,13 @@ class LecteurWindows:
         return info
 
     def _sonder(self) -> None:
+        vus = peripheriques_de_jeu()
+        if vus is not None and vus != self._vus:
+            log.info("Manettes listées par Windows : %s", ", ".join(sorted(vus)) or "aucune")
+        self._vus = vus
+        if vus is not None and not vus:
+            self._manettes = {}
+            return
         trouvees: dict[int, tuple[_JOYCAPSW, Disposition]] = {}
         for ident in range(self.EMPLACEMENTS):
             if self._lire_un(ident) is None:

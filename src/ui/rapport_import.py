@@ -1,11 +1,10 @@
 """« Copier le rapport » d'un import : tout ce qu'il faut à l'équipe pour dire pourquoi une copie ne passe pas.
 
 Il porte la liste des fichiers lus avec leurs empreintes : elle suffit à reconnaître une édition inconnue et à
-l'ajouter à la table, sans demander sa copie au joueur. Posé sur le Bureau et dans le presse-papiers comme fichier, comme
+l'ajouter à la table, sans demander sa copie au joueur. Écrit dans `_Launcher/logs/` et mis au presse-papiers comme fichier, comme
 « Rapport du jeu » : un Ctrl+V le joint sur Discord.
 """
 
-import logging
 from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -13,13 +12,11 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtGui import QGuiApplication
 
-from src.core import diagnostic
+from src.core import diagnostic, rapports
 from src.core.import_copie import FichierCible, Piece
 
 if TYPE_CHECKING:
     from src.ui.import_copie_ui import SessionImport
-
-log = logging.getLogger(__name__)
 
 # Un DVD compte trois mille fichiers ; au-delà, ce n'est plus la copie d'un jeu (un dossier choisi trop haut).
 _FICHIERS_MAX = 8000
@@ -82,15 +79,10 @@ def texte(session: SessionImport) -> str:
 
 
 def copier(session: SessionImport) -> bool:
-    """Sur le Bureau et dans le presse-papiers ; faux si le fichier n'a pas pu s'écrire (le texte est copié)."""
-    from src.ui.about_page import dossier_du_rapport, presse_papiers
+    """Dans le dossier des rapports et au presse-papiers ; faux si le fichier n'a pas pu s'écrire (le texte est copié)."""
+    from src.ui.utils import presse_papiers
     contenu = texte(session)
-    chemin: Path | None = dossier_du_rapport() / nom_du_fichier(session.game.id)
-    try:
-        chemin.write_text(contenu, encoding="utf-8")
-    except OSError as exc:
-        log.warning("Rapport d'import non écrit (%s) : %s", chemin, exc)
-        chemin = None
+    chemin = rapports.ecrire(nom_du_fichier(session.game.id), contenu)
     resume = contenu.split("\n===", 1)[0].strip()
     QGuiApplication.clipboard().setMimeData(presse_papiers(resume, chemin))
     return chemin is not None
