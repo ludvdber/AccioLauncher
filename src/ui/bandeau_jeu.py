@@ -22,11 +22,10 @@ from PyQt6.QtGui import (QColor, QFontMetrics, QIcon, QImage, QLinearGradient, Q
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from src.core.config import ASSETS_DIR
-from src.ui.composants import (ECART_PICTO, LARGEUR_PAGE_MAX, MARGES_PAGE, filtre, picto_espace, retrait_de_colonne,
-                               transparent)
+from src.ui.composants import (ECART_PICTO, LARGEUR_PAGE_MAX, MARGES_PAGE, filtre, picto_espace, retrait_de_colonne)
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import current
+from src.ui.theme import current, encrer
 
 # Hauteur du bandeau d'un jeu : retour, nom, pastilles et l'air autour, 10,5 % de la largeur entre ces bornes.
 HAUTEUR_BANDEAU = 190
@@ -246,7 +245,7 @@ class NomDuJeu(QLabel):
         super().__init__(nom)
         self.setTextFormat(Qt.TextFormat.PlainText)   # le nom vient du CATALOGUE
         self.setObjectName("nomDuJeu")
-        self.setStyleSheet("color: #f4f2f8; background: transparent;")
+        encrer(self, "#f4f2f8")
         self.setMinimumWidth(1)
         self.setFont(cinzel(self._TAILLES[0], bold=True))
 
@@ -315,7 +314,6 @@ def bandeau_du_jeu(game, retour: QPushButton) -> tuple[Bandeau, QLabel, QHBoxLay
     lay.addWidget(nom)
     lay.addSpacing(16)
     rangee_w = QWidget()
-    transparent(rangee_w, "rubriquesDuJeu")
     rangee = QHBoxLayout(rangee_w)
     rangee.setContentsMargins(0, 0, 0, 0)
     rangee.setSpacing(10)

@@ -63,7 +63,7 @@ from src.ui.fond_sonore import CINEMATIQUE, MULTIMEDIA_DISPONIBLE, QAudioOutput,
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
 from src.ui.mediatheque import CAPTURES, CINEMATIQUES, MUSIQUE, Mediatheque
-from src.ui.theme import accent_qcolor, themed
+from src.ui.theme import accent_qcolor, encrer, themed
 from src.ui.utils import apres_le_fil, clear_layout, open_local_path, zone_defilable
 from src.ui.video_player import VideoPlayer
 
@@ -614,7 +614,7 @@ class _VueMusique(QWidget):
         self._titre.setWordWrap(True)
         self._titre.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self._titre.setFont(cinzel(13, bold=True))
-        self._titre.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre, ENCRE)
         lay.addWidget(self._titre)
         lay.addSpacing(2)
         self._sous_titre = texte("", 13, ENCRE_DOUCE, retour=True)
@@ -1116,7 +1116,7 @@ class _VueCinematiques(QWidget):
         self._titre.setTextFormat(Qt.TextFormat.PlainText)
         self._titre.setWordWrap(True)
         self._titre.setFont(cinzel(12, bold=True))
-        self._titre.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre, ENCRE)
         d.addWidget(self._titre)
         self._titre.hide()
         self._note = texte("", 13, ENCRE_DOUCE, retour=True)

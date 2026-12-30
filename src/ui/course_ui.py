@@ -40,7 +40,7 @@ from src.core.liens import DISCORD_URL
 from src.core.thread_utils import liberer_apres_fin
 from src.ui import course_visuel as visuel
 from src.ui import filtres_globaux
-from src.ui.composants import feuille_de_style, police, surtitre, transparent
+from src.ui.composants import feuille_de_style, police, surtitre
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fenetre_message import message
 from src.ui.icon_button import pixmap_icone
@@ -382,7 +382,6 @@ class CourseResultat(QDialog):
         cadre, h = visuel.cadre("bonneNouvelle" if bon else "tuileCourse", (12, 10, 12, 10), 10, horizontal=True)
         if bon:
             coche = QLabel()
-            transparent(coche)
             coche.setPixmap(pixmap_icone("coche", 18, QColor(visuel.VERT)))
             h.addWidget(coche, alignment=Qt.AlignmentFlag.AlignTop)
         self.phrase_record = visuel.libelle(phrase + " " + tr("Temps valable, à prouver par la vidéo."), 14,
@@ -438,7 +437,6 @@ class CourseResultat(QDialog):
         (si le record a suivi le même parcours jusque-là), et ce que cette carte peut encore gagner sur le
         meilleur passage d'avant à cette place ; la médaille en or, un nouveau meilleur passage."""
         contenu = QWidget()
-        transparent(contenu)
         grille = QGridLayout(contenu)
         grille.setContentsMargins(0, 0, 6, 0)
         grille.setHorizontalSpacing(12)
@@ -471,7 +469,6 @@ class CourseResultat(QDialog):
                                               else visuel.GRIS), ligne, 3, droite)
             if dore:
                 medaille = QLabel()
-                transparent(medaille)
                 medaille.setPixmap(pixmap_icone("medaille", 14, QColor(visuel.OR_CLAIR)))
                 medaille.setToolTip(tr("Nouveau meilleur passage à cette place."))
                 grille.addWidget(medaille, ligne, 4, droite)

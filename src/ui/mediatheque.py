@@ -28,7 +28,7 @@ from src.ui.fond_sonore import JEU, FondSonore, decouper
 from src.ui.fonts import body_font
 from src.ui.icon_button import pixmap_icone
 from src.ui.telechargement_vgmstream import TelechargementVgmstream
-from src.ui.theme import accent_qcolor, themed
+from src.ui.theme import accent_qcolor, encrer, themed
 from src.ui.title_bar import COLLECTIONS
 from src.ui.utils import apres_le_fil
 from src.ui.vignettes_fiches import Vignettes
@@ -389,7 +389,7 @@ class MiniLecteur(QWidget):
         self._titre = QLabel()
         self._titre.setTextFormat(Qt.TextFormat.PlainText)
         self._titre.setFont(body_font(10))
-        self._titre.setStyleSheet("color: #d9d6e8; background: transparent;")
+        encrer(self._titre, "#d9d6e8")
         self._titre.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         dedans.addWidget(self._disque)
         dedans.addWidget(self._note)

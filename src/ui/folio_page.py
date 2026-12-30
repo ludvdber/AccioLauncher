@@ -31,13 +31,13 @@ from PyQt6.QtWidgets import (
 from src.core import folio, sauvegardes
 from src.core.config import Config
 from src.core.i18n import get_language, tr, trn
-from src.ui.composants import TAILLE_MINIMALE_PAGE, bouton_retour, ENCRE, ENCRE_DOUCE, feuille_de_style, police, surtitre, survol, texte, transparent, LARGEUR_RAIL, titre_page
+from src.ui.composants import TAILLE_MINIMALE_PAGE, bouton_retour, ENCRE, ENCRE_DOUCE, feuille_de_style, police, surtitre, survol, texte, LARGEUR_RAIL, titre_page
 from src.ui.flow_layout import FlowLayout
 from src.ui.fonts import cinzel
 from src.ui.galerie_page import nom_court
 from src.ui.reglages_widgets import _STYLE as _STYLE_RAIL
 from src.ui.stats_widgets import _duree
-from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, accent_qcolor, current as current_theme, themed
+from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, accent_qcolor, current as current_theme, encrer, themed
 from src.ui.utils import zone_defilable
 
 _VIGNETTE = 56        # hauteur de l'image d'une sauvegarde dans le rail
@@ -252,7 +252,6 @@ def _tuile(chiffre: str, libelle: str, part: float | None = None,
     h.addLayout(v, stretch=1)
     if icone is not None:
         image = QLabel()
-        transparent(image)
         image.setPixmap(icone)
         image.setFixedWidth(_ICONE_TUILE)
         image.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -276,7 +275,7 @@ class Rangee(QWidget):
 
     def __init__(self, *tuiles: QFrame) -> None:
         super().__init__()
-        transparent(self, "rangee")
+        self.setObjectName("rangee")
         self._tuiles = tuiles
         self._grille = QGridLayout(self)
         self._grille.setContentsMargins(0, 0, 0, 0)
@@ -323,7 +322,6 @@ def en_tete(titre: str, icone: QPixmap | None = None, compte: str = "") -> QHBox
     ligne.setSpacing(8)
     if icone is not None:
         image = QLabel()
-        transparent(image)
         image.setPixmap(icone)
         ligne.addWidget(image, alignment=Qt.AlignmentFlag.AlignTop)
     # Le titre passe à la ligne : sur une seule, deux séries côte à côte de
@@ -467,7 +465,6 @@ class _LigneEmplacement(QPushButton):
             image = QLabel()
             image.setPixmap(vignette)
             image.setFixedSize(vignette.deviceIndependentSize().toSize())
-            transparent(image)
             dehors.addWidget(image, alignment=Qt.AlignmentFlag.AlignTop)
             place_image = image.width() + dehors.spacing()
         v = QVBoxLayout()
@@ -625,7 +622,7 @@ class FolioPage(QDialog):
         nom.setTextFormat(Qt.TextFormat.PlainText)   # le nom vient du CATALOGUE
         nom.setWordWrap(True)
         nom.setFont(cinzel(13, bold=True))
-        nom.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(nom, ENCRE)
         lay.addWidget(nom)
         lay.addSpacing(16)
         if self.releves:
@@ -779,7 +776,7 @@ class FolioPage(QDialog):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
         page = QWidget()
-        transparent(page, "pageFolio")
+        page.setObjectName("pageFolio")
         lay = QVBoxLayout(page)
         lay.setContentsMargins(36, 30, 36, 28)
         lay.setSpacing(0)
@@ -861,13 +858,12 @@ class FolioPage(QDialog):
         self._fiche.setObjectName("fiche")
         self._fiche.setFixedWidth(self._largeur_fiche())
         contenu = QWidget()
-        transparent(contenu, "contenuFiche")
+        contenu.setObjectName("contenuFiche")
         f = QVBoxLayout(contenu)
         f.setContentsMargins(_MARGE_FICHE, 30, _MARGE_FICHE, 24)
         f.setSpacing(6)
         self._fiche_image = QLabel()
         self._fiche_image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        transparent(self._fiche_image)
         f.addWidget(self._fiche_image)
         f.addSpacing(10)
         self._fiche_nom = texte("", 18, ENCRE, retour=True)
@@ -965,7 +961,6 @@ class FolioPage(QDialog):
             if blason is not None:
                 # Le blason du jeu au-dessus du sable (HPMenu.u, HP2_Menu.utx).
                 image = QLabel()
-                transparent(image)
                 image.setPixmap(pixmap_texture(blason, 44, self.devicePixelRatioF(), rogner=True))
                 col.addWidget(image, alignment=Qt.AlignmentFlag.AlignHCenter)
             chiffre = texte(str(points), 15, ENCRE)

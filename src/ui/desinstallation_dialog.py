@@ -18,7 +18,7 @@ from src.core.i18n import tr
 from src.ui.composants import Carte, LigneReglage, bouton, feuille_de_style, texte
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fonts import cinzel_decorative
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.utils import avertir
 
@@ -52,7 +52,7 @@ class DesinstallationDialog(QDialog):
         lay.setSpacing(0)
         titre = QLabel(tr("Désinstaller Accio Launcher"))
         titre.setFont(cinzel_decorative(16))
-        titre.setStyleSheet("color: #f4f2f8; background: transparent;")
+        encrer(titre, "#f4f2f8")
         lay.addWidget(titre)
         lay.addSpacing(10)
         lay.addWidget(texte(tr(
@@ -109,7 +109,7 @@ class DesinstallationDialog(QDialog):
                       else tr("Vos jeux seront effacés.")).format(taille=taille)
             encre = _ORANGE
         self._ligne_jeux.decrire(phrase)
-        self._ligne_jeux.description.setStyleSheet(f"color: {encre}; background: transparent;")
+        encrer(self._ligne_jeux.description, encre)
 
 
 def desinstaller(fenetre, parent: QWidget, garder_jeux: bool, garder_copies: bool) -> bool:

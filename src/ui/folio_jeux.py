@@ -42,7 +42,7 @@ from src.core.config import cache_pour
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.i18n import get_language, tr, trn
 from src.ui.carte_3d import Carte3D
-from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, police, surtitre, survol, texte, transparent, LARGEUR_RAIL
+from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, police, surtitre, survol, texte, LARGEUR_RAIL
 from src.ui.flow_layout import FlowLayout
 from src.ui.fond_sonore import MULTIMEDIA_DISPONIBLE, QAudioOutput, QMediaPlayer
 from src.ui.fonts import cinzel
@@ -91,12 +91,10 @@ def _pastille(nom: str, glyphe: QPixmap | None, appris: bool) -> QFrame:
     h.setSpacing(6)
     if glyphe is not None and appris:
         image = QLabel()
-        image.setStyleSheet("background: transparent; border: none; padding: 0;")
         image.setPixmap(glyphe)
         h.addWidget(image)
     nom_ = texte(nom, 14, "#f2e6c4" if appris else ENCRE_DISCRETE)
     nom_.setFont(police(14, gras=appris))
-    nom_.setStyleSheet(nom_.styleSheet() + " border: none; padding: 0;")
     h.addWidget(nom_)
     cadre.setAccessibleName(nom + ", " + (tr("appris") if appris else tr("pas encore appris")))
     return cadre
@@ -111,7 +109,6 @@ def _objet(nom: str, nombre: int, icone: QPixmap | None) -> QFrame:
     h.setSpacing(10)
     if icone is not None:
         image = QLabel()
-        transparent(image)
         image.setPixmap(icone)
         h.addWidget(image)
     v = QVBoxLayout()
@@ -163,7 +160,6 @@ def _medaille(image: tuple[int, int, bytes], acquis: bool, textes: tuple[str, st
         rond.fill(Qt.GlobalColor.transparent)
     medaille = QLabel()
     medaille.setFixedSize(_MEDAILLE, _MEDAILLE)
-    transparent(medaille)
     medaille.setPixmap(rond)
     etat = tr("remporté") if acquis else tr("pas encore remporté")
     if textes is not None:
@@ -200,7 +196,7 @@ def _page(hote: QVBoxLayout, construire, droite: QWidget | None = None,
     h = QHBoxLayout(corps)
     h.setContentsMargins(0, 0, 0, 0)
     page = QWidget()
-    transparent(page, "pageFolio")
+    page.setObjectName("pageFolio")
     lay = QVBoxLayout(page)
     lay.setContentsMargins(36, 30, 36, 28)
     lay.setSpacing(0)
@@ -248,7 +244,7 @@ class FolioPageHP3(FolioPage):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
         page = QWidget()
-        transparent(page, "pageFolio")
+        page.setObjectName("pageFolio")
         lay = QVBoxLayout(page)
         lay.setContentsMargins(36, 30, 36, 28)
         lay.setSpacing(0)
@@ -305,7 +301,6 @@ class FolioPageHP3(FolioPage):
                                   self.devicePixelRatioF())
             if bouclier is not None:
                 image = QLabel()
-                transparent(image)
                 image.setPixmap(bouclier)
                 g.addWidget(image, rang, 0)
             g.addWidget(texte(d.nom, 14, ENCRE, retour=True), rang, 1)
@@ -451,7 +446,7 @@ class FolioPageHP2(FolioPage):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
         page = QWidget()
-        transparent(page, "pageFolio")
+        page.setObjectName("pageFolio")
         lay = QVBoxLayout(page)
         lay.setContentsMargins(36, 30, 36, 28)
         lay.setSpacing(0)
@@ -724,7 +719,7 @@ class FolioPageHP4(FolioPage):
         largeur = self._largeur_colonne()
         self._colonne_hp4.setFixedWidth(largeur)
         contenu = QWidget()
-        transparent(contenu, "contenuFiche")
+        contenu.setObjectName("contenuFiche")
         fiche = QVBoxLayout(contenu)
         fiche.setContentsMargins(_MARGE_FICHE, 30, _MARGE_FICHE, 24)
         fiche.setSpacing(4)
@@ -814,7 +809,6 @@ class FolioPageHP4(FolioPage):
              cartes: frozenset[int], dpr: float) -> QWidget:
         """Un jeu de la boutique : son titre, son compte, ses cartes en ligne."""
         bloc = QWidget()
-        transparent(bloc, "blocCartes")
         v = QVBoxLayout(bloc)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(6)
@@ -1160,7 +1154,6 @@ class FolioPageHP6(FolioPage):
         textes = folio_hp6.textes_badges(self._system, get_language())
         dpr = self.devicePixelRatioF()
         colonne = QWidget()
-        transparent(colonne, "colonneBadges")
         lay = QVBoxLayout(colonne)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
@@ -1226,7 +1219,6 @@ class _CoteACote(QWidget):
 
     def __init__(self, gauche: QWidget, droite: QWidget) -> None:
         super().__init__()
-        transparent(self, "coteACote")
         self._gauche, self._droite = gauche, droite
         self._boite = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
         self._boite.setContentsMargins(0, 0, 0, 0)
@@ -1261,7 +1253,6 @@ class _BadgesEtLieux(QWidget):
 
     def __init__(self, badges: QWidget | None, lieux: QFrame) -> None:
         super().__init__()
-        transparent(self, "badgesEtLieux")
         self._badges = badges
         self._boite = QBoxLayout(QBoxLayout.Direction.TopToBottom, self)
         self._boite.setContentsMargins(0, 0, 0, 0)

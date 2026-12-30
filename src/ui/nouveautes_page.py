@@ -39,7 +39,6 @@ from src.core.liens import DISCORD_URL
 from src.core.nouveautes import Annonce, Nouveautes, PointFort
 from src.ui.composants import (
     colonne_centree,
-    transparent,
     bouton,
     bouton_retour,
     feuille_de_style,
@@ -53,7 +52,7 @@ from src.ui.gazette import (
     titre_article,
 )
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import bg_qcolor, themed
+from src.ui.theme import bg_qcolor, encrer, themed
 from src.ui.utils import open_url, zone_defilable
 
 _MARGES = (64, 30, 64, 28)
@@ -96,7 +95,6 @@ class _CartePointFort(QFrame):
             colonne.addWidget(rubrique(tr("À la une")))
         icone = QLabel()
         icone.setPixmap(pixmap_icone(point.icone, 22, QColor(ROUGE)))
-        icone.setStyleSheet("background: transparent; border: none;")
         titre = titre_article(point.titre, _fonte_une() if une else cinzel(13, bold=True))
         entete = QHBoxLayout()
         entete.setSpacing(10)
@@ -104,7 +102,6 @@ class _CartePointFort(QFrame):
         entete.addWidget(titre, stretch=1)
         colonne.addLayout(entete)
         corps = texte(point.texte, 17 if une else 15, ENCRE, retour=True)
-        corps.setStyleSheet(corps.styleSheet() + " border: none;")
         colonne.addWidget(corps)
         colonne.addStretch()
         if une:
@@ -134,7 +131,6 @@ class _CarteAnnonce(QFrame):
         lay.addWidget(titre_article(annonce.titre, _fonte_une()))
         for paragraphe in annonce.paragraphes:
             corps = texte(paragraphe, 17, ENCRE, retour=True)
-            corps.setStyleSheet(corps.styleSheet() + " border: none;")
             lay.addWidget(corps)
         if annonce.appel:
             lay.addSpacing(4)
@@ -143,7 +139,7 @@ class _CarteAnnonce(QFrame):
             appel.setTextFormat(Qt.TextFormat.PlainText)
             appel.setWordWrap(True)
             appel.setFont(police(18, gras=True))
-            appel.setStyleSheet(f"color: {ROUGE}; background: transparent; border: none;")
+            encrer(appel, ROUGE)
             lay.addWidget(appel)
         if annonce.discord:
             lay.addSpacing(4)
@@ -215,7 +211,6 @@ class NouveautesPage(QDialog):
 
     def _contenu(self, apres_mise_a_jour: bool) -> QWidget:
         page = QWidget()
-        transparent(page)
         lay = QVBoxLayout(page)
         lay.setContentsMargins(*_MARGES)
         lay.setSpacing(0)

@@ -15,13 +15,13 @@ from src.core.game_manager import GameManager, GameState
 from src.core.i18n import tr
 from src.core.liens import DISCORD_URL
 from src.ui import focus_visible
-from src.ui.composants import feuille_de_style, lien, transparent
+from src.ui.composants import feuille_de_style, lien
 from src.ui.alert_banner import AlertBanner
 from src.ui.carte_progression import CarteProgression
 from src.ui.fonts import cinzel, body_font
 from src.ui.glow_button import GlowButton, TAILLE_ICONE, ECART_ICONE
 from src.ui.icon_button import IconButton
-from src.ui.theme import current as palette_courante, themed
+from src.ui.theme import current as palette_courante, encrer, themed
 from src.ui.utils import clear_layout, open_url
 
 # Largeur du bloc « bientôt disponible » : le bouton ET la note en dessous, dont la
@@ -97,7 +97,6 @@ class ActionPanel(QWidget):
         self.precede: Callable[[], QWidget | None] = lambda: None
         self._manager = manager
         self._game: GameData | None = None
-        transparent(self)
         self.setSizePolicy(
             self.sizePolicy().horizontalPolicy(),
             self.sizePolicy().verticalPolicy(),
@@ -124,7 +123,6 @@ class ActionPanel(QWidget):
 
         # Ligne principale des boutons
         self._action_container = QWidget()
-        transparent(self._action_container)
         self._action_layout = QHBoxLayout(self._action_container)
         self._action_layout.setContentsMargins(0, 0, 0, 0)
         self._action_layout.setSpacing(14)
@@ -133,7 +131,6 @@ class ActionPanel(QWidget):
 
         # Ligne de mise à jour
         self._update_row = QWidget()
-        transparent(self._update_row)
         self._update_row.hide()
         self._update_row_layout = QHBoxLayout(self._update_row)
         self._update_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -352,7 +349,7 @@ class ActionPanel(QWidget):
         note.setObjectName("comingSoonNote")
         note.setFont(body_font(12))
         note.setWordWrap(True)   # ceinture ET bretelles : traductions plus longues
-        note.setStyleSheet("color: #8a8aaa; background: transparent;")
+        encrer(note, "#8a8aaa")
         # La note prend la LARGEUR RÉELLE du panneau, pas les 300 px du bouton : elle
         # y tient sur une ligne, au lieu de deux dont la seconde était rognée.
         self._coming_soon_note = note
@@ -433,7 +430,7 @@ class ActionPanel(QWidget):
             recommended = self._game.version_importee
             lbl = QLabel(tr("Mise à jour disponible : v{} → v{}").format(installed_ver, recommended))
             lbl.setFont(body_font(12))
-            lbl.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+            encrer(lbl, themed("#d6a72c"))
             link = lien(tr("Mettre à jour"))
             link.setStyleSheet(feuille_de_style())     # le panneau n'a pas la feuille des pages
             link.clicked.connect(self.update_clicked)

@@ -19,10 +19,10 @@ from PyQt6.QtWidgets import (
 
 from src.core.config import ASSETS_DIR
 from src.core.i18n import tr
-from src.ui.composants import ENCRE_DOUCE, pastille, police, transparent
+from src.ui.composants import ENCRE_DOUCE, pastille, police
 from src.ui.fonts import cinzel
 from src.ui.reglages_rubriques import _COULEURS_COUT
-from src.ui.theme import RAYON_CARTE
+from src.ui.theme import RAYON_CARTE, encrer
 
 _JAQUETTE = QSize(58, 80)
 
@@ -141,7 +141,7 @@ class _CarteCliquable(QPushButton):
         self.titre.setTextFormat(Qt.TextFormat.PlainText)
         self.titre.setWordWrap(True)
         self.titre.setFont(cinzel(9, bold=True))
-        self.titre.setStyleSheet("color: #ecebf3; background: transparent;")
+        encrer(self.titre, "#ecebf3")
         lay.addWidget(self.titre)
         if repere is not None:
             lay.addWidget(repere)
@@ -149,7 +149,7 @@ class _CarteCliquable(QPushButton):
         self.phrase.setTextFormat(Qt.TextFormat.PlainText)
         self.phrase.setWordWrap(True)
         self.phrase.setFont(police(12))
-        self.phrase.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self.phrase, ENCRE_DOUCE)
         lay.addWidget(self.phrase)
         lay.addStretch()
         for enfant in self.findChildren(QWidget):
@@ -184,7 +184,6 @@ class _Disposition(QWidget):
 
     def __init__(self, coche: bool, titre_zqsd: str, phrase_zqsd: str) -> None:
         super().__init__()
-        transparent(self)
         self._origine = _CarteCliquable("choix", tr("Clavier d'origine"), tr(
             "Les flèches pour se déplacer, une touche par sort : les touches que le jeu connaît."))
         self._zqsd = _CarteCliquable("choix", titre_zqsd, phrase_zqsd)

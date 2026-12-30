@@ -14,6 +14,7 @@ from src.core.nouveautes import GENRES, Changement, Nouveautes
 from src.ui.composants import html_lien, lien_au_clavier, police, surtitre, texte, titre_page
 from src.ui.fonts import cinzel, cinzel_decorative
 from src.ui.stats_releve import _Jaquette, _jaquette
+from src.ui.theme import encrer
 from src.ui.utils import open_url
 
 # Les photos de la une : décodées à 130 px de haut (`stats_releve`), nettes jusqu'à 88 px à 150 %.
@@ -83,7 +84,7 @@ def rubrique(contenu: str) -> QLabel:
     f = cinzel(9, bold=True)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 3)
     lbl.setFont(f)
-    lbl.setStyleSheet(f"color: {ROUGE}; background: transparent; border: none;")
+    encrer(lbl, ROUGE)
     return lbl
 
 
@@ -146,7 +147,7 @@ class LigneChangement(QWidget):
         f = cinzel(8, bold=True)
         f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
         marque.setFont(f)
-        marque.setStyleSheet(f"color: {encre}; background: transparent;")
+        encrer(marque, encre)
         # Une colonne de marques alignée : la largeur de la plus longue des trois.
         largeur = max(marque.fontMetrics().horizontalAdvance(_libelle_genre(g)[0].upper()) + 8
                       for g in GENRES)
@@ -168,7 +169,7 @@ def manchette(journal: QVBoxLayout, nouveautes: Nouveautes, accroche: str = "", 
     haut.setSpacing(16)
     if accroche:
         annonce = surtitre(accroche)
-        annonce.setStyleSheet(f"color: {ROUGE}; background: transparent;")
+        encrer(annonce, ROUGE)
         haut.addWidget(annonce)
     haut.addStretch()
     prix = texte(tr("Prix : une Noise"), 14, ENCRE_2)
@@ -182,7 +183,7 @@ def manchette(journal: QVBoxLayout, nouveautes: Nouveautes, accroche: str = "", 
     nom_du_journal = titre_page(tr("La Gazette d'Accio"))
     nom_du_journal.setFont(cinzel_decorative(corps))
     nom_du_journal.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    nom_du_journal.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+    encrer(nom_du_journal, ENCRE)
     journal.addWidget(nom_du_journal)
     journal.addSpacing(8)
     journal.addWidget(filet(3, ENCRE))
@@ -197,14 +198,14 @@ def manchette(journal: QVBoxLayout, nouveautes: Nouveautes, accroche: str = "", 
     f = cinzel(9, bold=True)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2.5)
     numero.setFont(f)
-    numero.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+    encrer(numero, ENCRE)
     edition.addWidget(numero, alignment=Qt.AlignmentFlag.AlignVCenter)
     if nouveautes.nom:
         nom = QLabel(nouveautes.nom)
         nom.setObjectName("nomVersion")
         nom.setTextFormat(Qt.TextFormat.PlainText)
         nom.setFont(italique(16))
-        nom.setStyleSheet(f"color: {ROUGE}; background: transparent;")
+        encrer(nom, ROUGE)
         edition.addWidget(nom, alignment=Qt.AlignmentFlag.AlignVCenter)
     edition.addStretch()
     if versions:

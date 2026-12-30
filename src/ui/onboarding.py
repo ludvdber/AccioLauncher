@@ -48,13 +48,12 @@ from src.ui.composants import (
     ENCRE_DISCRETE, ENCRE_DOUCE, Carte, Chemin, LigneReglage, Pastille, bouton,
     espace_du_volume, feuille_de_style, police, texte,
     lien,
-    transparent,
 )
 from src.ui.ecu import Ecu
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fonts import cinzel, cinzel_decorative
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import THEMES, accent_qcolor, current as theme_courant, set_theme, themed
+from src.ui.theme import THEMES, accent_qcolor, current as theme_courant, encrer, set_theme, themed
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.utils import avertir, icone_application, is_writable_dir, zone_defilable
 
@@ -190,7 +189,6 @@ class OnboardingDialog(QDialog):
         """Un pictogramme posé dans un libellé ; doré, il suit la maison."""
         lbl = QLabel()
         lbl.setFixedSize(taille, taille)
-        transparent(lbl)
         if couleur:
             lbl.setPixmap(pixmap_icone(nom, taille, QColor(couleur)))
         else:
@@ -203,14 +201,12 @@ class OnboardingDialog(QDialog):
     def _page_langue(self) -> QWidget:
         """Plein cadre, neutre : chaque carte est écrite dans sa propre langue."""
         page = QWidget()
-        transparent(page)
         lay = QVBoxLayout(page)
         lay.setContentsMargins(40, 30, 40, 30)
         lay.setSpacing(0)
         lay.addStretch(3)
 
         logo = QLabel()
-        transparent(logo)
         ecran = QGuiApplication.primaryScreen()
         ratio = ecran.devicePixelRatio() if ecran is not None else 1.0
         pm = QPixmap(str(ASSETS_DIR / "accio_logo_horizontal.png"))
@@ -225,7 +221,7 @@ class OnboardingDialog(QDialog):
         f = cinzel(10, bold=True)
         f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 4)
         langues.setFont(f)
-        langues.setStyleSheet("color: #a9a7c4; background: transparent;")
+        encrer(langues, "#a9a7c4")
         lay.addWidget(langues, alignment=Qt.AlignmentFlag.AlignHCenter)
         lay.addSpacing(22)
 
@@ -320,7 +316,7 @@ class OnboardingDialog(QDialog):
         self._rail_noms = [e for e in self._ecrans if e != VERDICT]
 
         self._etapes = QWidget()
-        transparent(self._etapes, "etapes")
+        self._etapes.setObjectName("etapes")
         h = QHBoxLayout(self._etapes)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
@@ -395,11 +391,9 @@ class OnboardingDialog(QDialog):
     def _squelette(self, ecran: str, titre: str = "", lede: str = "") -> tuple[QWidget, QVBoxLayout]:
         """Surtitre, titre, phrase d'entrée : le haut commun des étapes."""
         cadre = QWidget()
-        transparent(cadre, "cadreEtape")
         h = QHBoxLayout(cadre)
         h.setContentsMargins(44, 36, 44, 24)
         page = QWidget()
-        transparent(page, "pageEtape")
         page.setMaximumWidth(_LARGEUR_LECTURE)
         h.addWidget(page, stretch=1)
         lay = QVBoxLayout(page)
@@ -438,7 +432,6 @@ class OnboardingDialog(QDialog):
         carte.ajouter(self._ligne_dossier)
 
         disque = QWidget()
-        transparent(disque)
         v = QVBoxLayout(disque)
         v.setContentsMargins(20, 16, 20, 18)
         v.setSpacing(10)
@@ -460,7 +453,6 @@ class OnboardingDialog(QDialog):
         carte.ajouter(disque)
 
         avis = QWidget()
-        transparent(avis)
         a = QHBoxLayout(avis)
         a.setContentsMargins(20, 12, 20, 14)
         a.setSpacing(12)
@@ -587,7 +579,7 @@ class OnboardingDialog(QDialog):
             tete = LigneReglage(tr("Des jeux installés ailleurs ?"), "",
                                 self._bouton_chercher(tr("Chercher dans un dossier…")), icone=self._icone("dossier"))
         if self._dossier_cherche is not None or self._en_place:
-            tete.description.setStyleSheet(themed("color: #e8c547; background: transparent;"))
+            encrer(tete.description, themed("#e8c547"))
         carte.ajouter(tete)
 
         self._lignes = {}
@@ -659,7 +651,7 @@ class OnboardingDialog(QDialog):
         f = police(21)
         f.setItalic(True)
         self._intitule.setFont(f)
-        self._intitule.setStyleSheet("color: #f4f2f8; background: transparent;")
+        encrer(self._intitule, "#f4f2f8")
         lay.addWidget(self._intitule)
         lay.addSpacing(18)
         grille = QGridLayout()
@@ -728,7 +720,7 @@ class OnboardingDialog(QDialog):
         f = police(21)
         f.setItalic(True)
         self._devise.setFont(f)
-        self._devise.setStyleSheet("color: #e9e6f2; background: transparent;")
+        encrer(self._devise, "#e9e6f2")
         lay.addWidget(self._devise)
         lay.addSpacing(12)
         self._cri = QLabel()

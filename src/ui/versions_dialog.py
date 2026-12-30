@@ -43,13 +43,12 @@ from src.ui.composants import (
     police,
     surtitre,
     texte,
-    transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fonts import cinzel
 from src.ui.bandeau_jeu import bandeau_du_jeu
 from src.ui.reglages_widgets import _STYLE as _STYLE_RAIL
-from src.ui.theme import RAYON_CONTROLE, current as current_theme, themed
+from src.ui.theme import RAYON_CONTROLE, current as current_theme, encrer, themed
 from src.ui.utils import zone_defilable
 
 _VERT = "#7be0a4"
@@ -150,7 +149,7 @@ class _LigneVersion(QPushButton):
         numero = QLabel(f"v{ver.version}")
         numero.setTextFormat(Qt.TextFormat.PlainText)   # le numéro vient du CATALOGUE
         numero.setFont(cinzel(12, bold=True))
-        numero.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(numero, ENCRE)
         gauche.addWidget(numero)
         gauche.addWidget(texte(date_courte(ver.date), 12, ENCRE_DOUCE))
         h.addLayout(gauche)
@@ -212,14 +211,13 @@ class VersionsDialog(QDialog):
         racine.addWidget(bandeau)
         # Le corps dans la colonne centrée, comme les réglages du jeu.
         corps = QWidget()
-        transparent(corps, "corpsJournal")
         colonne_centree(corps)
         bas = QHBoxLayout(corps)
         bas.setContentsMargins(0, 0, 0, 0)
         bas.setSpacing(0)
         bas.addWidget(self._rail())
         self._details = QStackedWidget()
-        transparent(self._details, "details")
+        self._details.setObjectName("details")
         # Le détail d'une version se construit au premier regard : toutes à l'ouverture, la page passait 0,5 s
         # (539 ms pour HP3).
         self._index: dict[str, int] = {}
@@ -248,7 +246,6 @@ class VersionsDialog(QDialog):
 
     def _detail(self, ver: GameVersion) -> QWidget:
         page = QWidget()
-        transparent(page, "pageVersion")
         lay = QVBoxLayout(page)
         lay.setContentsMargins(*MARGES_PAGE)
         lay.setSpacing(0)
@@ -278,7 +275,7 @@ class VersionsDialog(QDialog):
                 ligne.setTextFormat(Qt.TextFormat.RichText)
                 ligne.setWordWrap(True)
                 ligne.setFont(police(16))
-                ligne.setStyleSheet("color: #e4e2ef; background: transparent;")
+                encrer(ligne, "#e4e2ef")
                 lay.addWidget(ligne)
                 lay.addSpacing(8)
         lay.addStretch()

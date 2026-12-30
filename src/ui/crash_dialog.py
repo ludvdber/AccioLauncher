@@ -87,7 +87,7 @@ def construire_dialogue(report: str, apres_coup: bool = False):
 
     from src.core.i18n import tr
     from src.core.liens import DISCORD_URL
-    from src.ui.composants import feuille_de_style, police, texte, transparent
+    from src.ui.composants import feuille_de_style, police, texte
     from src.ui.entree_focus import entree_suit_le_focus
     from src.ui.icon_button import pixmap_icone
     from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, themed
@@ -114,7 +114,6 @@ def construire_dialogue(report: str, apres_coup: bool = False):
     tete = QHBoxLayout()
     tete.setSpacing(14)
     icone = QLabel()
-    transparent(icone)
     icone.setPixmap(pixmap_icone("attention", 26, QColor("#e0584f")))
     tete.addWidget(icone)
     titre = texte(tr("Le launcher s'est fermé tout seul la dernière fois") if apres_coup
