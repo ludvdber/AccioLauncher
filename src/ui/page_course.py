@@ -49,7 +49,6 @@ from src.ui.composants import (
     filtre,
     police,
     surtitre,
-    transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.theme import themed
@@ -161,13 +160,11 @@ class CoursePage(QDialog):
         racine.addWidget(bandeau)
 
         corps = QWidget()
-        transparent(corps, "corpsCourse")
         lay = QHBoxLayout(corps)
         lay.setContentsMargins(MARGES_PAGE[0], 20, MARGES_PAGE[2], 24)
         lay.setSpacing(24)
         lay.addWidget(self._panneau(), 1)
         droite = QWidget()
-        transparent(droite, "droiteCourse")
         droite.setFixedWidth(_LARGEUR_DROITE)
         self._droite = QVBoxLayout(droite)
         self._droite.setContentsMargins(0, 0, 0, 0)
@@ -207,7 +204,6 @@ class CoursePage(QDialog):
         self.bouton_regles.toggled.connect(self._deplier_regles)
         gauche.addWidget(self.bouton_regles, alignment=Qt.AlignmentFlag.AlignLeft)
         self.regles_detaillees = QFrame()
-        transparent(self.regles_detaillees, "reglesDetaillees")
         detail = QVBoxLayout(self.regles_detaillees)
         detail.setContentsMargins(4, 0, 0, 0)
         detail.setSpacing(4)
@@ -316,7 +312,6 @@ class CoursePage(QDialog):
         """Le correctif trop ancien, ou la difficulté : une alerte chacun, avec le geste qui le règle quand il
         existe."""
         self._bloque = QWidget()
-        transparent(self._bloque, "ceQuiBloque")
         lay = QVBoxLayout(self._bloque)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
@@ -346,7 +341,6 @@ class CoursePage(QDialog):
                 w.hide()
                 w.deleteLater()
         contenu = QWidget()
-        transparent(contenu)
         lay = QVBoxLayout(contenu)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(12)

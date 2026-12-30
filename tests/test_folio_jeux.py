@@ -295,8 +295,8 @@ class TestLieuxHP6:
         qtbot.addWidget(cadre)
         fini = cadre.findChild(QLabel, "lieuFini")
         reste = cadre.findChild(QLabel, "lieuAFouiller")
-        assert fini.text() == "Cachots" and ENCRE_DISCRETE in fini.styleSheet()
-        assert reste.text() == "Volière" and ENCRE in reste.styleSheet()
+        assert fini.text() == "Cachots" and fini.palette().windowText().color().name() == ENCRE_DISCRETE
+        assert reste.text() == "Volière" and reste.palette().windowText().color().name() == ENCRE
         # À l'image (f20) : le lieu fini est peint plus sombre que celui qui reste à fouiller.
         from PyQt6.QtGui import QColor
         from tests.pixels import encre, proche

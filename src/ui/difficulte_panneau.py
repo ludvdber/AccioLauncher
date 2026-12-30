@@ -30,9 +30,9 @@ from src.core.config import Config
 from src.core.game_data import GameData
 from src.core.i18n import tr
 from src.ui.cadran_defi import CadranDefi, teinte
-from src.ui.composants import Rangee, pastille, surtitre, texte, transparent
+from src.ui.composants import Rangee, pastille, surtitre, texte
 from src.ui.fonts import cinzel
-from src.ui.theme import RAYON_CARTE, current as current_theme, themed
+from src.ui.theme import RAYON_CARTE, current as current_theme, encrer, themed
 
 _DOUX = "#a9a7c4"
 _OR_CLAIR = "#f0d060"
@@ -66,12 +66,7 @@ def _nom(contenu: str, pt: int, encre: str) -> QLabel:
     lbl = QLabel(contenu)
     lbl.setTextFormat(Qt.TextFormat.PlainText)
     lbl.setFont(cinzel(pt, bold=True))
-    lbl.setStyleSheet(f"color: {encre}; background: transparent; border: none;")
-    return lbl
-
-
-def _sans_bord(lbl: QLabel) -> QLabel:
-    lbl.setStyleSheet(lbl.styleSheet() + " border: none;")
+    encrer(lbl, encre)
     return lbl
 
 
@@ -138,7 +133,7 @@ class _CartePreset(QFrame):
         self.sceau.setVisible(False)
         tete.addWidget(self.sceau, alignment=Qt.AlignmentFlag.AlignVCenter)
         lay.addLayout(tete)
-        lay.addWidget(_sans_bord(texte(tr(preset.phrase), 14, _DOUX, retour=True)))
+        lay.addWidget(texte(tr(preset.phrase), 14, _DOUX, retour=True))
         if lignes:
             filet = QFrame()
             filet.setObjectName("filetLignes")
@@ -151,14 +146,12 @@ class _CartePreset(QFrame):
             grille.setVerticalSpacing(7)
             grille.setColumnStretch(0, 1)
             for rang, (libelle, valeur) in enumerate(lignes):
-                lib = _sans_bord(texte(libelle, 14, _OR_CLAIR if not valeur else "#d9d8e6", retour=True))
-                lib.setStyleSheet(themed(lib.styleSheet()))
+                lib = texte(libelle, 14, themed(_OR_CLAIR if not valeur else "#d9d8e6"), retour=True)
                 lib.setObjectName("changement")
                 if not valeur:
                     grille.addWidget(lib, rang, 0, 1, 2)
                     continue
-                val = _sans_bord(texte(valeur, 14, _OR_CLAIR, retour=True))
-                val.setStyleSheet(themed(val.styleSheet()))
+                val = texte(valeur, 14, themed(_OR_CLAIR), retour=True)
                 val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
                 grille.addWidget(lib, rang, 0, Qt.AlignmentFlag.AlignTop)
                 grille.addWidget(val, rang, 1, Qt.AlignmentFlag.AlignTop)
@@ -236,7 +229,7 @@ class _CartePreset(QFrame):
 def titre_section(contenu: str) -> QWidget:
     """Un surtitre doré suivi d'un filet qui s'efface vers la droite."""
     bloc = QWidget()
-    transparent(bloc, "titreSection")
+    bloc.setObjectName("titreSection")
     h = QHBoxLayout(bloc)
     h.setContentsMargins(0, 0, 0, 0)
     h.setSpacing(14)
@@ -268,7 +261,6 @@ class PanneauDifficulte(QWidget):
     def __init__(self, game: GameData, config: Config, ini: Path | None,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        transparent(self, "panneauDifficulte")
         self.setStyleSheet(self.styleSheet() + themed(_STYLE))
         self.game = game
         self.config = config
@@ -322,7 +314,6 @@ class PanneauDifficulte(QWidget):
         """Le titre de la section des réglages un par un, allumé quand aucun
         preset ne correspond : les réglages eux-mêmes suivent, posés par la fenêtre."""
         bloc = QWidget()
-        transparent(bloc, "teteSurMesure")
         v = QVBoxLayout(bloc)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(6)
@@ -358,7 +349,6 @@ class PanneauDifficulte(QWidget):
             carte.voisines = self.cartes_une_vie
         mode = une_vie.MODES[self.game.id]
         bloc = QWidget()
-        transparent(bloc, "uneSeuleVie")
         bloc.setStyleSheet(bloc.styleSheet() + themed(_STYLE))
         v = QVBoxLayout(bloc)
         v.setContentsMargins(0, 0, 0, 0)
@@ -373,8 +363,7 @@ class PanneauDifficulte(QWidget):
         explication.setObjectName("explicationUneVie")
         v.addWidget(Rangee([explication, *self.cartes_une_vie], 1 + len(self.cartes_une_vie), seuil=640,
                            etirements=(11, *(10,) * len(self.cartes_une_vie)), ecart=12))
-        self.etat_une_vie = texte("", 14, _OR_CLAIR, retour=True)
-        self.etat_une_vie.setStyleSheet(themed(self.etat_une_vie.styleSheet()))
+        self.etat_une_vie = texte("", 14, themed(_OR_CLAIR), retour=True)
         self.etat_une_vie.setObjectName("etatUneVie")
         v.addWidget(self.etat_une_vie)
         self._dire_etat()

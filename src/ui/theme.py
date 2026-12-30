@@ -19,6 +19,10 @@ l'or de la marque.
 
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PyQt6.QtWidgets import QLabel
 
 
 def _rgb(hexa: str) -> tuple[int, int, int]:
@@ -185,6 +189,25 @@ def themed(qss: str) -> str:
         return qss
     table = _table(p)
     return _COULEUR.sub(lambda m: _substituer(m, table), qss)
+
+
+def encrer(libelle: QLabel, couleur: str) -> None:
+    """La couleur d'un texte, sans fond. À la construction, par sa palette : une feuille « color: … » donne la même
+    image, mais Qt relit chaque feuille de ce que porte une boîte quand elle entre dans une autre, les deux tiers du
+    temps d'ouverture d'une page. Trois rôles : un libellé posé sur un bouton prend celui de son parent, `ButtonText`.
+
+    Un texte déjà préparé pour l'affichage change par une feuille : Qt garde sa première palette, et la lui rend dès
+    que la feuille d'un ancêtre change (les couleurs d'une maison, dans l'assistant)."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QColor, QPalette
+
+    if libelle.styleSheet() or libelle.testAttribute(Qt.WidgetAttribute.WA_WState_Polished):
+        libelle.setStyleSheet(f"color: {couleur}; background: transparent;")
+        return
+    encre, palette = QColor(couleur), libelle.palette()
+    for role in (QPalette.ColorRole.WindowText, QPalette.ColorRole.ButtonText, QPalette.ColorRole.Text):
+        palette.setColor(role, encre)
+    libelle.setPalette(palette)
 
 
 def accent_qcolor(alpha: int = 255):

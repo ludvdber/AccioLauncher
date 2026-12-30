@@ -20,11 +20,11 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core.i18n import tr, typo
-from src.ui.composants import ENCRE_DOUCE, feuille_de_style, police, texte, transparent
+from src.ui.composants import ENCRE_DOUCE, feuille_de_style, police, texte
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import RAYON_CARTE, accent_qcolor, themed
+from src.ui.theme import RAYON_CARTE, accent_qcolor, encrer, themed
 
 _STYLE = """
 QDialog#fenetreMessage { background: #0d0d1a; }
@@ -146,7 +146,6 @@ class FenetreMessage(QDialog):
         nom, couleur = _ICONES.get(self._icone, ("", ""))
         if nom:
             icone = QLabel()
-            transparent(icone)
             icone.setPixmap(pixmap_icone(nom, 26, QColor(couleur) if couleur else accent_qcolor()))
             tete.addWidget(icone, alignment=Qt.AlignmentFlag.AlignTop)
         titre = texte(typo(self.windowTitle()), 17, "#f4f2f8", retour=True)
@@ -203,17 +202,15 @@ def cadre_conserve(contenu: str) -> QFrame:
     h.setContentsMargins(14, 11, 14, 12)
     h.setSpacing(12)
     coche = QLabel()
-    coche.setStyleSheet("background: transparent; border: none;")
     coche.setPixmap(pixmap_icone("coche", 18, QColor(_VERT)))
     h.addWidget(coche, alignment=Qt.AlignmentFlag.AlignTop)
     colonne = QVBoxLayout()
     colonne.setSpacing(3)
     etiquette = QLabel(tr("Ce qui est conservé").upper())
     etiquette.setFont(cinzel(7, bold=True))
-    etiquette.setStyleSheet(f"color: {_VERT}; background: transparent; border: none;")
+    encrer(etiquette, _VERT)
     colonne.addWidget(etiquette)
     corps = texte(contenu, 13, "#b9d8c4", retour=True)
-    corps.setStyleSheet(corps.styleSheet() + " border: none;")
     colonne.addWidget(corps)
     h.addLayout(colonne, stretch=1)
     return cadre

@@ -33,7 +33,6 @@ from src.ui.composants import (
     titre_page,
     LARGEUR_RAIL, MARGES_PAGE,
     ENCRE, ENCRE_DOUCE, Rangee, bouton, bouton_retour, feuille_de_style, police, surtitre, texte,
-    transparent,
 )
 from src.ui.reglages_widgets import _STYLE as _STYLE_RAIL
 from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, current as current_theme, themed
@@ -154,7 +153,6 @@ class AtelierPage(QDialog):
         # La page d'un métier se construit à sa première visite : les sept
         # d'avance, chacune dans sa zone défilante, prendraient 550 ms.
         self._details = QStackedWidget()
-        transparent(self._details)
         racine.addWidget(self._details, stretch=1)
         if self.metiers:
             self.choisir(metier if metier in self._lignes else self.metiers[0].id)
@@ -194,7 +192,6 @@ class AtelierPage(QDialog):
 
     def _detail(self, metier: atelier.Metier) -> QWidget:
         page = QWidget()
-        transparent(page, "pageMetier")
         # Une largeur de lecture, comme la colonne des Paramètres : à 2560 px, chaque statut
         # « Cherche un artiste » finissait à 1 700 px de sa ligne.
         page.setMaximumWidth(_LARGEUR_LECTURE)

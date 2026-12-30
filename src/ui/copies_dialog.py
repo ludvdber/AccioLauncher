@@ -36,7 +36,7 @@ from src.ui.composants import LIGNE_CHOISIE, bouton, feuille_de_style, lien
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fonts import body_font, cinzel
 from src.ui.settings_panel import _COMBO_STYLE
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 from src.ui.fenetre_message import message
 from src.ui.utils import BARRE_DEFILEMENT, liste_deroulante, open_local_path
 
@@ -96,7 +96,7 @@ class _ChoixEmplacement(QDialog):
         texte = QLabel(tr("Choisissez l'emplacement où la partie apparaîtra dans le menu du jeu."))
         texte.setFont(body_font(11))
         texte.setWordWrap(True)
-        texte.setStyleSheet("color: #e0e0f0; background: transparent;")
+        encrer(texte, "#e0e0f0")
         layout.addWidget(texte)
         self.choix = liste_deroulante()
         self.choix.setStyleSheet(themed(_COMBO_STYLE))
@@ -145,14 +145,14 @@ class CopiesDialog(QDialog):
         titre.setFont(cinzel(14, bold=True))
         titre.setTextFormat(Qt.TextFormat.PlainText)      # nom du CATALOGUE
         titre.setWordWrap(True)
-        titre.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+        encrer(titre, themed("#d6a72c"))
         layout.addWidget(titre)
         note = QLabel(tr(
             "Le launcher garde une copie de vos sauvegardes avant chaque partie. Exportez-en une en "
             ".zip pour la garder ou la partager ; importez un .zip ou le fichier seul."))
         note.setFont(body_font(11))
         note.setWordWrap(True)
-        note.setStyleSheet("color: #8a8aaa; background: transparent;")
+        encrer(note, "#8a8aaa")
         layout.addWidget(note)
 
         self._choix = liste_deroulante()
@@ -166,7 +166,7 @@ class CopiesDialog(QDialog):
         layout.addWidget(self._liste, 1)
         self._total = QLabel("")
         self._total.setFont(body_font(10))
-        self._total.setStyleSheet("color: #8a8aaa; background: transparent;")
+        encrer(self._total, "#8a8aaa")
         # Le dossier des copies sur la ligne du total, en lien : cinq boutons au
         # pied ne tenaient pas à 640 px.
         ligne = QHBoxLayout()

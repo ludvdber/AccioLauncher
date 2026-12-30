@@ -12,7 +12,8 @@ from PyQt6.QtGui import QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QPushButton
 
 from src.ui.composants import HAUTEUR_FILTRE_JAQUETTE, filtre
-from src.ui.stats_releve import _ROMAINS, _jaquette
+from src.ui.jaquettes import jaquette
+from src.ui.stats_releve import _ROMAINS
 
 _ICONE = QSize(18, 24)
 _ECART = 7
@@ -60,9 +61,9 @@ def numeros(jeux) -> dict[str, str]:
 def pastille(game, etiquette: str) -> QPushButton:
     """Une pastille cochable à la jaquette du jeu (`composants.filtre`)."""
     b = filtre(etiquette)
-    jaquette = _jaquette(game.cover_image)
-    if jaquette is not None:
-        icone, taille = espacee(jaquette, _ICONE)
+    image = jaquette(game.cover_image)
+    if image is not None:
+        icone, taille = espacee(image, _ICONE)
         b.setIcon(icone)
         b.setIconSize(taille)
         # La jaquette (24 px) demande sa hauteur : au filtre de 28, elle touchait le bord.

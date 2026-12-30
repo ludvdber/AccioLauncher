@@ -668,19 +668,41 @@ class TestPhraseDEntete:
 class TestJaquettes:
     def test_une_jaquette_n_est_decodee_qu_une_fois(self, qtbot):
         """Le Relevé et les pastilles des Collections la redemandaient à chaque visite."""
-        from src.ui import stats_releve
-        stats_releve._jaquette_decodee.cache_clear()
-        premiere = stats_releve._jaquette("hp1_cover.jpg")
-        seconde = stats_releve._jaquette("hp1_cover.jpg")
+        from src.ui import jaquettes, stats_releve
+        jaquettes.decodee.cache_clear()
+        premiere = jaquettes.jaquette("hp1_cover.jpg")
+        seconde = jaquettes.jaquette("hp1_cover.jpg")
         assert premiere is not None and not premiere.isNull()
         # 2× la plus grande jaquette du Relevé, celle d'une ligne de 84 px (car14).
         assert seconde.size() == premiere.size()
-        assert seconde.height() <= 2 * stats_releve._hauteur_jaquette(stats_releve.HAUTEUR_LIGNE_MAX)
-        assert stats_releve._jaquette_decodee.cache_info().hits == 1
+        assert seconde.height() == jaquettes.HAUTEUR_DECODEE == 2 * stats_releve._hauteur_jaquette(stats_releve.HAUTEUR_LIGNE_MAX)
+        assert jaquettes.decodee.cache_info().hits == 1
 
     def test_une_jaquette_absente_ne_plante_pas(self, qtbot):
-        from src.ui import stats_releve
-        assert stats_releve._jaquette("personne.jpg") is None
+        from src.ui import jaquettes
+        assert jaquettes.jaquette("personne.jpg") is None
+
+    def test_decodees_d_avance_sur_un_fil(self, qtbot):
+        """À la première ouverture des Collections, elles prenaient un cinquième du fil de l'interface."""
+        import threading
+        from src.ui import bandeau_jeu, jaquettes
+        jaquettes.decodee.cache_clear()
+        jaquettes.precharger(["hp1_cover.jpg", "personne.jpg", "hp2_cover.jpg"])
+        fil = []
+        bandeau_jeu.en_fond(lambda _nom: fil.append(threading.current_thread()), "")
+        qtbot.waitUntil(lambda: bool(fil))
+        assert fil[0] is not threading.main_thread()
+        assert jaquettes.decodee.cache_info().misses == 3
+        assert jaquettes.jaquette("hp2_cover.jpg") is not None
+        assert jaquettes.decodee.cache_info().hits == 1
+
+    def test_la_fiche_demande_les_jaquettes_du_catalogue(self, make_window, monkeypatch):
+        from src.ui import jaquettes
+        demandees = []
+        monkeypatch.setattr(jaquettes, "precharger", lambda noms: demandees.extend(noms))
+        fenetre = make_window()
+        fenetre._detail._precharger_fonds()
+        assert demandees == [e.game.cover_image for e in fenetre._detail.manager.get_games()] != []
 
 
 def test_les_lignes_du_releve_suivent_la_hauteur(qtbot):

@@ -15,7 +15,7 @@ from src.ui.audio_bar import AudioBar
 from src.ui import course_ui, fiche_gpu, import_copie_ui, remise_ui
 from src.ui import filtres_globaux
 from src.ui import fond_gpu
-from src.ui import bandeau_jeu
+from src.ui import bandeau_jeu, jaquettes
 from src.ui.background_widget import BackgroundWidget
 from src.ui.game_operations import GameOperations
 from src.ui.info_panel import InfoPanel
@@ -424,9 +424,11 @@ class GameDetailView(QWidget):
         return self._jumeau is None and not effets.animes()
 
     def _precharger_fonds(self) -> None:
-        """Tous les fonds prêts d'avance : passer vite d'un jeu à l'autre les montre aussitôt."""
-        self._bg.precharger([ASSETS_DIR / "backgrounds" / f"{e.game.id}_bg.jpg"
-                             for e in self.manager.get_games()])
+        """Tous les fonds prêts d'avance : passer vite d'un jeu à l'autre les montre aussitôt. Les petites jaquettes
+        du Carnet et des Collections aussi."""
+        jeux = [e.game for e in self.manager.get_games()]
+        self._bg.precharger([ASSETS_DIR / "backgrounds" / f"{jeu.id}_bg.jpg" for jeu in jeux])
+        jaquettes.precharger(jeu.cover_image for jeu in jeux)
 
     def fonds_pendant_la_partie(self, en_jeu: bool) -> None:
         """Au lancement d'une partie, les fonds préchargés (≈ 106 Mo pour les huit) sont

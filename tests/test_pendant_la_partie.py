@@ -107,10 +107,10 @@ def test_tous_les_caches_des_pages_sont_rendus_au_lancement(make_window, monkeyp
     from collections import OrderedDict
     from PyQt6.QtGui import QPixmap
     from src.core import folio_hp3, folio_hp6
-    from src.ui import background_widget, stats_releve
+    from src.ui import background_widget, jaquettes
     win = make_window()
     pleins = (folio_hp3._valeurs, folio_hp3._catalogue, folio_hp3._image_menu, folio_hp6._textes_badges,
-              folio_hp6._images_badges, folio_hp6._images_menu, stats_releve._jaquette_decodee)
+              folio_hp6._images_badges, folio_hp6._images_menu, jaquettes.decodee)
     vides = []
     for f in pleins:
         monkeypatch.setattr(f, "cache_clear", lambda f=f: vides.append(f))

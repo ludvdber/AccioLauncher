@@ -3,8 +3,6 @@
 from PyQt6.QtCore import QEvent, Qt, QPoint, QRectF, QSize, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QIcon, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QLabel, QWidget
-
-from src.ui.composants import transparent
 from src.core.i18n import tr
 from src.ui.fonts import body_font, cinzel
 from src.ui import theme
@@ -243,7 +241,6 @@ class TitleBar(QWidget):
         self._window = parent
         self._drag_pos: QPoint | None = None
         self.setFixedHeight(HAUTEUR)
-        transparent(self)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(14, 0, 4, 0)
@@ -252,7 +249,7 @@ class TitleBar(QWidget):
         # Titre en Cinzel Decorative, doré. Sans emoji : Windows le rend en couleur, hors palette.
         self._title = QLabel("Accio Launcher")
         self._title.setFont(cinzel(13, bold=True))
-        self._title.setStyleSheet(f"color: {theme.current().accent}; background: transparent;")
+        theme.encrer(self._title, theme.current().accent)
         layout.addWidget(self._title)
 
         # L'écu, seulement avec un thème de maison (voir src/ui/ecu.py). Il laisse

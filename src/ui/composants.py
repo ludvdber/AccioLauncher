@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 from src.ui.fonts import body_font, cinzel, cinzel_decorative
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, current, rayon_pastille, themed
+from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, current, encrer, rayon_pastille, themed
 
 # Encres des pages, du plus lu au plus discret.
 ENCRE = "#f2f2f4"
@@ -188,21 +188,6 @@ class Paragraphe(QLabel):
         self.setMinimumHeight(max(0, self.heightForWidth(self.width())))
 
 
-def transparent(widget: QWidget, nom: str | None = None) -> None:
-    """Un conteneur sans fond. La règle vise le widget SEUL : sans sélecteur, elle
-    s'applique aussi à TOUS ses enfants, gagne sur la feuille de la fenêtre et efface
-    le fond des cartes et des boutons qu'il contient.
-
-    `nom` le nomme aussi ; sans nom, une propriété le désigne, et son nom d'objet,
-    souvent posé ailleurs pour une autre règle, ne change pas."""
-    if nom is not None:
-        widget.setObjectName(nom)
-        widget.setStyleSheet(f"QWidget#{nom} {{ background: transparent; }}")
-        return
-    widget.setProperty("sansFond", True)
-    widget.setStyleSheet('*[sansFond="true"] { background: transparent; }')
-
-
 def survol(p: QPainter, case: QPushButton, rayon: float) -> None:
     """Pour une case PEINTE (règle 15) : le survol l'éclaire. Les cases du folio ne changeaient
     pas au survol. La case pose `WA_Hover` ; son rayon sert aussi à
@@ -219,7 +204,7 @@ def texte(contenu: str, px: int = 13, encre: str = ENCRE,
     lbl = Paragraphe(contenu) if retour else QLabel(contenu)
     lbl.setTextFormat(Qt.TextFormat.PlainText)
     lbl.setFont(police(px))
-    lbl.setStyleSheet(f"color: {encre}; background: transparent;")
+    encrer(lbl, encre)
     return lbl
 
 
@@ -229,7 +214,7 @@ def surtitre(contenu: str) -> QLabel:
     f = cinzel(8, bold=True)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2.5)
     lbl.setFont(f)
-    lbl.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+    encrer(lbl, themed("#d6a72c"))
     lbl.setContentsMargins(2, 0, 0, 0)
     return lbl
 
@@ -244,7 +229,7 @@ def petit_titre(contenu: str) -> QLabel:
     f = cinzel(8, bold=True)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.8)
     lbl.setFont(f)
-    lbl.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent; border: none;")
+    encrer(lbl, ENCRE_DOUCE)
     return lbl
 
 
@@ -261,7 +246,7 @@ class Rangee(QWidget):
                  etirements: tuple[int, ...] = (), ecart: int = 16) -> None:
         super().__init__()
         # Sur la rangée SEULE : une règle sans sélecteur effaçait le fond des cartes rangées.
-        transparent(self, "rangee")
+        self.setObjectName("rangee")
         self._blocs = list(blocs)
         self._colonnes = colonnes
         self._seuil = seuil
@@ -486,7 +471,7 @@ def titre_page(contenu: str) -> QLabel:
         titre.setTextFormat(Qt.TextFormat.RichText)
         titre.setText(f'<span style="font-family:\'{escape(simple)}\'; font-weight:900">I</span>{escape(contenu[1:])}')
         titre.setAccessibleName(contenu)
-    titre.setStyleSheet("color: #f4f2f8; background: transparent;")
+    encrer(titre, "#f4f2f8")
     return titre
 
 
@@ -545,7 +530,6 @@ class LigneReglage(QWidget):
     def __init__(self, titre: str | QWidget, description: str = "", *commandes: QWidget,
                  icone: QWidget | None = None) -> None:
         super().__init__()
-        transparent(self)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(20, 14, 20, 14)
         lay.setSpacing(18)
@@ -613,7 +597,7 @@ class Chemin(QLabel):
         super().__init__()
         self.setTextFormat(Qt.TextFormat.PlainText)
         self.setFont(police(px))
-        self.setStyleSheet(f"color: {encre}; background: transparent;")
+        encrer(self, encre)
         self.setMinimumWidth(1)
         self.definir(chemin)
 

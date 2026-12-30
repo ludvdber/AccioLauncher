@@ -53,14 +53,13 @@ from src.ui.composants import (
     feuille_de_style,
     lien,
     surtitre,
-    transparent,
 )
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.flow_layout import FlowLayout
 from src.ui.styles import RADIO_STYLE
 from src.ui.icon_button import pixmap_icone
 from src.ui.import_copie_ui import APPORTER, BILAN, FINI, IMPORT, LECTURE, SessionImport
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 from src.ui.utils import open_url, zone_defilable
 
 LARGEUR_COTE = 380
@@ -141,7 +140,6 @@ def _vider(lay: QLayout) -> None:
 
 def _icone(nom: str, taille: int, couleur: str) -> QLabel:
     lbl = QLabel()
-    transparent(lbl)
     lbl.setPixmap(pixmap_icone(nom, taille, QColor(couleur)))
     return lbl
 
@@ -158,7 +156,6 @@ def _rond(nom: str, taille: int, couleur: str, fond: str) -> QLabel:
 def _phrase(icone: str, couleur: str, texte: str) -> QWidget:
     """Une phrase précédée de son pictogramme, sans cadre : l'aide d'un écran."""
     ligne = QWidget()
-    transparent(ligne)
     h = QHBoxLayout(ligne)
     h.setContentsMargins(0, 0, 0, 0)
     h.setSpacing(10)
@@ -224,7 +221,6 @@ class ImportPage(QDialog):
         nom.setText(tr("Apporter votre copie"))
         racine.addWidget(bandeau)
         self._corps = QWidget()
-        transparent(self._corps, "corpsImport")
         self._lay = QVBoxLayout(self._corps)
         self._lay.setContentsMargins(MARGES_PAGE[0], 20, MARGES_PAGE[2], 24)
         colonne_centree(self._corps)
@@ -263,7 +259,6 @@ class ImportPage(QDialog):
         if self._faits:
             lay.addWidget(self._pied_des_faits())
         rangee = QWidget()
-        transparent(rangee, "rangeeImport")
         h = QHBoxLayout(rangee)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(24)
@@ -279,7 +274,6 @@ class ImportPage(QDialog):
         """La colonne de droite : les cartes du récapitulatif, puis en bas le bouton principal, le second geste,
         la phrase qui rassure et l'aide du Discord."""
         cote = QWidget()
-        transparent(cote, "coteImport")
         cote.setFixedWidth(LARGEUR_COTE)
         col = QVBoxLayout(cote)
         col.setContentsMargins(0, 0, 0, 0)
@@ -365,7 +359,6 @@ class ImportPage(QDialog):
         """Sous chaque écran, le Discord : une copie qui ne passe pas, une édition inconnue ou une question
         s'y règlent avec l'équipe."""
         ligne = QWidget()
-        transparent(ligne, "aideImport")
         g = QGridLayout(ligne)
         g.setContentsMargins(4, 0, 4, 0)
         g.setHorizontalSpacing(10)
@@ -651,7 +644,6 @@ class ImportPage(QDialog):
     def _edition_inconnue() -> QWidget:
         """Une édition pas encore relevée : rien ne change pour le joueur, et sa langue peut manquer aux autres."""
         ligne = QWidget()
-        transparent(ligne)
         g = QGridLayout(ligne)
         g.setContentsMargins(0, 0, 0, 0)
         g.setHorizontalSpacing(10)
@@ -722,18 +714,18 @@ class ImportPage(QDialog):
                 repere.setStyleSheet("background: rgba(63, 191, 127, 0.14); border-radius: 12px;")
                 repere.setPixmap(pixmap_icone("coche", 14, QColor(visuel.VERT)))
                 etat.setText(tr("fait"))
-                etat.setStyleSheet(f"color: {visuel.VERT}; background: transparent;")
+                encrer(etat, visuel.VERT)
             elif i == rang:
                 repere.setStyleSheet("background: rgba(214, 167, 44, 0.16); border-radius: 12px;")
                 repere.setPixmap(pixmap_icone("chrono", 14, QColor(visuel.OR)))
                 etat.setText(tr("en cours"))
-                etat.setStyleSheet(f"color: {visuel.OR_CLAIR}; background: transparent;")
+                encrer(etat, visuel.OR_CLAIR)
             else:
                 repere.clear()
                 repere.setStyleSheet("border: 1.5px solid #4a4a66; border-radius: 12px; background: transparent;")
                 etat.setText(tr("à venir"))
-                etat.setStyleSheet(f"color: {visuel.GRIS}; background: transparent;")
-            nom.setStyleSheet(f"color: {visuel.CREME if i <= rang else visuel.GRIS_CLAIR}; background: transparent;")
+                encrer(etat, visuel.GRIS)
+            encrer(nom, visuel.CREME if i <= rang else visuel.GRIS_CLAIR)
 
     def _ecran_fini(self, lay: QVBoxLayout) -> QWidget:
         analyse = self.session.analyse
@@ -783,7 +775,6 @@ class ImportPage(QDialog):
         lay.addSpacing(10)
         lay.addWidget(surtitre(tr("Langue du jeu")))
         choix = QWidget()
-        transparent(choix, "languesImport")
         rangee = FlowLayout(choix, spacing=10)     # à la ligne : Quidditch a onze langues
         rangee.setContentsMargins(0, 0, 0, 0)
         groupe = QButtonGroup(self._corps)

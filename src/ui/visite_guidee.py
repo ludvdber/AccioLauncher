@@ -23,7 +23,7 @@ from src.core.config import Config
 from src.core.i18n import tr
 from src.ui.carousel import Carousel
 from src.ui.composants import ENCRE, bouton, feuille_de_style, police, surtitre, texte
-from src.ui.theme import RAYON_CARTE, accent_qcolor, bg_qcolor, themed
+from src.ui.theme import RAYON_CARTE, accent_qcolor, bg_qcolor, encrer, themed
 
 # Écart entre l'élément et le bord de sa découpe, puis entre la découpe et la carte.
 _MARGE_DECOUPE = 8
@@ -138,7 +138,7 @@ class VisiteGuidee(QWidget):
         self._titre = QLabel()
         self._titre.setTextFormat(Qt.TextFormat.PlainText)
         self._titre.setFont(police(19, gras=True))
-        self._titre.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre, ENCRE)
         self._titre.setWordWrap(True)
         lay.addWidget(self._titre)
         self._phrase = texte("", 14, "#d9d6e8", retour=True)
