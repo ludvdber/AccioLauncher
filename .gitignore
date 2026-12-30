@@ -69,9 +69,6 @@ assets/vgmstream/*.exe
 # que les règles arrachées à chaque audit (pièges Qt, encodages, nommage du
 # cache) ne quittaient jamais la machine où elles avaient été écrites. Un clone
 # frais repartait sans elles, donc reproduisait les mêmes défauts.
-# `.claudeignore` est suivi pour la même raison : il évite à quiconque ouvre ce
-# dépôt de faire lire ses binaires à un assistant qui en tient compte (Claude Code, lui, l'ignore :
-# essai du 2026-12-30).
 
 # OS
 Thumbs.db
