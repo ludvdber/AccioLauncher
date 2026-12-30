@@ -11,8 +11,9 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
+from src.core import effets
 from src.ui.ticker import TICK_MS, Ticker
-from src.ui import theme
+from src.ui import fonds_prets, theme
 
 
 # Hauteur du raccord entre le bas de la fiche et le haut du carrousel : assez long
@@ -74,10 +75,18 @@ def taille_de_decodage(image: QSize, ecran: QSize) -> QSize:
 
 
 def _decoder(chemin: str, ecran: QSize) -> QImage:
-    """Sur le fil de décodage : une QImage, jamais une QPixmap (fil de l'interface seul)."""
+    """Sur le fil de décodage : une QImage, jamais une QPixmap (fil de l'interface seul). Sur un PC lent, relue
+    déjà décodée (`fonds_prets`)."""
     lecteur = QImageReader(chemin)
-    lecteur.setScaledSize(taille_de_decodage(lecteur.size(), ecran))
-    return lecteur.read()
+    taille = taille_de_decodage(lecteur.size(), ecran)
+    garde = None if effets.animes() or taille.isEmpty() else fonds_prets.chemin(Path(chemin), taille)
+    if garde is not None and (prete := fonds_prets.lire(garde, taille)) is not None:
+        return prete
+    lecteur.setScaledSize(taille)
+    image = lecteur.read()
+    if garde is not None and not image.isNull():
+        fonds_prets.garder_plus_tard(garde, image)
+    return image
 
 
 def _a_la_fenetre(image: QImage | QPixmap, w: int, h: int) -> QImage | QPixmap:
