@@ -12,7 +12,7 @@ ouvert), le mini-lecteur, et le bouton Collections de la fiche d'un jeu.
 
 import logging
 from functools import lru_cache
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, QSize, QStandardPaths, Qt, QTimer, pyqtSignal
@@ -32,6 +32,9 @@ from src.ui.theme import accent_qcolor, encrer, themed
 from src.ui.title_bar import COLLECTIONS
 from src.ui.utils import apres_le_fil
 from src.ui.vignettes_fiches import Vignettes
+
+if TYPE_CHECKING:
+    from src.ui.mediatheque_page import MediathequePage
 
 log = logging.getLogger(__name__)
 
@@ -146,16 +149,24 @@ class Mediatheque(QObject):
         self.mini.actualiser()
         self.fond.demarrer()
 
+    def lue(self) -> bool:
+        """L'avancement des jeux est-il connu ? Sinon une lecture attend, ou se fait sur le fil."""
+        return not self._lecture.isActive() and not self._en_vol
+
     # ── Ouverture ──
 
     def ouvrir(self, rubrique: str = CAPTURES, jeu: str = "") -> None:
         """L'onglet ouvre sur les captures ; la note de la fiche et
         le mini-lecteur demandent la musique."""
-        from src.ui.mediatheque_page import MediathequePage
-        if self._lecture.isActive() or self._en_vol:
+        if not self.lue():
             self._lecture.stop()
             self.actualiser()
-        self._pages.batir(lambda: MediathequePage(self, rubrique, jeu), COLLECTIONS)
+        self._pages.rouvrir(COLLECTIONS, lambda: self.batir_page(rubrique, jeu),
+                            lambda page: page.reprendre(rubrique, jeu))
+
+    def batir_page(self, rubrique: str = CAPTURES, jeu: str = "") -> MediathequePage:
+        from src.ui.mediatheque_page import MediathequePage
+        return MediathequePage(self, rubrique, jeu)
 
     def rubrique_pour(self, jeu: str) -> str:
         """Où mène le bouton Collections de la fiche : la rubrique qui a du

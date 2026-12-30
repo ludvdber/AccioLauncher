@@ -47,8 +47,9 @@ class TestUnePagePrendLaPlaceDeLaFiche:
 
     def test_une_seule_page_a_la_fois(self, fenetre):
         fenetre._on_stats()
+        carnet = fenetre._pages.page
         fenetre._on_settings()
-        assert fenetre._pages.count() == 2, "la page précédente doit être refermée"
+        assert fenetre._pages.page is not carnet and carnet.isHidden(), "la page précédente doit être refermée"
         assert fenetre._pages.cle == "parametres"
 
     def test_echap_ferme_la_page(self, fenetre, qtbot):

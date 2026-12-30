@@ -546,7 +546,6 @@ class TestCarnet:
             "toutes les catégories du jeu, dans l'ordre du catalogue")
         assert [s.carte for s in page.passages] == ["PrivetDr", "Adv1Willow"]
         assert all(s.code == seule.code for s in page.passages)
-        carnet._retirer_courses()
         autre = _conclusion(tmp_path / "jeux2", "Warpless")
         _, carnet = self._carnet(make_window, monkeypatch, qtbot)
         page = self._page(carnet)
@@ -614,9 +613,14 @@ class TestCarnet:
         assert [c.code for c in page.records] == [premiere.code, seconde.code]
         assert "Records successifs" in _textes(page)
 
-    def test_changer_de_jeu_rebatit(self, make_window, monkeypatch, qtbot, tmp_path):
+    def test_revenir_sur_un_jeu_garde_ses_courses(self, make_window, monkeypatch, qtbot, tmp_path):
         _conclusion(tmp_path / "jeux")
         _, carnet = self._carnet(make_window, monkeypatch, qtbot)
         avant = self._page(carnet)
-        carnet._retirer_courses()
-        assert carnet._courses is None and avant is not None
+        autre = next(g.id for g in carnet._jeux if g.id != carnet.jeu) if len(carnet._jeux) > 1 else ""
+        if autre:
+            jeu = carnet.jeu
+            carnet.montrer(autre)
+            assert carnet._courses is not avant
+            carnet.montrer(jeu)
+        assert carnet._courses is avant

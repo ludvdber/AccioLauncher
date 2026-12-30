@@ -931,6 +931,11 @@ class FolioPageHP4(FolioPage):
         self.arreter()
         super().done(resultat)
 
+    def hideEvent(self, event) -> None:  # noqa: N802 (Qt)
+        """Gardée par le Carnet mais plus à l'écran : le son de sa carte se tait."""
+        super().hideEvent(event)
+        self._arreter_son()
+
     def _jauges(self, titre: folio_hp4.Nom, jauges, partie, colonnes: int = 1) -> QFrame:
         """Une jauge par sort, comme la page de la pensine ; les dix sorts sur
         deux colonnes, à côté des quatre sortilèges (une seule laissait un

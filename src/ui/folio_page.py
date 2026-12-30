@@ -575,6 +575,13 @@ class FolioPage(QDialog):
         else:
             self._afficher(None)
 
+    def reject(self) -> None:
+        """Échap. Posée dans une autre page, c'est elle qui se ferme : celle-ci reste prête à resservir."""
+        if self._integree:
+            self.finished.emit(0)
+        else:
+            super().reject()
+
     def arreter(self) -> None:
         """Ce que la page fait tourner s'arrête (HP4 décode sur un fil). Appelé
         par le Carnet quand il remplace ou ferme la page sans passer par `done`."""

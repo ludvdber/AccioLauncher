@@ -105,6 +105,13 @@ class StatsDialog(QDialog):
         self.setStyleSheet(themed(self._style()) + feuille_de_style())
         self._build()
 
+    def reject(self) -> None:
+        """Échap. Posé dans le Carnet, c'est lui qui se ferme : le Relevé reste prêt à resservir."""
+        if self._integree:
+            self.finished.emit(0)
+        else:
+            super().reject()
+
     def ouvrir_folio(self, game_id: str) -> None:
         """Le folio du jeu, dans le Carnet."""
         if self._folio is not None:
