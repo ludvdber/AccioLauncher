@@ -86,4 +86,4 @@ def test_fermer_le_launcher_ferme_la_page(fenetre):
     fenetre._fermeture_confirmee = True
     fenetre.close()
     assert page._scan_worker is None, "la page lâche le fil (f18)"
-    assert not fil.isRunning() or fil in disk_scan_worker._gares, "arrêté, ou garé jusqu'à sa fin"
+    assert not fil.isRunning() or fil in disk_scan_worker._en_marche, "arrêté, ou tenu jusqu'à sa fin"
