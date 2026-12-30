@@ -31,6 +31,8 @@ _SHA256_PREFIX = "sha256:"
 # Plafond du catalogue distant et des tables d'import : une réponse aberrante ne
 # doit pas saturer la mémoire puis le disque.
 _CATALOG_MAX_BYTES = 4 * 1024 * 1024
+# Les réponses de l'API GitHub : 175 Ko pour les cent releases des paquets.
+_API_MAX_BYTES = 4 * 1024 * 1024
 # 130 Ko à la 1.6.3, une entrée de plus par version.
 _NOUVEAUTES_MAX_BYTES = 2 * 1024 * 1024
 # Le tag d'une release finit dans une adresse.
@@ -228,6 +230,16 @@ class UpdateChecker(QThread):
         if isinstance(exc, httpx.TransportError):
             self._transport_errors += 1
 
+    def _lire_api(self, client: Any, url: str, quoi: str) -> Any:
+        """La réponse JSON de l'API GitHub, bornée ; None si le quota est atteint (403)."""
+        with client.stream("GET", url) as resp:
+            self._contact = True
+            if resp.status_code == 403:
+                log.warning("GitHub API rate limit atteint (%s)", quoi)
+                return None
+            resp.raise_for_status()
+            return json.loads(_lire_borne(resp, _API_MAX_BYTES, quoi))
+
     def _check_download_counts(self) -> None:
         """Les téléchargements des paquets d'import, ajoutés aux nombres relevés du catalogue. Le dépôt ne répond pas :
         rien n'est émis, la fiche garde ce qu'elle montre."""
@@ -241,13 +253,7 @@ class UpdateChecker(QThread):
             return
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                resp = client.get(liens.RELEASES_PAQUETS_API)
-                self._contact = True
-                if resp.status_code == 403:
-                    log.warning("GitHub API rate limit atteint (compteurs ⬇)")
-                    return
-                resp.raise_for_status()
-                releases = resp.json()
+                releases = self._lire_api(client, liens.RELEASES_PAQUETS_API, "compteurs ⬇")
             if not isinstance(releases, list):
                 return
             totals = compteur_par_jeu(games, compter_les_paquets(releases, codes))
@@ -388,15 +394,11 @@ class UpdateChecker(QThread):
 
         try:
             with reseau.client(httpx.Timeout(**_TIMEOUT_KW)) as client:
-                resp = client.get(_LAUNCHER_API)
-                self._contact = True
-                if resp.status_code == 403:
-                    log.warning("GitHub API rate limit atteint")
-                    return
-                resp.raise_for_status()
-                data = resp.json()
+                data = self._lire_api(client, _LAUNCHER_API, "version du launcher")
 
-            # `resp.json()` peut rendre une liste (page d'erreur, proxy).
+            if data is None:
+                return
+            # Une page d'erreur ou un proxy peut rendre une liste.
             if not isinstance(data, dict):
                 log.warning("Réponse de release inattendue (%s), ignorée",
                             type(data).__name__)
