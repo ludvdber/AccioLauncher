@@ -10,6 +10,8 @@ use crate::{erreur, Octets, Resultat};
 const SIGNATURE: u32 = 0x9E2A_83C1;
 /// Plus vieille version lue (HP1 : 76).
 const VERSION_MIN: u32 = 63;
+/// Place réservée d'avance dans une table : au-delà elle grandit avec ce qui se lit, jamais sur la foi d'un compteur.
+const RESERVE: usize = 1 << 14;
 /// Plus long nom de la table (avec son zéro final).
 const NOM_MAX: i64 = 1024;
 
@@ -68,7 +70,7 @@ impl Tables {
         let (nb_noms, nb_exports, nb_imports) = (compte(nb_noms)?, compte(nb_exports)?, compte(nb_imports)?);
 
         let mut lec = lecteur(donnees, position(pos_noms, donnees.len())?, donnees.len(), 0);
-        let mut noms = Vec::with_capacity(nb_noms);
+        let mut noms = Vec::with_capacity(nb_noms.min(RESERVE));
         for _ in 0..nb_noms {
             let taille = lec.index()?;
             if !(0..=NOM_MAX).contains(&taille) {
@@ -81,7 +83,7 @@ impl Tables {
             lec.p += taille + 4;
         }
         let mut lec = lecteur(donnees, position(pos_imports, donnees.len())?, donnees.len(), noms.len());
-        let mut imports = Vec::with_capacity(nb_imports);
+        let mut imports = Vec::with_capacity(nb_imports.min(RESERVE));
         for _ in 0..nb_imports {
             lec.index()?; // paquet de la classe
             lec.index()?; // classe
@@ -89,7 +91,7 @@ impl Tables {
             imports.push(Import { dans, nom: lec.nom()? });
         }
         let mut lec = lecteur(donnees, position(pos_exports, donnees.len())?, donnees.len(), noms.len());
-        let mut exports = Vec::with_capacity(nb_exports);
+        let mut exports = Vec::with_capacity(nb_exports.min(RESERVE));
         for _ in 0..nb_exports {
             let classe = lec.index()?;
             let parent = lec.index()?;

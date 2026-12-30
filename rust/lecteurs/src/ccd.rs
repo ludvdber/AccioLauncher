@@ -85,21 +85,25 @@ fn refpack(d: &Octets<'_>, debut: usize) -> Resultat<Vec<u8>> {
 /// `ouvert` : le contenu rendu par [`ouvrir`].
 pub fn textes(ouvert: &[u8], empreintes: &[u32]) -> Resultat<Vec<Option<String>>> {
     let o = Octets(ouvert);
-    let mut trouves = vec![None; empreintes.len()];
+    let mut trouves: Vec<Option<usize>> = vec![None; empreintes.len()];
     let mut premier = ouvert.len(); // la table s'arrête où commence le premier texte
     let mut p = TEXTES;
     while p + 8 <= premier {
         let (cle, position) = (o.u32(p)?, o.u32(p + 4)?);
         premier = premier.min(position.max(TEXTES));
         for (place, _) in trouves.iter_mut().zip(empreintes).filter(|(_, &e)| e as usize == cle) {
-            let longueur = usize::from(o.u16(plus(position, 2)?)?);
-            let octets = o.tranche(plus(position, 4)?, longueur * 2)?;
-            let mots: Vec<u16> = octets.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
-            *place = Some(String::from_utf16_lossy(&mots));
+            *place = Some(position);
         }
         p += 8;
     }
-    Ok(trouves)
+    // Lus à la fin : une empreinte répétée mille fois ne recopie pas mille textes.
+    let lire = |position: usize| {
+        let longueur = usize::from(o.u16(plus(position, 2)?)?);
+        let octets = o.tranche(plus(position, 4)?, longueur * 2)?;
+        let mots: Vec<u16> = octets.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        Ok(String::from_utf16_lossy(&mots))
+    };
+    trouves.into_iter().map(|t| t.map(lire).transpose()).collect()
 }
 
 /// Une illustration en B V R A, opaque.
@@ -250,6 +254,17 @@ mod tests {
         d.extend([0, 0, 1, 0, 0xE9, 0]);
         assert_eq!(textes(&d, &[9, 1, 7]).unwrap(), [Some("é".into()), None, Some("Ok".into())]);
         assert!(textes(&d[..d.len() - 1], &[9]).is_err());
+    }
+
+    /// Une empreinte répétée : la dernière position l'emporte, et un seul texte se recopie.
+    #[test]
+    fn empreinte_repetee() {
+        let mut d = vec![0; TEXTES];
+        for v in [7u32, 9000, 7, 40] {
+            d.extend(v.to_le_bytes());
+        }
+        d.extend([0, 0, 2, 0, b'O', 0, b'k', 0]);
+        assert_eq!(textes(&d, &[7]).unwrap(), [Some("Ok".into())]);
     }
 
     #[test]

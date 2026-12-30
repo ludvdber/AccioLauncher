@@ -26,6 +26,7 @@ from src.core import (compteur_morts, folio, folio_hp2, folio_hp3, folio_hp4, fo
                       pre_launch, reglages_conserves, reglages_correctif, updater, version_utils)
 from src.core.config import Config
 from src.core.game_data import GameData, IniPatch, _parse_catalog
+from src.core.import_copie import ImportRefuse, Inventaire
 
 RACINE = Path(__file__).resolve().parents[2]
 
@@ -82,6 +83,24 @@ def paquet(contenu: bytes) -> None:
                 continue
             resultat = partage_sauvegardes.lire(source, jeu.sauvegardes)
             assert isinstance(resultat, (partage_sauvegardes.Paquet, str)), resultat
+
+
+# ─── Copie d'un jeu apportée à l'import (image de disque, cabinet, zip) ───
+
+def copie(contenu: bytes) -> None:
+    """Dans un dossier, un contenant illisible se signale et le reste se lit ; une image donnée seule est lue ou
+    refusée par `ImportRefuse`. Rien d'autre ne sort de l'inventaire."""
+    dossier = _dossier() / "copie"
+    dossier.mkdir(exist_ok=True)
+    (dossier / "temoin.txt").write_bytes(b"temoin")
+    for nom in ("disque.iso", "data1.hdr", "data1.cab", "sons.zip"):
+        (dossier / nom).write_bytes(contenu)
+    with Inventaire(dossier) as inventaire:
+        assert any(p.origine == "temoin.txt" for p in inventaire.pieces)
+    try:
+        Inventaire(dossier / "disque.iso").fermer()
+    except ImportRefuse:
+        pass
 
 
 # ─── Fichiers de langue déposés par le joueur ───
