@@ -119,8 +119,7 @@ def _archives() -> dict[str, bytes]:
 
 
 def _copies() -> dict[str, bytes]:
-    from tests.test_import_copie import en_bin, faire_iso, un_zip
-    from tests.test_sources_abimees import BON, cabinet
+    from tests.fabrique_copies import BON, cabinet, en_bin, faire_iso, un_zip
     with tempfile.TemporaryDirectory() as d:
         entete = (cabinet(Path(d), [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}])
                   / "data1.hdr").read_bytes()

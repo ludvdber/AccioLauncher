@@ -4,7 +4,6 @@ jamais par un fil mort, une boucle sans fin ou une mémoire vidée."""
 import errno
 import shutil
 import struct
-import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,55 +12,9 @@ import pytest
 from src.core import cab_installshield as cab
 from src.core import disque_iso, extractors, import_paquets, memoire_4go
 from src.core.import_copie import FichierCible, ImportRefuse, Inventaire, planifier
-from tests.test_import_copie import SECTEUR, _enreg, _exe_d_origine, faire_iso, sha, un_zip
+from tests.fabrique_copies import BON, MAILLON, SECTEUR, bloc, cabinet, deflate, enreg, faire_iso, sha, un_zip
+from tests.test_import_copie import _exe_d_origine
 from tests.test_import_fil import _fil, _image
-
-# --- Un cabinet InstallShield 6 fabriqué ---------------------------------------------------------------------------
-
-DESC, TABLE = 20, 0x300
-MAILLON = 0x280        # après les deux fois 71 listes chaînées du descripteur
-
-
-def deflate(donnees: bytes) -> bytes:
-    c = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
-    return c.compress(donnees) + c.flush()
-
-
-def bloc(donnees: bytes) -> bytes:
-    return struct.pack("<H", len(donnees)) + donnees
-
-
-def cabinet(dossier: Path, fichiers: list[dict], groupe: bytes = b"") -> Path:
-    """`data1.hdr` et `data1.cab`. Un fichier : nom, stocke, taille, et au besoin drapeaux, lien (index)."""
-    dossier.mkdir(parents=True, exist_ok=True)
-    volume = bytearray(struct.pack("<I", cab.SIGNATURE).ljust(cab.TAILLE_COMMUN + 64, b"\0"))
-    noms, entrees = bytearray(b"\0" * 8), b""
-    debut_noms = 4 + len(fichiers) * cab.TAILLE_FICHIER      # une entrée de dossiers, puis les fichiers
-    dossier_vide = debut_noms
-    for f in fichiers:
-        nom_pos = debut_noms + len(noms)
-        noms += f["nom"].encode("cp1252") + b"\0"
-        position = len(volume)
-        volume += f["stocke"]
-        e = bytearray(cab.TAILLE_FICHIER)
-        struct.pack_into("<H3Q16s", e, 0, f.get("drapeaux", cab.DRAPEAU_COMPRESSE), f["taille"], len(f["stocke"]),
-                         position, bytes(16))
-        struct.pack_into("<IH", e, 0x3A, nom_pos, 0)
-        struct.pack_into("<IIBH", e, 0x4C, f.get("lien", 0), 0, cab.LIEN_PRECEDENT if "lien" in f else 0, 1)
-        entrees += bytes(e)
-    desc = bytearray(TABLE)
-    struct.pack_into("<9I", desc, 0x0C, TABLE, 0, 0, 0, 1, 0, 0, len(fichiers), 4)
-    if groupe:
-        struct.pack_into("<I", desc, 0x3E, MAILLON)
-        desc[MAILLON:MAILLON + len(groupe)] = groupe
-    tete = struct.pack("<5I", cab.SIGNATURE, 0x01006000, 0, DESC, len(desc))
-    (dossier / "data1.hdr").write_bytes(tete + desc + struct.pack("<I", dossier_vide) + entrees + noms)
-    (dossier / "data1.cab").write_bytes(volume)
-    return dossier
-
-
-BON = {"nom": "Core.u", "stocke": bloc(deflate(b"noyau" * 100)), "taille": 500}
-
 
 def test_le_cabinet_fabrique_se_lit(tmp_path):
     c = cab.Cabinet(cabinet(tmp_path, [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}]))
@@ -111,8 +64,8 @@ ISO = faire_iso({"a.txt": b"x" * 5000})
 @pytest.mark.parametrize("racine", [
     bytes([5]) + bytes(40),                                        # plus court que son en-tête
     bytes([34]) + bytes(31) + b"\xff" + b"nom",                    # nom plus long que l'enregistrement
-    _enreg(b"\1", 20, SECTEUR, True) * 60 + b"\x22" * 8,          # coupé par la fin du dossier
-    _enreg("d".encode("utf-16-be"), 22, 0xFFFFFFFF, True),         # un dossier de 4 Go
+    enreg(b"\1", 20, SECTEUR, True) * 60 + b"\x22" * 8,          # coupé par la fin du dossier
+    enreg("d".encode("utf-16-be"), 22, 0xFFFFFFFF, True),         # un dossier de 4 Go
 ], ids=["court", "nom-long", "coupe", "dossier-geant"])
 def test_un_dossier_de_disque_abime_est_refuse(tmp_path, racine):
     iso = tmp_path / "x.iso"

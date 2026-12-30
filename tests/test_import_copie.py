@@ -5,7 +5,6 @@ import hashlib
 import io
 import json
 import struct
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -22,78 +21,7 @@ from src.core.import_copie import (
     poser,
     reconnaitre,
 )
-
-SECTEUR = 2048
-
-
-def _enreg(nom: bytes, secteur: int, octets: int, dossier: bool) -> bytes:
-    corps = struct.pack("<BBIIII7sBBBHHB", 0, 0, secteur, int.from_bytes(secteur.to_bytes(4, "little"), "big"),
-                        octets, int.from_bytes(octets.to_bytes(4, "little"), "big"), bytes(7),
-                        2 if dossier else 0, 0, 0, 1, 256, len(nom)) + nom
-    corps += b"\0" * (len(corps) % 2)   # longueur paire, comme la norme le veut
-    return bytes([len(corps)]) + corps[1:]
-
-
-def faire_iso(fichiers: dict[str, bytes], joliet: bool = True) -> bytes:
-    """Une petite image ISO 9660 à un niveau de dossier (`DOSSIER/NOM` permis), avec ou sans arbre Joliet."""
-    dossiers = sorted({c.split("/")[0] for c in fichiers if "/" in c})
-    racine_s, sous_s = 20, 21
-    premier_fichier = sous_s + len(dossiers)
-    places: dict[str, int] = {}
-    s = premier_fichier
-    for chemin, donnees in fichiers.items():
-        places[chemin] = s
-        s += max(1, -(-len(donnees) // SECTEUR))
-
-    def nom(n: str) -> bytes:
-        return n.encode("utf-16-be") if joliet else (n.upper() + (";1" if "." in n else "")).encode()
-
-    def contenu_dossier(soi: int, parent: int, entrees: list[tuple[str, int, int, bool]]) -> bytes:
-        d = _enreg(b"\0", soi, SECTEUR, True) + _enreg(b"\1", parent, SECTEUR, True)
-        for n, sect, octets, est_dossier in entrees:
-            d += _enreg(nom(n), sect, octets, est_dossier)
-        return d.ljust(SECTEUR, b"\0")
-
-    racine = [(d, sous_s + i, SECTEUR, True) for i, d in enumerate(dossiers)]
-    racine += [(c, places[c], len(v), False) for c, v in fichiers.items() if "/" not in c]
-    image = bytearray(s * SECTEUR)
-    image[racine_s * SECTEUR:(racine_s + 1) * SECTEUR] = contenu_dossier(racine_s, racine_s, racine)
-    for i, d in enumerate(dossiers):
-        enfants = [(c.split("/", 1)[1], places[c], len(v), False) for c, v in fichiers.items() if c.startswith(d + "/")]
-        image[(sous_s + i) * SECTEUR:(sous_s + i + 1) * SECTEUR] = contenu_dossier(sous_s + i, racine_s, enfants)
-    for chemin, donnees in fichiers.items():
-        image[places[chemin] * SECTEUR:places[chemin] * SECTEUR + len(donnees)] = donnees
-    descripteur = bytearray(SECTEUR)
-    descripteur[0], descripteur[1:6] = (2 if joliet else 1), b"CD001"
-    if joliet:
-        descripteur[88:91] = b"%/E"
-    descripteur[156:190] = _enreg(b"\0", racine_s, SECTEUR, True)[:34]
-    image[16 * SECTEUR:17 * SECTEUR] = descripteur
-    fin = bytearray(SECTEUR)
-    fin[0], fin[1:6] = 255, b"CD001"
-    image[17 * SECTEUR:18 * SECTEUR] = fin
-    return bytes(image)
-
-
-def en_bin(iso: bytes) -> bytes:
-    """Les secteurs de 2048 octets en secteurs bruts MODE1/2352 (synchro, en-tête, données, code correcteur nul)."""
-    sortie = bytearray()
-    for i in range(0, len(iso), SECTEUR):
-        sortie += disque_iso.SYNC + bytes(3) + b"\x01" + iso[i:i + SECTEUR] + bytes(288)
-    return bytes(sortie)
-
-
-def sha(donnees: bytes) -> str:
-    return hashlib.sha256(donnees).hexdigest()
-
-
-def un_zip(fichiers: dict[str, bytes]) -> bytes:
-    tampon = io.BytesIO()
-    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
-        for n, v in fichiers.items():
-            z.writestr(n, v)
-    return tampon.getvalue()
-
+from tests.fabrique_copies import en_bin, faire_iso, sha, un_zip
 
 JEU = {"System/Game.exe": b"exe du disque" * 50, "Maps/Entry.unr": b"carte" * 5000, "Music/Theme.umx": b"m" * 3000}
 
