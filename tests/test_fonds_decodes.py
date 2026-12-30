@@ -4,8 +4,10 @@ Les huit coûtaient 30 Mo de plus après un tour des fiches (57 → 87 Mo,
 mesuré le 2026-10-14) pour 12 ms par retour sur un jeu déjà vu.
 """
 
+import pytest
 from PyQt6.QtGui import QColor, QImage
 
+from src.core.config import ASSETS_DIR
 from src.ui import background_widget
 from src.ui.background_widget import BackgroundWidget
 
@@ -91,6 +93,32 @@ def test_les_voisins_se_decodent_d_avance(qtbot, tmp_path, monkeypatch):
     assert set(fond._voisins) == {str(c)}, "a est déjà gardé décodé"
     fond.precharger([])
     assert fond._voisins == {}
+
+
+@pytest.mark.parametrize("retaillee", [False, True])
+def test_le_voisin_arrive_deja_a_la_taille_de_la_fenetre(qtbot, monkeypatch, retaillee):
+    """La mise à l'échelle lissée se fait sur le fil du décodage, avec le même résultat au pixel près ; une fenêtre
+    retaillée entre-temps refait la sienne."""
+    vrais = [ASSETS_DIR / "backgrounds" / f"{j}_bg.jpg" for j in ("hp1", "hp4")]
+    monkeypatch.setattr(background_widget, "_FONDS_DECODES", background_widget.OrderedDict())
+    fond = BackgroundWidget()
+    qtbot.addWidget(fond)
+    fond.resize(1366, 620)
+    fond.set_image(vrais[0])
+    fond.precharger(vrais)
+    fond._voisins[str(vrais[1])].result(timeout=20)
+    if retaillee:
+        fond.resize(1200, 600)
+    refaites = []
+    vraie = background_widget._a_la_fenetre
+    monkeypatch.setattr(background_widget, "_a_la_fenetre", lambda *a: refaites.append(a[1:]) or vraie(*a))
+    fond.set_image(vrais[1])
+    fond._ensure_prepared()
+    assert refaites == ([(1200, 600)] if retaillee else [])
+    montree = fond._prepared.toImage()
+    fond._prepared = None
+    fond._ensure_prepared()
+    assert _octets(montree) == _octets(fond._prepared.toImage())
 
 
 def test_jouer_juste_apres_avoir_change_de_jeu_montre_le_bon_fond(qtbot, tmp_path, monkeypatch):

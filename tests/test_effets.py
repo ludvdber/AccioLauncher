@@ -7,6 +7,7 @@ présent quand il dit oui. Sans l'autre moitié, un effet jamais lancé passerai
 import pytest
 
 from src.core import diagnostic, effets
+from src.core.season import SANS_PARTICULES
 
 _BASIQUE = "Microsoft Microsoft Basic Display Adapter — pilote 10.0.26100.1"
 _NVIDIA = "NVIDIA NVIDIA GeForce RTX 4070 — pilote 32.0.15.6094"
@@ -14,16 +15,50 @@ _NVIDIA = "NVIDIA NVIDIA GeForce RTX 4070 — pilote 32.0.15.6094"
 
 # ─── La règle ───
 
-@pytest.mark.parametrize(("mode", "animations", "pilote_absent", "attendu"), [
-    ("auto", True, False, True),
-    ("auto", False, False, False),     # Windows a coupé ses animations
-    ("auto", True, True, False),       # tout est dessiné par le processeur
-    ("oui", False, True, True),        # le joueur force
-    ("non", True, False, False),
-    ("inconnu", True, False, True),    # config écrite à la main : comme « Selon ce PC »
+@pytest.mark.parametrize(("mode", "animations", "pilote_absent", "lent", "attendu"), [
+    ("auto", True, False, False, True),
+    ("auto", True, False, True, False),       # le processeur ne suivrait pas
+    ("auto", False, False, False, False),     # Windows a coupé ses animations
+    ("auto", True, True, False, False),       # tout est dessiné par le processeur
+    ("oui", False, True, True, True),         # le joueur force
+    ("non", True, False, False, False),
+    ("inconnu", True, False, False, True),    # config écrite à la main : comme « Selon ce PC »
 ])
-def test_la_regle(mode, animations, pilote_absent, attendu):
-    assert effets.choisir(mode, animations, pilote_absent) is attendu
+def test_la_regle(mode, animations, pilote_absent, lent, attendu):
+    assert effets.choisir(mode, animations, pilote_absent, lent) is attendu
+
+
+@pytest.fixture
+def vrai_processeur_lent(monkeypatch):
+    """La fonction d'origine, que `conftest` remplace, sans son cache."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("effets_a_part", effets.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("plateforme, mesure, attendu", [
+    ("linux", 1.3, False), ("linux", 10.0, True), ("win32", 10.0, False)])
+def test_un_processeur_lent_ne_compte_que_la_ou_il_dessine(vrai_processeur_lent, monkeypatch, plateforme, mesure, attendu):
+    monkeypatch.setattr(vrai_processeur_lent, "_ms_par_million", lambda: mesure)
+    monkeypatch.setattr(vrai_processeur_lent.sys, "platform", plateforme)
+    assert vrai_processeur_lent.processeur_lent() is attendu
+
+
+def test_un_choix_du_joueur_ne_mesure_rien(monkeypatch):
+    def jamais():
+        raise AssertionError("mesure inutile")
+    monkeypatch.setattr(effets, "processeur_lent", jamais)
+    assert effets.selon("oui") is True and effets.selon("non") is False
+
+
+def test_la_mesure_est_courte_et_plausible(qapp, vrai_processeur_lent):
+    import time
+    debut = time.perf_counter()
+    mesure = vrai_processeur_lent._ms_par_million()
+    assert 0.05 < mesure < 1000
+    assert time.perf_counter() - debut < 2
 
 
 def test_sans_pilote_seul_l_adaptateur_de_base():
@@ -80,6 +115,56 @@ def test_fenetre_zoom_parallaxe_particules_etoiles(make_window, monkeypatch, ani
 
 
 @pytest.mark.parametrize("animes", [True, False])
+def test_effets_coupes_aucune_particule_meme_ordinaire(make_window, monkeypatch, animes):
+    """« aucune » saison garde les poussières dorées : effets coupés, il ne reste ni particule ni pas de Ticker."""
+    monkeypatch.setattr(effets, "animations_windows", lambda: animes)
+    particules = make_window(season="aucune")._particles
+    particules._ensure_particles()
+    assert bool(particules._particles) is animes
+    assert particules._ticking is animes
+    particules.pause()
+    assert not particules._ticking
+    particules.resume()
+    assert particules._ticking is animes
+
+
+def test_effets_coupes_la_scene_n_a_pas_de_particule(qtbot):
+    from src.ui import fond_gpu
+    fond = fond_gpu.FondGPU()
+    qtbot.addWidget(fond)
+    fond.resize(800, 500)
+    particules = fond_gpu.ParticulesGPU(fond)
+    particules.apply_season(SANS_PARTICULES)
+    assert not particules._ticking
+    assert not fond._racine.property("particules")
+    particules.resume()
+    assert not particules._ticking
+    particules.apply_season("aucune")
+    assert particules._ticking
+    particules.pause()
+
+
+def test_effets_coupes_le_jeu_se_pose_d_un_coup(make_window, monkeypatch, qtbot):
+    """La même image à l'arrivée qu'avec les fondus, sans le trajet."""
+    monkeypatch.setattr(effets, "animations_windows", lambda: False)
+    win = make_window(season="aucune")
+    detail, items = win._detail, win._carousel._items
+    assert detail._jumeau is None                    # l'accueil dessiné par le processeur
+    items[2].clicked.emit()
+    assert detail.game.id == items[2].game.id
+    assert detail._bg.bg_opacity == 1.0 and detail._info_opacity.opacity() == 1.0
+    assert not any(a.state() == a.State.Running for a in (detail._fade_anim, detail._info_fade))
+    assert all(i._scale_anim.state() == i._scale_anim.State.Stopped for i in items)
+    pose = [v for i in items for v in (i._anim_scale, i._anim_opacity)]
+    monkeypatch.setattr(effets, "_animes", True)
+    items[1].clicked.emit()
+    items[2].clicked.emit()
+    assert detail._fade_anim.state() == detail._fade_anim.State.Running
+    qtbot.waitUntil(lambda: all(i._scale_anim.state() == i._scale_anim.State.Stopped for i in items), timeout=3000)
+    assert [v for i in items for v in (i._anim_scale, i._anim_opacity)] == pytest.approx(pose)
+
+
+@pytest.mark.parametrize("animes", [True, False])
 def test_le_modele_s_arrete_au_repos_quand_les_effets_sont_coupes(qtbot, monkeypatch, animes):
     from src.core import maillages_ue1 as mu
     from src.ui import modele_3d
@@ -128,7 +213,7 @@ def test_parametres_effets_animes(qtbot, tmp_path, monkeypatch, animes):
     # Changer d'ambiance en direct ne rallume pas les particules quand les effets sont coupés.
     with qtbot.waitSignal(dlg.season_changed) as recu:
         dlg._choix_ambiance.setCurrentIndex(dlg._choix_ambiance.findData("halloween"))
-    assert recu.args == ["halloween" if animes else "aucune"]
+    assert recu.args == ["halloween" if animes else SANS_PARTICULES]
     dlg._shutdown_scan()
 
 
