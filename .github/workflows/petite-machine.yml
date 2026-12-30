@@ -89,6 +89,11 @@ jobs:
           sync
           echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
           echo "Processeur du runner : $reel GHz mesurés ; quota : $quota" | tee entete.txt
+          if [ "$DISQUE" = 1 ]; then
+            sudo systemd-run --scope --quiet "${limites[@]}" dd if="$(readlink -f "$python")" of=/dev/null bs=128k iflag=direct 2>&1 \
+              | tail -n 1 | tee -a entete.txt
+            lsblk -o NAME,ROTA,TYPE,MOUNTPOINT | tee -a entete.txt
+          fi
           code=0
           sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" "${limites[@]}" \
             /usr/bin/env HOME="$HOME" DISPLAY=:99 PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" \

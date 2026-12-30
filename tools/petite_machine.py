@@ -60,6 +60,7 @@ def preparer(maison: Path) -> None:
     """Les neuf jeux « installés » (exécutables vides) et une config muette : ce que le banc copie et lit."""
     sys.path.insert(0, str(DEPOT))
     from src.core.assistant import ETAPES_RATTRAPABLES
+    from src.core.config import APP_VERSION
     from src.core.game_data import load_catalog
     jeux = maison / "Games" / "AccioLauncher"
     donnees = jeux / "_Launcher"
@@ -73,8 +74,8 @@ def preparer(maison: Path) -> None:
     (donnees / "config.json").write_text(json.dumps({
         "install_path": str(jeux), "cache_path": str(donnees / "cache"), "langue": "fr", "theme": "serdaigle",
         "son_coupe": True, "discord_presence": False, "visite_vue": True, "installed_versions": versions,
-        # Sans elles, l'assistant pose ses dernières questions et le banc attend une réponse.
-        "etapes_assistant": list(ETAPES_RATTRAPABLES)},
+        # Sans elles, l'assistant pose ses dernières questions, et la page Nouveautés couvre l'accueil mesuré.
+        "etapes_assistant": list(ETAPES_RATTRAPABLES), "version_lancee": APP_VERSION},
         indent=1), encoding="utf-8")
 
 
@@ -88,6 +89,12 @@ def _cgroup() -> Path:
 def compteurs(texte: str) -> dict[str, int]:
     """Un fichier « nom valeur » du noyau (`memory.stat`, `cpu.stat`)."""
     return {nom: int(valeur) for nom, valeur in (ligne.split() for ligne in texte.splitlines())}
+
+
+def lectures(texte: str) -> tuple[int, int]:
+    """(octets lus sur le disque, nombre de lectures) d'un `io.stat`, tous disques compris."""
+    champs = [c.split("=") for ligne in texte.splitlines() for c in ligne.split()[1:]]
+    return (sum(int(v) for n, v in champs if n == "rbytes"), sum(int(v) for n, v in champs if n == "rios"))
 
 
 def _lire(fichier: Path) -> dict[str, int]:
@@ -115,10 +122,12 @@ def mesurer(resultat: Path, commande: list[str]) -> int:
     fil.join()
     tues = _lire(cgroup / "memory.events").get("oom_kill", 0)
     processeur = _lire(cgroup / "cpu.stat")
+    octets, fois = lectures((cgroup / "io.stat").read_text(encoding="ascii")) if (cgroup / "io.stat").exists() else (0, 0)
     bilan = {"code": code, "duree_s": round(time.perf_counter() - debut, 1),
              "pic_total_mo": round(int((cgroup / "memory.peak").read_text(encoding="ascii")) / 1e6, 1),
              **{f"pic_{nom}_mo": round(valeur / 1e6, 1) for nom, valeur in pic.items()},
              "tues_faute_de_memoire": tues,
+             "disque_lu_mo": round(octets / 1e6, 1), "disque_lectures": fois,
              "cpu_s": round(processeur["usage_usec"] / 1e6, 1),
              "cpu_retenu_s": round(processeur.get("throttled_usec", 0) / 1e6, 1)}
     resultat.write_text(json.dumps(bilan, indent=1), encoding="utf-8")

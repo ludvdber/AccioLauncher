@@ -5,6 +5,7 @@ import json
 import pytest
 
 from src.core.assistant import etapes_a_rattraper
+from src.core.config import APP_VERSION
 from src.core.game_data import load_catalog
 from tools import petite_machine as pm
 
@@ -18,12 +19,17 @@ def test_les_compteurs_du_noyau():
     assert pm.compteurs("low 0\noom_kill 2\n") == {"low": 0, "oom_kill": 2}
 
 
+def test_les_lectures_du_disque():
+    assert pm.lectures("8:0 rbytes=4096 wbytes=1 rios=2 wios=1\n259:0 rbytes=10 rios=1\n8:16\n") == (4106, 3)
+
+
 def test_la_maison_preparee_a_tous_les_jeux_et_une_config_muette(tmp_path):
     pm.preparer(tmp_path)
     jeux = tmp_path / "Games" / "AccioLauncher"
     config = json.loads((jeux / "_Launcher" / "config.json").read_text(encoding="utf-8"))
     assert config["son_coupe"] is True and config["discord_presence"] is False
     assert etapes_a_rattraper(config["etapes_assistant"], config["theme"], False) == (), "une question figerait le banc"
+    assert config["version_lancee"] == APP_VERSION, "les Nouveautés couvriraient l'accueil"
     catalogue = load_catalog().games
     assert set(config["installed_versions"]) == {jeu.id for jeu in catalogue}
     assert all((jeux / jeu.executable).is_file() for jeu in catalogue)
