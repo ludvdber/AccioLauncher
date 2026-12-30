@@ -14,7 +14,6 @@ Toute erreur efface la sortie. Mémoire bornée : lecture par tranches de 4 Mio,
 """
 
 import hashlib
-import json
 import lzma
 import struct
 from collections.abc import Callable, Sequence
@@ -22,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from src.core import json_garde
 from src.core.import_copie import ImportAnnule, ImportRefuse
 
 MAGIE = b"ABD1"
@@ -91,7 +91,7 @@ def lire_entete(paquet: Path) -> Entete:
         if len(texte) != longueur:
             raise ImportRefuse(f"{paquet.name} : en-tête tronqué")
         try:
-            entete = json.loads(texte.decode("utf-8"))
+            entete = json_garde.decoder(texte.decode("utf-8"))
         except ValueError as erreur:
             raise ImportRefuse(f"{paquet.name} : en-tête illisible") from erreur
     return controler(entete, 8 + longueur)

@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import secrets
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field, replace
@@ -28,7 +29,7 @@ from pathlib import Path
 from typing import Any, TypeGuard
 from xml.sax.saxutils import escape
 
-from src.core import course_regles, signature
+from src.core import course_regles, json_garde, signature
 from src.core.ecriture_atomique import ecrire_atomique
 
 log = logging.getLogger(__name__)
@@ -52,6 +53,7 @@ LONGUEUR_ID = 63                                # `race::IsRaceId` du correctif
 FPS_MAX = 65.0                                  # la règle est 60 ; marge choisie par Ludo (2026-11-25) : ces jeux ne sont pas stables
 ECART_MAX_US = 1000                             # entre la ligne `fin` et le recalcul
 _OCTETS_MAX = 4_000_000                         # une course de 10 h : ~3 600 lignes `etat`, ~250 Ko
+JOURNAL_MAX = 4 * _OCTETS_MAX                   # `course.json` : ces lignes, échappées, et le reste
 _BLOC = 1 << 20
 # Le secret de la signature, LISIBLE PAR TOUS (en-tête du module) : il ne protège que d'une retouche à la main.
 _SECRET = b"accio-course-1.5:protego-totalum:la-video-fait-foi"
@@ -161,7 +163,7 @@ type Cache = dict[str, list[Any]]
 
 def lire_cache(chemin: Path) -> Cache:
     try:
-        brut = json.loads(chemin.read_text(encoding="utf-8"))
+        brut = json_garde.lire_borne(chemin, JOURNAL_MAX)
     except (OSError, ValueError):
         return {}
     if not isinstance(brut, dict):
@@ -287,7 +289,7 @@ class Resultat:
 def _entier(texte: str) -> int | None:
     texte = texte.strip()
     signe = texte[1:] if texte[:1] == "-" else texte
-    return int(texte) if signe.isascii() and signe.isdigit() else None
+    return int(texte) if len(signe) <= 19 and signe.isascii() and signe.isdigit() else None   # 64 bits, comme la DLL
 
 
 def _champs(detail: str) -> dict[str, str]:
@@ -436,10 +438,9 @@ def analyser(texte: str) -> Resultat:
 
 def _flottant(texte: str) -> bool:
     try:
-        float(texte)
+        return math.isfinite(float(texte))
     except ValueError:
         return False
-    return True
 
 
 def _segments(depart: Ligne, cartes: list[Ligne], bout: int,
@@ -607,7 +608,7 @@ def _est_dict(valeur: object) -> TypeGuard[dict[str, Any]]:
 
 def lire_journal(chemin: Path) -> dict[str, Any] | None:
     try:
-        brut = json.loads(chemin.read_text(encoding="utf-8"))
+        brut = json_garde.lire_borne(chemin, JOURNAL_MAX)
     except (OSError, ValueError):
         return None
     return brut if _est_dict(brut) else None

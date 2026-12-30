@@ -165,6 +165,14 @@ def avant_le_drapeau(donnees: bytes, sommes: tuple[int, ...] = ()) -> tuple[byte
     return tuple(variantes)
 
 
+def lire_avant_le_drapeau(exe: Path, sommes: tuple[int, ...] = ()) -> tuple[bytes, ...]:
+    """`avant_le_drapeau` d'un fichier : l'en-tête d'abord, le reste seulement s'il porte le drapeau (un installeur
+    de plusieurs gigaoctets est un `.exe` aussi)."""
+    if exe.stat().st_size > _TAILLE_MAX or not a_le_drapeau(exe):
+        return ()
+    return avant_le_drapeau(exe.read_bytes(), sommes)
+
+
 def appliquer(jeu: str, exe: Path) -> None:
     """Avant un lancement : le drapeau pour les jeux vus avec."""
     # L'en-tête d'abord (4 Ko) : `poser` relit tout l'exe, 18 Mo pour rien à

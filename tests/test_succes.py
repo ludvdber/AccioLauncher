@@ -239,3 +239,18 @@ class TestToastOuvreLesDefis:
         from PyQt6.QtCore import Qt
         qtbot.mouseClick(fenetre._toast, Qt.MouseButton.LeftButton)
         assert ouverts == ["defis"]
+
+
+def test_un_fichier_de_defis_tenu_ouvert_n_est_pas_ecrase(tmp_path, monkeypatch):
+    chemin = tmp_path / succes.FICHIER
+    succes._ecrire({("hp1", "Save0.usa"): {"x": datetime(2026, 1, 1)}}, chemin)
+    avant = chemin.read_bytes()
+    with monkeypatch.context() as m:
+        def tenu(*_a, **_k):
+            raise PermissionError("tenu")
+        m.setattr(Path, "read_text", tenu)
+        assert succes.charger(chemin) == {}
+        with pytest.raises(PermissionError):
+            succes._ecrire({}, chemin)
+    assert chemin.read_bytes() == avant and len(list(tmp_path.iterdir())) == 1
+    assert succes.charger(chemin)

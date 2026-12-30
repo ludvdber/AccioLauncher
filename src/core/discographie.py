@@ -181,7 +181,7 @@ def chemin_vus() -> Path:
 def charger_vus(chemin: Path | None = None) -> dict[str, set[str]]:
     chemin = chemin or chemin_vus()
     try:
-        data = json.loads(chemin.read_text(encoding="utf-8"))
+        data = json_garde.decoder(chemin.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     if not isinstance(data, dict):

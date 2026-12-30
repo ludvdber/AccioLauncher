@@ -600,3 +600,23 @@ def test_entree_choisit_une_case_comme_espace(qtbot):
     qtbot.addWidget(case)
     qtbot.keyClick(case, Qt.Key.Key_Return)
     assert case.isChecked()
+
+
+class TestSauvegardeAbimee:
+    @pytest.mark.timeout(20)
+    def test_des_en_tetes_sans_fin_ne_figent_rien(self):
+        # Chaque en-tête relançait une recherche jusqu'au bout du fichier : des minutes pour quelques Mo.
+        assert folio.lire_bloc_hp1(b"Class=HarryPotter.Harry Name=Harry0\r\n{\r\n" * 100_000) is None
+
+    def test_un_nombre_de_cinq_mille_chiffres(self):
+        neufs = b"9" * 5000
+        bloc = folio.lire_bloc_hp1(b"Class=HarryPotter.Harry Name=Harry0\r\n{\r\nnumBeans=" + neufs
+                                   + b"\r\nWizardCards[" + neufs + b"]=(bHasCard=True)\r\n}")
+        assert bloc is not None and bloc["dragees"] == 0 and not bloc["cartes"]
+
+    @pytest.mark.parametrize("secondes", [1e18, -1e18, float("nan")])
+    def test_une_date_impossible(self, secondes):
+        assert folio.date(secondes) == datetime.min
+
+    def test_un_fichier_disparu_depuis_sa_lecture(self, tmp_path):
+        assert folio.date_du_fichier(tmp_path / "HPGOF") == datetime.min

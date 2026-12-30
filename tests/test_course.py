@@ -449,6 +449,31 @@ class TestCourseDUnAmi:
         assert course.lire_externe(tmp_path / "absent.json") is None
 
 
+    @pytest.mark.parametrize("texte", ["[" * 200_000, '{"a":' * 200_000, "9" * 5_000, "\ud800".encode(
+        "utf-8", "surrogatepass")], ids=["listes", "objets", "nombre", "octets"])
+    def test_un_fichier_piege_est_refuse_sans_lever(self, tmp_path, texte):
+        chemin = tmp_path / "ami.json"
+        chemin.write_bytes(texte if isinstance(texte, bytes) else texte.encode())
+        assert course.lire_externe(chemin) is None
+
+    def test_un_nombre_demesure_dans_une_ligne(self, tmp_path):
+        def enorme(d):
+            d["journal"][1] = "\t".join(["10:00:00", "9" * 5_000, "depart", "PrivetDr", "nouvelle"])
+            d["signature"] = course.signer(d)
+        ami = course.lire_externe(self._signee(tmp_path, enorme))
+        assert ami is None or not ami.en_regle
+
+    def test_un_fichier_demesure_n_est_pas_lu(self, tmp_path):
+        chemin = tmp_path / "ami.json"
+        with chemin.open("wb") as f:
+            f.truncate(course.JOURNAL_MAX + 1)
+        assert course.lire_externe(chemin) is None
+
+    def test_une_cadence_qui_n_est_pas_un_nombre_ne_passe_pas(self):
+        lignes_ = [li.replace("fps=59.9", "fps=nan") for li in journal(*HP2).split("\n")]
+        assert course.analyser("\n".join(lignes_)).fps_max is None
+
+
 class TestReglesDuCatalogue:
     """Le bloc `race` d'un jeu (`course_regles`) : le catalogue est distant, tout y est contrôlé."""
 
