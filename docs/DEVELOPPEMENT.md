@@ -17,7 +17,7 @@ Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la 
 
 Le propriétaire arbitre le périmètre, les comportements visibles, la provenance des éléments distribués et le feu vert des essais réels. Le fichier `notes/DECISIONS_LUDO_2026-11.md` de l’atelier sert d’index historique. Pour une note dont l’attribution est incertaine, vérifier le passage d’origine ou demander un arbitrage sur le point précis. Les analyses de sécurité et les autorisations de redistribution relèvent de validations distinctes. Les dossiers privés restent sur leur support autorisé.
 
-Codex coordonne le développement et les livraisons. Il tient les priorités, répartit les lots, relit les changements et consolide les résultats. Claude Code intervient sur les lots attribués par Ludo ou préparés avec Codex. Avant de modifier quoi que ce soit, il vérifie le dépôt, le worktree et l’état Git. Après son lot, il transmet à Codex les fichiers modifiés, les tests réellement exécutés et les blocages. Ludo garde les décisions produit et le feu vert des essais en jeu et des publications.
+Ludo tient les priorités et attribue les lots. Claude Code les réalise ; Codex vient en aide quand il faut, pour un lot ou une relecture. Avant de modifier quoi que ce soit, l’assistant vérifie le dépôt, le worktree et l’état Git. Après son lot, il transmet à Ludo les fichiers modifiés, les tests réellement exécutés et les blocages. Ludo garde les décisions produit et le feu vert des essais en jeu et des publications.
 
 ## Sources de référence
 
