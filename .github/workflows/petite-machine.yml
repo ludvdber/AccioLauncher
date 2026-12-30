@@ -121,6 +121,75 @@ jobs:
             sortie/travail/*.txt
           retention-days: 30
 
+  # L'AppImage publiée, à froid : le temps jusqu'à la fenêtre, vu de l'extérieur. « d-un-trait » la lit d'abord en entier.
+  appimage:
+    name: appimage-${{ matrix.nom }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: libre, disque: 0, avance: 0}
+          - {nom: disque-lent, disque: 1, avance: 0}
+          - {nom: disque-lent-d-un-trait, disque: 1, avance: 1}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: AppImage et écran virtuel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb x11-utils fuse3
+          gh release download --pattern AccioLauncher-x86_64.AppImage --output accio.AppImage
+          chmod +x accio.AppImage
+          pip install --require-hashes -r .github/requirements/tests.txt
+      - name: Mesurer trois démarrages à froid
+        env:
+          DISQUE: ${{ matrix.disque }}
+          AVANCE: ${{ matrix.avance }}
+        run: |
+          set -eu
+          export HOME="$RUNNER_TEMP/maison" DISPLAY=:99
+          python tools/petite_machine.py preparer "$HOME"
+          limites=(-p AllowedCPUs=0,1 -p MemoryMax=600M -p MemorySwapMax=0)
+          if [ "$DISQUE" = 1 ]; then
+            disque="/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" | head -n 1)"
+            limites+=(-p "IOReadBandwidthMax=$disque 40M" -p "IOReadIOPSMax=$disque 100")
+          fi
+          Xvfb :99 -screen 0 1366x768x24 -nolisten tcp >/dev/null 2>&1 &
+          commande="exec ./accio.AppImage"
+          if [ "$AVANCE" = 1 ]; then commande="cat accio.AppImage > /dev/null; $commande"; fi
+          for tour in 1 2 3; do
+            sync
+            echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
+            debut=$(date +%s%3N)
+            sudo systemd-run --scope --quiet --unit="accio$tour" --uid="$(id -u)" --gid="$(id -g)" "${limites[@]}" \
+              /usr/bin/env HOME="$HOME" DISPLAY=:99 sh -c "$commande" > "journal$tour.txt" 2>&1 &
+            premiere="" fenetre=""
+            for _ in $(seq 1 900); do
+              # Les fenêtres au-dessous de la racine, en « largeur hauteur ».
+              vues=$(xwininfo -root -tree 2>/dev/null | sed -n '/children/,$p' | grep -oE ' [0-9]{3,4}x[0-9]{3,4}\+' | tr 'x+' '  ' || true)
+              ici=$(( $(date +%s%3N) - debut ))
+              if [ -z "$premiere" ] && [ -n "$vues" ]; then premiere=$ici; fi
+              # La fenêtre principale fait au moins 980 x 600 ; l'écran de démarrage est plus petit.
+              if echo "$vues" | awk '$1 >= 980 && $2 >= 600 {ok=1} END {exit !ok}'; then fenetre=$ici; break; fi
+              sleep 0.1
+            done
+            io=$(tr '\n' ' ' < "/sys/fs/cgroup/system.slice/accio$tour.scope/io.stat" 2>/dev/null || true)
+            echo "- tour $tour : première fenêtre ${premiere:-jamais} ms, accueil ${fenetre:-jamais} ms ; $io" | tee -a "$GITHUB_STEP_SUMMARY"
+            xwininfo -root -tree | grep -E '[0-9]{3,4}x[0-9]{3,4}\+' || true
+            if [ -z "$fenetre" ]; then tail -n 20 "journal$tour.txt"; fi
+            sudo systemctl kill "accio$tour.scope" || true
+            sleep 2
+          done
+
   # Les instructions que Python, Qt et le module Rust demandent vraiment : lancés sur d'anciens processeurs émulés.
   processeurs:
     runs-on: ubuntu-24.04
