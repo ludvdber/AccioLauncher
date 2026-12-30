@@ -404,15 +404,24 @@ class GameDetailView(QWidget):
             return
         # Cross-fade : snapshot du rendu actuel (vidéo incluse) AVANT de couper
         # la vidéo et de baisser l'opacité — le nouveau fond fade par-dessus.
-        self._bg.begin_crossfade()
+        if not self._sans_fondu():
+            self._bg.begin_crossfade()
         self._stop_video()
         self._fade_anim.stop()
         self._info_fade.stop()
+        if self._sans_fondu():
+            self._apply_game(game)
+            return
         self._bg.bg_opacity = 0.0
         self._info_opacity.setOpacity(0.0)
         if self._jumeau is not None:
             self._jumeau.fondu_zero()
         self._apply_game(game)
+
+    def _sans_fondu(self) -> bool:
+        """Effets coupés et accueil dessiné par le processeur : le nouveau jeu se pose d'un coup. Ses fondus
+        redessinaient la fenêtre une cinquantaine de fois par changement."""
+        return self._jumeau is None and not effets.animes()
 
     def _precharger_fonds(self) -> None:
         """Tous les fonds prêts d'avance : passer vite d'un jeu à l'autre les montre aussitôt."""
@@ -446,6 +455,14 @@ class GameDetailView(QWidget):
             self._position_audio_bar()
 
         self._refresh()
+
+        if self._sans_fondu():
+            self._bg.bg_opacity = 1.0
+            self._info_opacity.setOpacity(1.0)
+            self._info.show()
+            self._position_info()
+            QTimer.singleShot(0, self._position_info)      # le panneau d'actions vient d'être reconstruit
+            return
 
         # Fade-in background
         current = self._bg.bg_opacity

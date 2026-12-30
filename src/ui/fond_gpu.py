@@ -366,6 +366,7 @@ class ParticulesGPU:
         self._season = "aucune"
         self._temps = 0
         self._ticking = False
+        self._en_marche = False
         self._visible = True
         self._fond.poser_particules_secondes(TICK_MS / 1000.0)
         # Objet Python simple : PyQt ne le débranche pas du Ticker à la mort du fond,
@@ -401,6 +402,7 @@ class ParticulesGPU:
         self._season = season
         self._profil = profil_de(season)
         self._semer()
+        self._brancher()
 
     def masquer(self, zones) -> None:
         """Rien à masquer : la scène s'arrête au bord du fond, au-dessus des jaquettes."""
@@ -410,14 +412,21 @@ class ParticulesGPU:
         self._fond.poser_temps(self._temps)
 
     def pause(self) -> None:
-        if self._ticking:
-            Ticker.detach(self._avancer)
-            self._ticking = False
+        self._en_marche = False
+        self._brancher()
 
     def resume(self) -> None:
-        if not self._ticking and self._visible:
+        self._en_marche = self._visible
+        self._brancher()
+
+    def _brancher(self) -> None:
+        """Branché au Ticker seulement s'il y a des particules à avancer (aucune : effets coupés)."""
+        voulu = self._en_marche and self._profil.nombre > 0
+        if voulu and not self._ticking:
             Ticker.instance().tick.connect(self._avancer)
-            self._ticking = True
+        elif self._ticking and not voulu:
+            Ticker.detach(self._avancer)
+        self._ticking = voulu
 
     def setVisible(self, oui: bool) -> None:
         self._visible = oui

@@ -7,6 +7,7 @@ présent quand il dit oui. Sans l'autre moitié, un effet jamais lancé passerai
 import pytest
 
 from src.core import diagnostic, effets
+from src.core.season import SANS_PARTICULES
 
 _BASIQUE = "Microsoft Microsoft Basic Display Adapter — pilote 10.0.26100.1"
 _NVIDIA = "NVIDIA NVIDIA GeForce RTX 4070 — pilote 32.0.15.6094"
@@ -114,6 +115,56 @@ def test_fenetre_zoom_parallaxe_particules_etoiles(make_window, monkeypatch, ani
 
 
 @pytest.mark.parametrize("animes", [True, False])
+def test_effets_coupes_aucune_particule_meme_ordinaire(make_window, monkeypatch, animes):
+    """« aucune » saison garde les poussières dorées : effets coupés, il ne reste ni particule ni pas de Ticker."""
+    monkeypatch.setattr(effets, "animations_windows", lambda: animes)
+    particules = make_window(season="aucune")._particles
+    particules._ensure_particles()
+    assert bool(particules._particles) is animes
+    assert particules._ticking is animes
+    particules.pause()
+    assert not particules._ticking
+    particules.resume()
+    assert particules._ticking is animes
+
+
+def test_effets_coupes_la_scene_n_a_pas_de_particule(qtbot):
+    from src.ui import fond_gpu
+    fond = fond_gpu.FondGPU()
+    qtbot.addWidget(fond)
+    fond.resize(800, 500)
+    particules = fond_gpu.ParticulesGPU(fond)
+    particules.apply_season(SANS_PARTICULES)
+    assert not particules._ticking
+    assert not fond._racine.property("particules")
+    particules.resume()
+    assert not particules._ticking
+    particules.apply_season("aucune")
+    assert particules._ticking
+    particules.pause()
+
+
+def test_effets_coupes_le_jeu_se_pose_d_un_coup(make_window, monkeypatch, qtbot):
+    """La même image à l'arrivée qu'avec les fondus, sans le trajet."""
+    monkeypatch.setattr(effets, "animations_windows", lambda: False)
+    win = make_window(season="aucune")
+    detail, items = win._detail, win._carousel._items
+    assert detail._jumeau is None                    # l'accueil dessiné par le processeur
+    items[2].clicked.emit()
+    assert detail.game.id == items[2].game.id
+    assert detail._bg.bg_opacity == 1.0 and detail._info_opacity.opacity() == 1.0
+    assert not any(a.state() == a.State.Running for a in (detail._fade_anim, detail._info_fade))
+    assert all(i._scale_anim.state() == i._scale_anim.State.Stopped for i in items)
+    pose = [v for i in items for v in (i._anim_scale, i._anim_opacity)]
+    monkeypatch.setattr(effets, "_animes", True)
+    items[1].clicked.emit()
+    items[2].clicked.emit()
+    assert detail._fade_anim.state() == detail._fade_anim.State.Running
+    qtbot.waitUntil(lambda: all(i._scale_anim.state() == i._scale_anim.State.Stopped for i in items), timeout=3000)
+    assert [v for i in items for v in (i._anim_scale, i._anim_opacity)] == pytest.approx(pose)
+
+
+@pytest.mark.parametrize("animes", [True, False])
 def test_le_modele_s_arrete_au_repos_quand_les_effets_sont_coupes(qtbot, monkeypatch, animes):
     from src.core import maillages_ue1 as mu
     from src.ui import modele_3d
@@ -162,7 +213,7 @@ def test_parametres_effets_animes(qtbot, tmp_path, monkeypatch, animes):
     # Changer d'ambiance en direct ne rallume pas les particules quand les effets sont coupés.
     with qtbot.waitSignal(dlg.season_changed) as recu:
         dlg._choix_ambiance.setCurrentIndex(dlg._choix_ambiance.findData("halloween"))
-    assert recu.args == ["halloween" if animes else "aucune"]
+    assert recu.args == ["halloween" if animes else SANS_PARTICULES]
     dlg._shutdown_scan()
 
 

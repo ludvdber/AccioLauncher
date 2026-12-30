@@ -10,7 +10,10 @@ Le joueur choisit dans Paramètres > Son et image : « Selon ce PC » (défaut),
   Microsoft) : tout est alors dessiné par le processeur, 15 % d'un cœur au
   repos mesurés en rendu logiciel ;
 - hors Windows, où le processeur dessine l'accueil, ce processeur est trop lent
-  (`processeur_lent`, mesuré en 20 ms au démarrage).
+  (`processeur_lent`, mesuré en 4 ms au démarrage).
+
+Coupés, et l'accueil dessiné par le processeur, un changement de jeu se pose aussi
+d'un coup, sans fondu.
 
 Décidé UNE fois au démarrage (`decider`), comme le thème : changer le réglage
 demande de redémarrer. Les widgets lisent `animes()`.
@@ -22,6 +25,7 @@ import sys
 import time
 
 from src.core import diagnostic
+from src.core.season import SANS_PARTICULES
 from src.core.season import resolve as resoudre_saison
 
 log = logging.getLogger(__name__)
@@ -34,7 +38,7 @@ _SPI_GETCLIENTAREAANIMATION = 0x1042
 # Agrandir un million de pixels en lissé : 1,3 ms sur un Ryzen 7 2700X, où une image complète de l'accueil en 1366 × 768
 # en prend 8. À 5, cette image dépasse les 33 ms entre deux pas du Ticker : l'animation occuperait tout le cœur.
 _LENT_MS_PAR_MILLION = 5.0
-_MESURE_S = 0.010
+_MESURE_S = 0.002
 
 _animes = True
 
@@ -113,7 +117,7 @@ def decider(mode: str) -> bool:
 
 def saison_des_particules(valeur_config: str) -> str:
     """L'ambiance à semer : celle de l'Almanach, ou aucune particule quand les effets sont coupés."""
-    return resoudre_saison(valeur_config) if _animes else "aucune"
+    return resoudre_saison(valeur_config) if _animes else SANS_PARTICULES
 
 
 def animes() -> bool:
