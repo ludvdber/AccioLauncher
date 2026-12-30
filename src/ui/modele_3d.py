@@ -31,10 +31,11 @@ de référence.
 import logging
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QPointF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QGuiApplication,
     QBrush,
@@ -67,6 +68,8 @@ LACET_DEPART = 20.0      # degrés : trois quarts, le relief se voit tout de sui
 _REPOS = ("breath", "idle", "stand", "fidget", "look", "wait", "hover", "fly", "walk")
 TANGAGE_MAX = 35.0       # degrés, vers le haut comme vers le bas
 _ZOOM = (0.6, 2.5)
+_MARGE_CADRE = 1.04      # le cadre du modèle, un rien plus grand que lui : un geste ample n'en sort pas
+_PAS_DU_CADRE = 32       # pixels : le cadre grandit par paliers, sans refaire son image à chaque cran de zoom
 _INTERVALLE = 16          # ms entre deux images (60 par seconde) ; le double au repos
 _ROTATION_REPOS = 0.35   # degrés par image à 60 images/s quand personne ne touche au modèle
 _ATTENTE_REPOS = 120     # images (~2 s) après un geste avant de reprendre la rotation
@@ -294,6 +297,10 @@ class Visionneuse:
                 self.lacet = (self.lacet + _ROTATION_REPOS * pas) % 360
             else:
                 self._repos += 1
+        self._redessiner()
+
+    def _redessiner(self) -> None:
+        """Une image de plus ; `Modele3D` ne repeint que ce qui bouge."""
         self.update()
 
     def tourner(self, d_lacet: float, d_tangage: float) -> None:
@@ -322,7 +329,7 @@ class Visionneuse:
         self.tourner(*self._elan)
         self._repos = 0
         self._sur_geste()
-        self.update()
+        self._redessiner()
 
     def mouseReleaseEvent(self, event: QMouseEvent | None) -> None:
         self._prise = None
@@ -508,6 +515,16 @@ class Visionneuse:
         p.restore()
 
 
+def preparer_la_carte() -> list[Callable[[], None]]:
+    """De quoi montrer la première fiche sans attendre (`prechauffe`) : le pilote chargé sur un fil, puis,
+    plus tard, le contexte ouvert. Vide sans le module OpenGL de Qt."""
+    try:
+        from src.ui import modele_3d_gpu
+    except ImportError:
+        return []
+    return [modele_3d_gpu.reveiller, modele_3d_gpu.preparer_le_contexte]
+
+
 class Modele3D(Visionneuse, QWidget):
     """La visionneuse : dessinée par la carte graphique (`modele_3d_gpu`)
     quand OpenGL s'ouvre, sinon par QPainter sur le processeur (plateforme
@@ -524,13 +541,57 @@ class Modele3D(Visionneuse, QWidget):
         self._gpu: RenduGPU | None = None
         self._gpu_essaye = False
         self._textures_gpu: dict[str, QImage] = {}
+        self._rayon = 0.0               # du centre au point le plus loin, dans le repère du modèle
+        self._mesures: object = None    # les points mesurés en dernier
+        self._zone = QRect()            # ce que la dernière image occupait
 
     def poser(self, modele: Maillage | None, textures: dict[str, QImage] | None = None,
               animation: Animation | None = None) -> None:
         self._textures_gpu = dict(textures or {})
         if self._gpu is not None:
             self._gpu.poser(modele, self._textures_gpu)
+        self._rayon, self._mesures = 0.0, None
         super().poser(modele, textures, animation)
+
+    # --- Ce que le modèle occupe ------------------------------------------------------
+
+    def _mesurer(self, points: tuple[maillages_ue1.Point, ...]) -> bool:
+        """Le rayon autour du centre ; il ne fait que grandir pour un modèle. Vrai s'il a grandi."""
+        if points is self._mesures or not points:
+            return False
+        self._mesures = points
+        ecarts = (max(max(axe) - c, c - min(axe)) for axe, c in zip(zip(*points, strict=True), self._centre, strict=True))
+        rayon = math.hypot(*ecarts)
+        if rayon <= self._rayon:
+            return False
+        self._rayon = rayon * _MARGE_CADRE
+        return True
+
+    def cadre(self, dpr: float) -> QRect:
+        """Le carré de l'écran où tient le modèle, en pixels PHYSIQUES, dans le widget. L'image de la
+        carte graphique se relit à chaque pas : sur toute la page, l'essentiel était du vide."""
+        entier = QRect(0, 0, max(1, round(self.width() * dpr)), max(1, round(self.height() * dpr)))
+        c = self.camera()
+        rayon = self._rayon * c.k + abs(c.souffle)
+        if not 0 < rayon < c.distance * 0.9:
+            return entier
+        # Une sphère vue de près déborde un peu de son rayon : sa tangente.
+        demi = c.focale * rayon / math.sqrt(c.distance ** 2 - rayon ** 2) * dpr
+        demi = math.ceil((demi + 2) / _PAS_DU_CADRE) * _PAS_DU_CADRE
+        return QRect(round(c.ox * dpr) - demi, round(c.oy * dpr) - demi, 2 * demi, 2 * demi).intersected(entier)
+
+    def _redessiner(self) -> None:
+        if self._gpu is None or not self._rayon:
+            self.update()
+            return
+        dpr = self.devicePixelRatioF()
+        r = self.cadre(dpr)
+        x, y, rayon = self.place_du_sol()
+        sol = QRectF(x - rayon, y - 0.22 * rayon, 2 * rayon, 0.44 * rayon)
+        zone = QRectF(r.x() / dpr, r.y() / dpr, r.width() / dpr, r.height() / dpr).united(sol)
+        zone_entiere = zone.toAlignedRect().adjusted(-1, -1, 1, 1)
+        self.update(zone_entiere.united(self._zone))
+        self._zone = zone_entiere
 
     def _rendu_gpu(self) -> RenduGPU | None:
         if not self._gpu_essaye:
@@ -597,12 +658,16 @@ class Modele3D(Visionneuse, QWidget):
     def _dessiner(self, p: QPainter) -> None:
         """Le widget comme les vignettes (`rendu`) : un modèle de HP6 compte
         jusqu'à 11 000 faces, soit des centaines de millisecondes par QPainter."""
-        image = None
+        image, place = None, QPointF(0, 0)
         if (gpu := self._rendu_gpu()) is not None:
             try:
                 dpr = p.device().devicePixelRatioF() if p.device() is not None else 1.0
-                image = gpu.image(self.points_du_moment(), self.camera(), self.width(), self.height(),
-                                  dpr, (_L[0], _L[1], _L[2]))
+                points = self.points_du_moment()
+                if self._mesurer(points):
+                    self.update()       # plus grand que ce qui vient d'être annoncé à repeindre
+                cadre = self.cadre(dpr)
+                place = QPointF(cadre.x() / dpr, cadre.y() / dpr)
+                image = gpu.image(points, self.camera(), cadre, dpr, (_L[0], _L[1], _L[2]))
             except Exception:   # pilote, contexte perdu, shader refusé : QPainter pour de bon
                 log.warning("Modèle 3D : la carte graphique a refusé, retour au processeur", exc_info=True)
                 gpu.liberer()
@@ -610,4 +675,4 @@ class Modele3D(Visionneuse, QWidget):
         if image is None:
             self._peindre(p)
         else:
-            p.drawImage(QPointF(0, 0), image)
+            p.drawImage(place, image)

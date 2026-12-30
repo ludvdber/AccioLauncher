@@ -69,6 +69,7 @@ class GameDetailView(QWidget):
     cinema_toggled = pyqtSignal(bool)
     # Les réglages du jeu, à ouvrir en PAGE par la fenêtre (`pages.py`).
     page_demandee = pyqtSignal(object)
+    carnet_demande = pyqtSignal(str, str)      # rubrique, jeu
     # La bande-annonce s'entend (ou plus) : la musique de fond lui laisse la place.
     son_bande_annonce = pyqtSignal(bool)
     # Le son de la bande-annonce rallumé alors que tout le launcher est muet :
@@ -342,9 +343,12 @@ class GameDetailView(QWidget):
 
     def ouvrir_folio(self) -> None:
         """Le folio du jeu affiché, dans le Carnet (qui souligne son onglet)."""
-        from src.ui.carnet_page import CarnetPage
-        self.page_demandee.emit(filtres_globaux.batie(
-            lambda: CarnetPage(self.manager, self.window(), jeu=self.game.id)))
+        from src.ui.carnet_page import FOLIO
+        self.carnet_demande.emit(FOLIO, self.game.id)
+
+    def video_en_cours(self) -> bool:
+        """Une bande-annonce joue, ou va partir."""
+        return self._video.is_playing or self._video_timer.isActive()
 
     def particules_gpu(self) -> fond_gpu.ParticulesGPU | None:
         """Les particules dans la scène du fond, quand le fond est sur la carte

@@ -170,9 +170,8 @@ def partir(view: GameDetailView) -> None:
     en_page = bool(view.receivers(view.page_demandee))
 
     def carnet() -> None:
-        from src.ui.carnet_page import COURSES, CarnetPage
-        view.page_demandee.emit(filtres_globaux.batie(
-            lambda: CarnetPage(view.manager, view.window(), rubrique=COURSES, jeu=game.id)))
+        from src.ui.carnet_page import COURSES
+        view.carnet_demande.emit(COURSES, game.id)
 
     actions = Actions(difficulte=lambda: handlers.on_game_settings(view, onglet="difficulte"),
                       mettre_a_jour=lambda: handlers.on_update_clicked(view),
@@ -490,11 +489,11 @@ def montrer(window: MainWindow, conclusion: mode_course.Conclusion) -> None:
     """Fenêtre modale mais SANS boucle à elle : appelée depuis un minuteur, un `exec` bloquerait tout ce qui
     suit dans la boucle d'évènements. « Voir dans le Carnet » ouvre les Courses du jeu à la place de la
     bibliothèque."""
-    from src.ui.carnet_page import COURSES, CarnetPage
+    from src.ui.carnet_page import COURSES
     game = window.manager.get_game_by_id(conclusion.jeu)
 
     def carnet() -> None:
-        window._pages.batir(lambda: CarnetPage(window.manager, window, COURSES, jeu=conclusion.jeu))
+        window._ouvrir_carnet(COURSES, conclusion.jeu)
 
     dlg = CourseResultat(conclusion, game.name if game is not None else conclusion.jeu, window, game=game,
                          carnet=carnet)

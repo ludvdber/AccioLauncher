@@ -286,6 +286,17 @@ class GaleriePage(QDialog):
         if self.choisie is None:
             self._montrer(None)
 
+    def reject(self) -> None:
+        """Échap. Posée dans une autre page, c'est elle qui se ferme : celle-ci reste prête à resservir."""
+        if self._integree:
+            self.finished.emit(0)
+        else:
+            super().reject()
+
+    def a_jour(self) -> bool:
+        """Le dossier des captures dit-il toujours la même chose qu'à l'ouverture ?"""
+        return galerie.lister(self._jeux) == self.captures
+
     # ── Construction ──
 
     def _contenu(self) -> QWidget:

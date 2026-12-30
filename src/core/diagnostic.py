@@ -18,6 +18,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from src.core import memoire as memoire_vive
 from src.core.config import APP_VERSION, get_documents_dir
 
 if TYPE_CHECKING:     # le gestionnaire importe ce module : pas d'import à l'exécution
@@ -225,30 +226,8 @@ def _lire_texte(chemin: Path) -> str:
 
 def _memoire() -> str:
     """Mémoire vive totale, en Go ; vide si le système ne la dit pas."""
-    if sys.platform != "win32":
-        try:
-            total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-        except (AttributeError, ValueError, OSError):
-            return ""
-        return f"{total / 1024 ** 3:.0f} Go" if total > 0 else ""
-    import ctypes
-
-    class _Etat(ctypes.Structure):
-        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
-                    ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
-                    ("ullTotalPageFile", ctypes.c_ulonglong),
-                    ("ullAvailPageFile", ctypes.c_ulonglong),
-                    ("ullTotalVirtual", ctypes.c_ulonglong),
-                    ("ullAvailVirtual", ctypes.c_ulonglong),
-                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
-    etat = _Etat()
-    etat.dwLength = ctypes.sizeof(_Etat)
-    try:
-        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(etat)):
-            return ""
-    except (AttributeError, OSError):
-        return ""
-    return f"{etat.ullTotalPhys / 1024 ** 3:.0f} Go"
+    total = memoire_vive.totale_go()
+    return f"{total:.0f} Go" if total > 0 else ""
 
 
 def _cartes_graphiques() -> list[str]:

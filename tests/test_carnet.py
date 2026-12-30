@@ -65,7 +65,8 @@ class TestCarnet:
         page._boutons[jeux[0]].click()
         assert page._pile.currentWidget() is page._folio and page._folio.game.id == jeux[0]
 
-    def test_changer_de_jeu_rebatit_le_folio(self, fenetre_carnet):
+    def test_revenir_sur_un_jeu_retrouve_son_folio(self, fenetre_carnet):
+        """Ludo, 2026-12-30 : « changer de jeu et revenir on dirait que tout doit se recharger »."""
         from src.ui.title_bar import CARNET
         win, jeux = fenetre_carnet
         win._on_onglet(CARNET)
@@ -74,9 +75,23 @@ class TestCarnet:
         avant = page._folio
         page.montrer(jeux[1])
         assert page._folio is not avant and page._folio.game.id == jeux[1]
-        assert page._pile.indexOf(avant) == -1
+        page.montrer(jeux[0])
+        assert page._folio is avant and page._pile.currentWidget() is avant
 
-    def test_le_folio_remplace_ou_ferme_arrete_son_travail(self, fenetre_carnet):
+    def test_une_sauvegarde_ecrite_rebatit_le_folio_de_son_jeu(self, fenetre_carnet, monkeypatch):
+        from src.core import sauvegardes
+        from src.ui.title_bar import CARNET
+        win, jeux = fenetre_carnet
+        win._on_onglet(CARNET)
+        page = win._pages.page
+        page.montrer(jeux[0])
+        avant = page._folio
+        page.montrer(jeux[1])
+        monkeypatch.setattr(sauvegardes, "releve", lambda _spec: {"Save0.usa": sauvegardes.Etat(1.0, None)})
+        page.montrer(jeux[0])
+        assert page._folio is not avant and page._pile.indexOf(avant) == -1
+
+    def test_le_folio_remplace_ou_detruit_arrete_son_travail(self, fenetre_carnet, monkeypatch):
         """Audit du 2026-10-29 : le `done` du folio n'était jamais appelé depuis
         le Carnet, et le fil de HP4 décodait les illustrations d'une page
         détruite. Le faux est posé sur l'INSTANCE (règle 12)."""
@@ -84,12 +99,15 @@ class TestCarnet:
         win, jeux = fenetre_carnet
         win._on_onglet(CARNET)
         page = win._pages.page
+        monkeypatch.setattr("src.core.memoire.vues_gardees", lambda: 1)
         page.montrer(jeux[0])
         appels = []
         page._folio.arreter = lambda: appels.append("remplace")
         page.montrer(jeux[1])
         page._folio.arreter = lambda: appels.append("ferme")
         page.done(0)
+        assert appels == ["remplace"], "fermé, le Carnet garde son folio"
+        win._pages.oublier()
         assert appels == ["remplace", "ferme"]
 
     def test_changer_de_jeu_apres_le_releve_montre_le_folio(self, fenetre_carnet):
@@ -170,7 +188,7 @@ class TestDefis:
         page._boutons[jeux[1]].click()
         assert page.rubrique_courante == DEFIS
         assert page._pile.currentWidget() is page._defis and page._defis is not avant
-        assert page._defis.game.id == jeux[1] and page._pile.indexOf(avant) == -1
+        assert page._defis.game.id == jeux[1]
         # Le folio caché ne se bâtit plus en coulisse : 150 à 630 ms par clic (audit UI, 2026-11-13).
         assert page._folio is None
         from src.ui.carnet_page import FOLIO
