@@ -4,12 +4,22 @@
  "commun": [],
  "editions": {},
  "archives": {
-  "hp6-v1.9": {
+  "hp6-v1.10": {
    "fichiers": [
     {
+     "chemin": "HP6/accio_hp6_hote.dll",
+     "taille": 1305600,
+     "sha256": "3a3b65d46a86982191bbef5f909a84931d21145e46a59babd084952e31d72a60"
+    },
+    {
+     "chemin": "HP6/d3d9.dll",
+     "taille": 795648,
+     "sha256": "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+    },
+    {
      "chemin": "HP6/d3d9.ini",
-     "taille": 21305,
-     "sha256": "0cf3f7e596838cc34d23b8b9dbd3e6ac6ea1f5dbb86efb7e4bc59a8248805d54"
+     "taille": 21630,
+     "sha256": "39916dbf511801dc1978500ba72d699bab671f2b3954e2c778c85e496bed3719"
     },
     {
      "chemin": "HP6/data.big",
@@ -30,6 +40,12 @@
      "chemin": "HP6/data4.big",
      "taille": 463947184,
      "sha256": "3c2eb6cc7f8eed8c12ad218aebe3f5eef7254ac6ef68f66ff11e1c486519b024"
+    },
+    {
+     "chemin": "HP6/hp6.exe",
+     "taille": 5054644,
+     "sha256": "41cbb7ad4b08f6edeb5c2a06aea037d1c0634e9b71df093cc9a26b2287916e10",
+     "somme_pe": 4808770
     },
     {
      "chemin": "HP6/lua_modeles/degats_recus.lua",
@@ -207,22 +223,6 @@
      "sha256": "98b89f8e7c5f290579a4bfd50d107c91235c173e453b6db9851b87c8becc9784"
     },
     {
-     "chemin": "HP6/accio_hp6_hote.dll",
-     "taille": 1305600,
-     "sha256": "3a3b65d46a86982191bbef5f909a84931d21145e46a59babd084952e31d72a60"
-    },
-    {
-     "chemin": "HP6/d3d9.dll",
-     "taille": 788480,
-     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
-    },
-    {
-     "chemin": "HP6/hp6.exe",
-     "taille": 5054644,
-     "sha256": "41cbb7ad4b08f6edeb5c2a06aea037d1c0634e9b71df093cc9a26b2287916e10",
-     "somme_pe": 4808770
-    },
-    {
      "chemin": "HP6/xinput1_3.dll",
      "taille": 160768,
      "sha256": "0dadebef39a6d500dac3a24e4870e83322511b91e0bca7229134c7aa005ba9ac"
@@ -353,6 +353,21 @@
       "657145b92abfe70cccd008011dd7274e07bd43be0d389630f97f064ac2d24a61",
       "72bb3311cad87964096a86f9c4aed1176ab3352a499b617a686da3c59b64f8dd",
       "ad94f0a919ca7b5b00232c8d656b2c8f35fbffff41e23229c9498a19269c321c"
+     ]
+    },
+    {
+     "nom": "correctif-1.10",
+     "parts": [
+      {
+       "nom": "feldspath-correctif-1.10.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/feldspath-1.10/feldspath-correctif-1.10.7z",
+       "taille": 277756,
+       "sha256": "bb96e272eabd6ab863a3f2ef24168ed9988f9f33452f3cecfbd0a50059d0201c"
+      }
+     ],
+     "fichiers": [
+      "39916dbf511801dc1978500ba72d699bab671f2b3954e2c778c85e496bed3719",
+      "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
      ]
     }
    ]

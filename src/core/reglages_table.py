@@ -369,6 +369,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Ce jeu ne connaît que des manettes de 2005 : allumé, il reconnaît aussi les "
             "manettes PlayStation 4 ou 5 et Xbox. Éteignez-le si Steam Input ou DS4Windows "
             "convertissent déjà la manette : le jeu la verrait deux fois.", onglet="manette"),
+    # HP5 et HP6 : au démarrage, sans manette vue, le jeu remplace le choix « manette »
+    # par « clavier », en mémoire et au registre (issue #60).
+    Reglage("manette_gardee", "Accio.Game", "KeepPadChoice",
+            "Garder le choix de la manette",
+            "Une manette branchée après le lancement est prise en compte, et le jeu ne repasse "
+            "plus au clavier pour les parties suivantes. Éteint, branchez-la avant de lancer le jeu.",
+            defaut=True, onglet="manette", correctif_min=(2, 6, 13)),
     Reglage("vibrations", "Accio.Controller", "Rumble",
             "Vibrations (manette PlayStation en USB)",
             "Les vibrations d'une manette PlayStation branchée en USB. Sans effet en "

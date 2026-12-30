@@ -578,6 +578,25 @@ class TestFermetureSansPlantageHp6:
         assert "fermeture_sans_plantage" in jeu.fix_settings
 
 
+class TestManetteGardee:
+    """HP5 et HP6 : KeepPadChoice du correctif 2.6.13 (issue #60), livré à 1 ; clé absente = 1."""
+
+    R = rc.REGLAGES["manette_gardee"]
+
+    def test_allume_quand_la_cle_manque_puis_aller_retour(self, ini):
+        ini.write_bytes(ini.read_bytes() + b"[Accio.Game]\r\nFOV=0\r\n")
+        assert (self.R.section, self.R.cle) == ("Accio.Game", "KeepPadChoice")
+        assert rc.lire(ini, self.R) == rc.Etat(True)
+        rc.ecrire(ini, self.R, False)
+        assert "KeepPadChoice=0" in ini.read_bytes().decode().split("\r\n")
+        assert rc.lire(ini, self.R) == rc.Etat(False)
+
+    @pytest.mark.parametrize(("dll", "montre"), [((2, 6, 12, 0), False), ((2, 6, 13, 0), True)])
+    def test_montre_seulement_avec_un_correctif_qui_le_lit(self, ini, monkeypatch, dll, montre):
+        monkeypatch.setattr(rc, "version_dll", lambda _chemin: dll)
+        assert rc.dll_connait(ini, self.R) is montre
+
+
 class TestCameraFluideHp5:
     """HP5 : SimulationStep du correctif 2.3.0 (issue #28) ; 0 = pas livré de 50 ms."""
 
