@@ -34,6 +34,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.core import folio, textures_ue1
+from src.core.formatting import date_locale
 from src.core.sans_casse import entrees, trouver
 
 log = logging.getLogger(__name__)
@@ -185,7 +186,7 @@ def releve(chemin: Path) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = folio.date(infos.st_mtime)
+        modifie = date_locale(infos.st_mtime)
         valeurs = _valeurs(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio HP3 : %s illisible", chemin, exc_info=True)

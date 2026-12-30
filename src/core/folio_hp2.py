@@ -41,6 +41,7 @@ from pathlib import Path
 from src.core import octets_gardes
 from src.core import folio, textures_ue1
 from src.core.catalogue_blocs import Sauvegardes
+from src.core.formatting import date_locale
 from src.core.sans_casse import trouver
 
 log = logging.getLogger(__name__)
@@ -235,7 +236,7 @@ def releve(chemin: Path, emplacement: int) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = folio.date(infos.st_mtime)
+        modifie = date_locale(infos.st_mtime)
         v = _valeurs(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio HP2 : %s illisible", chemin, exc_info=True)

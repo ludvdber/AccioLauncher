@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from src.core import octets_gardes
+from src.core.formatting import date_locale
 from src.core.sans_casse import entrees, trouver
 
 if TYPE_CHECKING:
@@ -142,18 +143,10 @@ class Releve:
         return classement[0][0], classement[0][1] - classement[1][1]
 
 
-def date(secondes: float) -> datetime:
-    """La date locale d'un fichier ; celle du début des temps si le système en donne une impossible."""
-    try:
-        return datetime.fromtimestamp(secondes)
-    except (OSError, OverflowError, ValueError):
-        return datetime.min
-
-
 def date_du_fichier(chemin: Path) -> datetime:
     """Sa dernière écriture ; `datetime.min` s'il a disparu depuis sa lecture (le jeu réécrit ses sauvegardes)."""
     try:
-        return date(chemin.stat().st_mtime)
+        return date_locale(chemin.stat().st_mtime)
     except OSError:
         return datetime.min
 
@@ -309,7 +302,7 @@ def releve_hp1(chemin: Path) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = date(infos.st_mtime)
+        modifie = date_locale(infos.st_mtime)
         bloc = _valeurs_hp1(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio : %s illisible", chemin, exc_info=True)

@@ -305,3 +305,9 @@ class TestEncorePlus:
         checker.download_counts.connect(recu.append)
         checker._check_download_counts()
         assert len(recu) == 1 and recu[0]["hp1"] == 4 + load_catalog().games[0].telechargements_archives
+
+
+def test_le_quota_de_github_atteint_n_est_pas_une_erreur(monkeypatch):
+    """403 : rien à lire, et rien à signaler au joueur."""
+    reseau = _Reseau(monkeypatch, {"u": (403, b"")})
+    assert _verificateur()._lire_api(reseau.mod.Client(), "u", "essai") is None

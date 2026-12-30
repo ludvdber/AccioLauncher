@@ -44,6 +44,7 @@ from pathlib import Path
 from src.core import config as config_module
 from src.core import sauvegardes
 from src.core.catalogue_blocs import Sauvegardes
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -172,7 +173,7 @@ def _copier(source: Path, dossier: Path,
         avant = {p: p.stat() for p in sources}
     except OSError:
         return None, False
-    stamp = datetime.fromtimestamp(max(st.st_mtime for st in avant.values())).strftime(_FORMAT)
+    stamp = date_locale(max(st.st_mtime for st in avant.values())).strftime(_FORMAT)
     cible = dossier / (stamp + ".gz")
     groupe = dossier / stamp
     if cible.exists():

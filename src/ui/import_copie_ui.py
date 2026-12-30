@@ -65,6 +65,7 @@ class SessionImport(QObject):
         self.pieces: list[Piece] = []         # les fichiers lus et la cause technique, pour `rapport_import`
         self.detail = ""
         self.antivirus = False                # l'échec montré vient de l'antivirus
+        self.page_ouverte = False             # sinon la fiche dit elle-même un échec
         self._fil: ImportCopie | None = None
 
     @property
@@ -109,11 +110,13 @@ class SessionImport(QObject):
         self._passer(APPORTER)
 
     def fermer_le_launcher(self) -> None:
-        """À la fermeture du launcher : annuler et attendre, dans les délais communs."""
+        """À la fermeture du launcher : annuler et attendre, dans les délais communs, puis relâcher la copie (une archive
+        extraite pour la lire pèse des gigaoctets)."""
         fil = self._fil
         if fil is not None:
             fil.cancel()
-            arreter_a_la_fermeture(fil, "Import")
+            if arreter_a_la_fermeture(fil, "Import"):
+                fil.fermer()
 
     def _passer(self, etat: str, erreur: str = "", antivirus: bool = False) -> None:
         self.etat, self.erreur, self.antivirus = etat, erreur, antivirus
@@ -171,16 +174,20 @@ class SessionImport(QObject):
 
 
 def ouvrir(view: GameDetailView) -> None:
-    """« J'ai déjà le jeu » sur la fiche : la page, à la place de la bibliothèque, ou celle de l'import en cours."""
+    """« J'ai déjà le jeu » sur la fiche : la page, à la place de la bibliothèque, ou celle de l'import en cours, ou de
+    celui qui a échoué une fois sa page fermée."""
     from src.ui import game_detail_handlers as handlers
     from src.ui.page_import import ImportPage
     game = view.game
     if game is None:
         return
     session = view.session_import
-    if session is None or not session.en_import or session.game.id != game.id:
-        if handlers._occupe(view):
-            return
+    a_reprendre = session is not None and session.game.id == game.id and bool(session.en_import or session.erreur)
+    if (session is None or not session.en_import or not a_reprendre) and handlers._occupe(view):
+        return
+    if session is None or not a_reprendre:
+        if session is not None:
+            session.revenir()
         table = ip.table_du_jeu(game)
         if table is None:
             return
@@ -198,6 +205,7 @@ def ouvrir(view: GameDetailView) -> None:
         session.change.connect(lambda s=session: _reserver(view, s))
         session.importe.connect(lambda s=session: finir(view, s))
         view.session_import = session
+    session.page_ouverte = True
     page = filtres_globaux.batie(lambda: ImportPage(session, view))
     page.finished.connect(lambda _r, s=session: _page_fermee(view, s))
     page.jouer.connect(lambda: handlers.on_play(view))
@@ -223,12 +231,18 @@ def _vers_autre_jeu(view: GameDetailView, autre: GameData, source: Path | None, 
 
 
 def _reserver(view: GameDetailView, session: SessionImport) -> None:
-    """Pendant un import, rien d'autre ne se télécharge et fermer le launcher le demande (`GameOperations.is_busy`)."""
+    """Pendant un import, rien d'autre ne se télécharge et fermer le launcher le demande (`GameOperations.is_busy`).
+    Un échec, page fermée, se dit sur la fiche : la session l'attend, « J'ai déjà le jeu » y ramène."""
     view.ops.importe = session.game if session.en_import else None
+    if session.etat == BILAN and session.erreur and not session.page_ouverte:
+        view.refresh_actions()
+        phrase = tr("L'import s'est arrêté, rien n'a été posé : {}").format(" ".join(session.erreur.split()))
+        view.notify.emit(f"{session.game.name}\n{phrase}")
 
 
 def _page_fermee(view: GameDetailView, session: SessionImport) -> None:
     """Un import en cours continue ; le reste (lecture, bilan) s'arrête avec la page."""
+    session.page_ouverte = False
     if session.en_import:
         view.refresh_actions()
         return

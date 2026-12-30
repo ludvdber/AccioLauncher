@@ -102,3 +102,18 @@ def test_l_aide_antivirus_seulement_quand_c_est_lui(qtbot, tmp_path, monkeypatch
     for b in boutons:
         b.click()
     assert ouvertes == [True] * antivirus
+
+
+def test_une_place_libre_illisible_n_empeche_pas_l_import(qtbot, tmp_path, monkeypatch):
+    """Un disque débranché entre l'analyse et l'écran : la page levait au lieu de se montrer."""
+    page, session = _page(qtbot, tmp_path)
+    f = FichierCible("a.big", 2048, "0" * 64)
+    session.analyse = Analyse(None, Plan([(f, None)], [f]), (), "", ())
+
+    def debranche(_dossier):
+        raise OSError("disque débranché")
+
+    monkeypatch.setattr(page_import.shutil, "disk_usage", debranche)
+    page.principal, page.poids = QPushButton(page), QLabel(page)
+    page._chiffrer()
+    assert page.principal.isEnabled()
