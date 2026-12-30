@@ -415,8 +415,11 @@ class RubriquesDuJeu:
             self._bascule_manette = bascule
             bascule.toggled.connect(self._on_manette)
             # HP5 et HP6 (lu dans leurs exe) : au démarrage, un choix
-            # « manette » sans manette vue retombe au clavier ET s'écrit ainsi.
+            # « manette » sans manette vue retombe au clavier ET s'écrit ainsi,
+            # sauf avec un correctif qui garde ce choix : son réglage suit et le dit.
+            garde = any(r.ident == "manette_gardee" for r in du_correctif)
             carte.ajouter(self._ligne(tr("Jouer à la manette"), bascule, tr(
+                "Se règle aussi dans les options du jeu.") if garde else tr(
                 "Branchez la manette avant de lancer le jeu : sans elle, il repasse au "
                 "clavier. Se règle aussi dans les options du jeu.")))
         for reglage in du_correctif:

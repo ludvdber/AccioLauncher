@@ -2561,13 +2561,36 @@
       "latest_version": "1.11",
       "recommended_version": "1.11",
       "import": {
-        "version": "1.11",
-        "cible": "hp4-v1.11",
+        "version": "1.12",
+        "cible": "hp4-v1.12",
         "code": "dolomie",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.11.json",
-        "table_sha256": "ea11e9730495632117255642092c2f1bfeeeeeea293fa06860f9e72727a2c9d0"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.12.json",
+        "table_sha256": "230b8e9c5d5a7c4fa989777715edb99cd697f5d47d3cb140a16831debd79a87c"
       },
       "versions": [
+        {
+          "version": "1.12",
+          "date": "2026-12-30",
+          "size_mb": 1,
+          "changes": [
+            "Halo des lumières refait : même largeur à toutes les définitions, et les zones claires ne blanchissent plus",
+            "Correctif PC 2.6.13"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "Glow around lights redone: same width at every resolution, and bright areas no longer turn white",
+                "PC fix 2.6.13"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Halo de las luces rehecho: el mismo ancho en todas las resoluciones, y las zonas claras ya no se vuelven blancas",
+                "Parche de PC 2.6.13"
+              ]
+            }
+          }
+        },
         {
           "version": "1.11",
           "date": "2026-12-06",
@@ -3006,6 +3029,7 @@
         "synchro_verticale",
         "images_a_l_heure",
         "manette_playstation",
+        "manette_gardee",
         "vibrations",
         "nettete",
         "textures_lointaines",
@@ -3045,13 +3069,39 @@
       "latest_version": "1.12",
       "recommended_version": "1.12",
       "import": {
-        "version": "1.12",
-        "cible": "hp5-v1.12",
+        "version": "1.13",
+        "cible": "hp5-v1.13",
         "code": "epidote",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.12.json",
-        "table_sha256": "5f3c3b11f26e027d5411d9e56f011b73e85d2c699703709aaf73f4314dc9b255"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.13.json",
+        "table_sha256": "190e7ca6bbfa12115cec0c2984f879ed0c2ea0dd39e64d175c627eca1ba9b191"
       },
       "versions": [
+        {
+          "version": "1.13",
+          "date": "2026-12-30",
+          "size_mb": 1,
+          "changes": [
+            "Une manette branchée après le lancement est prise en compte, et le jeu garde ce choix (réglable dans Jeu)",
+            "Halo des lumières refait : même largeur à toutes les définitions, et les zones claires ne blanchissent plus",
+            "Correctif PC 2.6.13"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "A controller plugged in after launch now works, and the game keeps that choice (adjustable in Game)",
+                "Glow around lights redone: same width at every resolution, and bright areas no longer turn white",
+                "PC fix 2.6.13"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Un mando conectado después de iniciar el juego funciona, y el juego conserva esa elección (ajustable en Juego)",
+                "Halo de las luces rehecho: el mismo ancho en todas las resoluciones, y las zonas claras ya no se vuelven blancas",
+                "Parche de PC 2.6.13"
+              ]
+            }
+          }
+        },
         {
           "version": "1.12",
           "date": "2026-12-06",
@@ -3562,6 +3612,7 @@
         "fermeture_sans_plantage",
         "images_a_l_heure",
         "manette_playstation",
+        "manette_gardee",
         "vibrations",
         "nettete",
         "ombres_nettes",
@@ -3609,13 +3660,39 @@
       "latest_version": "1.9",
       "recommended_version": "1.9",
       "import": {
-        "version": "1.9",
-        "cible": "hp6-v1.9",
+        "version": "1.10",
+        "cible": "hp6-v1.10",
         "code": "feldspath",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.9.json",
-        "table_sha256": "4ddee60238375f0ff690c5c28f9b1d97f834bcb70a7950f11882bc3c1ab77573"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.10.json",
+        "table_sha256": "6f3f9fe0629324b4e232ddc53565a7d260f30728852a601ce3da985366882cd6"
       },
       "versions": [
+        {
+          "version": "1.10",
+          "date": "2026-12-30",
+          "size_mb": 1,
+          "changes": [
+            "Une manette branchée après le lancement est prise en compte, et le jeu garde ce choix (réglable dans Jeu)",
+            "Halo des lumières refait : même largeur à toutes les définitions, et les zones claires ne blanchissent plus",
+            "Correctif PC 2.6.13"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "A controller plugged in after launch now works, and the game keeps that choice (adjustable in Game)",
+                "Glow around lights redone: same width at every resolution, and bright areas no longer turn white",
+                "PC fix 2.6.13"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Un mando conectado después de iniciar el juego funciona, y el juego conserva esa elección (ajustable en Juego)",
+                "Halo de las luces rehecho: el mismo ancho en todas las resoluciones, y las zonas claras ya no se vuelven blancas",
+                "Parche de PC 2.6.13"
+              ]
+            }
+          }
+        },
         {
           "version": "1.9",
           "date": "2026-12-06",

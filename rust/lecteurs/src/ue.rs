@@ -508,7 +508,8 @@ pub(crate) mod tests {
         let (q, v, t) = cles_ue1(&d, 0, 12, 18, &[piste]).unwrap().remove(0);
         let r = std::f64::consts::FRAC_1_SQRT_2;
         assert!((q[0][0] - r).abs() < 1e-4 && (q[0][3] - r).abs() < 1e-4 && q[0][1] == 0.0);
-        assert_eq!(q[1][3], 0.0);
+        // Pas un zéro exact : la précision de `sin` n'est pas garantie, et Miri la fait varier exprès.
+        assert!((0.0..1e-6).contains(&q[1][3]), "w = {}", q[1][3]);
         assert_eq!(v, vec![[7.0, 3.0, 0.0]]);
         assert_eq!(t, vec![1.0, 3.0]);
         assert!(cles_ue1(&d, 0, 12, 19, &[piste]).is_err()); // temps hors du tampon

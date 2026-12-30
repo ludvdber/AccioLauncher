@@ -65,12 +65,17 @@
   }
  },
  "archives": {
-  "hp5-v1.12": {
+  "hp5-v1.13": {
    "fichiers": [
     {
+     "chemin": "HP5/d3d9.dll",
+     "taille": 795648,
+     "sha256": "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+    },
+    {
      "chemin": "HP5/d3d9.ini",
-     "taille": 20167,
-     "sha256": "cc12bf8d7e929ae1e62a99a95f5c731abc85073b445ec7b10992122c60d5c185"
+     "taille": 20492,
+     "sha256": "f3799346708fbdd97ca6fef1bbfac717ee308b72fb9b9987e9eb534bad0c9b92"
     },
     {
      "chemin": "HP5/data.big",
@@ -93,21 +98,6 @@
      "sha256": "565a7c7cfea0f26c3066ce8ff9a3072c53b6f2b04cf96178d203b740daa8d68a"
     },
     {
-     "chemin": "HP5/movies.big",
-     "taille": 1068615040,
-     "sha256": "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
-    },
-    {
-     "chemin": "HP5/music.big",
-     "taille": 140753536,
-     "sha256": "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
-    },
-    {
-     "chemin": "HP5/d3d9.dll",
-     "taille": 788480,
-     "sha256": "daaadcc72aeb2c5e0d167cddb7088a83d8cbda815c96a5080b2549b4a7f126c7"
-    },
-    {
      "chemin": "HP5/hp.exe",
      "taille": 5427200,
      "sha256": "6b49050e3ef4f61dd17ac4afc20ae93c31095885ef5ba2068d8da560cfb4049e",
@@ -117,6 +107,16 @@
      "chemin": "HP5/hpexhdlr.dll",
      "taille": 4608,
      "sha256": "92d929dd4d6d21f39495c8d75a645258fd260adec3f9064b39bcd9ca29e3f0c0"
+    },
+    {
+     "chemin": "HP5/movies.big",
+     "taille": 1068615040,
+     "sha256": "265366e4b4beb435916d9e790ca2b093a3c8cbb5b4b7c333736b63ba201c9b60"
+    },
+    {
+     "chemin": "HP5/music.big",
+     "taille": 140753536,
+     "sha256": "8f137d16fb9dfe67aa27fca20c928f738916048d96c911403d81e0d0496c9ec1"
     },
     {
      "chemin": "HP5/xinput1_3.dll",
@@ -460,6 +460,21 @@
      ],
      "sources": [
       "7da6828cd7062e5c0e36f07e6a002c1bb1f08cf37fb2e04c5ed2f2f9cd8ebe9f"
+     ]
+    },
+    {
+     "nom": "correctif-1.13",
+     "parts": [
+      {
+       "nom": "epidote-correctif-1.13.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.13/epidote-correctif-1.13.7z",
+       "taille": 277280,
+       "sha256": "b83d608373ae399604b9497e1c9b889f5d89f6d68fca287fe378507f5b73a15d"
+      }
+     ],
+     "fichiers": [
+      "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838",
+      "f3799346708fbdd97ca6fef1bbfac717ee308b72fb9b9987e9eb534bad0c9b92"
      ]
     }
    ]
