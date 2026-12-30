@@ -97,6 +97,38 @@
             "en": "The games folder can no longer be changed during an import, an update or a repair.",
             "es": "La carpeta de los juegos ya no se puede cambiar durante una importación, una actualización o una reparación."
           }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "Une page déjà vue se rouvre aussitôt, et les Paramètres s'ouvrent plus vite sur un petit PC.",
+            "en": "A page you have already seen reopens at once, and Settings open faster on a modest PC.",
+            "es": "Una página ya vista se vuelve a abrir al instante, y los Ajustes se abren más rápido en un PC modesto."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP5 et HP6 : une manette branchée après le lancement est prise en compte, et le jeu ne repasse plus au clavier la fois suivante.",
+            "en": "HP5 and HP6: a controller plugged in after launch is now recognised, and the game no longer goes back to the keyboard next time.",
+            "es": "HP5 y HP6: un mando conectado después de iniciar el juego ya se reconoce, y el juego no vuelve al teclado la vez siguiente."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Une copie abîmée ou incomplète ne bloque plus l'import : un message le dit, et le reste de la copie est lu.",
+            "en": "A damaged or incomplete copy no longer blocks the import: a message says so, and the rest of the copy is read.",
+            "es": "Una copia dañada o incompleta ya no bloquea la importación: un mensaje lo indica y se lee el resto de la copia."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Un fichier abîmé ou verrouillé ne bloque plus une page et ne fait plus perdre de données.",
+            "en": "A damaged or locked file no longer blocks a page or causes data loss.",
+            "es": "Un archivo dañado o bloqueado ya no bloquea una página ni hace perder datos."
+          }
         }
       ]
     },
