@@ -1,7 +1,7 @@
 """Le Carnet et les Collections bâtis d'avance, quand personne ne touche au launcher.
 
 La première visite d'un jeu y prend 100 à 400 ms, que rien n'oblige à passer
-devant le joueur. Un minuteur fait UN petit travail à la fois, et seulement si :
+devant le joueur. Un minuteur fait UN petit travail à la fois (un travail qui rend vrai a une suite), et seulement si :
 - la machine a de la mémoire à y mettre (`memoire.a_l_aise`) ;
 - aucun geste depuis `_CALME_S` (`_CALME_DANS_LA_PAGE_S` quand on regarde une de ces pages :
   le prochain clic y demande sans doute un des jeux à bâtir) ;
@@ -45,7 +45,7 @@ class Prechauffe(QObject):
         self._fenetre = fenetre
         self._dernier_geste = 0.0
         self._dossier = fenetre.config.install_path
-        self._travaux: deque[Callable[[], None]] = deque()
+        self._travaux: deque[Callable[[], object]] = deque()
         self._pages_vues: dict[str, QDialog] = {}      # celles dont les travaux sont déjà dans la file
         self._minuteur = QTimer(self)
         self._minuteur.setInterval(_BATTEMENT_MS)
@@ -53,6 +53,10 @@ class Prechauffe(QObject):
         fenetre._session.demarree.connect(lambda _nom: self.oublier())
         fenetre._session.terminee.connect(lambda *_a: self.oublier())
         fenetre._detail.state_changed.connect(self.oublier)
+        # Aussi ce qui ne vient ni de la souris ni du clavier : la manette, un raccourci de la fiche.
+        fenetre._carousel.game_selected.connect(lambda _i: self.geste())
+        fenetre._pages.ouverte.connect(lambda _cle: self.geste())
+        fenetre._pages.fermee.connect(self.geste)
         if memoire.a_l_aise():
             self._depart = QTimer(self)
             self._depart.setSingleShot(True)
@@ -93,17 +97,19 @@ class Prechauffe(QObject):
             self._minuteur.stop()
             return
         debut = time.perf_counter()
-        travail()
+        encore = travail() is True
         if time.perf_counter() - debut > _TROP_LONG_S:
             log.info("Pages préparées d'avance : machine trop lente, elles se bâtiront à la demande")
             self._travaux.clear()
             self._minuteur.stop()
+        elif encore:
+            self._travaux.appendleft(travail)
 
     def _batir_carnet(self) -> QDialog:
         from src.ui.carnet_page import CarnetPage
         return CarnetPage(self._fenetre.manager, self._fenetre)
 
-    def _suivant(self) -> Callable[[], None] | None:
+    def _suivant(self) -> Callable[[], object] | None:
         """Les deux pages d'abord, puis chacun de leurs jeux."""
         pages = self._fenetre._pages
         for cle, batir in ((COLLECTIONS, self._fenetre._mediatheque.batir_page),

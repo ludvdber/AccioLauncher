@@ -224,6 +224,11 @@ class TestPrechauffe:
         pret._prechauffe._battement()
         assert not pret._prechauffe._minuteur.isActive()
 
+    def test_un_changement_de_jeu_a_la_manette_compte_comme_un_geste(self, pret):
+        pret._prechauffe._dernier_geste = 0.0
+        pret._carousel.game_selected.emit(0)
+        assert pret._prechauffe._dernier_geste > 0
+
     def test_un_clic_compte_comme_un_geste(self, pret, qtbot):
         pret._prechauffe._dernier_geste = 0.0
         qtbot.mouseClick(pret._title_bar, Qt.MouseButton.LeftButton)

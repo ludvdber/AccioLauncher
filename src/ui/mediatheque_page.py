@@ -160,6 +160,7 @@ class _Paquets:
     """
 
     TAILLE = 30
+    TAILLE_D_AVANCE = 8         # hors de l'écran : un geste n'attend jamais plus que cela
 
     def __init__(self, parent: QWidget, pile: QVBoxLayout) -> None:
         self._pile = pile
@@ -174,28 +175,37 @@ class _Paquets:
         self._attente = list(fabriques)
         self._suite()
 
+    def attendre(self, fabriques: list) -> None:
+        """La liste se bâtira par `avancer`, sans minuteur."""
+        self._attente = list(fabriques)
+
+    def avancer(self) -> bool:
+        """Quelques lignes de plus, préparées d'avance ; vrai s'il en reste."""
+        if self._attente:
+            self._poser(self.TAILLE_D_AVANCE)
+        return bool(self._attente)
+
     def suspendre(self) -> None:
         """La liste n'est plus à l'écran : sa suite attend qu'on y revienne."""
         self._minuteur.stop()
 
     def reprendre(self) -> None:
         if self._attente:
-            self._minuteur.start()
-
-    def finir(self) -> None:
-        """Toute la liste d'un coup (préparée d'avance, hors de l'écran)."""
-        while self._attente:
             self._suite()
 
     def _suite(self) -> None:
-        paquet, self._attente = self._attente[:self.TAILLE], self._attente[self.TAILLE:]
-        parent = self._pile.parentWidget()
-        for fabrique in paquet:
-            self._pile.addWidget(fabrique(parent))
+        self._poser(self.TAILLE)
         if self._attente:
             self._minuteur.start()
         else:
             self._minuteur.stop()
+
+    def _poser(self, combien: int) -> None:
+        paquet, self._attente = self._attente[:combien], self._attente[combien:]
+        parent = self._pile.parentWidget()
+        for fabrique in paquet:
+            self._pile.addWidget(fabrique(parent))
+        if not self._attente:
             self._pile.addStretch()
 
 
@@ -233,17 +243,19 @@ class _Listes[L: _Ligne](QStackedWidget):
         liste = self.currentWidget()
         return liste if isinstance(liste, _Liste) else self._vide
 
-    def preparer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> _Liste[L]:
-        """La liste de `jeu`, bâtie si besoin, sans la montrer."""
+    def preparer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> bool:
+        """Quelques lignes de plus dans la liste de `jeu`, sans la montrer ; vrai s'il en reste."""
+        liste, neuve = self._vues.prendre(jeu, signature, _Liste)
+        if neuve:
+            liste.paquets.attendre(fabriques(liste))
+        return liste is not self.currentWidget() and liste.paquets.avancer()
+
+    def montrer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> None:
+        quittee = self.courante
         liste, neuve = self._vues.prendre(jeu, signature, _Liste)
         if neuve:
             # Dans la pile d'abord, remplie ensuite : chaque ligne prend son style une seule fois (règle 143).
             liste.paquets.remplir(fabriques(liste))
-        return liste
-
-    def montrer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> None:
-        quittee = self.courante
-        liste = self.preparer(jeu, signature, fabriques)
         if liste is not quittee:
             quittee.paquets.suspendre()
             self.setCurrentWidget(liste)
@@ -842,10 +854,10 @@ class _VueMusique(QWidget):
         return (jeu in {g.id for g in media.jeux(MUSIQUE)} and not media.attend_vgmstream(jeu)
                 and not media.manque_vgmstream(jeu))
 
-    def preparer(self, jeu: str) -> None:
-        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`)."""
-        if self._se_lit(jeu):
-            self._listes.preparer(jeu, self._signature(jeu), lambda liste: self._fabriques(jeu, liste)).paquets.finir()
+    def preparer(self, jeu: str) -> bool:
+        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`) ; vrai s'il en reste."""
+        return self._se_lit(jeu) and self._listes.preparer(
+            jeu, self._signature(jeu), lambda liste: self._fabriques(jeu, liste))
 
     def montrer(self, jeu: str) -> None:
         self._jeu = jeu
@@ -1282,11 +1294,11 @@ class _VueCinematiques(QWidget):
             return faire
         return [fabrique(num, clip) for num, clip in enumerate(presentes, 1)]
 
-    def preparer(self, jeu: str) -> None:
-        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`)."""
-        if presentes := self._presentes(jeu):
-            self._listes.preparer(jeu, self._signature(jeu, presentes),
-                                  lambda liste: self._fabriques(jeu, presentes, liste)).paquets.finir()
+    def preparer(self, jeu: str) -> bool:
+        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`) ; vrai s'il en reste."""
+        presentes = self._presentes(jeu)
+        return bool(presentes) and self._listes.preparer(
+            jeu, self._signature(jeu, presentes), lambda liste: self._fabriques(jeu, presentes, liste))
 
     def montrer(self, jeu: str) -> None:
         self._jeu = jeu
@@ -1885,9 +1897,9 @@ class MediathequePage(QDialog):
         self._rafraichir_points()
         return True
 
-    def a_preparer(self) -> list[Callable[[], None]]:
+    def a_preparer(self) -> list[Callable[[], object]]:
         """Ce que la page peut bâtir d'avance, un petit travail à la fois (`prechauffe`)."""
-        travaux: list[Callable[[], None]] = []
+        travaux: list[Callable[[], object]] = []
         carte = preparer_la_carte() if self._encyclo and self._jeux.ids else []
         travaux += carte[:1]
         for jeu in self._jeux.ids:
