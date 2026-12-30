@@ -13,6 +13,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QWidget
 
+from src.core import effets
 from src.core.config import ASSETS_DIR
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager
@@ -232,11 +233,14 @@ class CarouselItem(QWidget):
         self.setFixedSize(w + 10, h + int(h * _RESERVE_BAS) + _MARGE_V)
 
     def set_depth(self, scale: float, opacity: float) -> None:
-        if self._jumeau is not None:
-            # La taille finale d'un coup : un seul calcul de mise en page, et le
-            # double de la scène anime de l'ancienne à la nouvelle géométrie.
+        if self._jumeau is not None or not effets.animes():
+            # La taille finale d'un coup : un seul calcul de mise en page. Le double de
+            # la scène anime de l'ancienne à la nouvelle géométrie ; sans lui, effets coupés, rien ne s'anime.
+            self._scale_anim.stop()
+            self._opacity_anim.stop()
             self._anim_scale, self._anim_opacity = scale, opacity
             self._update_size()
+            self.update()
             self._signaler_jumeau()
             return
         self._scale_anim.stop()

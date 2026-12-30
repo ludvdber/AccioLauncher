@@ -19,7 +19,7 @@ from src.core import import_preparation as ip
 from src.core.game_data import GameData
 from src.core.import_copie import ImportRefuse
 from src.core.import_fil import ImportCopie
-from tests.test_import_copie import en_bin, faire_iso, sha
+from tests.fabrique_copies import en_bin, faire_iso, sha
 
 # Le jeu : l'exe du disque n'est pas le nôtre (protégé ou d'un autre build) ; le complément porte l'exécutable autorisé
 # et le correctif (atelier IMPORT_1.6 § 0).

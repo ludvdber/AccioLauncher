@@ -12,6 +12,7 @@ et des noms d'archive piégés.
 import io
 import json
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -117,9 +118,20 @@ def _archives() -> dict[str, bytes]:
     return {f"nom_{i:02d}": n.encode("utf-8") for i, n in enumerate(noms)}
 
 
+def _copies() -> dict[str, bytes]:
+    from tests.fabrique_copies import BON, cabinet, en_bin, faire_iso, un_zip
+    with tempfile.TemporaryDirectory() as d:
+        entete = (cabinet(Path(d), [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}])
+                  / "data1.hdr").read_bytes()
+    fichiers = {"System/Core.u": b"noyau" * 50, "lisez.txt": b"x"}
+    return {"iso": faire_iso(fichiers), "iso_9660": faire_iso(fichiers, joliet=False), "bin": en_bin(faire_iso(fichiers)),
+            "zip": un_zip(fichiers), "cabinet": entete}
+
+
 def main(dossier: Path) -> None:
     for cible, amorces in (("sauvegardes", _sauvegardes()), ("paquet", _paquets()), ("langue", _langues()),
-                           ("maj", _maj()), ("ini", _inis()), ("archive", _archives())):
+                           ("maj", _maj()), ("ini", _inis()), ("archive", _archives()),
+                           ("copie", _copies())):
         sortie = dossier / cible
         sortie.mkdir(parents=True, exist_ok=True)
         for nom, octets in amorces.items():

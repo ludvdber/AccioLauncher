@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cible: [catalogue, registre, archive, ea, sauvegardes, paquet, langue, maj, ini]
+        cible: [catalogue, registre, archive, ea, sauvegardes, paquet, copie, langue, maj, ini]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,3 +114,21 @@ jobs:
         with:
           name: fuzz-rust-${{ matrix.cible }}-echec
           path: rust/fuzz/artifacts/
+
+  # Miri : les tests des lecteurs Rust sous un interprète qui voit les comportements indéfinis, dépendances comprises.
+  miri:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Miri
+        run: rustup toolchain install nightly-2026-12-01 --profile minimal --component miri,rust-src
+
+      - name: Tests sous Miri
+        working-directory: rust
+        env:
+          MIRIFLAGS: -Zmiri-disable-isolation
+        run: cargo +nightly-2026-12-01 miri test -p lecteurs-ea

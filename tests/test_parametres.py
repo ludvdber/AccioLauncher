@@ -362,7 +362,7 @@ class TestQuatreRubriques:
 
     def test_fermer_n_attend_pas_un_disque_qui_ne_repond_plus(self, dialogue, qtbot, monkeypatch):
         """f18 : `wait()` sans délai figeait la fenêtre tant qu'un disque lent tenait le fil ;
-        au-delà du délai, le fil est garé vivant jusqu'à sa vraie fin."""
+        au-delà du délai, le fil est tenu jusqu'à sa vraie fin."""
         import threading
 
         from PyQt6.QtCore import QThread
@@ -378,10 +378,10 @@ class TestQuatreRubriques:
         try:
             dialogue._shutdown_scan()
             assert delais == [3000]
-            assert fil in disk_scan_worker._gares and fil.parent() is None
+            assert fil in disk_scan_worker._en_marche and fil.parent() is None
         finally:
             libere.set()
-        qtbot.waitUntil(lambda: fil not in disk_scan_worker._gares, timeout=3000)
+        qtbot.waitUntil(lambda: fil not in disk_scan_worker._en_marche, timeout=3000)
 
     def test_un_catalogue_neuf_redit_le_numero(self, dialogue):
         dialogue.update_catalog_version("<b>9.99</b>")

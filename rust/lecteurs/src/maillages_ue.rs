@@ -17,6 +17,8 @@ use crate::{erreur, Resultat};
 const VERSION_UE2: i32 = 4;
 /// Réglages de niveaux de détail, puis d'imposteur, entre les matériaux et le squelette (HP3).
 const ENTRE_LOD_ET_OS: usize = 24 + 62;
+/// Des os peuvent partager les mêmes poids : sans plafond, un petit objet remplirait la mémoire (2 110 au plus dans les jeux).
+const INFLUENCES_MAX: usize = 1 << 18;
 /// Octets nuls qui ferment un modèle de HP3.
 const FIN_UE2: usize = 8;
 /// Un `FRotator` compte un demi-tour en 32 768.
@@ -239,6 +241,9 @@ impl MaillageUe1 {
         if t_paquets.1 == os.len() && t_locaux.1 == t_poids.1 {
             let paquets = elements(t_paquets, 8, |p| Ok((u(p)?, u(p + 2)?)))?;
             for (rang_os, (debut, nombre)) in paquets.into_iter().enumerate() {
+                if influences.len() + nombre > INFLUENCES_MAX {
+                    return erreur("trop d'influences");
+                }
                 for k in debut..debut + nombre {
                     let point = if k < t_poids.1 { u(t_poids.0 + 4 * k)? } else { usize::MAX };
                     if point >= points.len() {
@@ -436,6 +441,11 @@ mod tests {
     /// Un SkeletalMesh d'Unreal 1 : trois points, une face, deux os, chaque point porté par un os.
     /// `debut` : sa position dans le tampon (les tableaux paresseux en dépendent).
     fn ue1(debut: usize) -> Vec<u8> {
+        ue1_aux_poids(debut, &[(0, 2), (2, 1)], &[0, 1, 2])
+    }
+
+    /// Le même, un os par paquet (premier poids, nombre) ; chaque poids vise son point.
+    fn ue1_aux_poids(debut: usize, paquets: &[(u16, u16)], points: &[u16]) -> Vec<u8> {
         let mut d = vec![0u8; 41];
         paresseux(&mut d, debut, 0, &[]);
         paresseux(&mut d, debut, 0, &[]);
@@ -470,18 +480,24 @@ mod tests {
         for x in [1.0f32, 2.0, 3.0] {
             reels(&mut d, [x, 0.0, 0.0]);
         }
-        d.extend(index(2));
-        os(&mut d, 4, [0.0; 3], 0);
-        os(&mut d, 5, [1.0, 0.0, 0.0], 0);
-        d.extend(index(2)); // BoneWeightIdx : os 0 → poids 0 et 1, os 1 → poids 2
-        d.extend([0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0]);
-        d.extend(index(3));
-        for point in 0u8..3 {
-            d.extend([point, 0, 0xFF, 0xFF]);
+        d.extend(index(paquets.len() as i64));
+        for rang in 0..paquets.len() {
+            os(&mut d, 4 + (rang.min(1) as i64), [rang.min(1) as f32, 0.0, 0.0], 0);
         }
-        d.extend(index(3));
-        for x in [1.0f32, 2.0, 3.0] {
-            reels(&mut d, [x, 0.0, 0.0]);
+        d.extend(index(paquets.len() as i64)); // BoneWeightIdx
+        for (premier, nombre) in paquets {
+            d.extend(premier.to_le_bytes());
+            d.extend(nombre.to_le_bytes());
+            d.extend([0u8; 4]);
+        }
+        d.extend(index(points.len() as i64));
+        for point in points {
+            d.extend(point.to_le_bytes());
+            d.extend([0xFF, 0xFF]);
+        }
+        d.extend(index(points.len() as i64));
+        for k in 0..points.len() {
+            reels(&mut d, [k as f32 + 1.0, 0.0, 0.0]);
         }
         d.extend([0u8; 4]);
         d.extend(index(7));
@@ -520,6 +536,18 @@ mod tests {
             }
         }
         assert!(MaillageUe1::lire(&d, 0, d.len(), 5).is_err()); // nom d'os hors de la table
+    }
+
+    /// Des os qui partagent les mêmes poids : quelques octets par os, 65 535 influences chacun.
+    #[test]
+    #[cfg_attr(miri, ignore = "des millions de lectures : trop long sous Miri")]
+    fn ue1_poids_partages_refuses() {
+        let lire = |os: usize| {
+            let d = ue1_aux_poids(0, &vec![(0, u16::MAX); os], &vec![0; usize::from(u16::MAX)]);
+            MaillageUe1::lire(&d, 0, d.len(), 8).map(|m| m.influences.len())
+        };
+        assert_eq!(lire(2).unwrap(), 2 * usize::from(u16::MAX));
+        assert!(lire(5).is_err());
     }
 
     #[test]
