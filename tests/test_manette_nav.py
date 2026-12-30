@@ -5,7 +5,9 @@ lecteur muet) : la logique se teste sur des relevés fabriqués, dont ceux de la
 DS4 de Ludo (054C:09CC, 2026-10-03), et l'interface sur de vrais widgets avec
 un faux lecteur.
 """
+import ctypes
 import struct
+import sys
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -65,6 +67,31 @@ class TestWinmm:
 
     def test_axe_sans_course_ne_divise_pas_par_zero(self):
         assert lec.etat_winmm(_info(), lec._JOYCAPSW(), lec.XBOX).stick_x == 0.0
+
+
+class TestPeripheriquesDeJeu:
+    @pytest.mark.parametrize("page, usage, attendu", [
+        (1, 4, True), (1, 5, True), (1, 8, True), (2, 2, True), (5, 1, True),
+        (1, 2, False), (1, 6, False), (12, 1, False), (0xFF00, 1, False)])
+    def test_ce_qui_est_une_manette(self, page, usage, attendu):
+        assert lec.est_de_jeu(page, usage) is attendu
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="Raw Input")
+    def test_les_structures_ont_la_taille_de_windows(self):
+        assert ctypes.sizeof(lec._RAWINPUTDEVICELIST) == 2 * ctypes.sizeof(ctypes.c_void_p)
+        assert ctypes.sizeof(lec._RID_DEVICE_INFO) == 32
+        assert lec.peripheriques_de_jeu() is not None
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="WinMM")
+    @pytest.mark.parametrize("vus, sondes", [(frozenset(), 0), (frozenset({"054C:09CC"}), 16), (None, 16)])
+    def test_winmm_n_est_pas_touche_sans_manette(self, monkeypatch, vus, sondes):
+        """#132 : le launcher s'est arrêté dans WinMM chez un joueur sans manette. Windows muet : on sonde."""
+        monkeypatch.setattr(lec, "peripheriques_de_jeu", lambda: vus)
+        lecteur = lec.LecteurWindows()
+        appels = []
+        monkeypatch.setattr(lecteur, "_lire_un", lambda ident: appels.append(ident))
+        lecteur.lire(10.0)
+        assert len(appels) == sondes
 
 
 class TestStick:

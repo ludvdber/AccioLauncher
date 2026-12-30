@@ -7,6 +7,9 @@ Un fichier est ouvert au démarrage et effacé à toute sortie voulue (`main._so
 processus tournait ; `faulthandler` écrit dessous la pile Python au moment du plantage. Le trouver au démarrage suivant
 ne suffit pas : une coupure de courant ou une fermeture de session le laisse aussi. Il faut la pile, ou l'événement
 que Windows a noté pour ce processus (un abandon C++ échappe à `faulthandler`).
+
+`surveiller_les_fils` s'occupe du reste de ce que l'excepthook ne voit pas : une exception dans un fil Python, ou dans
+un destructeur. Elles partaient sur la sortie d'erreur, que l'exe n'a pas.
 """
 
 import faulthandler
@@ -14,6 +17,7 @@ import json
 import logging
 import os
 import sys
+import threading
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import groupby
@@ -23,11 +27,12 @@ from typing import TextIO
 from src.core import diagnostic_plantage, json_garde
 from src.core.config import LOG_DIR
 from src.core.diagnostic import identite
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
 FICHIER = "session_en_cours.txt"
-_TAILLE_MAX = 64 * 1024          # une pile fait quelques Ko
+_TAILLE_MAX = 512 * 1024         # une pile par fil, cent lignes au plus chacune
 _flux: TextIO | None = None
 
 
@@ -38,6 +43,8 @@ class Arret:
     debut: datetime
     trace: str           # la pile Python ; vide si `faulthandler` n'a rien vu
     windows: str         # la ligne du journal de Windows ; vide sans événement
+    quand: datetime | None = None    # l'instant du plantage, si `faulthandler` l'a noté
+    pid: int = 0         # le processus qui a planté : retrouve sa session dans le journal
 
 
 def _plier(trace: str) -> str:
@@ -51,6 +58,7 @@ def precedent(chemin: Path) -> Arret | None:
     try:
         with open(chemin, encoding="utf-8", errors="replace") as f:
             entete, _, trace = f.read(_TAILLE_MAX).partition("\n")
+        ecrit = date_locale(chemin.stat().st_mtime)
     except OSError:
         return None
     try:
@@ -62,7 +70,7 @@ def precedent(chemin: Path) -> Arret | None:
     exe = Path(sys.executable).name
     p = diagnostic_plantage.plantage(exe, pid, None, debut)
     windows = diagnostic_plantage.detail(p, exe) if p.module else ""
-    return Arret(version, debut, trace, windows) if trace or windows else None
+    return Arret(version, debut, trace, windows, ecrit if trace else None, pid) if trace or windows else None
 
 
 def ouvrir(dossier: Path = LOG_DIR) -> Arret | None:
@@ -78,12 +86,31 @@ def ouvrir(dossier: Path = LOG_DIR) -> Arret | None:
         flux.write(json.dumps({"pid": os.getpid(), "debut": datetime.now().isoformat(),
                                "identite": identite()}) + "\n")
         flux.flush()
-        faulthandler.enable(file=flux, all_threads=False)
+        # Tous les fils : quand la mémoire a été abîmée ailleurs, celui qui plante n'est qu'une victime (#132).
+        faulthandler.enable(file=flux, all_threads=True)
     except OSError as exc:
         log.warning("Session non surveillée : %s", exc)
     else:
         _flux = flux
     return arret
+
+
+def surveiller_les_fils() -> None:
+    """Envoie au journal les exceptions que personne n'attrape hors du fil de l'interface."""
+    def fil(args: threading.ExceptHookArgs) -> None:
+        if args.exc_type is SystemExit:
+            return
+        nom = args.thread.name if args.thread is not None else "?"
+        log.error("Exception non gérée dans le fil « %s »", nom,
+                  exc_info=(args.exc_type, args.exc_value or args.exc_type(), args.exc_traceback))
+
+    def destructeur(args: sys.UnraisableHookArgs) -> None:
+        # Le TYPE de l'objet, jamais l'objet : il est en pleine destruction.
+        log.error("Exception ignorée par Python (%s, %s)", args.err_msg or "destructeur", type(args.object).__name__,
+                  exc_info=(args.exc_type, args.exc_value or args.exc_type(), args.exc_traceback))
+
+    threading.excepthook = fil
+    sys.unraisablehook = destructeur
 
 
 def fermer() -> None:
