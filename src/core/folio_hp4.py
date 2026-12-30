@@ -681,5 +681,5 @@ def resume(fichiers: dict[str, Path], system: Path, langue: str) -> folio.Resume
     partie, chemin = max(parties, key=lambda pc: pc[0].ecrite or datetime.min)
     rang = partie.nom_rang
     lieu = (nom(textes(system, langue), rang) or "") if rang is not None else ""
-    quand = partie.ecrite or datetime.fromtimestamp(chemin.stat().st_mtime)
+    quand = partie.ecrite or folio.date_du_fichier(chemin)
     return folio.Resume(partie, lieu, partie.boucliers, BOUCLIERS, quand, "boucliers")

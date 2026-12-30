@@ -90,7 +90,7 @@ class TestReponsesGitHubMalformees:
     captif, proxy, page d'erreur) ne doit jamais en arriver là."""
 
     def test_check_launcher_sur_une_reponse_liste(self, monkeypatch):
-        """`resp.json()` peut rendre une liste : `data.get` levait alors."""
+        """La réponse peut être une liste : `data.get` levait alors."""
         mod = types.ModuleType("httpx")
 
         class HTTPError(Exception):
@@ -106,8 +106,14 @@ class TestReponsesGitHubMalformees:
             def raise_for_status(self):
                 pass
 
-            def json(self):
-                return ["pas un objet"]
+            def iter_bytes(self, taille):
+                yield b'["pas un objet"]'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
 
         class Client:
             def __init__(self, *a, **kw):
@@ -119,7 +125,7 @@ class TestReponsesGitHubMalformees:
             def __exit__(self, *a):
                 return False
 
-            def get(self, url):
+            def stream(self, methode, url):
                 return _Resp()
 
         mod.HTTPError, mod.Timeout, mod.Client = HTTPError, Timeout, Client

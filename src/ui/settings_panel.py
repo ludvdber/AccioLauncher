@@ -56,7 +56,7 @@ from src.ui.composants import (
 )
 from src.ui.fenetre_message import message
 from src.ui import about_page, manette_nav
-from src.ui.disk_scan_worker import DiskScanWorker, garer
+from src.ui.disk_scan_worker import DiskScanWorker
 from src.core.season import (
     SEASON_LABELS, SEASONS,
 )
@@ -503,8 +503,9 @@ class SettingsDialog(QDialog):
             if entry.state == GameState.INSTALLED
         ]
         game_paths = [p for p in game_paths if p is not None]
-        self._scan_worker = DiskScanWorker(game_paths, parent=self)
+        self._scan_worker = DiskScanWorker(game_paths)
         self._scan_worker.result.connect(self._on_scan_done)
+        self.destroyed.connect(self._scan_worker.requestInterruption)
         self._scan_worker.start()
 
     # ── Page Son et image ──
@@ -876,8 +877,7 @@ class SettingsDialog(QDialog):
         """Arrête le scan disque sur TOUS les chemins de fermeture.
 
         reject() (Échap) et la fermeture par les onglets (`Pages`) ne passent
-        PAS par closeEvent : seul done() est commun aux sorties. Sans ça, le
-        QThread de scan serait détruit en pleine course avec le dialogue → crash.
+        PAS par closeEvent : seul done() est commun aux sorties.
         """
         self._shutdown_scan()
         if self._fond is not None:
@@ -889,11 +889,10 @@ class SettingsDialog(QDialog):
 
     def _shutdown_scan(self) -> None:
         """Interrompt et attend le DiskScanWorker (idempotent : la référence est
-        lâchée, un fil garé puis libéré n'est plus jamais touché)."""
+        lâchée ; un fil qui ne finit pas vit jusqu'à sa fin dans `disk_scan_worker`)."""
         fil, self._scan_worker = self._scan_worker, None
         if fil is None:
             return
-        fil.blockSignals(True)
         try:
             fil.result.disconnect(self._on_scan_done)
         except TypeError:
@@ -901,10 +900,9 @@ class SettingsDialog(QDialog):
         if fil.isRunning():
             # L'interruption est lue à chaque entrée de dossier ; un disque qui ne
             # répond plus (partage réseau en veille) bloque pourtant DANS l'appel
-            # système. Au-delà de 3 s, le fil est garé jusqu'à sa vraie fin.
+            # système : on n'attend pas plus de 3 s.
             fil.requestInterruption()
-            if not fil.wait(3000):
-                garer(fil)
+            fil.wait(3000)
 
     def _on_open_install_folder(self) -> None:
         open_local_path(str(self.config.install_path))

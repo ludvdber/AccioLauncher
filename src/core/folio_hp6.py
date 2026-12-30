@@ -324,7 +324,7 @@ def lire(contenu: bytes) -> Partie | None:
 def emplacement_de(chemin: Path) -> int:
     """`HPHBP0` → 1, `HPHBP2` → 3 ; 1 pour un autre nom (copie, import)."""
     chiffre = chemin.name.removeprefix("HPHBP")
-    return int(chiffre) + 1 if chiffre.isdigit() and len(chiffre) == 1 else 1
+    return int(chiffre) + 1 if chiffre in tuple("0123456789") else 1
 
 
 def releve(chemin: Path) -> Partie | None:
@@ -455,7 +455,7 @@ def resume(fichiers: dict[str, Path]) -> folio.Resume | None:
     # Sans date lisible dans la partie, celle du fichier, AUSSI pour choisir :
     # `datetime.min` faisait perdre une partie écrite en dernier contre toute
     # partie datée.
-    parties = [(p, p.ecrite or _date_du_fichier(chemin)) for chemin in fichiers.values()
+    parties = [(p, p.ecrite or folio.date_du_fichier(chemin)) for chemin in fichiers.values()
                if (p := releve(chemin)) is not None]
     if not parties:
         return None
@@ -463,13 +463,6 @@ def resume(fichiers: dict[str, Path]) -> folio.Resume | None:
     if partie.ecussons <= 0:
         return None
     return folio.Resume(partie, "", partie.ecussons, ECUSSONS, quand, "ecussons")
-
-
-def _date_du_fichier(chemin: Path) -> datetime:
-    try:
-        return datetime.fromtimestamp(chemin.stat().st_mtime)
-    except (OSError, OverflowError, ValueError):
-        return datetime.min
 
 
 def liberer() -> None:

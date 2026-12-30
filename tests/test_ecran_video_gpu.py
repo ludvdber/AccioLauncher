@@ -13,7 +13,7 @@ import pytest
 
 pytest.importorskip("pytestqt")
 
-from PyQt6.QtCore import QObject, QPoint, Qt  # noqa: E402
+from PyQt6.QtCore import QObject, QPoint, Qt, QThreadPool  # noqa: E402
 from PyQt6.QtGui import QColor  # noqa: E402
 from PyQt6.QtWidgets import QWidget  # noqa: E402
 
@@ -220,8 +220,15 @@ def test_une_vraie_video_arrive_dans_la_scene_sans_toimage(allume, hote, lecteur
     lecteur.video_frame.connect(images.append)
     lecteur.set_garder_image(True)
     lecteur.set_sortie(sortie)
-    with qtbot.waitSignal(lecteur.playback_ended, timeout=10000):
+    # Qt ouvre une vidéo dans sa réserve commune de fils : occupée, l'ouverture attend son tour (le 2026-12-29
+    # en CI, 10 s sans que FFmpeg ait ouvert le fichier).
+    reserve = QThreadPool.globalInstance()
+    assert reserve.waitForDone(10000), "la réserve de Qt est encore occupée par un test précédent"
+    statuts = []
+    with qtbot.waitSignal(lecteur.playback_ended, timeout=10000, raising=False) as fin:
         assert lecteur.play(str(VIDEO), muted=True)
+        lecteur._player.mediaStatusChanged.connect(lambda s: statuts.append(s.name))
+    assert fin.signal_triggered, (statuts, reserve.activeThreadCount(), reserve.maxThreadCount())
     assert images == [], "le signal des QImage ne part plus"
     assert sortie.property("videoSink").videoFrame().isValid(), "la dernière image reste"
     ecran.vider()

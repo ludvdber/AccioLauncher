@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path, PurePosixPath
 
-from src.core import memoire_4go, reglages_graphiques, texte_ue1, videos_lancement
+from src.core import json_garde, memoire_4go, reglages_graphiques, texte_ue1, videos_lancement
 from src.core.chemins import chemin_relatif_sur
 from src.core.config import LAUNCHER_DATA_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
@@ -64,7 +64,7 @@ def garder_le_releve(jeu: str, version: str, cible: Iterable[FichierCible]) -> N
 def releve(jeu: str, version: str | None) -> dict[str, str] | None:
     """{chemin : SHA-256} de la version posée ; None si le relevé manque ou parle d'une autre version."""
     try:
-        donnees = json.loads((DOSSIER_RELEVES / f"{jeu}.json").read_text(encoding="utf-8"))
+        donnees = json_garde.decoder((DOSSIER_RELEVES / f"{jeu}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     fichiers = donnees.get("fichiers") if isinstance(donnees, dict) else None

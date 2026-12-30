@@ -35,7 +35,6 @@ import logging
 import re
 import struct
 from dataclasses import dataclass, field
-from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -236,7 +235,7 @@ def releve(chemin: Path, emplacement: int) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = datetime.fromtimestamp(infos.st_mtime)
+        modifie = folio.date(infos.st_mtime)
         v = _valeurs(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio HP2 : %s illisible", chemin, exc_info=True)

@@ -202,5 +202,5 @@ def resume(fichiers: dict[str, Path]) -> folio.Resume | None:
     if not parties:
         return None
     partie, chemin = max(parties, key=lambda pc: pc[0].ecrite or datetime.min)
-    quand = partie.ecrite or datetime.fromtimestamp(chemin.stat().st_mtime)
+    quand = partie.ecrite or folio.date_du_fichier(chemin)
     return folio.Resume(partie, "", partie.pourcentage or 0, 100, quand, "pourcent")

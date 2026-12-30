@@ -88,8 +88,9 @@ _PROPRIETES_HP1 = {
     SERDAIGLE: "numHousePointsRavenclaw",
     POUFSOUFFLE: "numHousePointsHufflepuff",
 }
-_BLOC_HARRY = re.compile(rb"Class=HarryPotter\.Harry Name=\w+\r?\n\{\r?\n(.*?)\r?\n\}", re.DOTALL)
-_CARTE = re.compile(r"WizardCards\[(\d+)\]=\(bHasCard=True\)")
+_BLOC_HARRY = re.compile(rb"Class=HarryPotter\.Harry Name=\w{1,64}\r?\n\{\r?\n")
+_BLOC_MAX = 1 << 16      # il pèse 2 à 5 Ko
+_CARTE = re.compile(r"WizardCards\[(\d{1,3})\]=\(bHasCard=True\)")
 _LUES = {*_PROPRIETES_HP1.values(), "numHousePointsHarry", "numBeans"}
 # `Save9.usa`, rangé après les emplacements du menu.
 _EMPLACEMENT_RAPIDE = 10
@@ -141,6 +142,22 @@ class Releve:
         return classement[0][0], classement[0][1] - classement[1][1]
 
 
+def date(secondes: float) -> datetime:
+    """La date locale d'un fichier ; celle du début des temps si le système en donne une impossible."""
+    try:
+        return datetime.fromtimestamp(secondes)
+    except (OSError, OverflowError, ValueError):
+        return datetime.min
+
+
+def date_du_fichier(chemin: Path) -> datetime:
+    """Sa dernière écriture ; `datetime.min` s'il a disparu depuis sa lecture (le jeu réécrit ses sauvegardes)."""
+    try:
+        return date(chemin.stat().st_mtime)
+    except OSError:
+        return datetime.min
+
+
 # ── Lecture d'une sauvegarde ──
 
 def lire_harry_hp1(contenu: bytes) -> dict[str, Any] | None:
@@ -176,11 +193,14 @@ def lire_bloc_hp1(contenu: bytes) -> dict[str, Any] | None:
     trouve = _BLOC_HARRY.search(contenu)
     if trouve is None:
         return None
-    texte = trouve.group(1).decode("latin-1")
+    fin = contenu.find(b"\n}", trouve.end(), trouve.end() + _BLOC_MAX)
+    if fin < 0:
+        return None
+    texte = contenu[trouve.end():fin].decode("latin-1")
     valeurs: dict[str, int] = {}
     for ligne in texte.splitlines():
         cle, egal, valeur = ligne.strip().partition("=")
-        if egal and re.fullmatch(r"-?\d+", valeur):
+        if egal and re.fullmatch(r"-?\d{1,10}", valeur):
             valeurs[cle] = int(valeur)
     cartes = frozenset(int(n) + 1 for n in _CARTE.findall(texte)
                        if 0 <= int(n) < CARTES_HP1)
@@ -289,7 +309,7 @@ def releve_hp1(chemin: Path) -> Releve | None:
         infos = chemin.stat()
         if infos.st_size > _TAILLE_MAX:
             return None
-        modifie = datetime.fromtimestamp(infos.st_mtime)
+        modifie = date(infos.st_mtime)
         bloc = _valeurs_hp1(str(chemin), infos.st_mtime_ns, infos.st_size)
     except OSError:
         log.warning("Folio : %s illisible", chemin, exc_info=True)

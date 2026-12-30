@@ -130,7 +130,7 @@ def releve(chemin: Path) -> Partie | None:
     except OSError:
         log.warning("Folio HP7 : %s illisible", chemin, exc_info=True)
         return None
-    ecrite = datetime.fromtimestamp(infos.st_mtime)
+    ecrite = folio.date(infos.st_mtime)
     lu = lire(contenu)
     if lu is None:
         return Partie(chemin, ecrite)
