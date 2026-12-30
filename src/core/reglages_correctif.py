@@ -13,6 +13,7 @@ du jeu. Ce module en règle QUELQUES clés ; le reste du fichier appartient au j
 """
 
 import logging
+import math
 import re
 import shutil
 import sys
@@ -524,6 +525,8 @@ def lire(ini: Path, reglage: Reglage) -> Etat:
         try:
             n = float(brut) if brut is not None else reglage.choix[0]
         except ValueError:
+            return Etat(0, personnalise=True)
+        if isinstance(n, float) and not math.isfinite(n):     # « nan », « inf » : `float` les accepte
             return Etat(0, personnalise=True)
         if isinstance(n, float) and n.is_integer():
             n = int(n)

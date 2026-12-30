@@ -17,6 +17,7 @@ from pathlib import Path
 import accio_lecteurs
 
 from src.core import folio, octets_gardes
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -149,7 +150,7 @@ def releve(chemin: Path, emplacement: int = 1) -> Partie | None:
     except OSError:
         log.warning("Folio Quidditch : %s illisible", chemin, exc_info=True)
         return None
-    ecrite = folio.date(infos.st_mtime)
+    ecrite = date_locale(infos.st_mtime)
     try:
         possedees, gagnees, records, defis = accio_lecteurs.partie_qwc(contenu)
     except ValueError as exc:

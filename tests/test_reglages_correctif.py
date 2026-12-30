@@ -507,6 +507,13 @@ class TestCielHp6:
         assert "SkyMode=4" in lignes and "SkyColor=ff9a5a" in lignes
         assert rc.libelle_choix(rc.REGLAGES["ciel_couleur"], "ff9a5a") == tr("Orange")
 
+    @pytest.mark.parametrize("brut", [b"nan", b"inf", b"-inf", b"1e999"])
+    def test_un_nombre_impossible_se_lit_comme_un_texte_abime(self, ini_ciel, brut):
+        """`float` accepte « nan » et « inf » : l'heure affichée levait, et la page Image ne s'ouvrait plus."""
+        ini_ciel.write_bytes(ini_ciel.read_bytes().replace(b"SkyHour=12.0", b"SkyHour=" + brut))
+        etat = rc.lire(ini_ciel, rc.REGLAGES["ciel_heure"])
+        assert etat == rc.Etat(0, personnalise=True)
+
     def test_heure_et_couleur_dependent_du_ciel(self):
         assert rc.REGLAGES["ciel_heure"].depend_de == "ciel"
         assert rc.REGLAGES["ciel_couleur"].depend_de == "ciel"

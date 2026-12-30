@@ -22,7 +22,7 @@ from src.ui.fonts import cinzel, body_font
 from src.ui.icon_button import pixmap_icone
 from src.ui.resume_partie import BlocFolio, cartes_eventail, lieu_resume, lire_resume, phrase_derniere_partie
 from src.ui.theme import current as current_theme, themed
-from src.core.formatting import format_duree_compacte, format_size
+from src.core.formatting import date_locale, format_duree_compacte, format_size
 
 log = logging.getLogger(__name__)
 
@@ -778,7 +778,7 @@ class InfoPanel(QWidget):
         self._layout.invalidate()
         if resume is None and avancee is not None and avancee.avancement is not None:
             self._derniere.setText(phrase_derniere_partie(
-                datetime.fromtimestamp(avancee.modifie),
+                date_locale(avancee.modifie),
                 tr("{} % terminé").format(avancee.avancement)))
         if resume is not None and game is not None:
             self._derniere.setText(phrase_derniere_partie(resume.quand or datetime.now(),

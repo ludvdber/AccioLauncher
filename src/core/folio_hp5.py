@@ -29,6 +29,7 @@ from pathlib import Path
 
 from src.core import octets_gardes
 from src.core import folio, images_ea, sauvegardes
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -121,7 +122,7 @@ def lire(contenu: bytes) -> list[Partie]:
                 compteurs = _compter(drapeaux)
         fiche = _FICHE + (numero - 1) * _TAILLE_FICHE + _CHAPITRE
         chapitre = int.from_bytes(contenu[fiche:fiche + 4], "little")
-        parties.append(Partie(numero, datetime.fromtimestamp(ecrite) if ecrite else None,
+        parties.append(Partie(numero, date_locale(ecrite) if ecrite else None,
                               pourcent, decouverte, compteurs,
                               chapitre if chapitre < len(CHAPITRES) else None))
     return parties

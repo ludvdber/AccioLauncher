@@ -27,6 +27,7 @@ from pathlib import Path
 
 from src.core import octets_gardes
 from src.core import folio
+from src.core.formatting import date_locale
 
 log = logging.getLogger(__name__)
 
@@ -130,7 +131,7 @@ def releve(chemin: Path) -> Partie | None:
     except OSError:
         log.warning("Folio HP7 : %s illisible", chemin, exc_info=True)
         return None
-    ecrite = folio.date(infos.st_mtime)
+    ecrite = date_locale(infos.st_mtime)
     lu = lire(contenu)
     if lu is None:
         return Partie(chemin, ecrite)

@@ -867,7 +867,10 @@ class ImportPage(QDialog):
         self.poids.setText(poids(analyse.octets_a_telecharger) if analyse.paquets else tr("Rien"))
         besoin = analyse.octets_du_jeu + analyse.octets_a_telecharger
         dossier = next((d for d in (self.session.install_path, *self.session.install_path.parents) if d.exists()), None)
-        libre = shutil.disk_usage(dossier).free if dossier is not None else besoin
+        try:
+            libre = shutil.disk_usage(dossier).free if dossier is not None else besoin
+        except OSError:          # disque débranché, lecteur réseau : la pose dira ce qui manque
+            libre = besoin
         self.principal.setEnabled(libre >= besoin)
         if libre < besoin:
             self._place.setText(tr("Place insuffisante : {} libres, il en faut {}.").format(

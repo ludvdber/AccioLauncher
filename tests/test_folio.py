@@ -14,6 +14,7 @@ import pytest
 
 from src.core import folio
 from src.core.i18n import set_language
+from src.core.formatting import date_locale
 from tests.test_textures_ue1 import _compact
 
 BLOC = (b"\x00\x01\x07Player\x00u\nClass=HarryPotter.Harry Name=Harry0\r\n{\r\n"
@@ -614,9 +615,9 @@ class TestSauvegardeAbimee:
                                    + b"\r\nWizardCards[" + neufs + b"]=(bHasCard=True)\r\n}")
         assert bloc is not None and bloc["dragees"] == 0 and not bloc["cartes"]
 
-    @pytest.mark.parametrize("secondes", [1e18, -1e18, float("nan")])
+    @pytest.mark.parametrize("secondes", [1e18, -1e18, float("nan"), -11644473600.0])
     def test_une_date_impossible(self, secondes):
-        assert folio.date(secondes) == datetime.min
+        assert date_locale(secondes) == datetime(1970, 1, 1)
 
     def test_un_fichier_disparu_depuis_sa_lecture(self, tmp_path):
         assert folio.date_du_fichier(tmp_path / "HPGOF") == datetime.min

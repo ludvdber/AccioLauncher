@@ -859,3 +859,52 @@ class TestFiche:
         session._importe("")
         assert win._detail.session_import is None and not win._detail.ops.is_busy
         assert win.manager.get_state(jeu.id) == GameState.INSTALLED
+
+    def test_un_echec_page_fermee_se_dit_et_se_retrouve(self, make_window, tmp_path, monkeypatch):
+        """Le joueur parcourt le launcher pendant l'import : un échec ne disait rien, et rouvrir la page en commençait
+        un autre sans rien relâcher."""
+        from src.core.game_manager import GameState
+        from src.ui import import_copie_ui as ui
+        win = make_window()
+        jeux = [e.game for e in win.manager.get_games() if e.game.importable][:2]
+        tables = tmp_path / "tables"
+        for jeu in jeux:
+            dossier = jeu.executable.replace(chr(92), "/").split("/")[0]
+            table = _table({Path(jeu.executable).name: NOTRE_EXE}, prefixe=f"{dossier}/")
+            table["archives"] = {jeu.import_.cible: table["archives"][TAG]}
+            self._poser_table(monkeypatch, tables, jeu, table)
+            win.manager._states[jeu.id] = GameState.NOT_INSTALLED
+        dits: list = []
+        win._detail.notify.connect(dits.append)
+        win._detail.set_game(jeux[0])
+        ui.ouvrir(win._detail)
+        session = win._detail.session_import
+        session._passer(ui.IMPORT)
+        session._echec("Vu sur la page.")
+        assert dits == [], "la page ouverte le montre déjà"
+        session._passer(ui.IMPORT)
+        win._pages.fermer()
+        session._echec("Le disque est plein.\nLibérez de la place.")
+        assert len(dits) == 1 and jeux[0].name in dits[0] and "Le disque est plein. Libérez" in dits[0]
+        assert not win._detail.ops.is_busy
+        ui.ouvrir(win._detail)
+        assert win._pages.page.session is session, "la page rouverte montre l'échec, prêt à réessayer"
+        session._passer(ui.IMPORT)
+        win._pages.fermer()
+        session._echec("Encore.")
+        relaches: list = []
+        monkeypatch.setattr(session, "revenir", lambda: relaches.append(session))
+        win._detail.set_game(jeux[1])
+        ui.ouvrir(win._detail)
+        assert win._detail.session_import is not session and relaches == [session]
+
+    def test_fermer_le_launcher_relache_la_copie(self, qtbot, tmp_path):
+        """Fermé sur le bilan d'une archive, le launcher laissait dans son cache le jeu extrait pour la lire."""
+        from src.ui import import_copie_ui as ui
+        session = ui.SessionImport.__new__(ui.SessionImport)
+        fil = ImportCopie(None, tmp_path / "jeu.7z", tmp_path, tmp_path / "travail")
+        extrait = tmp_path / "travail" / import_fil.EXTRAIT
+        extrait.mkdir(parents=True)
+        session._fil = fil
+        session.fermer_le_launcher()
+        assert not extrait.exists()

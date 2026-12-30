@@ -8,6 +8,15 @@ from datetime import date, datetime
 from src.core.i18n import decimal_separator, tr, trn
 
 
+def date_locale(secondes: float) -> datetime:
+    """L'heure locale d'un horodatage de fichier ; le 1er janvier 1970 s'il est impossible. Un fichier à la date
+    nulle de Windows (1601), qu'une archive ou un outil laisse parfois, levait OverflowError."""
+    try:
+        return datetime.fromtimestamp(secondes)
+    except (OSError, OverflowError, ValueError):
+        return datetime(1970, 1, 1)
+
+
 def _nombre(valeur: float, decimales: int = 1) -> str:
     """Formate un nombre à virgule dans la convention de la langue courante. Le
     séparateur vient du bloc `_meta` du fichier de langue."""
