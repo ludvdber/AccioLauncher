@@ -115,6 +115,10 @@ class TestNumeros:
         assert sauvegardes.numero("Save0.usa", HP1, 2) == 1
         assert sauvegardes.numero("Slot1/Save0.usa", HP2, 1) == 1
 
+    @pytest.mark.parametrize("suite, attendu", [("2", 2), ("0", None), ("x", None), ("²", None), ("", None)])
+    def test_le_numero_apres_le_diese(self, suite, attendu):
+        assert sauvegardes.numero(f"HPGOF#{suite}", HP1, 1) == attendu
+
     def test_une_sauvegarde_unique_n_a_pas_de_numero(self):
         unique = Sauvegardes(racine="localappdata",
                              dossiers=("Electronic Arts/x",), fichiers="auto.sav")

@@ -615,9 +615,13 @@ class TestSauvegardeAbimee:
                                    + b"\r\nWizardCards[" + neufs + b"]=(bHasCard=True)\r\n}")
         assert bloc is not None and bloc["dragees"] == 0 and not bloc["cartes"]
 
-    @pytest.mark.parametrize("secondes", [1e18, -1e18, float("nan"), -11644473600.0])
+    @pytest.mark.parametrize("secondes", [1e18, -1e18, float("nan")])
     def test_une_date_impossible(self, secondes):
         assert date_locale(secondes) == datetime(1970, 1, 1)
+
+    def test_la_date_nulle_de_windows(self):
+        # Impossible sous Windows, vraie date ailleurs.
+        assert date_locale(-11644473600.0).year in (1600, 1601, 1970)
 
     def test_un_fichier_disparu_depuis_sa_lecture(self, tmp_path):
         assert folio.date_du_fichier(tmp_path / "HPGOF") == datetime.min
