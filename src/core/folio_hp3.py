@@ -200,7 +200,7 @@ def releve(chemin: Path) -> Releve | None:
 
 
 def emplacements(fichiers: dict[str, Path]) -> list[Releve]:
-    """Dans l'ordre du menu du jeu (`sauvegardes.fichiers`, miroirs exclus)."""
+    """Dans l'ordre des numéros : `SaveN.usa`, N = emplacement du menu × 100 + signet."""
     releves = [r for r in (releve(p) for p in fichiers.values()) if r is not None]
     return sorted(releves, key=lambda r: r.emplacement)
 

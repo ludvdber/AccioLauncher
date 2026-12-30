@@ -658,7 +658,7 @@ class Sauvegardes:
 
     `dossiers` : motifs glob relatifs à la racine (le premier qui existe) ;
     `fichiers` : motif relatif au dossier, un niveau au plus (« Slot*/Save0.usa »
-    pour HP2) ; `exclure` : noms écartés (miroirs `Save100.usa` de HP3) ;
+    pour HP2) ; `exclure` : noms écartés ;
     `premier` : numéro du premier emplacement (0 « Save0.usa », 1 « Slot1 »).
     """
 

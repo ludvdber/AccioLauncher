@@ -31,7 +31,7 @@ def docs():
 HP1 = Sauvegardes(racine="documents", dossiers=("Harry Potter/Save",),
                   fichiers="Save*.usa")
 HP3 = Sauvegardes(racine="documents", dossiers=("Harry Potter*Azkaban/Save",),
-                  fichiers="Save*.usa", exclure=("Save1??.usa",))
+                  fichiers="Save*.usa")
 HP2 = Sauvegardes(racine="documents", dossiers=("Harry Potter II/Save",),
                   fichiers="Slot*/Save0.usa", premier=1)
 
@@ -50,11 +50,13 @@ class TestReleve:
                datetime(2026, 4, 6))
         assert set(sauvegardes.releve(HP3)) == {"Save0.usa"}
 
-    def test_les_miroirs_de_hp3_sont_exclus(self, docs):
+    def test_le_deuxieme_emplacement_de_hp3_compte(self, docs):
+        """Save100 et Save101 sont l'emplacement 1 du menu (emplacement × 100 + signet), pas des
+        copies de Save0 : écartés, ces parties n'étaient pas copiées."""
         for n in ("Save0", "Save100", "Save101"):
             _poser(docs, f"Harry Potter and the Prisoner of Azkaban/Save/{n}.usa",
                    datetime(2026, 3, 5))
-        assert set(sauvegardes.releve(HP3)) == {"Save0.usa"}
+        assert set(sauvegardes.releve(HP3)) == {"Save0.usa", "Save100.usa", "Save101.usa"}
 
     def test_une_exclusion_vaut_aussi_par_le_nom_seul(self, docs):
         """`exclure` compare le chemin relatif OU le nom : une vignette rangée dans le
@@ -217,7 +219,7 @@ class TestCatalogue:
     def test_le_catalogue_embarque_declare_ses_sauvegardes(self):
         jeux = {g.id: g for g in load_catalog().games}
         assert jeux["hp1"].sauvegardes is not None
-        assert jeux["hp3"].sauvegardes.exclure == ("Save1??.usa",)
+        assert jeux["hp3"].sauvegardes.exclure == ()
         assert jeux["hp2"].sauvegardes.compagnons == ("*_pa.usa", "Save0.bmp")
 
     @pytest.mark.parametrize("titre", [
