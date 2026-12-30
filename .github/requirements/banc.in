@@ -1,0 +1,2 @@
+# Ce que tools/banc_rapidite.py demande en plus des tests (workflow petite-machine).
+psutil

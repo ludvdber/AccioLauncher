@@ -633,7 +633,7 @@ def _commit() -> str:
         etat = subprocess.run([git, "-C", str(DEPOT), "status", "--porcelain", "--", "src"],  # nosec B603  # noqa: S603
                               capture_output=True, text=True, encoding="utf-8", timeout=10, check=False)
         return sortie.stdout.strip() + (" + src modifié" if etat.stdout.strip() else "")
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):      # un disque très lent ne perd pas la mesure
         return "?"
 
 
