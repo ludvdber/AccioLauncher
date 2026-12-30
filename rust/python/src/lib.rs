@@ -3,6 +3,8 @@
 //! Les signatures et les types rendus sont dans `accio_lecteurs.pyi` (mypy strict de `src/core`).
 //! Toute erreur de lecture devient un `ValueError`, que les appelants attrapent déjà.
 
+#![deny(unsafe_code)]
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

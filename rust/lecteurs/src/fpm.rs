@@ -15,6 +15,13 @@
 
 use crate::{erreur, plus, Octets, Resultat};
 
+/// Des fiches peuvent viser les mêmes sommets : sans plafond, un petit fichier remplirait la mémoire. Le plus gros
+/// modèle des jeux a 56 948 points, 33 073 triangles et 107 textures.
+const POINTS_MAX: usize = 1 << 19;
+const TRIANGLES_MAX: usize = 1 << 19;
+const TEXTURES_MAX: usize = 4096;
+const FICHES_MAX: usize = 1 << 16;
+
 /// Un triangle : ses trois sommets (dans [`Modele::points`]), leurs UV, sa texture.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Triangle {
@@ -57,12 +64,16 @@ impl Modele {
         let base_idx = d.u32(0x0C)?;
         let (nb_mat, off_mat) = (d.u32(0x88)?, d.u32(0x8C)?);
         let (nb_tex, off_tex) = (d.u32(0x90)?, d.u32(0x94)?);
+        if nb_tex > TEXTURES_MAX {
+            return erreur("trop de textures");
+        }
         let textures = (0..nb_tex).map(|i| d.chaine(d.u32(decale(off_tex, 4, i)?)?)).collect::<Resultat<Vec<_>>>()?;
         let mat_tex = (0..nb_mat)
             .map(|i| Ok(usize::from(d.u16(d.u32(decale(off_mat, 16, i)?)?)?)))
             .collect::<Resultat<Vec<_>>>()?;
         let mut m = Modele { textures, ..Modele::default() };
         let (nb_parties, off_parties) = (d.u32(0x80)?, d.u32(0x84)?);
+        let mut fiches = 0usize;
         for a in 0..nb_parties {
             let partie = decale(off_parties, 0x30, a)?;
             if d.u32(plus(partie, 0x20)?)? == 0 {
@@ -70,6 +81,10 @@ impl Modele {
             }
             let niveau = d.u32(plus(partie, 0x24)?)?;
             let (nb_fiches, off_fiches) = (d.u32(plus(niveau, 0x20)?)?, d.u32(plus(niveau, 0x28)?)?);
+            fiches = plus(fiches, nb_fiches)?;
+            if fiches > FICHES_MAX {
+                return erreur("trop de sous-maillages");
+            }
             for c in 0..nb_fiches {
                 let fiche = decale(off_fiches, 0x30, c)?;
                 m.sous_maillage(&d, fiche, base_idx, &mat_tex)?;
@@ -90,6 +105,9 @@ impl Modele {
         let premier_sommet = plus(s, 0x40)?;
         if pas < 32 || decale(premier_sommet, pas, nb_som)? > i0 || decale(i0, 2, nb_idx)? > d.0.len() {
             return erreur("sous-maillage hors du fichier");
+        }
+        if self.points.len() + nb_som > POINTS_MAX || self.triangles.len() + nb_idx > TRIANGLES_MAX {
+            return erreur("modèle démesuré");
         }
         let materiau = usize::from(d.u8(plus(fiche, 0x2C)?)?);
         let texture = mat_tex.get(materiau).copied().filter(|&t| t < self.textures.len());
@@ -128,6 +146,48 @@ mod tests {
 
     fn mettre_u16(d: &mut [u8], p: usize, v: u16) {
         d[p..p + 2].copy_from_slice(&v.to_le_bytes());
+    }
+
+    /// La même fiche, répétée : quelques octets de table, des millions de sommets.
+    #[test]
+    #[cfg_attr(miri, ignore = "des millions de lectures : trop long sous Miri")]
+    fn fiches_repetees_refusees() {
+        let n: usize = 0xFFFF;
+        let mut d = petit_fpm();
+        d.resize(0x240 + 32 * n, 0);
+        mettre_u16(&mut d, 0x226, n as u16);
+        let (indices, fiches) = (d.len(), d.len() + 16);
+        mettre_u32(&mut d, 0x0C, indices as u32);
+        d.extend([0u8; 16]);
+        for _ in 0..40 {
+            let mut fiche = vec![0u8; 0x30];
+            mettre_u32(&mut fiche, 0x20, 0x200);
+            d.extend(fiche);
+        }
+        mettre_u32(&mut d, 0x140 + 0x28, fiches as u32);
+        assert_eq!(Modele::lire(&d).unwrap().points.len(), n);
+        mettre_u32(&mut d, 0x140 + 0x20, 40);
+        assert!(Modele::lire(&d).is_err());
+    }
+
+    #[test]
+    fn trop_de_textures_ou_nom_trop_long() {
+        let mut d = petit_fpm();
+        let table = d.len();
+        for _ in 0..=TEXTURES_MAX {
+            d.extend(0x1B0u32.to_le_bytes());
+        }
+        mettre_u32(&mut d, 0x94, table as u32);
+        mettre_u32(&mut d, 0x90, TEXTURES_MAX as u32);
+        assert!(Modele::lire(&d).is_ok());
+        mettre_u32(&mut d, 0x90, TEXTURES_MAX as u32 + 1);
+        assert!(Modele::lire(&d).is_err());
+        let mut d = petit_fpm();
+        let nom = d.len();
+        d.extend(vec![b'a'; crate::CHAINE_MAX + 1]);
+        d.push(0);
+        mettre_u32(&mut d, 0x190, nom as u32);
+        assert!(Modele::lire(&d).is_err());
     }
 
     /// Un FPM8 minimal : une partie, un niveau, une fiche, un sous-maillage de 4 sommets (pas 32,
