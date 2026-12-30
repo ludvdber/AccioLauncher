@@ -1,9 +1,10 @@
-"""Les scripts réseau de la construction : l'envoi à VirusTotal et le téléchargement qui réessaie."""
+"""Les scripts réseau de la construction : l'envoi à VirusTotal le téléchargement qui réessaie et la roue figée."""
 
 import hashlib
 import importlib.util
 import io
 import json
+import sys
 import urllib.error
 from pathlib import Path
 
@@ -15,12 +16,15 @@ RACINE = Path(__file__).resolve().parent.parent
 def _module(nom: str):
     spec = importlib.util.spec_from_file_location(f"_accio_build_{nom}", RACINE / "build" / f"{nom}.py")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    chemins = sys.path[:]
+    spec.loader.exec_module(module)     # un script peut y ajouter `build/` pour lui seul
+    sys.path[:] = chemins
     return module
 
 
 vt = _module("virustotal")
 telechargement = _module("telechargement")
+module_rust = _module("module_rust")
 
 CONTENU = b"MZ\r\n\x00contenu"
 
@@ -150,3 +154,29 @@ class TestTelechargement:
         with pytest.raises(urllib.error.HTTPError):
             telechargement.telecharger("https://x/y")
         assert restant == [b"ok"]
+
+
+class TestRoueFigee:
+    @pytest.fixture
+    def recus(self, tmp_path, monkeypatch):
+        """Les adresses demandées ; la roue publiée est `b"roue"`."""
+        demandes = []
+        monkeypatch.setattr(module_rust, "ROUES", tmp_path / "rust")
+        monkeypatch.setitem(module_rust.EMPREINTES, "win32", ("win_amd64", hashlib.sha256(b"roue").hexdigest()))
+        monkeypatch.setattr(module_rust, "telecharger", lambda url: (demandes.append(url), b"roue")[1])
+        return demandes
+
+    def test_telechargee_une_fois_puis_reprise(self, recus):
+        assert module_rust.roue("win32").read_bytes() == b"roue"
+        module_rust.roue("win32")
+        assert len(recus) == 1 and recus[0].startswith("https://github.com/ludvdber/accio-lecteurs/")
+
+    def test_une_roue_abimee_sur_le_disque_se_retelecharge(self, recus):
+        module_rust.roue("win32").write_bytes(b"autre")
+        assert module_rust.roue("win32").read_bytes() == b"roue" and len(recus) == 2
+
+    def test_une_autre_empreinte_n_ecrit_rien(self, recus, monkeypatch):
+        monkeypatch.setattr(module_rust, "telecharger", lambda _url: b"autre")
+        with pytest.raises(ValueError):
+            module_rust.roue("win32")
+        assert not module_rust.ROUES.exists()

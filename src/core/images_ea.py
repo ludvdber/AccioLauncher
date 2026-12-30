@@ -1,7 +1,7 @@
 """Les images des jeux EA (HP4 à HP6) : archives « BIGF », blocs « SHPI », DXT.
 
 Qt ne lit pas le DXT (vérifié : rien de tel dans `QImageReader.supportedImageFormats`),
-d'où ce décodeur, en Rust (`rust/lecteurs/src/dxt.rs`, module `accio_lecteurs`).
+d'où ce décodeur, en Rust comme toute la lecture (`accio_lecteurs`, dépôt public accio-lecteurs).
 Il sert aux images du folio (512 px chez HP4), aux textures des modèles 3D
 (512 px) et aux textures UE2 (jusqu'à 2048 px), et décode sans tenir le GIL.
 
@@ -19,16 +19,12 @@ Codes lus ici : 0x60 = DXT1, 0x62 = DXT5. Les pixels rendus sont en B, V, R, A,
 l'ordre de `QImage.Format_ARGB32` en mémoire.
 """
 
-import struct
 from functools import lru_cache
 from pathlib import Path
 
 import accio_lecteurs
 
 from src.core.signature import fiable
-
-DXT1, DXT5 = 0x60, 0x62
-_NOM = 0x70
 
 
 def entree_big(chemin: Path, nom: str) -> bytes:
@@ -58,57 +54,14 @@ def _index_big(chemin: str, _mtime: int, _taille: int) -> dict[bytes, tuple[int,
 def _lire_index(chemin: str) -> dict[bytes, tuple[int, int]]:
     """Nom en minuscules → (début, taille) de chaque entrée ; vide si ce n'est pas une archive BIG."""
     index: dict[bytes, tuple[int, int]] = {}
-    with open(chemin, "rb") as f:
-        tete = f.read(16)
-        if tete[:4] not in (b"BIGF", b"BIG4"):
-            return index
-        nombre, taille_tete = struct.unpack(">II", tete[8:16])
-        brut = f.read(max(0, taille_tete - 16))
-    p = 0
-    for _ in range(nombre):
-        if p + 8 > len(brut):
-            break
-        debut, taille = struct.unpack_from(">II", brut, p)
-        fin = brut.find(b"\0", p + 8)
-        if fin < 0:
-            break
-        index.setdefault(brut[p + 8:fin].lower(), (debut, taille))
-        p = fin + 1
+    for nom, debut, taille in accio_lecteurs.entrees_big(chemin) or ():
+        index.setdefault(nom.encode("latin-1").lower(), (debut, taille))
     return index
 
 
 def images_nommees(flux: bytes) -> dict[str, int]:
     """Nom complet de chaque image des blocs SHPI du flux → position de son en-tête."""
-    trouvees: dict[str, int] = {}
-    p = flux.find(b"SHPI")
-    while 0 <= p <= len(flux) - 16:
-        nombre = struct.unpack_from("<I", flux, p + 8)[0]
-        if 0 < nombre < 512 and p + 16 + 8 * nombre <= len(flux):
-            for i in range(nombre):
-                q = p + struct.unpack_from("<I", flux, p + 20 + 8 * i)[0]
-                nom = _nom(flux, q)
-                if nom:
-                    trouvees.setdefault(nom, q)
-        p = flux.find(b"SHPI", p + 4)
-    return trouvees
-
-
-def _nom(flux: bytes, q: int) -> str | None:
-    """Le nom porté par le bloc attaché 0x70 de l'image dont l'en-tête est en q."""
-    r = q
-    for _ in range(8):
-        if r + 16 > len(flux):
-            return None
-        saut = int.from_bytes(flux[r + 1:r + 4], "little")
-        if r != q and flux[r] & 0x7F == _NOM:
-            fin = flux.find(b"\0", r + 4, r + 260)
-            if fin < 0:
-                return None
-            return flux[r + 4:fin].decode("latin-1")
-        if not saut:
-            return None
-        r += saut
-    return None
+    return dict(accio_lecteurs.noms_shpi(flux))
 
 
 def image(flux: bytes, q: int, cote_max: int = 128) -> tuple[int, int, bytes] | None:
@@ -119,28 +72,7 @@ def image(flux: bytes, q: int, cote_max: int = 128) -> tuple[int, int, bytes] | 
     côté de 6 faisait lever StopIteration ou IndexError au décodage, que les
     appelants n'attrapent pas.
     """
-    if q + 16 > len(flux):
-        return None
-    code = flux[q] & 0x7F
-    if code not in (DXT1, DXT5):
-        return None
-    largeur, hauteur = struct.unpack_from("<HH", flux, q + 4)
-    mips = flux[q + 15] >> 4
-    if not (4 <= largeur <= 4096 and 4 <= hauteur <= 4096) or largeur % 4 or hauteur % 4:
-        return None
-    pas = 8 if code == DXT1 else 16
-    debut = q + 16
-    for _ in range(mips):
-        if max(largeur, hauteur) <= cote_max or (largeur // 2) % 4 or (hauteur // 2) % 4:
-            break
-        debut += (largeur // 4) * (hauteur // 4) * pas
-        largeur, hauteur = largeur // 2, hauteur // 2
-    taille = (largeur // 4) * (hauteur // 4) * pas
-    if debut + taille > len(flux):
-        return None
-    donnees = flux[debut:debut + taille]
-    pixels = dxt1(donnees, largeur, hauteur) if code == DXT1 else dxt5(donnees, largeur, hauteur)
-    return largeur, hauteur, pixels
+    return accio_lecteurs.image_shpi(flux, q, cote_max)
 
 
 def dxt1(donnees: bytes, largeur: int, hauteur: int) -> bytes:

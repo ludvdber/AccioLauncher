@@ -33,6 +33,12 @@ def _banque(echantillons: list[bytes], totaux: list[int]) -> bytes:
     return b"BNKl" + struct.pack("<HH", 5, n) + bytes(12) + table + tetes + donnees
 
 
+def _decode(trames: bytes, total: int) -> list[int]:
+    lu = s.echantillon(_banque([trames], [total]), 1)
+    assert lu is not None
+    return list(struct.unpack(f"<{len(lu[1]) // 2}h", lu[1]))
+
+
 class TestSonsDesCartes:
     def test_fnv1(self):
         assert s.fnv1("") == 0x811C9DC5
@@ -53,21 +59,20 @@ class TestSonsDesCartes:
         trame_pcm = b"\xee" + struct.pack(">hh", 27, 26) + struct.pack(">28h", *pcm)
         # Coefficients nuls (0x0_), quartets nuls : 28 zéros.
         trame_adpcm = b"\x0c" + bytes(14)
-        assert s.decoder_ea_xa(trame_pcm + trame_adpcm, 0, 56) == pcm + [0] * 28
+        assert _decode(trame_pcm + trame_adpcm, 56) == pcm + [0] * 28
 
     def test_adpcm_un_quartet(self):
         # Coefficients nuls, décalage 0 + 8 : 0x7 en tête donne (7 << 28 >> 8) >> 8 = 7 << 12.
-        trame = b"\x00\x70" + bytes(13)
-        assert s.decoder_ea_xa(trame, 0, 2) == [7 << 12, 0]
+        assert _decode(b"\x00\x70" + bytes(13), 2) == [7 << 12, 0]
 
     def test_donnees_tronquees_s_arretent(self):
-        assert s.decoder_ea_xa(b"\x00\x11", 0, 28) == []
+        assert _decode(b"\x00\x11", 28) == []
 
     def test_echantillon_et_wav(self):
         trame = b"\xee" + bytes(4) + struct.pack(">28h", *range(28))
         banque = _banque([trame, trame], [28, 10])
         frequence, pcm = s.echantillon(banque, 2)
-        assert frequence == 22050 and pcm == list(range(10))
+        assert frequence == 22050 and pcm == struct.pack("<10h", *range(10))
         assert s.echantillon(banque, 3) is None and s.echantillon(b"BNKx", 1) is None
         w = s.wav(frequence, pcm)
         assert w[:4] == b"RIFF" and w[8:12] == b"WAVE" and len(w) == 44 + 20

@@ -9,16 +9,14 @@ HP6 et HP8, de 0,4 s chez HP4 ; chez HP7, irrégulièrement (de 10 à 49 s).
 
 Le remède : une copie qui commence à l'image complète la plus proche AVANT le
 point voulu, jouée depuis son début. Le lecteur rattrape le reste en avance
-rapide sans rien montrer (`VideoPlayer`).
+rapide sans rien montrer (`VideoPlayer`). La lecture est en Rust (`accio_lecteurs`) ; ici, la copie.
 """
 
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-_ENTETE = b"MVhd"
-_COMPLETE = b"MV0K"
-_PARTIELLE = b"MV0F"
+import accio_lecteurs
 
 
 @dataclass(frozen=True)
@@ -45,19 +43,12 @@ def lire_entete(chemin: str | Path) -> Index | None:
     à froid pour une cinématique de HP8, et ne sert qu'aux sauts.
     """
     try:
-        with open(chemin, "rb") as f:
-            entete = f.read(32)
-            if len(entete) < 32 or entete[:4] != _ENTETE:
-                return None
-            taille_entete = struct.unpack_from("<I", entete, 4)[0]
-            nombre = struct.unpack_from("<I", entete, 16)[0]
-            num, den = struct.unpack_from("<II", entete, 24)
-            if taille_entete < 32 or not num or not den:
-                return None
-            f.seek(0)
-            entete = f.read(taille_entete)
+        lu = accio_lecteurs.entete_vp6(chemin)
     except OSError:
         return None
+    if lu is None:
+        return None
+    entete, num, den, nombre = lu
     return Index(entete, num / den, nombre)
 
 
@@ -68,33 +59,13 @@ def indexer(chemin: str | Path) -> Index | None:
     jusqu'à 330 Mo pour 5 500 blocs.
     """
     try:
-        with open(chemin, "rb") as f:
-            entete = f.read(32)
-            if len(entete) < 32 or entete[:4] != _ENTETE:
-                return None
-            taille_entete = struct.unpack_from("<I", entete, 4)[0]
-            num, den = struct.unpack_from("<II", entete, 24)
-            if taille_entete < 32 or not num or not den:
-                return None
-            f.seek(0)
-            entete = f.read(taille_entete)
-            completes: list[tuple[int, int]] = []
-            pos, numero = taille_entete, 0
-            while len(bloc := f.read(8)) == 8:
-                taille = struct.unpack_from("<I", bloc, 4)[0]
-                if taille < 8:
-                    break
-                if bloc[:4] == _COMPLETE:
-                    completes.append((numero, pos))
-                if bloc[:4] in (_COMPLETE, _PARTIELLE):
-                    numero += 1
-                pos += taille
-                f.seek(pos)
+        lu = accio_lecteurs.index_vp6(chemin)
     except OSError:
         return None
-    if not completes:
+    if lu is None:
         return None
-    return Index(entete, num / den, numero, tuple(completes))
+    (entete, num, den, _), (nombre, completes) = lu
+    return Index(entete, num / den, nombre, tuple(completes)) if completes else None
 
 
 def complete_avant(index: Index, ms: int) -> tuple[int, int]:

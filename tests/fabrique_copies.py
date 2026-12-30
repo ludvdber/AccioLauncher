@@ -10,9 +10,9 @@ import zlib
 from pathlib import Path
 
 from src.core import cab_installshield as cab
-from src.core import disque_iso
 
 SECTEUR = 2048
+SYNC = b"\x00" + b"\xff" * 10 + b"\x00"   # en tête d'un secteur brut
 
 
 def enreg(nom: bytes, secteur: int, octets: int, dossier: bool) -> bytes:
@@ -68,7 +68,7 @@ def en_bin(iso: bytes) -> bytes:
     """Les secteurs de 2048 octets en secteurs bruts MODE1/2352 (synchro, en-tête, données, code correcteur nul)."""
     sortie = bytearray()
     for i in range(0, len(iso), SECTEUR):
-        sortie += disque_iso.SYNC + bytes(3) + b"\x01" + iso[i:i + SECTEUR] + bytes(288)
+        sortie += SYNC + bytes(3) + b"\x01" + iso[i:i + SECTEUR] + bytes(288)
     return bytes(sortie)
 
 

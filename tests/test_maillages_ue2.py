@@ -10,7 +10,7 @@ from src.core import maillages_ue2 as m2
 from src.core.textures_ue1 import Paquet, _Lecteur
 from tests.test_textures_ue1 import _compact
 
-# Le format relevé, tel que le lecteur Rust l'attend (rust/lecteurs/src/maillages_ue.rs et ue.rs).
+# Le format relevé, tel que le lecteur Rust l'attend (maillages_ue.rs et ue.rs du dépôt accio-lecteurs).
 _VERSION = 4                 # d'un SkeletalMesh et d'un MeshAnimation de HP3
 _ENTRE_LOD_ET_OS = 24 + 62   # réglages de niveaux de détail, puis d'imposteur
 _FIN = 8                     # octets nuls qui ferment le modèle

@@ -126,12 +126,13 @@ Vérifie les connexions HTTPS avec les certificats du système.
 
 ## Module Rust `accio_lecteurs`
 
-Nos lecteurs de formats de jeux, compilés dans le launcher. Ils s'appuient sur des
-bibliothèques de [crates.io](https://crates.io), surtout
+Nos lecteurs de formats de jeux, publiés par le dépôt
+[accio-lecteurs](https://github.com/ludvdber/accio-lecteurs) et embarqués dans le launcher. Ils
+s'appuient sur des bibliothèques de [crates.io](https://crates.io), surtout
 [PyO3](https://github.com/PyO3/pyo3) (MIT ou Apache 2.0) et
-[sha2](https://github.com/RustCrypto/hashes) (MIT ou Apache 2.0). La liste exacte est
-dans [`rust/Cargo.lock`](../rust/Cargo.lock), et la CI refuse une licence hors de
-[`rust/deny.toml`](../rust/deny.toml).
+[sha2](https://github.com/RustCrypto/hashes) (MIT ou Apache 2.0). La liste exacte est dans son
+[`Cargo.lock`](https://github.com/ludvdber/accio-lecteurs/blob/main/Cargo.lock), et sa CI refuse
+une licence hors de [`deny.toml`](https://github.com/ludvdber/accio-lecteurs/blob/main/deny.toml).
 
 ---
 

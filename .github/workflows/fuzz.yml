@@ -49,9 +49,8 @@ jobs:
       - name: Install Atheris
         run: pip install --require-hashes -r .github/requirements/fuzz.txt
 
-      # Le module Rust du launcher (rust/, build/module_rust.py) : les folios que les cibles
-      # de tests/fuzz importent en dépendent (une roue abi3, lisible par la 3.14). rustup est
-      # sur le runner ; rust/rust-toolchain.toml fixe la version, Cargo.lock les dépendances.
+      # accio_lecteurs, que les cibles importent : la roue publiée par le dépôt accio-lecteurs, figée par
+      # empreinte (abi3, lisible par la 3.14). Le code Rust, qu'Atheris ne voit pas, est fuzzé là-bas.
       - name: Module Rust (lecteurs des formats des jeux)
         run: python build/module_rust.py
 
@@ -80,55 +79,3 @@ jobs:
         with:
           name: fuzz-${{ matrix.cible }}-echec
           path: artefacts/
-
-  # Les lecteurs Rust du launcher (rust/lecteurs) fuzzés en natif par cargo-fuzz (libFuzzer et
-  # AddressSanitizer) : Atheris ne voit pas le code Rust qu'il appelle. Une cible par lecteur
-  # (rust/fuzz/fuzz_targets) : des octets quelconques donnent une erreur, jamais une panique, et
-  # ce qui est rendu se tient. cargo-fuzz exige une chaîne nightly, figée à une date ici.
-  rust:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        cible: [tables_ue, maillages_ue, animations_ue, fpm, dxt, peau, partie_qwc, ccd]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install cargo-fuzz
-        run: |
-          rustup toolchain install nightly-2026-12-01 --profile minimal
-          cargo +nightly-2026-12-01 install cargo-fuzz --locked --version 0.13.2
-
-      - name: Fuzz ${{ matrix.cible }}
-        working-directory: rust/fuzz
-        env:
-          DUREE: ${{ github.event_name == 'schedule' && '600' || '120' }}
-        run: cargo +nightly-2026-12-01 fuzz run "${{ matrix.cible }}" -- -max_total_time="$DUREE"
-
-      - name: Keep the failing input
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: fuzz-rust-${{ matrix.cible }}-echec
-          path: rust/fuzz/artifacts/
-
-  # Miri : les tests des lecteurs Rust sous un interprète qui voit les comportements indéfinis, dépendances comprises.
-  miri:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install Miri
-        run: rustup toolchain install nightly-2026-12-01 --profile minimal --component miri,rust-src
-
-      - name: Tests sous Miri
-        working-directory: rust
-        env:
-          MIRIFLAGS: -Zmiri-disable-isolation
-        run: cargo +nightly-2026-12-01 miri test -p lecteurs-ea

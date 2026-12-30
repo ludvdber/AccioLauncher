@@ -20,7 +20,7 @@ comptes justes sur 7 modèles des trois jeux) :
 - Repère : Y en haut, le modèle regarde +Z. Converti vers celui des modèles
   Unreal de la visionneuse (X devant, Y à sa gauche, Z en haut).
 
-La lecture du FPM est en Rust (`rust/lecteurs/src/fpm.rs`, module `accio_lecteurs`).
+La lecture du FPM est en Rust (`accio_lecteurs`).
 
 Seule la pose de liaison se montre : les mouvements sont des banques CCT
 (`.rcb` + `.bnk`) que personne n'a encore décodées. Le niveau de détail 0

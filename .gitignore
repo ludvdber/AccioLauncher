@@ -16,11 +16,7 @@ env/
 dist/
 build/accio_launcher/
 build/output/
-# Le module Rust (build/module_rust.py) : compilation et roue construite.
-rust/target/
-# cargo-fuzz (rust/fuzz) : sa compilation et les entrées qui ont planté.
-rust/fuzz/target/
-rust/fuzz/artifacts/
+# Le module Rust (build/module_rust.py) : la roue téléchargée.
 build/rust/
 # AppImage (build.sh) : l'AppDir assemblé, et les outils épinglés téléchargés
 # (appimagetool, runtime), vérifiés par empreinte à chaque build.
