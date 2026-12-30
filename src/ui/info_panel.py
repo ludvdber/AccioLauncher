@@ -16,7 +16,7 @@ from src.core import folio, sauvegardes
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager
 from src.core.i18n import get_language, tr
-from src.ui.composants import ECART_PICTO, feuille_de_style, filtre, picto_espace, transparent
+from src.ui.composants import ECART_PICTO, feuille_de_style, filtre, picto_espace
 from src.ui.clickable_label import ClickableLabel
 from src.ui.fonts import cinzel, body_font
 from src.ui.icon_button import pixmap_icone
@@ -57,7 +57,6 @@ def _colonne_stat(libelle: str, valeur: QLabel) -> QWidget:
     """« TEMPS DE JEU » au-dessus de « 14 h 22 » : le libellé petit et gris,
     la valeur lisible."""
     col = QWidget()
-    transparent(col)
     boite = QVBoxLayout(col)
     boite.setContentsMargins(0, 0, 0, 0)
     boite.setSpacing(3)
@@ -163,7 +162,6 @@ class InfoPanel(QWidget):
         self._build_widgets()
 
         container = QWidget()
-        transparent(container)
         container.setLayout(self._layout)
 
         self._scroll = QScrollArea(self)

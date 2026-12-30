@@ -687,7 +687,7 @@ class TestCommandesMusique:
         monkeypatch.setattr(win._mediatheque, "manque_vgmstream", lambda jeu: True)
         page.montrer("hp2")
         assert "vgmstream-cli" in page._vide.text()
-        assert not page._vide.isHidden() and page._zone.isHidden()
+        assert not page._vide.isHidden() and page._listes.isHidden()
         assert page._bouton_lecteur.isHidden(), "rien à télécharger d'ici"
         assert not page._lecture.isEnabled()
 
@@ -746,7 +746,7 @@ class TestLesFermesSousUnPli:
         assert [ligne.findChildren(QLabel)[0].text() for ligne in lignes] == [
             str(i) for i in range(1, len(ouverts) + 1)]
         # Le pli suit la dernière ligne ouverte.
-        pile = page._musique._pile
+        pile = page._musique._listes.courante.pile
         index = [pile.itemAt(i).widget() for i in range(pile.count())]
         assert index.index(pli) == len(ouverts)
 
@@ -775,8 +775,8 @@ class TestLesFermesSousUnPli:
         assert len(page.findChildren(_LigneMorceau)) == len(hp2), "rebâties une seule fois"
 
     def test_un_jeu_remontre_pendant_le_depliage_ne_garde_pas_de_lignes_mortes(
-            self, fenetre_avec_jeux, qtbot):
-        """Retour de partie (`actualiser`) pendant que le pli bâtit ses paquets : son
+            self, fenetre_avec_jeux, qtbot, monkeypatch):
+        """L'histoire a avancé (la liste se rebâtit) pendant que le pli bâtit ses paquets : son
         minuteur à lui court encore, ses lignes vont à `deleteLater`."""
         from PyQt6 import sip
         from src.ui.mediatheque_page import _PliFermes
@@ -786,6 +786,8 @@ class TestLesFermesSousUnPli:
         qtbot.waitUntil(lambda: bool(page.findChildren(_PliFermes)), timeout=5000)
         ancien = page.findChildren(_PliFermes)[0]
         ancien.bouton.click()
+        monkeypatch.setattr(win._mediatheque, "avance", lambda _jeu: 50)
+        monkeypatch.setattr(win._mediatheque, "ouvert", lambda _jeu, seuil: seuil <= 50)
         vue.montrer("hp2")
         # Son minuteur peut tomber avant le `deleteLater` : on l'y force.
         ancien._paquets._suite()

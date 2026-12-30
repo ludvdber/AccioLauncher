@@ -17,11 +17,15 @@ Pas de `setStyleSheet("background: transparent")` nu sur un conteneur : une
 règle sans sélecteur vaut pour TOUS ses enfants et l'emporte sur le fond or
 du bouton de lecture et des badges. D'où `#transparent`.
 
+Chaque rubrique garde la liste de chaque jeu déjà vu (`vues_gardees`) : y revenir ne
+rebâtit rien, sauf si l'histoire a avancé depuis.
+
 Le modèle est `mediatheque.Mediatheque` : la page ne lit rien elle-même.
 """
 
 import logging
 import shutil
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 
@@ -45,8 +49,9 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import discographie, encyclopedie
+from src.core.cinematiques import Cinematique
 from src.core.i18n import tr, trn
-from src.ui import ecran_video_gpu
+from src.ui import ecran_video_gpu, filtres_globaux
 from src.ui.composants import (
     TAILLE_MINIMALE_PAGE,
     ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, HAUTEUR_FILTRE_JAQUETTE, bouton, feuille_de_style, filtre, icone_de_bouton, police, rond,
@@ -62,10 +67,12 @@ from src.ui.flow_layout import FlowLayout
 from src.ui.fond_sonore import CINEMATIQUE, MULTIMEDIA_DISPONIBLE, QAudioOutput, QMediaPlayer, cle, decouper
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
+from src.ui.modele_3d import preparer_la_carte
 from src.ui.mediatheque import CAPTURES, CINEMATIQUES, MUSIQUE, Mediatheque
-from src.ui.theme import accent_qcolor, themed
+from src.ui.theme import accent_qcolor, encrer, themed
 from src.ui.utils import apres_le_fil, clear_layout, open_local_path, zone_defilable
 from src.ui.video_player import VideoPlayer
+from src.ui.vues_gardees import VuesGardees
 
 log = logging.getLogger(__name__)
 
@@ -153,6 +160,7 @@ class _Paquets:
     """
 
     TAILLE = 30
+    TAILLE_D_AVANCE = 8         # hors de l'écran : un geste n'attend jamais plus que cela
 
     def __init__(self, parent: QWidget, pile: QVBoxLayout) -> None:
         self._pile = pile
@@ -167,16 +175,101 @@ class _Paquets:
         self._attente = list(fabriques)
         self._suite()
 
+    def attendre(self, fabriques: list) -> None:
+        """La liste se bâtira par `avancer`, sans minuteur."""
+        self._attente = list(fabriques)
+
+    def avancer(self) -> bool:
+        """Quelques lignes de plus, préparées d'avance ; vrai s'il en reste."""
+        if self._attente:
+            self._poser(self.TAILLE_D_AVANCE)
+        return bool(self._attente)
+
+    def suspendre(self) -> None:
+        """La liste n'est plus à l'écran : sa suite attend qu'on y revienne."""
+        self._minuteur.stop()
+
+    def reprendre(self) -> None:
+        if self._attente:
+            self._suite()
+
     def _suite(self) -> None:
-        paquet, self._attente = self._attente[:self.TAILLE], self._attente[self.TAILLE:]
-        parent = self._pile.parentWidget()
-        for fabrique in paquet:
-            self._pile.addWidget(fabrique(parent))
+        self._poser(self.TAILLE)
         if self._attente:
             self._minuteur.start()
         else:
             self._minuteur.stop()
+
+    def _poser(self, combien: int) -> None:
+        paquet, self._attente = self._attente[:combien], self._attente[combien:]
+        parent = self._pile.parentWidget()
+        for fabrique in paquet:
+            self._pile.addWidget(fabrique(parent))
+        if not self._attente:
             self._pile.addStretch()
+
+
+class _Liste[L: _Ligne](QWidget):
+    """Les lignes d'un jeu dans leur zone qui défile, gardées d'une visite à l'autre."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        _transparent(self)
+        self.lignes: list[L] = []
+        self.montree = False
+        corps = _transparent(QWidget())
+        self.pile = QVBoxLayout(corps)
+        self.pile.setContentsMargins(0, 0, 0, 12)
+        self.pile.setSpacing(0)
+        self.paquets = _Paquets(self, self.pile)
+        self.zone = zone_defilable(corps)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.zone)
+
+
+class _Listes[L: _Ligne](QStackedWidget):
+    """Une `_Liste` par jeu : revenir sur un jeu remontre la sienne, où elle en était."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        _transparent(self)
+        self._vues: VuesGardees[_Liste[L]] = VuesGardees(self, lambda liste: liste.paquets.suspendre())
+        self._vide: _Liste[L] = _Liste()
+        self.addWidget(self._vide)
+
+    @property
+    def courante(self) -> _Liste[L]:
+        liste = self.currentWidget()
+        return liste if isinstance(liste, _Liste) else self._vide
+
+    def preparer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> bool:
+        """Quelques lignes de plus dans la liste de `jeu`, sans la montrer ; vrai s'il en reste."""
+        liste, neuve = self._vues.prendre(jeu, signature, _Liste)
+        if neuve:
+            liste.paquets.attendre(fabriques(liste))
+        return liste is not self.currentWidget() and liste.paquets.avancer()
+
+    def montrer(self, jeu: str, signature: object, fabriques: Callable[[_Liste[L]], list]) -> None:
+        quittee = self.courante
+        liste, neuve = self._vues.prendre(jeu, signature, _Liste)
+        if neuve:
+            # Dans la pile d'abord, remplie ensuite : chaque ligne prend son style une seule fois (règle 143).
+            liste.paquets.remplir(fabriques(liste))
+        if liste is not quittee:
+            quittee.paquets.suspendre()
+            self.setCurrentWidget(liste)
+            liste.paquets.reprendre()
+            if liste.montree:
+                # « Nouveau » ne vaut que pour la première visite.
+                for ligne in liste.lignes:
+                    ligne.oublier_nouveau()
+        liste.montree = True
+
+    def vider(self) -> None:
+        """Rien à lister pour ce jeu."""
+        self.courante.paquets.suspendre()
+        self.setCurrentWidget(self._vide)
 
 
 class _Elide(QLabel):
@@ -387,7 +480,19 @@ class _Jeux(QWidget):
         return self.rubrique != CAPTURES and not encyclopedie.fiches(self.rubrique, jeu)
 
 
-class _LigneMorceau(QFrame):
+class _Ligne(QFrame):
+    """Une ligne de liste : son badge « Nouveau » s'en va à la visite suivante."""
+
+    _badge: QLabel | None = None
+
+    def oublier_nouveau(self) -> None:
+        if self._badge is not None:
+            self._badge.hide()
+            self._badge.deleteLater()
+            self._badge = None
+
+
+class _LigneMorceau(_Ligne):
     """Un morceau : ouvert (écouter, enregistrer) ou fermé (cadenas et seuil)."""
 
     def __init__(self, parent: QWidget, page: _VueMusique, jeu: str, num: int, morceau: discographie.Morceau,
@@ -413,9 +518,11 @@ class _LigneMorceau(QFrame):
             lay.addWidget(self._ecouter)
             lay.addWidget(_Elide(morceau.titre, 15, "titreLigne", self), stretch=1)
             if nouveau:
-                lay.addWidget(_badge_nouveau(self))
+                self._badge = _badge_nouveau(self)
+                lay.addWidget(self._badge)
             # « Fond sonore » : une ligne sur toute la liste au plus, posée quand elle l'est.
             self._place_fond = lay.count()
+            self._place_fond_sans_badge = self._place_fond - int(nouveau)
             enregistrer = QPushButton(self)
             enregistrer.setObjectName("discret")
             enregistrer.setFixedSize(32, 32)
@@ -452,7 +559,8 @@ class _LigneMorceau(QFrame):
             self._fond.setFont(police(12))
             lay = self.layout()
             if isinstance(lay, QHBoxLayout):
-                lay.insertWidget(self._place_fond, self._fond)
+                lay.insertWidget(self._place_fond if self._badge is not None else self._place_fond_sans_badge,
+                                 self._fond)
         if self._fond is not None:
             self._fond.setVisible(fond)
 
@@ -535,11 +643,6 @@ class _VueMusique(QWidget):
         self._jeu = ""
         self._lisible = False          # le jeu affiché a des morceaux qu'on peut lancer
         self._affichee = False
-        self._lignes: list[_LigneMorceau] = []
-        # Un pli ouvert bâtit ses lignes sur SON minuteur, que `remplir` n'arrête
-        # pas : sans ce tour, un jeu remontré pendant ce temps recevait dans
-        # `_lignes` des lignes promises à `deleteLater` (`marquer` levait ensuite).
-        self._tour = 0
         self._dossier_enregistre = None
         racine = QHBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
@@ -614,7 +717,7 @@ class _VueMusique(QWidget):
         self._titre.setWordWrap(True)
         self._titre.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self._titre.setFont(cinzel(13, bold=True))
-        self._titre.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre, ENCRE)
         lay.addWidget(self._titre)
         lay.addSpacing(2)
         self._sous_titre = texte("", 13, ENCRE_DOUCE, retour=True)
@@ -707,13 +810,8 @@ class _VueMusique(QWidget):
         lay.addWidget(self._carte)
         lay.addSpacing(10)
 
-        self._morceaux = _transparent(QWidget())
-        self._pile = QVBoxLayout(self._morceaux)
-        self._pile.setContentsMargins(0, 0, 0, 12)
-        self._pile.setSpacing(0)
-        self._paquets = _Paquets(self, self._pile)
-        self._zone = zone_defilable(self._morceaux)
-        lay.addWidget(self._zone, stretch=1)
+        self._listes: _Listes[_LigneMorceau] = _Listes()
+        lay.addWidget(self._listes, stretch=1)
         self._credit_jeu = texte("", 12, ENCRE_DISCRETE, retour=True)
         self._credit_jeu.setContentsMargins(0, 8, 0, 14)
         lay.addWidget(self._credit_jeu)
@@ -721,62 +819,23 @@ class _VueMusique(QWidget):
 
     # ── Le jeu montré ──
 
-    def montrer(self, jeu: str) -> None:
-        if jeu != self._jeu:
-            self._zone.verticalScrollBar().setValue(0)     # un autre jeu s'ouvre en tête
-        self._jeu = jeu
-        media = self._media
-        morceaux = media.morceaux(jeu)
-        a_de_la_musique = jeu in {g.id for g in media.jeux(MUSIQUE)}
-        attend = a_de_la_musique and media.attend_vgmstream(jeu)
-        # Linux sans `vgmstream-cli` : la liste s'affichait, Lecture ne jouait rien
-        # et rien ne disait pourquoi (Bazzite).
-        manque = a_de_la_musique and media.manque_vgmstream(jeu)
-        self._lisible = a_de_la_musique and not attend and not manque
-        for w in (self._carte, self._zone, self._credit_jeu):
-            w.setVisible(self._lisible)
-        self._vide.setVisible(not self._lisible)
-        self._bouton_lecteur.setVisible(attend)
-        self._lignes = []
-        self._tour += 1
-        if attend:
-            # Un téléchargement à la demande dit son poids (règle du « coché d'avance ») ;
-            # celui déjà en cours, ouvert depuis une autre page, garde son bouton éteint.
-            self._paquets.remplir([])
-            self._vide.setText(tr("Pour écouter la musique de {}, un petit lecteur libre est à "
-                                  "télécharger une fois.").format(media.nom(jeu)))
-            en_cours = media.vgmstream.en_cours
-            self._bouton_lecteur.setEnabled(not en_cours)
-            self._bouton_lecteur.setText(tr("Téléchargement…") if en_cours else
-                                         tr("Télécharger ({})").format(_poids_vgmstream()))
-            self._rafraichir()
-            return
-        if manque:
-            self._paquets.remplir([])
-            self._vide.setText(tr("La musique de {} se lit avec vgmstream, un petit outil libre. "
-                                  "Installez « vgmstream-cli » sur ce système pour l'écouter.")
-                               .format(media.nom(jeu)))
-            self._rafraichir()
-            return
-        if not a_de_la_musique:
-            self._paquets.remplir([])
-            self._vide.setText(
-                tr("Pas encore de musique pour ce jeu.") if jeu
-                else tr("Installez l'un des six premiers jeux pour écouter sa musique ici."))
-            self._rafraichir()
-            return
-        nouveaux = media.nouveaux(jeu, MUSIQUE)
-        avance = media.avance(jeu)
-        ouverts = sum(media.ouvert(jeu, m.seuil) for m in morceaux)
+    @property
+    def _lignes(self) -> list[_LigneMorceau]:
+        return self._listes.courante.lignes
 
-        tour = self._tour
+    def _signature(self, jeu: str) -> tuple[bool, ...]:
+        """Ce dont dépend la liste d'un jeu : ce que l'histoire y a ouvert."""
+        return tuple(self._media.ouvert(jeu, m.seuil) for m in self._media.morceaux(jeu))
+
+    def _fabriques(self, jeu: str, liste: _Liste[_LigneMorceau]) -> list:
+        media = self._media
+        morceaux, nouveaux = media.morceaux(jeu), media.nouveaux(jeu, MUSIQUE)
 
         def fabrique(i: int, m: discographie.Morceau, ouvert: bool):
             def faire(parent: QWidget) -> QWidget:
                 ligne = _LigneMorceau(parent, self, jeu, i, m, ouvert, m.fichier in nouveaux)
                 ligne.marquer(ligne.cle == self._fond.morceau, ligne.cle == self._fond.fond)
-                if tour == self._tour:
-                    self._lignes.append(ligne)
+                liste.lignes.append(ligne)
                 return ligne
             return faire
 
@@ -788,7 +847,61 @@ class _VueMusique(QWidget):
         if fermes:
             sous_le_pli = [fabrique(i, m, False) for i, m in enumerate(fermes, len(a_ecouter) + 1)]
             fabriques.append(lambda parent: _PliFermes(sous_le_pli, parent))
-        self._paquets.remplir(fabriques)
+        return fabriques
+
+    def _se_lit(self, jeu: str) -> bool:
+        media = self._media
+        return (jeu in {g.id for g in media.jeux(MUSIQUE)} and not media.attend_vgmstream(jeu)
+                and not media.manque_vgmstream(jeu))
+
+    def preparer(self, jeu: str) -> bool:
+        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`) ; vrai s'il en reste."""
+        return self._se_lit(jeu) and self._listes.preparer(
+            jeu, self._signature(jeu), lambda liste: self._fabriques(jeu, liste))
+
+    def montrer(self, jeu: str) -> None:
+        self._jeu = jeu
+        media = self._media
+        morceaux = media.morceaux(jeu)
+        a_de_la_musique = jeu in {g.id for g in media.jeux(MUSIQUE)}
+        attend = a_de_la_musique and media.attend_vgmstream(jeu)
+        # Linux sans `vgmstream-cli` : la liste s'affichait, Lecture ne jouait rien
+        # et rien ne disait pourquoi (Bazzite).
+        manque = a_de_la_musique and media.manque_vgmstream(jeu)
+        self._lisible = a_de_la_musique and not attend and not manque
+        for w in (self._carte, self._listes, self._credit_jeu):
+            w.setVisible(self._lisible)
+        self._vide.setVisible(not self._lisible)
+        self._bouton_lecteur.setVisible(attend)
+        if not self._lisible:
+            self._listes.vider()
+        if attend:
+            # Un téléchargement à la demande dit son poids (règle du « coché d'avance ») ;
+            # celui déjà en cours, ouvert depuis une autre page, garde son bouton éteint.
+            self._vide.setText(tr("Pour écouter la musique de {}, un petit lecteur libre est à "
+                                  "télécharger une fois.").format(media.nom(jeu)))
+            en_cours = media.vgmstream.en_cours
+            self._bouton_lecteur.setEnabled(not en_cours)
+            self._bouton_lecteur.setText(tr("Téléchargement…") if en_cours else
+                                         tr("Télécharger ({})").format(_poids_vgmstream()))
+            self._rafraichir()
+            return
+        if manque:
+            self._vide.setText(tr("La musique de {} se lit avec vgmstream, un petit outil libre. "
+                                  "Installez « vgmstream-cli » sur ce système pour l'écouter.")
+                               .format(media.nom(jeu)))
+            self._rafraichir()
+            return
+        if not a_de_la_musique:
+            self._vide.setText(
+                tr("Pas encore de musique pour ce jeu.") if jeu
+                else tr("Installez l'un des six premiers jeux pour écouter sa musique ici."))
+            self._rafraichir()
+            return
+        avance = media.avance(jeu)
+        signature = self._signature(jeu)
+        ouverts = sum(signature)
+        self._listes.montrer(jeu, signature, lambda liste: self._fabriques(jeu, liste))
         self._carte.poser(media.nom(jeu), trn(ouverts, "{n} morceau sur {total}", "{n} morceaux sur {total}")
                           .format(n=ouverts, total=len(morceaux)), avance, any(m.seuil > 0 for m in morceaux))
         credit = media.credit(jeu)
@@ -984,7 +1097,7 @@ class _Ecran(QWidget):
         p.end()
 
 
-class _LigneCine(QFrame):
+class _LigneCine(_Ligne):
     def __init__(self, parent: QWidget, page: _VueCinematiques, jeu: str, num: int, titre: str, seuil: int,
                  ouvert: bool, nouveau: bool, fichier: str) -> None:
         super().__init__(parent)
@@ -1007,7 +1120,8 @@ class _LigneCine(QFrame):
             lay.addWidget(self._voir)
             lay.addWidget(_Elide(titre, 15, "titreLigne", self), stretch=1)
             if nouveau:
-                lay.addWidget(_badge_nouveau(self))
+                self._badge = _badge_nouveau(self)
+                lay.addWidget(self._badge)
         else:
             lay.addWidget(_cadenas(self))
             lay.addWidget(_Elide(tr("Cinématique à découvrir"), 15, "fermeLigne", self, italique=True),
@@ -1057,7 +1171,6 @@ class _VueCinematiques(QWidget):
         self._jeu_video = ""        # le jeu de la cinématique lancée (on peut changer de jeu pendant)
         self._affichee = False
         self._courante = ""
-        self._lignes: list[_LigneCine] = []
         self._video = VideoPlayer(self)
         self._video.set_plein_debit(True)
         self._video.set_garder_image(True)           # `_Ecran.poser(None)` la retire
@@ -1093,13 +1206,8 @@ class _VueCinematiques(QWidget):
         self._carte = CarteAvancement()
         c.addWidget(self._carte)
         c.addSpacing(10)
-        self._liste = _transparent(QWidget())
-        self._pile = QVBoxLayout(self._liste)
-        self._pile.setContentsMargins(0, 0, 0, 12)
-        self._pile.setSpacing(0)
-        self._paquets = _Paquets(self, self._pile)
-        self._zone = zone_defilable(self._liste)
-        c.addWidget(self._zone, stretch=1)
+        self._listes: _Listes[_LigneCine] = _Listes()
+        c.addWidget(self._listes, stretch=1)
         colonne.setMaximumWidth(_LARGEUR_LISTE_CINEMATIQUES)
         racine.addWidget(colonne, stretch=2)
 
@@ -1116,7 +1224,7 @@ class _VueCinematiques(QWidget):
         self._titre.setTextFormat(Qt.TextFormat.PlainText)
         self._titre.setWordWrap(True)
         self._titre.setFont(cinzel(12, bold=True))
-        self._titre.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre, ENCRE)
         d.addWidget(self._titre)
         self._titre.hide()
         self._note = texte("", 13, ENCRE_DOUCE, retour=True)
@@ -1161,19 +1269,47 @@ class _VueCinematiques(QWidget):
         racine.addWidget(cote, stretch=3)
         self._etat_commandes()
 
+    @property
+    def _lignes(self) -> list[_LigneCine]:
+        return self._listes.courante.lignes
+
+    def _presentes(self, jeu: str) -> list[Cinematique]:
+        return [c for c in self._media.cinematiques(jeu) if self._media.a_la_cinematique(jeu, c.fichier)]
+
+    def _signature(self, jeu: str, presentes: list[Cinematique]) -> tuple[tuple[str, bool], ...]:
+        """Ce dont dépend la liste d'un jeu : ses vidéos présentes, et celles que l'histoire a ouvertes."""
+        return tuple((c.fichier, self._media.ouvert(jeu, c.seuil)) for c in presentes)
+
+    def _fabriques(self, jeu: str, presentes: list[Cinematique], liste: _Liste[_LigneCine]) -> list:
+        media = self._media
+        nouveaux = media.nouveaux(jeu, CINEMATIQUES)
+
+        def fabrique(num: int, clip: Cinematique):
+            def faire(parent: QWidget) -> QWidget:
+                ligne = _LigneCine(parent, self, jeu, num, clip.titre, clip.seuil, media.ouvert(jeu, clip.seuil),
+                                   clip.fichier in nouveaux, clip.fichier)
+                ligne.marquer(clip.fichier == self._courante)
+                liste.lignes.append(ligne)
+                return ligne
+            return faire
+        return [fabrique(num, clip) for num, clip in enumerate(presentes, 1)]
+
+    def preparer(self, jeu: str) -> bool:
+        """La liste d'un jeu bâtie d'avance, hors de l'écran (`prechauffe`) ; vrai s'il en reste."""
+        presentes = self._presentes(jeu)
+        return bool(presentes) and self._listes.preparer(
+            jeu, self._signature(jeu, presentes), lambda liste: self._fabriques(jeu, presentes, liste))
+
     def montrer(self, jeu: str) -> None:
-        if jeu != self._jeu:
-            self._zone.verticalScrollBar().setValue(0)     # un autre jeu s'ouvre en tête
         self._jeu = jeu
         media = self._media
-        self._lignes = []
-        presentes = [c for c in media.cinematiques(jeu) if media.a_la_cinematique(jeu, c.fichier)]
+        presentes = self._presentes(jeu)
         self._carte.setVisible(bool(presentes))
-        self._zone.setVisible(bool(presentes))
+        self._listes.setVisible(bool(presentes))
         self._vide.setVisible(not presentes)
         self._cote.setVisible(bool(presentes))
         if not presentes:
-            self._paquets.remplir([])
+            self._listes.vider()
             if self._courante:                 # l'écran se cache : pas de voix sans image
                 self.arreter()
             if not jeu:
@@ -1187,22 +1323,14 @@ class _VueCinematiques(QWidget):
                 texte_vide = tr("Pas encore de cinématique pour ce jeu.")
             self._vide.setText(texte_vide)
             return
-        nouveaux = media.nouveaux(jeu, CINEMATIQUES)
         ouvertes = sum(media.ouvert(jeu, clip.seuil) for clip in presentes)
         self._carte.poser(media.nom(jeu), trn(ouvertes, "{n} cinématique sur {total}",
                                               "{n} cinématiques sur {total}").format(n=ouvertes, total=len(presentes)),
                           media.avance(jeu), any(clip.seuil > 0 for clip in presentes))
-
-        def fabrique(num: int, clip):
-            def faire(parent: QWidget) -> QWidget:
-                ligne = _LigneCine(parent, self, jeu, num, clip.titre, clip.seuil, media.ouvert(jeu, clip.seuil),
-                                   clip.fichier in nouveaux, clip.fichier)
-                ligne.marquer(clip.fichier == self._courante)
-                self._lignes.append(ligne)
-                return ligne
-            return faire
-
-        self._paquets.remplir([fabrique(num, clip) for num, clip in enumerate(presentes, 1)])
+        self._listes.montrer(jeu, self._signature(jeu, presentes),
+                             lambda liste: self._fabriques(jeu, presentes, liste))
+        for ligne in self._lignes:           # une cinématique lancée ou finie depuis la dernière visite
+            ligne.marquer(ligne.fichier == self._courante)
         self._marquer_vus()
 
     def afficher(self, oui: bool) -> None:
@@ -1626,7 +1754,8 @@ class MediathequePage(QDialog):
         self._jeux.cocher(jeu)
         vue = self._pile.currentWidget()
         if vue in (self._musique, self._cinematiques) or isinstance(vue, VueEncyclopedie):
-            vue.montrer(jeu)
+            with filtres_globaux.suspendus():        # un quart du temps de toute construction
+                vue.montrer(jeu)
         self._jeux.compter(jeu)
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
@@ -1679,12 +1808,14 @@ class MediathequePage(QDialog):
         elif cle_rubrique in self._encyclo:
             self._pile.setCurrentWidget(self._encyclo[cle_rubrique])
             if self.jeu:
-                self._encyclo[cle_rubrique].montrer(self.jeu)
+                with filtres_globaux.suspendus():
+                    self._encyclo[cle_rubrique].montrer(self.jeu)
         else:
             vue = self._musique if musique else self._cinematiques
             self._pile.setCurrentWidget(vue)
             if vue._jeu != self._jeu:
-                vue.montrer(self._jeu)
+                with filtres_globaux.suspendus():
+                    vue.montrer(self._jeu)
         self._jeux.rubrique = cle_rubrique
         self._cinematiques.afficher(cle_rubrique == CINEMATIQUES)
         self._musique.afficher(musique)
@@ -1718,18 +1849,60 @@ class MediathequePage(QDialog):
         return CAPTURES if courante is not None and courante is self._captures else CINEMATIQUES
 
     def done(self, resultat: int) -> None:
-        # La Galerie arrête de décoder ses vignettes (son `done`), sans relancer
-        # la fermeture de la page par son signal.
-        for vue in self._encyclo.values():
-            vue.fermer()
-        if self._captures is not None:
-            self._captures.finished.disconnect(self._galerie_fermee)
-            self._captures.done(resultat)
-            self._captures = None
         # La page quittée ne laisse pas une cinématique jouer pour personne, et
         # une écoute lancée ici rend la place au fond sonore choisi.
         self._cinematiques.arreter()
-        self._cinematiques.detacher()
-        self._musique.detacher()
+        self._cinematiques.afficher(False)
+        self._musique.afficher(False)
         self._media.fond.arreter_ecoute()
         super().done(resultat)
+
+    def liberer(self) -> None:
+        """La page va être détruite (`Pages`) : ses fils s'arrêtent, le lecteur de fond l'oublie."""
+        for vue in self._encyclo.values():
+            vue.fermer()
+        self._retirer_galerie()
+        self._cinematiques.detacher()
+        self._musique.detacher()
+        try:
+            self._media.vus_changes.disconnect(self._rafraichir_points)
+        except TypeError:
+            pass
+
+    def _retirer_galerie(self) -> None:
+        galerie, self._captures = self._captures, None
+        if galerie is not None:
+            # La Galerie arrête de décoder ses vignettes (son `done`), sans relancer
+            # la fermeture de la page par son signal.
+            galerie.finished.disconnect(self._galerie_fermee)
+            galerie.done(0)
+            self._pile.removeWidget(galerie)
+            galerie.deleteLater()
+
+    def reprendre(self, rubrique: str, jeu: str = "") -> bool:
+        """La page gardée revient à l'écran comme si on venait de l'ouvrir ; faux si les jeux ont changé."""
+        if self._jeux.ids != self._media.jeux_tous():
+            return False
+        from src.ui.galerie_page import GaleriePage
+        if isinstance(self._captures, GaleriePage) and not self._captures.a_jour():
+            self._retirer_galerie()
+        self._jeu_choisi = jeu in self._jeux.ids
+        if self._jeu_choisi:
+            self._jeu = jeu
+        self.rubrique(rubrique if rubrique in self._rubriques else CAPTURES)
+        if self._jeu:
+            # Relit ce que l'histoire a ouvert : la liste ne se rebâtit que si cela a changé.
+            self.montrer(self._jeu)
+        self._accorder_captures()
+        self._rafraichir_points()
+        return True
+
+    def a_preparer(self) -> list[Callable[[], object]]:
+        """Ce que la page peut bâtir d'avance, un petit travail à la fois (`prechauffe`)."""
+        travaux: list[Callable[[], object]] = []
+        carte = preparer_la_carte() if self._encyclo and self._jeux.ids else []
+        travaux += carte[:1]
+        for jeu in self._jeux.ids:
+            travaux += [lambda j=jeu: self._musique.preparer(j), lambda j=jeu: self._cinematiques.preparer(j)]
+            travaux += [lambda j=jeu, v=vue: v.preparer(j) for vue in self._encyclo.values()]
+        return travaux + carte[1:]

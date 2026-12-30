@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import QButtonGroup, QGridLayout, QPushButton, QSizePolicy,
 
 from src.core.config import ASSETS_DIR
 from src.ui import focus_visible
-from src.ui.composants import ECART_PICTO, ENCRE, ENCRE_DOUCE, filtre, picto_espace, police, survol, transparent
+from src.ui.composants import ECART_PICTO, ENCRE, ENCRE_DOUCE, filtre, picto_espace, police, survol
 from src.ui.fonts import cinzel
 from src.ui.theme import RAYON_CARTE, accent_qcolor
 
@@ -39,7 +39,6 @@ class ChoixEnTuiles(QWidget):
     def __init__(self, fabrique: Callable[[str, object], QPushButton], colonnes: int,
                  largeur_min: int = 0, ecart: int = 10) -> None:
         super().__init__()
-        transparent(self, "choixEnTuiles")
         self._fabrique = fabrique
         self._colonnes = colonnes
         self._largeur_min = largeur_min

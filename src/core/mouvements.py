@@ -8,6 +8,7 @@ phonèmes de HP2) ne bougent rien de visible sur le corps : `libelle` rend None.
 """
 
 import re
+from functools import lru_cache
 
 # Mot du jeu → (français, espagnol). Verbes à l'infinitif, comme un menu d'actions.
 _GLOSSAIRE: dict[str, tuple[str, str]] = {
@@ -410,6 +411,7 @@ def mots(nom: str) -> list[str]:
     return [m for brut in _morceaux(nom) for m in _decouper(brut)]
 
 
+@lru_cache(maxsize=4096)
 def libelle(nom: str, langue: str) -> str | None:
     """Le nom à montrer dans `langue` ; None pour un mouvement du visage."""
     if _VISAGE.search(nom):

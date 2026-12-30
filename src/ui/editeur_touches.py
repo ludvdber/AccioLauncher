@@ -21,10 +21,10 @@ from PyQt6.QtWidgets import (
 
 from src.core import touches_correctif as tc
 from src.core.i18n import tr
-from src.ui.composants import lien, petit_titre, Rangee, transparent
+from src.ui.composants import lien, petit_titre, Rangee
 from src.ui.fonts import body_font
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import RAYON_CONTROLE, accent_qcolor, themed
+from src.ui.theme import RAYON_CONTROLE, accent_qcolor, encrer, themed
 
 log = logging.getLogger(__name__)
 
@@ -238,7 +238,6 @@ class EditeurTouches(QWidget):
         self._message = ""
         self._boutons: dict[str, CaptureTouche] = {}
         self._rendre: dict[str, QPushButton] = {}
-        transparent(self)
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(12)
@@ -250,7 +249,7 @@ class EditeurTouches(QWidget):
         self._avis.setFont(body_font(10))
         self._avis.setWordWrap(True)
         self._avis.setTextFormat(Qt.TextFormat.PlainText)
-        self._avis.setStyleSheet("color: #e8955a; background: transparent;")
+        encrer(self._avis, "#e8955a")
         self._avis.hide()
         v.addWidget(self._avis)
         self._tout = lien(tr("Remettre les touches du jeu"))
@@ -301,7 +300,7 @@ class EditeurTouches(QWidget):
             f.setItalic(True)
             nom.setFont(f)
             nom.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
-            nom.setStyleSheet("color: #8f8db0; background: transparent; border: none;")
+            encrer(nom, "#8f8db0")
             grille.addWidget(nom, ligne_nom, col_nom)
         v.addSpacing(6)
         h = QHBoxLayout()
@@ -323,7 +322,6 @@ class EditeurTouches(QWidget):
                 v.addWidget(filet)
             ligne = QWidget()
             ligne.setMinimumHeight(46)
-            transparent(ligne)
             h = QHBoxLayout(ligne)
             h.setContentsMargins(0, 0, 0, 0)
             h.setSpacing(6)
@@ -331,7 +329,7 @@ class EditeurTouches(QWidget):
             nom.setTextFormat(Qt.TextFormat.PlainText)
             nom.setFont(body_font(12))
             nom.setMinimumWidth(1)
-            nom.setStyleSheet("color: #ecebf3; background: transparent;")
+            encrer(nom, "#ecebf3")
             h.addWidget(nom, stretch=1)
             # Rendre UNE touche : visible seulement quand elle a été changée.
             rendre = QPushButton()

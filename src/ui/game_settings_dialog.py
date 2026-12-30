@@ -36,7 +36,6 @@ from src.core.game_manager import GameManager
 from src.core.i18n import tr
 from src.ui.composants import (
     TAILLE_MINIMALE_PAGE,
-    transparent,
     colonne_centree,
     MARGES_PAGE,
     Carte,
@@ -51,7 +50,7 @@ from src.ui.entree_focus import entree_suit_le_focus
 from src.core.reglages_image import Magasin, MagasinCorrectif
 from src.core.reglages_table import Reglage
 from src.ui.page_image import LARGEUR_LISTE, LigneLibre, PageAvecFiche, PageImage, _LigneImage
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 from src.ui.theme import current as theme_courant
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.reglages_widgets import (  # réexportés
@@ -190,14 +189,12 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         # Rattachée après, toute la feuille de style repasse sur chaque page à chaque étage
         # (pile, colonne, fenêtre) : 350 des 1 270 ms de l'ouverture pour HP6.
         colonne = QWidget()
-        transparent(colonne, "corpsReglages")
         colonne_centree(colonne)
         droite = QVBoxLayout(colonne)
         droite.setContentsMargins(0, 0, 0, 0)
         droite.setSpacing(0)
         racine.addWidget(colonne, stretch=1)
         self._defile = QStackedWidget()
-        transparent(self._defile)
         droite.addWidget(self._defile, stretch=1)
         self._beta: dict[str, QWidget] = {}
         # Seule la rubrique ouverte se bâtit ici ; chaque autre a sa place dans la pile, bâtie au premier
@@ -211,7 +208,6 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
                 self._batir_page(ident, self._defile.addWidget)
             else:
                 attente = QWidget()
-                transparent(attente)
                 self._defile.addWidget(attente)
                 self._a_batir.add(ident)
             if ident == "difficulte":
@@ -225,7 +221,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         self._erreur.setFont(police(13))
         self._erreur.setWordWrap(True)
         self._erreur.setTextFormat(Qt.TextFormat.PlainText)
-        self._erreur.setStyleSheet("color: #e8955a; background: transparent;")
+        encrer(self._erreur, "#e8955a")
         self._erreur.setContentsMargins(MARGES_PAGE[0], 8, MARGES_PAGE[2], 8)
         self._erreur.hide()
         droite.addWidget(self._erreur)
@@ -239,7 +235,6 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         Du haut vers le bas (règle 143) : la page est posée VIDE, puis remplie. Remplie d'abord, sa feuille
         de style repasse sur chaque ligne à chaque étage (350 ms pour la Difficulté de HP5)."""
         contenu = QWidget()
-        transparent(contenu)
         page = QVBoxLayout(contenu)
         # Le nom de la rubrique est dans sa pastille, cochée : la page n'a plus de grand titre.
         page.setContentsMargins(MARGES_PAGE[0], 24, MARGES_PAGE[2], MARGES_PAGE[3])
@@ -540,7 +535,6 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
             disposition.setEnabled(not etat.personnalise)
             self._controles[reglage.ident] = disposition
             bloc = QWidget()
-            transparent(bloc)
             v = QVBoxLayout(bloc)
             v.setContentsMargins(0, 0, 0, 0)
             v.setSpacing(8)
@@ -550,7 +544,7 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
             note.setFont(police(13))
             note.setWordWrap(True)
             note.setTextFormat(Qt.TextFormat.PlainText)
-            note.setStyleSheet("color: #e8955a; background: transparent;")
+            encrer(note, "#e8955a")
             note.setVisible(etat.personnalise)
             v.addWidget(note)
             self._note_preregle = note

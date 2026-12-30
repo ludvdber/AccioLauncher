@@ -41,7 +41,6 @@ from src.core.i18n import get_language, tr
 from src.core.liens import DISCORD_MEDIAS_URL
 from src.ui.composants import (
     TAILLE_MINIMALE_PAGE,
-    transparent,
     titre_page,
     ENCRE, ENCRE_DOUCE, bouton, bouton_retour, feuille_de_style, filtre as bouton_filtre, rond,
     surtitre, texte,
@@ -51,7 +50,7 @@ from src.ui.flow_layout import FlowLayout
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
 from src.ui.manette_nav import GARDE_FLECHES
-from src.ui.theme import RAYON_CARTE, current as current_theme, themed
+from src.ui.theme import RAYON_CARTE, current as current_theme, encrer, themed
 from src.ui.utils import open_local_path, open_url, zone_defilable
 
 log = logging.getLogger(__name__)
@@ -287,11 +286,21 @@ class GaleriePage(QDialog):
         if self.choisie is None:
             self._montrer(None)
 
+    def reject(self) -> None:
+        """Échap. Posée dans une autre page, c'est elle qui se ferme : celle-ci reste prête à resservir."""
+        if self._integree:
+            self.finished.emit(0)
+        else:
+            super().reject()
+
+    def a_jour(self) -> bool:
+        """Le dossier des captures dit-il toujours la même chose qu'à l'ouverture ?"""
+        return galerie.lister(self._jeux) == self.captures
+
     # ── Construction ──
 
     def _contenu(self) -> QWidget:
         page = QWidget()
-        transparent(page)
         lay = QVBoxLayout(page)
         lay.setContentsMargins(40, 22, 40, 28)
         lay.setSpacing(0)
@@ -353,7 +362,7 @@ class GaleriePage(QDialog):
             v.setSpacing(10)
             entete = QLabel(mois(annee, numero))
             entete.setFont(cinzel(9, bold=True))
-            entete.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+            encrer(entete, ENCRE_DOUCE)
             v.addWidget(entete)
             grille = QWidget()
             flux_mois = FlowLayout(grille, spacing=10)
@@ -414,7 +423,7 @@ class GaleriePage(QDialog):
         self._titre_jeu.setTextFormat(Qt.TextFormat.PlainText)
         self._titre_jeu.setWordWrap(True)
         self._titre_jeu.setFont(cinzel(12, bold=True))
-        self._titre_jeu.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self._titre_jeu, ENCRE)
         lay.addWidget(self._titre_jeu)
         lay.addSpacing(4)
         self._details = texte("", 13, ENCRE_DOUCE, retour=True)

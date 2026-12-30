@@ -42,13 +42,12 @@ from src.core.i18n import tr, trn, typo
 from src.core.reglages_table import Reglage
 from src.ui.composants import (
     bouton, ENCRE_DOUCE, icone_de_bouton, lien, LISTE, MARGES_PAGE, pastille, petit_titre, police, Rangee,
-    transparent,
 )
 from src.ui.comparateur_image import Comparateur
 from src.ui.fonts import cinzel
 from src.ui.reglages_rubriques import _COULEUR_NOTE, _COULEURS_COUT, _NIVEAUX, _RESSOURCES
 from src.ui.reglages_widgets import _CartePrereglage, _etiquette_beta, _Points, _texte_beta
-from src.ui.theme import RAYON_CARTE, accent_qcolor, themed
+from src.ui.theme import RAYON_CARTE, accent_qcolor, encrer, themed
 from src.ui.theme import current as theme_courant
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.utils import liste_deroulante, zone_defilable
@@ -217,7 +216,6 @@ class Boutons(QWidget):
 
     def __init__(self, reglage: Reglage) -> None:
         super().__init__()
-        transparent(self)
         self._groupe = QButtonGroup(self)
         self._groupe.setExclusive(True)
         self._valeurs = list(reglage.choix)
@@ -468,7 +466,7 @@ class _Fiche(QFrame):
         self.titre.setWordWrap(True)
         self.titre.setTextFormat(Qt.TextFormat.PlainText)
         self.titre.setFont(cinzel(12, bold=True))
-        self.titre.setStyleSheet("color: #f4f2f8; background: transparent;")
+        encrer(self.titre, "#f4f2f8")
         lay.addWidget(self.titre)
         # L'avant/après pris en jeu, quand le réglage en a un (HP5, HP6) : caché sinon.
         self.apercu = Comparateur(_LARGEUR_FICHE - 36)
@@ -477,19 +475,18 @@ class _Fiche(QFrame):
         self.texte.setWordWrap(True)
         self.texte.setTextFormat(Qt.TextFormat.RichText)
         self.texte.setFont(police(13))
-        self.texte.setStyleSheet("color: #d8d6e6; background: transparent;")
+        encrer(self.texte, "#d8d6e6")
         lay.addWidget(self.texte)
         self.valeurs = QLabel("")
         self.valeurs.setWordWrap(True)      # « Plein écran sans bordure » était coupé
         self.valeurs.setTextFormat(Qt.TextFormat.RichText)
         self.valeurs.setFont(police(13))
-        transparent(self.valeurs)
         lay.addWidget(self.valeurs)
         self.notes = QLabel("")
         self.notes.setWordWrap(True)
         self.notes.setTextFormat(Qt.TextFormat.RichText)
         self.notes.setFont(police(12))
-        self.notes.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self.notes, ENCRE_DOUCE)
         lay.addWidget(self.notes)
         boutons = QHBoxLayout()
         boutons.setSpacing(8)
@@ -520,7 +517,6 @@ class PageAvecFiche(QWidget):
 
     def __init__(self, contenu: QWidget) -> None:
         super().__init__()
-        transparent(self)
         self.setStyleSheet(themed(_STYLE))
         self.fiche = _Fiche(simple=True)
         h = QHBoxLayout(self)
@@ -529,7 +525,6 @@ class PageAvecFiche(QWidget):
         self.zone = zone_defilable(contenu)     # la colonne de lignes, qui défile
         h.addWidget(self.zone, stretch=1)
         self._zone_fiche = QWidget()
-        transparent(self._zone_fiche)
         v = QVBoxLayout(self._zone_fiche)
         v.setContentsMargins(0, MARGES_PAGE[1], MARGES_PAGE[2], 0)
         v.addWidget(self.fiche)
@@ -634,7 +629,6 @@ class _LigneImage(QFrame):
         v.setSpacing(2)
         # Du haut vers le bas (règle 143) : chaque conteneur posé avant d'être rempli.
         self.haut = QWidget()
-        transparent(self.haut)
         v.addWidget(self.haut)
         h = QHBoxLayout(self.haut)
         h.setContentsMargins(0, 0, 0, 0)
@@ -644,7 +638,7 @@ class _LigneImage(QFrame):
         self.libelle.setWordWrap(True)
         self.libelle.setMinimumWidth(1)
         self.libelle.setFont(police(14))
-        self.libelle.setStyleSheet("color: #ecebf3; background: transparent;")
+        encrer(self.libelle, "#ecebf3")
         h.addWidget(self.libelle, stretch=1)
         # Pas sur la Difficulté, tout entière en essai : la pastille de son titre le dit une fois.
         if reglage is not None and reglage.beta and reglage.onglet != "difficulte":
@@ -661,7 +655,6 @@ class _LigneImage(QFrame):
         h.addWidget(self.points)
         case = QWidget()
         case.setObjectName("caseControle")
-        transparent(case)
         case.setFixedWidth(_LARGEUR_CONTROLE)
         h.addWidget(case)
         hc = QHBoxLayout(case)
@@ -678,7 +671,7 @@ class _LigneImage(QFrame):
         f = police(12)
         f.setItalic(True)
         self.note.setFont(f)
-        self.note.setStyleSheet(f"color: {_COULEUR_NOTE}; background: transparent;")
+        encrer(self.note, _COULEUR_NOTE)
         self.note.hide()
         v.addWidget(self.note)
         controle.setAccessibleName(nom)
@@ -874,7 +867,7 @@ class PageImage(QWidget):
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(24)
         tete = QWidget()
-        transparent(tete, "teteImage")
+        tete.setObjectName("teteImage")
         # Posée dans la page AVANT d'être rendue visible : sans parent, `setVisible(True)` la montrait
         # comme une fenêtre à part, un quart de seconde à l'ouverture.
         racine.addWidget(tete, alignment=Qt.AlignmentFlag.AlignTop)
@@ -891,7 +884,7 @@ class PageImage(QWidget):
         self.recherche.installEventFilter(self)
         haut.addWidget(self.recherche)
         rangee = QWidget()
-        transparent(rangee, "ongletsImage")
+        rangee.setObjectName("ongletsImage")
         liste = QVBoxLayout(rangee)
         liste.setContentsMargins(0, 0, 0, 0)
         liste.setSpacing(2)
@@ -927,13 +920,11 @@ class PageImage(QWidget):
         self._corps = corps = QHBoxLayout()
         corps.setSpacing(20)
         self.pile = QStackedWidget()
-        transparent(self.pile)
         for _cat in self.categories:
             self.pile.addWidget(QWidget())     # bâtie à son premier affichage
         # Juste après les catégories ; les résultats de recherche restent la dernière page de la pile.
         self.pile.addWidget(zone_defilable(self._page_prereglages()) if self._prereglages else QWidget())
         self._resultats = QWidget()
-        transparent(self._resultats)
         self._lay_resultats = QVBoxLayout(self._resultats)
         self._lay_resultats.setContentsMargins(0, 0, 0, 0)
         self._lay_resultats.setSpacing(12)
@@ -1009,7 +1000,6 @@ class PageImage(QWidget):
 
     def _page(self, cat: reglages_image.Categorie, contenu: QWidget) -> None:
         """Remplit `contenu`, déjà posé dans sa zone : chaque carte est posée avant ses lignes."""
-        transparent(contenu)
         v = QVBoxLayout(contenu)
         v.setContentsMargins(0, 0, 8, 0)
         v.setSpacing(0)
@@ -1043,7 +1033,7 @@ class PageImage(QWidget):
             note.setFont(police(13))
             note.setWordWrap(True)
             note.setTextFormat(Qt.TextFormat.PlainText)
-            note.setStyleSheet(f"color: {_COULEUR_AVERTIR}; background: transparent;")
+            encrer(note, _COULEUR_AVERTIR)
             v.addWidget(note)
         v.addStretch()
 
@@ -1074,7 +1064,6 @@ class PageImage(QWidget):
         Elle nomme ces catégories, et le préréglage survolé ou au focus montre AVANT le clic chaque
         réglage qu'il changera, avec sa catégorie : rien n'est écrasé sans qu'on le voie."""
         contenu = QWidget()
-        transparent(contenu)
         v = QVBoxLayout(contenu)
         v.setContentsMargins(0, 0, 8, 0)
         v.setSpacing(0)
@@ -1098,7 +1087,7 @@ class PageImage(QWidget):
         self.portee_prereglages = QLabel(tr("Chacun règle d'un coup : {}.").format(", ".join(noms)))
         self.portee_prereglages.setWordWrap(True)
         self.portee_prereglages.setFont(police(13))
-        self.portee_prereglages.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self.portee_prereglages, ENCRE_DOUCE)
         v.addWidget(self.portee_prereglages)
         v.addSpacing(12)
         v.addWidget(self._bloc_prereglages())
@@ -1119,7 +1108,7 @@ class PageImage(QWidget):
         self.apercu.setWordWrap(True)
         self.apercu.setTextFormat(Qt.TextFormat.RichText)
         self.apercu.setFont(police(13))
-        self.apercu.setStyleSheet("color: #d8d6e6; background: transparent;")
+        encrer(self.apercu, "#d8d6e6")
         dedans.addWidget(self.apercu)
         v.addWidget(self.carte_apercu)
         v.addStretch()
@@ -1204,7 +1193,7 @@ class PageImage(QWidget):
             valeur.setFont(police(12))
             valeur.setFixedWidth(58)
             valeur.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            valeur.setStyleSheet(themed("color: #f4e2a8; background: transparent;"))
+            encrer(valeur, themed("#f4e2a8"))
             # Le pictogramme « remettre » des autres boutons de la fenêtre : le « ↺ » sortait
             # d'une police de secours, plus fin, et tournait dans l'autre sens.
             retour = QPushButton()
@@ -1220,7 +1209,6 @@ class PageImage(QWidget):
             c.glisse.connect(lambda x, lbl=valeur, rr=r: (lbl.setText(_chiffre(rr, x)), self._maj_fiche(x)))
             c.choisi.connect(lambda x, i=r.ident, rr=r: self.regler(i, rc.arrondir(rr, x)))
             fin = QWidget()
-            transparent(fin)
             hf = QHBoxLayout(fin)
             hf.setContentsMargins(0, 0, 0, 0)
             hf.setSpacing(2)
@@ -1621,7 +1609,7 @@ class PageImage(QWidget):
         lay.addWidget(self._carte_trouves)
         self._aucun = QLabel()
         self._aucun.setFont(police(13))
-        self._aucun.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self._aucun, ENCRE_DOUCE)
         lay.addWidget(self._aucun)
         lay.addStretch()
 

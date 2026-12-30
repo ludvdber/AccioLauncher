@@ -52,7 +52,6 @@ from src.ui.composants import (
     ENCRE_DOUCE, LISTE_HAUTE, Carte, Chemin, LigneReglage, Rangee, bouton, icone_de_bouton,
     espace_du_volume, feuille_de_style, police, surtitre, texte,
     lien,
-    transparent,
 )
 from src.ui.fenetre_message import message
 from src.ui import about_page, manette_nav
@@ -60,7 +59,7 @@ from src.ui.disk_scan_worker import DiskScanWorker
 from src.core.season import (
     SEASON_LABELS, SEASONS,
 )
-from src.ui.theme import THEMES, accent_qcolor, current as current_theme, themed
+from src.ui.theme import THEMES, accent_qcolor, current as current_theme, encrer, themed
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.utils import avertir, is_writable_dir, open_local_path, zone_defilable
 
@@ -152,7 +151,7 @@ class _Pastilles(QWidget):
 
     def __init__(self, rubriques) -> None:
         super().__init__()
-        transparent(self, "rubriques")
+        self.setObjectName("rubriques")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
@@ -299,7 +298,6 @@ class SettingsDialog(QDialog):
         """Les marges autour d'une page, alignée sur les pastilles du bandeau, et une largeur bornée ; `centrer` :
         une page plus étroite que la colonne (À propos) se pose au milieu."""
         cadre = QWidget()
-        transparent(cadre, "margesPage")
         lay = QHBoxLayout(cadre)
         lay.setContentsMargins(MARGES_PAGE[0], 24, MARGES_PAGE[2], 24)
         page.setMaximumWidth(largeur)
@@ -315,7 +313,6 @@ class SettingsDialog(QDialog):
     def _bloc(titre: str, *contenus: QWidget, etirer: bool = True) -> QWidget:
         """Un surtitre doré et ce qu'il annonce, qui prend la hauteur que la rangée lui donne."""
         bloc = QWidget()
-        transparent(bloc)
         lay = QVBoxLayout(bloc)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
@@ -341,7 +338,6 @@ class SettingsDialog(QDialog):
     def _page(*sections: QWidget) -> QWidget:
         """Une page de blocs, de haut en bas (une rangée de deux compte pour un)."""
         page = QWidget()
-        transparent(page, "pageCartes")
         lay = QVBoxLayout(page)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(24)
@@ -380,7 +376,7 @@ class SettingsDialog(QDialog):
         que rien n'a changé (montrée au premier changement de langue ou de thème)."""
         btn = self._restart_button()
         ligne = LigneReglage(phrase, "", btn)
-        ligne.titre.setStyleSheet(themed("color: #e8c547; background: transparent;"))
+        encrer(ligne.titre, themed("#e8c547"))
         ligne.titre.setWordWrap(True)
         ligne.hide()
         return ligne, btn
@@ -391,7 +387,6 @@ class SettingsDialog(QDialog):
         # Vos jeux : l'anneau du disque, puis ce qu'il contient, où, et ce qui reste libre.
         dossier = Carte()
         haut = QWidget()
-        transparent(haut)
         lay_haut = QHBoxLayout(haut)
         lay_haut.setContentsMargins(20, 18, 20, 18)
         lay_haut.setSpacing(18)
@@ -432,7 +427,6 @@ class SettingsDialog(QDialog):
         # toucher à ce fichier (src/core/i18n.available_languages) ; sans drapeau connu, la pastille reste nue.
         langue = Carte()
         interieur = QWidget()
-        transparent(interieur)
         lay_langue = QVBoxLayout(interieur)
         lay_langue.setContentsMargins(20, 18, 20, 18)
         lay_langue.setSpacing(12)
@@ -676,7 +670,6 @@ class SettingsDialog(QDialog):
         """Le bouton sous les numéros d'À propos, et son résultat dessous
         (`verification_forcee`)."""
         bloc = QWidget()
-        transparent(bloc)
         lay = QVBoxLayout(bloc)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
@@ -912,7 +905,7 @@ class SettingsDialog(QDialog):
             return
         self._verification_en_cours = True
         self._update_status.setText(tr("Vérification des mises à jour…"))
-        self._update_status.setStyleSheet(themed("color: #d6a72c;"))
+        encrer(self._update_status, themed("#d6a72c"))
         self._update_status.show()
         self.verification_demandee.emit()
 
@@ -928,7 +921,7 @@ class SettingsDialog(QDialog):
         self.construire_rubrique(_RANG_A_PROPOS)
         color = "#2ecc71" if success else "#8a8aaa"
         self._update_status.setText(message)
-        self._update_status.setStyleSheet(f"color: {color};")
+        encrer(self._update_status, color)
         self._update_status.show()
 
     def jeux_a_mettre_a_jour(self) -> int:

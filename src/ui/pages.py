@@ -6,7 +6,11 @@ bibliothèque.
 
 Les classes restent des `QDialog` : `accept()`/`reject()` ferment la page, Échap
 aussi, et `done()` enregistre. Elles ne sont simplement pas des fenêtres
-(`Qt.WindowType.Widget`). La barre de progression reste sous la pile : une
+(`Qt.WindowType.Widget`).
+
+Une page GARDÉE (le Carnet et les Collections, quand la mémoire le permet) n'est pas
+détruite en se fermant : elle se cache, et `rouvrir` la remontre telle quelle. Ce qui
+change ce qu'elle montre (une partie, un jeu installé…) passe par `oublier`. La barre de progression reste sous la pile : une
 opération se suit depuis n'importe où.
 """
 
@@ -15,6 +19,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import QDialog, QStackedWidget, QVBoxLayout, QWidget
 
+from src.core import memoire
 from src.ui import filtres_globaux
 from src.ui.title_bar import BIBLIOTHEQUE
 
@@ -39,6 +44,7 @@ class Pages(QStackedWidget):
         self._barre = None
         self._fenetre: QWidget | None = None
         self.cle = ""
+        self._gardees: dict[str, QDialog] = {}
 
     def brancher(self, particules, barre_titre) -> None:
         """Ce qui naît après la pile : les particules et la barre du haut."""
@@ -66,12 +72,55 @@ class Pages(QStackedWidget):
         self.ouvrir(page, cle)
         return page
 
-    def ouvrir(self, dlg: QDialog, cle: str = "") -> None:
-        """Pose `dlg` à la place de la bibliothèque. `cle` : l'onglet à souligner,
-        sinon celui que la page déclare (propriété Qt « onglet » : le Carnet ouvert
-        depuis la fiche souligne son onglet)."""
-        cle = cle or str(dlg.property("onglet") or "")
-        self.fermer()
+    def rouvrir[P: QDialog](self, cle: str, fabrique: Callable[[], P], reprendre: Callable[[P], bool]) -> P:
+        """La page gardée de l'onglet `cle`, remise à jour par `reprendre` (faux : elle ne peut pas
+        resservir) ; sinon une neuve, gardée à son tour si la mémoire le permet."""
+        gardee: P | None = self._gardees.get(cle)  # type: ignore[assignment]   # rangée par cette même méthode
+        if gardee is not None:
+            if self.page is not gardee:
+                self.fermer()
+            with filtres_globaux.suspendus():
+                bonne = reprendre(gardee)
+            if bonne:
+                if self.page is not gardee:
+                    self._montrer(gardee, cle)
+                return gardee
+            self._detruire(self._gardees.pop(cle))
+        page = filtres_globaux.batie(fabrique)
+        self.ouvrir(page, cle)
+        if memoire.a_l_aise():
+            self._gardees[cle] = page
+        return page
+
+    def preparer(self, cle: str, fabrique: Callable[[], QDialog]) -> None:
+        """Bâtit d'avance la page gardée de `cle`, cachée ; `peindre_d_avance` fait le reste."""
+        if cle in self._gardees or self.cle == cle:
+            return
+        page = filtres_globaux.batie(fabrique)
+        self._adopter(page)
+        self._gardees[cle] = page
+
+    def gardee(self, cle: str) -> QDialog | None:
+        return self._gardees.get(cle)
+
+    def peindre_d_avance(self, widget: QWidget) -> None:
+        """Mise en page et première peinture hors de l'écran : au premier affichage, il ne reste rien à faire."""
+        if widget is self.page:             # ouverte entre-temps : c'est déjà fait
+            return
+        with filtres_globaux.suspendus():
+            if widget.parentWidget() is self:
+                widget.resize(self.size())
+            widget.grab()
+
+    def oublier(self) -> None:
+        """Ce que montrent les pages gardées a changé : elles se rebâtiront. Celle qu'on regarde reste,
+        et sera détruite en se fermant."""
+        gardees, self._gardees = self._gardees, {}
+        for page in gardees.values():
+            if page is not self.page:
+                self._detruire(page)
+
+    def _adopter(self, dlg: QDialog) -> None:
         # Parent et drapeaux d'UN geste : chaque rattachement repasse la feuille de style sur
         # tous les widgets de la page. Filtres globaux retirés (`filtres_globaux`).
         with filtres_globaux.suspendus():
@@ -81,6 +130,24 @@ class Pages(QStackedWidget):
         dlg.setMinimumSize(0, 0)
         dlg.finished.connect(lambda _r, d=dlg: self._retirer(d))
         self.addWidget(dlg)
+
+    def _detruire(self, dlg: QDialog) -> None:
+        liberer = getattr(dlg, "liberer", None)
+        if liberer is not None:
+            liberer()
+        self.removeWidget(dlg)
+        dlg.deleteLater()
+
+    def ouvrir(self, dlg: QDialog, cle: str = "") -> None:
+        """Pose `dlg` à la place de la bibliothèque. `cle` : l'onglet à souligner,
+        sinon celui que la page déclare (propriété Qt « onglet » : le Carnet ouvert
+        depuis la fiche souligne son onglet)."""
+        cle = cle or str(dlg.property("onglet") or "")
+        self.fermer()
+        self._adopter(dlg)
+        self._montrer(dlg, cle)
+
+    def _montrer(self, dlg: QDialog, cle: str) -> None:
         self.cle = cle
         self.setCurrentWidget(dlg)
         dlg.show()
@@ -112,8 +179,12 @@ class Pages(QStackedWidget):
     def _retirer(self, dlg: QDialog) -> None:
         if self.indexOf(dlg) < 0:
             return
-        self.removeWidget(dlg)
-        dlg.deleteLater()
+        if dlg not in self._gardees.values():
+            self._detruire(dlg)
+        elif self.currentWidget() is not dlg:
+            return
+        else:
+            self.setCurrentIndex(0)
         # Les paquets entiers des jeux lus par la page (jusqu'à 59 Mo chacun) se rendent ;
         # les textures extraites restent, petites (`textures_ue1.liberer`).
         from src.core import textures_ue1

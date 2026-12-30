@@ -176,6 +176,35 @@ def test_la_carte_graphique_recoit_chaque_nouveau_modele(qtbot, monkeypatch):
     assert gpu.poses[-1] is None and v._gpu is gpu
 
 
+@pytest.mark.parametrize("dpr", [1.0, 1.25, 1.5])
+@pytest.mark.parametrize(("lacet", "tangage", "zoom"), [(20, 8, 1.0), (75, -35, 1.0), (200, 35, 0.6), (45, 0, 2.5)])
+def test_le_cadre_contient_tout_le_modele(qtbot, dpr, lacet, tangage, zoom):
+    """La carte graphique ne dessine que ce cadre : un point dehors serait coupé."""
+    v = Modele3D()
+    qtbot.addWidget(v)
+    v.resize(1500, 800)
+    v.poser(_carre(), {"rouge": _rouge()})
+    v._mesurer(v.points_du_moment())
+    v.lacet, v.tangage, v.zoom = lacet, tangage, zoom
+    cadre = v.cadre(dpr)
+    assert cadre.width() * cadre.height() <= 1500 * 800 * dpr * dpr
+    if zoom == 1.0:
+        assert cadre.width() < 1500 * dpr * 0.7, "le vide de part et d'autre ne se dessine plus"
+    for x, y, _ in v.projeter():
+        x, y = min(max(x, 0), 1500) * dpr, min(max(y, 0), 800) * dpr
+        assert cadre.left() <= x <= cadre.right() + 1 and cadre.top() <= y <= cadre.bottom() + 1
+
+
+def test_un_modele_neuf_reprend_sa_propre_mesure(qtbot):
+    v = Modele3D()
+    qtbot.addWidget(v)
+    v.poser(_carre())
+    points = v.points_du_moment()
+    assert v._mesurer(points) and not v._mesurer(points)
+    v.poser(_carre())
+    assert v._rayon == 0.0 and v._mesurer(v.points_du_moment())
+
+
 def test_au_repos_la_rotation_passe_a_30_images(qtbot):
     """Audit du 2026-10-31 : la visionneuse ouverte prenait la moitié d'un cœur.
     Au repos, 30 images/s à la même vitesse ; un geste rend les 60."""

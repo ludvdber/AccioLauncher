@@ -152,7 +152,7 @@ class TestBoutonsCommuns:
 
         jaquette = QPixmap(60, 80)
         jaquette.fill()
-        monkeypatch.setattr(choix_jeux, "_jaquette", lambda _chemin: jaquette)
+        monkeypatch.setattr(choix_jeux, "jaquette", lambda _chemin: jaquette)
 
         class Jeu:
             cover_image = "hp1.jpg"

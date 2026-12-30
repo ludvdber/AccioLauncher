@@ -26,10 +26,10 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core.i18n import tr
-from src.ui.composants import ENCRE, lien, police, transparent
+from src.ui.composants import ENCRE, lien, police
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 
 OR = "#d6a72c"
 OR_CLAIR = "#f0d060"
@@ -111,7 +111,7 @@ def libelle(contenu: str, px: int = 14, encre: str = ENCRE, *, retour: bool = Fa
     lbl = QLabel(contenu)
     lbl.setTextFormat(Qt.TextFormat.PlainText)
     lbl.setFont(police(px, gras=gras))
-    lbl.setStyleSheet(themed(f"color: {encre}; background: transparent;"))
+    encrer(lbl, themed(encre))
     if retour:
         lbl.setWordWrap(True)
         lbl.setMinimumWidth(1)
@@ -160,7 +160,6 @@ def alerte(phrase: str, geste: QPushButton | None = None) -> QFrame:
     """Ce qui empêche de partir : le triangle, la phrase, et le geste qui le règle quand il existe."""
     f, lay = cadre("alerteCourse", (12, 10, 12, 10), 12, horizontal=True)
     icone = QLabel()
-    transparent(icone)
     icone.setPixmap(pixmap_icone("attention", 18, QColor("#e8968a")))
     lay.addWidget(icone, alignment=Qt.AlignmentFlag.AlignTop)
     lay.addWidget(libelle(phrase, 14, "#f2c4bc", retour=True), 1)

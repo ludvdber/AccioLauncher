@@ -20,7 +20,7 @@ from src.core import folio, folio_hp2, folio_hp3, folio_hp4, folio_hp5, folio_hp
 from src.core.formatting import format_relative_date
 from src.core.i18n import get_language, tr, trn
 from src.ui.fonts import body_font
-from src.ui.theme import RAYON_CARTE, accent_qcolor, themed
+from src.ui.theme import RAYON_CARTE, accent_qcolor, encrer, themed
 
 # Au-delà, le bloc s'étirerait sur toute la colonne pour trois lignes courtes.
 LARGEUR_MAX = 380
@@ -231,10 +231,10 @@ class BlocFolio(QFrame):
         haut.setSpacing(10)
         self._compte = QLabel()
         self._compte.setFont(body_font(14))
-        self._compte.setStyleSheet("color: #f2f2f4; background: transparent;")
+        encrer(self._compte, "#f2f2f4")
         lien = QLabel(tr("Folio") + " ›")
         lien.setFont(body_font(12))
-        lien.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+        encrer(lien, themed("#d6a72c"))
         haut.addWidget(self._compte)
         haut.addStretch(1)
         haut.addWidget(lien)
@@ -244,7 +244,7 @@ class BlocFolio(QFrame):
         self._detail = QLabel()
         self._detail.setFont(body_font(12))
         # Opaque (règle 65), même gris que la ligne méta.
-        self._detail.setStyleSheet("color: #b4b4d0; background: transparent;")
+        encrer(self._detail, "#b4b4d0")
         # Une seule ligne, courte (« Serpentard mène ») : en deux, la hauteur
         # du bloc ne suit pas et la seconde est coupée.
         colonne.addWidget(self._detail)

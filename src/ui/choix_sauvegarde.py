@@ -17,13 +17,13 @@ from PyQt6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QLabel, QMessageB
 from src.core import sauvegarde_20cm as s20
 from src.core.game_data import GameData
 from src.core.i18n import get_language, tr
-from src.ui.composants import bouton, feuille_de_style, texte, transparent
+from src.ui.composants import bouton, feuille_de_style, texte
 from src.ui.difficulte_panneau import titre_section
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fenetre_message import message
 from src.ui.fonts import cinzel
 from src.ui.settings_panel import _COMBO_STYLE
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 from src.ui.utils import liste_deroulante
 
 _FENETRE = "QDialog { background: #0d0d1a; border: 1px solid rgba(214,167,44,0.3); }"
@@ -74,7 +74,6 @@ def bloc(game: GameData, partie_en_cours: Callable[[], str], parent: QWidget | N
         return None
     titre, phrase, libelle = _TEXTES[game.id]
     section = QWidget(parent)
-    transparent(section, "dansLaSauvegarde")
     v = QVBoxLayout(section)
     v.setContentsMargins(0, 0, 0, 0)
     v.setSpacing(14)
@@ -111,7 +110,7 @@ class ChoixSauvegarde(QDialog):
         tete = QLabel(tr(titre))
         tete.setTextFormat(Qt.TextFormat.PlainText)
         tete.setFont(cinzel(14, bold=True))
-        tete.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+        encrer(tete, themed("#d6a72c"))
         lay.addWidget(tete)
         lay.addWidget(texte(tr(phrase), 13, _DOUX, retour=True))
 

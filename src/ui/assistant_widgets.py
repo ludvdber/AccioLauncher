@@ -15,11 +15,11 @@ from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, Chemin, police, transparent
+from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, Chemin, police
 from src.ui.fonts import cinzel, cinzel_decorative
 from src.ui.icon_button import pixmap_icone
 from src.ui.reglages_widgets import _Jaquette
-from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, THEMES, accent_qcolor
+from src.ui.theme import RAYON_CARTE, RAYON_CONTROLE, THEMES, accent_qcolor, encrer
 
 # Écrit dans la palette Poudlard : `themed()` le recolore à chaque changement.
 STYLE = f"""
@@ -145,7 +145,7 @@ class _EtapeRail(QWidget):
     def regler(self, etat: int) -> None:
         self.pion.regler(etat)
         encre = {_Pion.A_VENIR: ENCRE_DISCRETE, _Pion.ICI: _ENCRE_ICI}.get(etat, _ENCRE_RAIL)
-        self.libelle.setStyleSheet(f"color: {encre}; background: transparent;")
+        encrer(self.libelle, encre)
 
 
 class RailEtapes(QWidget):
@@ -153,7 +153,6 @@ class RailEtapes(QWidget):
 
     def __init__(self, libelles: list[str], premiere_faite: str = "") -> None:
         super().__init__()
-        transparent(self)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(4)
@@ -227,7 +226,7 @@ class CarteLangue(CarteChoix):
         nom_lbl = QLabel(nom)
         nom_lbl.setTextFormat(Qt.TextFormat.PlainText)
         nom_lbl.setFont(police(22))
-        nom_lbl.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(nom_lbl, ENCRE)
         lay.addWidget(nom_lbl)
         self._figer_enfants()
         self.toggled.connect(self._teinter)
@@ -235,7 +234,7 @@ class CarteLangue(CarteChoix):
 
     def _teinter(self, coche: bool) -> None:
         encre = accent_qcolor().name() if coche else ENCRE_DOUCE
-        self._code.setStyleSheet(f"color: {encre}; background: transparent;")
+        encrer(self._code, encre)
 
 
 class _Rond(QWidget):
@@ -274,7 +273,7 @@ class CarteReponse(CarteChoix):
         self.texte.setTextFormat(Qt.TextFormat.PlainText)
         self.texte.setWordWrap(True)
         self.texte.setFont(police(14))
-        self.texte.setStyleSheet("color: #e4e1ef; background: transparent;")
+        encrer(self.texte, "#e4e1ef")
         self.texte.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         lay.addWidget(self.texte, stretch=1)
         self._figer_enfants()
@@ -332,7 +331,7 @@ class CarteCouleur(CarteChoix):
         nom_lbl = QLabel(nom)
         nom_lbl.setTextFormat(Qt.TextFormat.PlainText)
         nom_lbl.setFont(police(14))
-        nom_lbl.setStyleSheet(f"color: {ENCRE}; background: transparent; border: none;")
+        encrer(nom_lbl, ENCRE)
         # Sa ligne entière, jambages compris : sans maison choisie, la note vide
         # prenait sa part de hauteur et coupait le bas de « Gryffondor ».
         nom_lbl.setMinimumHeight(nom_lbl.fontMetrics().height())
@@ -341,7 +340,7 @@ class CarteCouleur(CarteChoix):
         self.note.setTextFormat(Qt.TextFormat.PlainText)
         self.note.setWordWrap(True)
         self.note.setFont(police(12))
-        self.note.setStyleSheet(f"color: {palette.accent_light}; background: transparent; border: none;")
+        encrer(self.note, palette.accent_light)
         lay.addWidget(self.note)
         self.note.setVisible(False)          # après l'ajout : sans parent, une fenêtre
         lay.addStretch()
@@ -447,7 +446,7 @@ class LigneJeu(QPushButton):
         nom_lbl = QLabel(nom)
         nom_lbl.setTextFormat(Qt.TextFormat.PlainText)
         nom_lbl.setFont(police(14))
-        nom_lbl.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(nom_lbl, ENCRE)
         colonne.addWidget(nom_lbl)
         colonne.addWidget(Chemin(dossier, 12, ENCRE_DOUCE))
         lay.addLayout(colonne, stretch=1)
@@ -455,7 +454,7 @@ class LigneJeu(QPushButton):
             etat = QLabel(note)
             etat.setTextFormat(Qt.TextFormat.PlainText)
             etat.setFont(police(12))
-            etat.setStyleSheet(f"color: {encre_note}; background: transparent;")
+            encrer(etat, encre_note)
             lay.addWidget(etat)
         else:
             self._case = _Case(self)

@@ -27,10 +27,10 @@ from src.core.config import APP_VERSION, ASSETS_DIR, LOG_DIR
 from src.core.i18n import tr, translator_credits
 from src.core import nouveautes
 from src.core.liens import DEPOT_URL, DISCORD_URL, KOFI_URL, NOTES_VERSIONS_URL, SITE_URL
-from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, html_lien, lien, police, texte, transparent, lien_au_clavier
+from src.ui.composants import ENCRE, ENCRE_DISCRETE, ENCRE_DOUCE, html_lien, lien, police, texte, lien_au_clavier
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
-from src.ui.theme import RAYON_CARTE, accent_qcolor, themed
+from src.ui.theme import RAYON_CARTE, accent_qcolor, encrer, themed
 from src.ui.utils import open_url
 
 log = logging.getLogger(__name__)
@@ -51,14 +51,13 @@ def _capitales(contenu: str, px: int, encre: str, espacement: float = 2.0) -> QL
     f.setPixelSize(px)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, espacement)
     lbl.setFont(f)
-    lbl.setStyleSheet(themed(f"color: {encre}; background: transparent;"))
+    encrer(lbl, themed(encre))
     return lbl
 
 
 def _logo() -> QLabel:
     lbl = QLabel()
     lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    transparent(lbl)
     image = QPixmap(str(_LOGO))
     if image.isNull():
         lbl.setText("Accio Launcher")
@@ -181,7 +180,7 @@ def _nom_contributeur(c) -> QWidget:
     f.setPixelSize(13)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.5)
     lbl.setFont(f)
-    lbl.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+    encrer(lbl, ENCRE)
     if not c.url:
         return lbl
     site = urlparse(c.url).hostname or c.url
@@ -189,7 +188,6 @@ def _nom_contributeur(c) -> QWidget:
     # Le nom d'hôte vient du catalogue : une infobulle l'interpréterait (règle 57).
     lbl.setToolTip("<qt>" + escape(tr("Ouvrir {}").format(site), quote=False) + "</qt>")
     ligne = QWidget()
-    transparent(ligne)
     h = QHBoxLayout(ligne)
     h.setContentsMargins(0, 0, 0, 0)
     h.setSpacing(6)
@@ -277,7 +275,7 @@ def _mention_legale() -> QLabel:
     lbl.setWordWrap(True)
     lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
     lbl.setFont(police(12))
-    lbl.setStyleSheet(f"color: {ENCRE_DISCRETE}; background: transparent;")
+    encrer(lbl, ENCRE_DISCRETE)
     lien_au_clavier(lbl)
     lbl.linkActivated.connect(open_url)
     return lbl
@@ -378,7 +376,6 @@ def _depannage(manager) -> QFrame:
     lay.setSpacing(14)
     image = QLabel()
     image.setPixmap(pixmap_icone("rapport", 18, QColor("#a9a7c4")))
-    transparent(image)
     lay.addWidget(image, alignment=Qt.AlignmentFlag.AlignVCenter)
     phrase = texte(tr(
         "Un souci ? Copiez le rapport de dépannage, une copie va aussi sur votre "

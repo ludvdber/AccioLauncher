@@ -16,6 +16,9 @@ FIXE à droite, dans une visionneuse qu'on fait tourner (`modele_3d`). Seul SON
 modèle est lu, sur un fil, en pleine taille (120 ms au plus pour HP5-HP6, 280 ms
 pour HP3) : lire ceux de toute la liste prendrait 2 à 3 s.
 
+Les fiches de chaque jeu déjà vu restent bâties (`_FichesDuJeu`), avec la fiche choisie et son
+modèle ; la visionneuse, elle, est commune à tous les jeux de la rubrique.
+
 Les fiches s'ouvrent avec l'histoire, comme la musique :
 une fiche fermée garde sa place, sans nom ni image ni modèle, avec le
 pourcentage qui l'ouvre ; à 75 % tout le jeu est ouvert.
@@ -27,19 +30,20 @@ from pathlib import Path
 
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage, QKeyEvent, QMouseEvent, QPainter, QPen, QPixmap
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
 
 from src.core import encyclopedie, maillages_ue1, mouvements
 from src.core.i18n import dans_la_langue, get_language, tr, trn
-from src.ui.composants import ENCRE, ENCRE_DOUCE, LISTE, icone_de_bouton, police, rond, texte, transparent
+from src.ui.composants import ENCRE, ENCRE_DOUCE, LISTE, icone_de_bouton, police, rond, texte
 from src.ui.carte_avancement import CarteAvancement, texte_seuil
 from src.ui.flow_layout import FlowLayout
 from src.ui.fonts import cinzel
 from src.ui.icon_button import pixmap_icone
 from src.ui.modele_3d import Modele3D, mouvement_de_repos
 from src.ui.theme import accent_qcolor, current as current_theme, themed
-from src.ui.utils import clear_layout, liste_deroulante, zone_defilable
+from src.ui.utils import liste_deroulante, zone_defilable
 from src.ui.vignettes_fiches import ModeleLu, images
+from src.ui.vues_gardees import VuesGardees
 
 _LARGEUR_FICHE = 400
 _IMAGE = QSize(96, 120)          # une carte de HP4 est deux fois plus haute que large
@@ -96,7 +100,6 @@ class EtatVide(QWidget):
         lay.setSpacing(14)
         lay.addStretch()
         image = QLabel()
-        transparent(image)
         image.setPixmap(embleme("", _EMBLEME_VIDE, self.devicePixelRatioF(), icone))
         lay.addWidget(image, alignment=Qt.AlignmentFlag.AlignHCenter)
         self._phrase = texte(phrase, 15, "#c9c7da", retour=True)
@@ -142,7 +145,6 @@ class _Fiche(QFrame):
         self._image = QLabel()
         self._image.setFixedSize(self.taille_image)
         self._image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        transparent(self._image)
         self._image.setPixmap(embleme(rubrique, self.taille_image, self.devicePixelRatioF(),
                                       "" if ouverte else "cadenas"))
         h.addWidget(self._image, alignment=Qt.AlignmentFlag.AlignVCenter if compacte else Qt.AlignmentFlag.AlignTop)
@@ -314,6 +316,39 @@ class _Scene(QFrame):
         self.bouton_animer.setAccessibleName(libelle)
 
 
+class _FichesDuJeu(QWidget):
+    """Les fiches d'un jeu, gardées d'une visite à l'autre : sa liste, la fiche choisie et le
+    modèle de celle-ci."""
+
+    def __init__(self, dossier: Path | None) -> None:
+        super().__init__()
+        self.setObjectName("transparent")
+        self.dossier = dossier
+        self.fiches: list[_Fiche] = []
+        self.choisie: _Fiche | None = None
+        self.avec_scene = False
+        # Le modèle de la SEULE fiche montrée : un modèle de HP6 pèse ~8 Mo de textures, et
+        # les garder tous s'additionnait au fil des clics.
+        self.modele: tuple[str, ModeleLu] | None = None
+        self.attendu: tuple[_Fiche, Future] | None = None
+        # À l'ouverture, la première fiche dont le modèle se lit ouvre la visionneuse.
+        self.candidates: list[_Fiche] = []
+        page = QWidget()
+        page.setObjectName("transparent")
+        self.lay = QVBoxLayout(page)
+        self.lay.setContentsMargins(40, 22, 40, 28)
+        self.lay.setSpacing(14)
+        self.liste = zone_defilable(page)
+        racine = QVBoxLayout(self)
+        racine.setContentsMargins(0, 0, 0, 0)
+        racine.addWidget(self.liste)
+
+    def oublier_attente(self) -> None:
+        if self.attendu is not None:
+            self.attendu[1].cancel()
+        self.attendu = None
+
+
 class VueEncyclopedie(QWidget):
     """Les fiches d'une rubrique pour le jeu choisi en haut de la page."""
 
@@ -323,53 +358,46 @@ class VueEncyclopedie(QWidget):
         self._media = media
         self.rubrique = rubrique
         self._jeu = ""
-        self.fiches: list[_Fiche] = []
-        page = QWidget()
-        page.setObjectName("transparent")
-        self._lay = QVBoxLayout(page)
-        self._lay.setContentsMargins(40, 22, 40, 28)
-        self._lay.setSpacing(14)
         # La liste défile à gauche, la fiche choisie reste à droite.
         self._racine = QHBoxLayout(self)
         self._racine.setContentsMargins(0, 0, 0, 0)
         self._racine.setSpacing(0)
-        self._liste = zone_defilable(page)
-        self._racine.addWidget(self._liste, stretch=1)
+        self._pile = QStackedWidget()
+        self._pile.setObjectName("transparent")
+        self._racine.addWidget(self._pile, stretch=1)
+        self._vues: VuesGardees[_FichesDuJeu] = VuesGardees(self._pile, _FichesDuJeu.oublier_attente)
+        self._montree: _FichesDuJeu | None = None
         self._fil = ThreadPoolExecutor(max_workers=1, thread_name_prefix="encyclopedie")
-        self._dossier: Path | None = None
-        # Le modèle de la SEULE fiche montrée : un modèle de HP6 pèse ~8 Mo de textures, et
-        # les garder tous s'additionnait au fil des clics.
-        self._modele: tuple[str, ModeleLu] | None = None
-        self._attendu: tuple[_Fiche, Future] | None = None
-        # À l'ouverture, la première fiche dont le modèle se lit ouvre la visionneuse.
-        self._candidates: list[_Fiche] = []
         self._vignettes_branchees = False
-        self._choisie: _Fiche | None = None
-        self.scene: _Scene | None = None
+        # Une seule visionneuse pour tous les jeux : elle change de modèle, pas de place.
+        self._scene: _Scene | None = None
         self._chargeur = QTimer(self)
         self._chargeur.setInterval(15)
-        self._chargeur.timeout.connect(self._poser_modele)
+        self._chargeur.timeout.connect(self._poser_modeles)
 
-    def montrer(self, jeu: str) -> None:
-        if jeu == self._jeu and self.fiches:
-            return
-        self._jeu = jeu
-        self._oublier_modele()
-        self._candidates = []
-        self._choisie = None
-        self._dossier = None
-        if self.scene is not None:
-            self.scene.modele.poser(None)
-            self.scene.hide()
-            self.scene.deleteLater()
-        self.scene = None
-        self._liste_etroite(False)
-        self.fiches = []
-        clear_layout(self._lay)
-        # Un autre jeu s'ouvre en tête : il gardait la hauteur du précédent, et la fiche
-        # montrée en grand (Harry) était hors de la vue.
-        self._liste.verticalScrollBar().setValue(0)
-        fiches = encyclopedie.fiches(self.rubrique, jeu) if jeu else []
+    @property
+    def fiches(self) -> list[_Fiche]:
+        return self._montree.fiches if self._montree is not None else []
+
+    @property
+    def scene(self) -> _Scene | None:
+        """La visionneuse, None quand le jeu montré n'a pas de modèle."""
+        return self._scene if self._montree is not None and self._montree.avec_scene else None
+
+    def _du_jeu(self, jeu: str) -> tuple[_FichesDuJeu, bool]:
+        """Les fiches de `jeu`, bâties à la première visite ou quand l'histoire en a ouvert d'autres."""
+        fiches = encyclopedie.fiches(self.rubrique, jeu) if jeu else ()
+        dossier = self._media.dossier_exe(jeu) if fiches else None
+        ouvertes = tuple(self._media.ouvert(jeu, f.seuil) for f in fiches)
+
+        def batir() -> _FichesDuJeu:
+            vue = _FichesDuJeu(dossier)
+            self._pile.addWidget(vue)       # dans la page d'abord, remplie ensuite (règle 143)
+            self._remplir(vue, jeu, fiches, ouvertes)
+            return vue
+        return self._vues.prendre(jeu, (dossier, ouvertes, self._media.avance(jeu) if fiches else None), batir)
+
+    def _remplir(self, vue: _FichesDuJeu, jeu: str, fiches, ouvertes: tuple[bool, ...]) -> None:
         if not fiches:
             if jeu:
                 phrase = tr("Pas encore de fiche pour ce jeu.")
@@ -377,124 +405,153 @@ class VueEncyclopedie(QWidget):
                 phrase = tr("Installez un jeu pour voir ses personnages ici.")
             else:
                 phrase = tr("Installez un jeu pour voir ses créatures ici.")
-            self._lay.addWidget(EtatVide(_ICONE[self.rubrique], phrase), stretch=1)
+            vue.lay.addWidget(EtatVide(_ICONE[self.rubrique], phrase), stretch=1)
             return
         # Les fiches OUVERTES sur le total : « 26 personnages » comptait aussi les fermées.
-        ouvertes = sum(self._media.ouvert(jeu, f.seuil) for f in fiches)
-        compte = trn(ouvertes, "{n} personnage sur {total}", "{n} personnages sur {total}") \
+        n = sum(ouvertes)
+        compte = trn(n, "{n} personnage sur {total}", "{n} personnages sur {total}") \
             if self.rubrique == encyclopedie.PERSONNAGES else \
-            trn(ouvertes, "{n} créature sur {total}", "{n} créatures sur {total}")
-        dossier = self._dossier = self._media.dossier_exe(jeu)
-        if dossier is not None and any(f.modele is not None and self._media.ouvert(jeu, f.seuil)
-                                       for f in fiches):
-            self.scene = _Scene()
-            self.scene.hide()               # jusqu'au premier modèle lu
-            self._racine.addWidget(self.scene, stretch=1)
-            # Étroite tout de suite : les fiches se peignaient sur deux colonnes, puis sautaient sur
-            # une à l'arrivée du premier modèle.
-            self._liste_etroite(True)
+            trn(n, "{n} créature sur {total}", "{n} créatures sur {total}")
+        vue.avec_scene = vue.dossier is not None and any(
+            f.modele is not None and ouverte for f, ouverte in zip(fiches, ouvertes, strict=True))
         carte = CarteAvancement()
-        carte.poser(self._media.nom(jeu), compte.format(n=ouvertes, total=len(fiches)),
+        carte.poser(self._media.nom(jeu), compte.format(n=n, total=len(fiches)),
                     self._media.avance(jeu), any(f.seuil > 0 for f in fiches))
-        self._lay.addWidget(carte)
+        vue.lay.addWidget(carte)
         flux = FlowLayout(spacing=14)
-        for fiche in fiches:
-            vue = _Fiche(self.rubrique, fiche, self._media.ouvert(jeu, fiche.seuil),
-                         compacte=self.scene is not None)
-            vue.choisie.connect(self.choisir)
-            flux.addWidget(vue)
-            self.fiches.append(vue)
-        self._lay.addLayout(flux)
-        self._lay.addStretch()
-        if self.scene is not None and self.fiches:
-            # Créée avant les fiches, la visionneuse passait avant elles au clavier.
-            QWidget.setTabOrder(self.fiches[-1], self.scene.mouvements)
-            QWidget.setTabOrder(self.scene.mouvements, self.scene.bouton_animer)
-        if dossier is None:
+        for fiche, ouverte in zip(fiches, ouvertes, strict=True):
+            f = _Fiche(self.rubrique, fiche, ouverte, compacte=vue.avec_scene)
+            f.choisie.connect(self.choisir)
+            flux.addWidget(f)
+            vue.fiches.append(f)
+        vue.lay.addLayout(flux)
+        vue.lay.addStretch()
+        if vue.dossier is None:
             return
-        vignettes = self._media.vignettes
         if not self._vignettes_branchees:
             self._vignettes_branchees = True
-            vignettes.changees.connect(self._poser_vignettes)
-        self._poser_vignettes(jeu, self.rubrique)
-        vignettes.preparer(jeu, self.rubrique, d_abord=True)
-        self._candidates = [v for v in self.fiches if v.property("modele")]
-        self._essayer_la_suivante()
+            self._media.vignettes.changees.connect(self._poser_vignettes)
+        self._vignettes_de(vue, jeu)
+        vue.candidates = [f for f in vue.fiches if f.property("modele")]
+
+    def preparer(self, jeu: str) -> None:
+        """Les fiches d'un jeu et le modèle de la première, bâtis d'avance, hors de l'écran (`prechauffe`)."""
+        vue, neuve = self._du_jeu(jeu)
+        if neuve:
+            self._essayer_la_suivante(vue)
+
+    def montrer(self, jeu: str) -> None:
+        vue, neuve = self._du_jeu(jeu)
+        if vue is self._montree:
+            return
+        self._jeu = jeu
+        self._montree = vue
+        if vue.avec_scene and self._scene is None:
+            self._scene = _Scene()
+            self._scene.hide()               # jusqu'au premier modèle lu
+            self._racine.addWidget(self._scene, stretch=1)
+        # Étroite tout de suite : les fiches se peignaient sur deux colonnes, puis sautaient sur
+        # une à l'arrivée du premier modèle.
+        self._liste_etroite(vue.avec_scene)
+        self._pile.setCurrentWidget(vue)
+        if self._scene is not None:
+            if vue.avec_scene:
+                # Au clavier, la visionneuse passe après les fiches de ce jeu.
+                QWidget.setTabOrder(vue.fiches[-1], self._scene.mouvements)
+                QWidget.setTabOrder(self._scene.mouvements, self._scene.bouton_animer)
+            if vue.choisie is None:
+                self._scene.modele.poser(None)
+                self._scene.hide()
+            else:
+                self.choisir(vue.choisie)
+        if vue.dossier is None:
+            return
+        if neuve or self._media.vignettes.en_cours(jeu, self.rubrique) or not self._media.vignettes.gardees(
+                jeu, self.rubrique):
+            self._media.vignettes.preparer(jeu, self.rubrique, d_abord=True)
+        if vue.choisie is None and vue.attendu is None:
+            if vue.modele is not None:         # lu d'avance (`preparer`)
+                self.choisir(next(f for f in vue.fiches if f.fiche.cle == vue.modele[0]))
+            else:
+                self._essayer_la_suivante(vue)
 
     def en_attente(self) -> bool:
         """Reste-t-il une vignette à recevoir ou le modèle montré à lire ? (banc de rapidité)"""
-        return self._attendu is not None or (
-            self._dossier is not None and self._media.vignettes.en_cours(self._jeu, self.rubrique))
+        vue = self._montree
+        return vue is not None and (vue.attendu is not None or (
+            vue.dossier is not None and self._media.vignettes.en_cours(self._jeu, self.rubrique)))
 
     def _poser_vignettes(self, jeu: str, rubrique: str) -> None:
-        if (jeu, rubrique) != (self._jeu, self.rubrique):
-            return
-        gardees = self._media.vignettes.gardees(jeu, rubrique)
-        for vue in self.fiches:
-            vignette = gardees.get(vue.fiche.cle) if vue.ouverte and not vue.a_une_vignette else None
+        vue = self._vues.trouver(jeu) if rubrique == self.rubrique else None
+        if vue is not None:
+            self._vignettes_de(vue, jeu)
+
+    def _vignettes_de(self, vue: _FichesDuJeu, jeu: str) -> None:
+        gardees = self._media.vignettes.gardees(jeu, self.rubrique)
+        for f in vue.fiches:
+            vignette = gardees.get(f.fiche.cle) if f.ouverte and not f.a_une_vignette else None
             if vignette is not None:
-                vue.poser_image(vignette)
+                f.poser_image(vignette)
 
     def _liste_etroite(self, oui: bool) -> None:
         """Une colonne quand la visionneuse est là, toute la largeur sinon."""
         if oui:
-            self._liste.setFixedWidth(_LARGEUR_LISTE)
+            self._pile.setFixedWidth(_LARGEUR_LISTE)
         else:
-            self._liste.setMinimumWidth(0)
-            self._liste.setMaximumWidth(16777215)
+            self._pile.setMinimumWidth(0)
+            self._pile.setMaximumWidth(16777215)
 
-    def choisir(self, vue: _Fiche) -> None:
+    def choisir(self, fiche: _Fiche) -> None:
         """Montre la fiche en grand ; son modèle la rejoint dès qu'il est lu."""
-        if self.scene is None:
+        vue, scene = self._montree, self.scene
+        if vue is None or scene is None:
             return
-        self._candidates = []
-        self._liste_etroite(True)
-        if self._choisie is not None:
-            self._choisie.marquer(False)
-        self._choisie = vue
-        vue.marquer(True)
-        lu = self._modele[1] if self._modele is not None and self._modele[0] == vue.fiche.cle else None
-        self.scene.montrer(vue.fiche, lu)
-        self.scene.show()
-        if lu is None and vue.fiche.modele is not None:
-            self._lire_modele(vue)
+        vue.candidates = []
+        if vue.choisie is not fiche:
+            if vue.choisie is not None:
+                vue.choisie.marquer(False)
+            vue.choisie = fiche
+            fiche.marquer(True)
+        lu = vue.modele[1] if vue.modele is not None and vue.modele[0] == fiche.fiche.cle else None
+        scene.montrer(fiche.fiche, lu)
+        scene.show()
+        if lu is None and fiche.fiche.modele is not None and (vue.attendu is None or vue.attendu[0] is not fiche):
+            self._lire_modele(vue, fiche)
 
-    def _essayer_la_suivante(self) -> None:
-        if self._candidates:
-            self._lire_modele(self._candidates.pop(0))
+    def _essayer_la_suivante(self, vue: _FichesDuJeu) -> None:
+        if vue.candidates:
+            self._lire_modele(vue, vue.candidates.pop(0))
 
-    def _lire_modele(self, vue: _Fiche) -> None:
-        self._oublier_modele()
-        if self._dossier is not None:
-            self._attendu = (vue, self._fil.submit(maillages_ue1.de_la_fiche, self._dossier, vue.fiche))
+    def _lire_modele(self, vue: _FichesDuJeu, fiche: _Fiche) -> None:
+        vue.oublier_attente()
+        vue.modele = None
+        if vue.dossier is not None:
+            vue.attendu = (fiche, self._fil.submit(maillages_ue1.de_la_fiche, vue.dossier, fiche.fiche))
             self._chargeur.start()
 
-    def _oublier_modele(self) -> None:
-        if self._attendu is not None:
-            self._attendu[1].cancel()
-        self._attendu, self._modele = None, None
-        self._chargeur.stop()
+    def _poser_modeles(self) -> None:
+        for vue in self._vues.toutes():
+            self._poser_modele(vue)
+        if all(vue.attendu is None for vue in self._vues.toutes()):
+            self._chargeur.stop()
 
-    def _poser_modele(self) -> None:
-        if self._attendu is None or not self._attendu[1].done():
+    def _poser_modele(self, vue: _FichesDuJeu) -> None:
+        if vue.attendu is None or not vue.attendu[1].done():
             return
-        vue, futur = self._attendu
-        self._attendu = None
-        self._chargeur.stop()
-        lu = futur.result() if futur.exception() is None else None
+        fiche, futur = vue.attendu
+        vue.attendu = None
+        lu = futur.result() if not futur.cancelled() and futur.exception() is None else None
         if lu is None:
-            if self._choisie is None:       # à l'ouverture : la fiche suivante qui a un modèle
-                self._essayer_la_suivante()
+            if vue.choisie is None:       # à l'ouverture : la fiche suivante qui a un modèle
+                self._essayer_la_suivante(vue)
             return
         maillage, textures, animation = lu
-        self._modele = (vue.fiche.cle, (maillage, images(textures), animation))
-        if self._choisie is None:
-            self.choisir(vue)
-        elif self._choisie is vue and self.scene is not None:
-            self.scene.montrer(vue.fiche, self._modele[1])
+        vue.modele = (fiche.fiche.cle, (maillage, images(textures), animation))
+        if vue is self._montree and (vue.choisie is None or vue.choisie is fiche):
+            self.choisir(fiche)
 
     def fermer(self) -> None:
-        """La page se ferme : plus rien à décoder."""
+        """La page va être détruite : plus rien à décoder."""
         self._chargeur.stop()
         self._fil.shutdown(wait=False, cancel_futures=True)
         if self._vignettes_branchees:
@@ -503,5 +560,5 @@ class VueEncyclopedie(QWidget):
                 self._media.vignettes.changees.disconnect(self._poser_vignettes)
             except TypeError:
                 pass
-        if self.scene is not None:
-            self.scene.modele.poser(None)
+        if self._scene is not None:
+            self._scene.modele.poser(None)

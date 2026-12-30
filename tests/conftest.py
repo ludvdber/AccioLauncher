@@ -490,6 +490,10 @@ def make_window(qtbot, tmp_path, monkeypatch):
         # qu'on la neutralise, pas via un réglage utilisateur qui n'existe plus.
         monkeypatch.setattr("src.ui.main_window.MainWindow._start_update_check",
                             lambda self: None)
+        # Assez de mémoire pour garder les pages, sur toute machine ; rien ne se prépare d'avance
+        # au milieu d'un test (`test_pages_gardees.py` fait battre le minuteur lui-même).
+        monkeypatch.setattr("src.core.memoire.a_l_aise", lambda: True)
+        monkeypatch.setattr("src.ui.prechauffe._DEPART_MS", 10 ** 8)
         cfg = Config(
             install_path=tmp_path / "games",
             cache_path=tmp_path / "games" / ".cache",

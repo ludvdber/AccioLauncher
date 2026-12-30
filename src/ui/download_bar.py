@@ -8,15 +8,13 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget,
 )
-
-from src.ui.composants import transparent
 from src.core.config import ASSETS_DIR
 from src.core.formatting import format_progress_line
 from src.core.game_data import GameData
 from src.core.game_manager import GameState
 from src.core.i18n import tr
 from src.ui.fonts import body_font, cinzel
-from src.ui.theme import themed
+from src.ui.theme import encrer, themed
 
 # Étapes affichées par le stepper (clé interne → libellé tr())
 _PHASES = ("controle", "download", "install")
@@ -50,7 +48,6 @@ class DownloadBar(QWidget):
         # La jaquette tient dans les 40 px que laissent les marges de la barre (40 × 56 en débordait),
         # au rapport 5:7 des jaquettes.
         self._cover.setFixedSize(_JAQUETTE_L, _JAQUETTE_H)
-        transparent(self._cover)
         self._cover.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._cover)
 
@@ -63,13 +60,13 @@ class DownloadBar(QWidget):
         # Posé À LA CONSTRUCTION pour qu'aucun `setText` ne puisse l'oublier.
         self._title.setTextFormat(Qt.TextFormat.PlainText)
         self._title.setFont(cinzel(11, bold=True))
-        self._title.setStyleSheet("color: #e0e0e0; background: transparent;")
+        encrer(self._title, "#e0e0e0")
         self._status = QLabel("")
         # PlainText aussi : sous Linux, la dernière ligne du journal de
         # winetricks ou d'umu s'y affiche pendant une préparation.
         self._status.setTextFormat(Qt.TextFormat.PlainText)
         self._status.setFont(body_font(10))
-        self._status.setStyleSheet("color: #8a8aaa; background: transparent;")
+        encrer(self._status, "#8a8aaa")
         text_box.addWidget(self._title)
         text_box.addWidget(self._status)
         layout.addLayout(text_box, stretch=1)
@@ -77,7 +74,7 @@ class DownloadBar(QWidget):
         # Stepper « 1/2 · Téléchargement » → « 2/2 · Installation »
         self._phase_label = QLabel("")
         self._phase_label.setFont(body_font(10))
-        self._phase_label.setStyleSheet(themed("color: #d6a72c; background: transparent;"))
+        encrer(self._phase_label, themed("#d6a72c"))
         layout.addWidget(self._phase_label)
 
         self._progress = QProgressBar()

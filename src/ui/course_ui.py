@@ -40,7 +40,7 @@ from src.core.liens import DISCORD_URL
 from src.core.thread_utils import liberer_apres_fin
 from src.ui import course_visuel as visuel
 from src.ui import filtres_globaux
-from src.ui.composants import feuille_de_style, police, surtitre, transparent
+from src.ui.composants import feuille_de_style, police, surtitre
 from src.ui.entree_focus import entree_suit_le_focus
 from src.ui.fenetre_message import message
 from src.ui.icon_button import pixmap_icone
@@ -170,9 +170,8 @@ def partir(view: GameDetailView) -> None:
     en_page = bool(view.receivers(view.page_demandee))
 
     def carnet() -> None:
-        from src.ui.carnet_page import COURSES, CarnetPage
-        view.page_demandee.emit(filtres_globaux.batie(
-            lambda: CarnetPage(view.manager, view.window(), rubrique=COURSES, jeu=game.id)))
+        from src.ui.carnet_page import COURSES
+        view.carnet_demande.emit(COURSES, game.id)
 
     actions = Actions(difficulte=lambda: handlers.on_game_settings(view, onglet="difficulte"),
                       mettre_a_jour=lambda: handlers.on_update_clicked(view),
@@ -382,7 +381,6 @@ class CourseResultat(QDialog):
         cadre, h = visuel.cadre("bonneNouvelle" if bon else "tuileCourse", (12, 10, 12, 10), 10, horizontal=True)
         if bon:
             coche = QLabel()
-            transparent(coche)
             coche.setPixmap(pixmap_icone("coche", 18, QColor(visuel.VERT)))
             h.addWidget(coche, alignment=Qt.AlignmentFlag.AlignTop)
         self.phrase_record = visuel.libelle(phrase + " " + tr("Temps valable, à prouver par la vidéo."), 14,
@@ -438,7 +436,6 @@ class CourseResultat(QDialog):
         (si le record a suivi le même parcours jusque-là), et ce que cette carte peut encore gagner sur le
         meilleur passage d'avant à cette place ; la médaille en or, un nouveau meilleur passage."""
         contenu = QWidget()
-        transparent(contenu)
         grille = QGridLayout(contenu)
         grille.setContentsMargins(0, 0, 6, 0)
         grille.setHorizontalSpacing(12)
@@ -471,7 +468,6 @@ class CourseResultat(QDialog):
                                               else visuel.GRIS), ligne, 3, droite)
             if dore:
                 medaille = QLabel()
-                transparent(medaille)
                 medaille.setPixmap(pixmap_icone("medaille", 14, QColor(visuel.OR_CLAIR)))
                 medaille.setToolTip(tr("Nouveau meilleur passage à cette place."))
                 grille.addWidget(medaille, ligne, 4, droite)
@@ -493,11 +489,11 @@ def montrer(window: MainWindow, conclusion: mode_course.Conclusion) -> None:
     """Fenêtre modale mais SANS boucle à elle : appelée depuis un minuteur, un `exec` bloquerait tout ce qui
     suit dans la boucle d'évènements. « Voir dans le Carnet » ouvre les Courses du jeu à la place de la
     bibliothèque."""
-    from src.ui.carnet_page import COURSES, CarnetPage
+    from src.ui.carnet_page import COURSES
     game = window.manager.get_game_by_id(conclusion.jeu)
 
     def carnet() -> None:
-        window._pages.batir(lambda: CarnetPage(window.manager, window, COURSES, jeu=conclusion.jeu))
+        window._ouvrir_carnet(COURSES, conclusion.jeu)
 
     dlg = CourseResultat(conclusion, game.name if game is not None else conclusion.jeu, window, game=game,
                          carnet=carnet)

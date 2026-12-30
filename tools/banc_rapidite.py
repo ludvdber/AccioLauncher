@@ -130,7 +130,7 @@ CIBLES = {
 # Catégories d'action : celles qui changent ce qu'on voit sans ouvrir de page.
 _RAPIDES = ("jeu", "rubrique", "sauvegarde")
 ETAPES = ("repos", "jeux", "bande-annonce", "engrenage", "parametres", "carnet", "collections", "autres",
-          "defilement")
+          "defilement", "retours")
 AVERTISSEMENT_HORS_ECRAN = (
     "Mode HORS ÉCRAN (QT_QPA_PLATFORM=offscreen) : ces chiffres valent pour la LOGIQUE "
     "du fil d'interface. L'affichage réel (composition, carte graphique, synchronisation "
@@ -1454,6 +1454,9 @@ class Banc:
         if "defilement" in etapes:
             # ⑧ Défilement soutenu de la galerie : processeur et images.
             yield from self.defilement_soutenu(COLLECTIONS, BIBLIOTHEQUE)
+        if "retours" in etapes:
+            # ⑨ Ce qu'on a déjà vu : chaque jeu de chaque rubrique une seconde fois, chaque onglet rouvert.
+            yield from self._retours((COLLECTIONS, CARNET, PARAMETRES), BIBLIOTHEQUE)
         self.sentinelle.actif = False
         self.res["memoire"]["fin_mo"] = self.memoire.mo()
 
@@ -1650,6 +1653,31 @@ class Banc:
         if rubriques:
             first = next(iter(rubriques.values()))
             yield from self.action("Collections : captures", "rubrique", lambda: _cliquer(first))
+
+    def _retours(self, onglets, bibliotheque: str):
+        """Deux tours du même chemin ; seules les actions « RETOUR » montrent du déjà vu."""
+        fen = self.fenetre
+        for tour in ("première fois", "RETOUR"):
+            for onglet in onglets:
+                yield from self.action(f"{tour} : onglet {onglet}", "jeu" if tour == "RETOUR" else "clic",
+                                       lambda o=onglet: _cliquer(fen._title_bar.onglet(o)), apres_ms=120)
+                page = fen._pages.page
+                for cle, bouton in list(getattr(page, "_rubriques", {}).items()):
+                    if cle == "captures":
+                        continue
+                    yield from self.action(f"{tour} : {onglet}, {cle}", "rubrique", lambda b=bouton: _cliquer(b),
+                                           apres_ms=120)
+                    if cle == "releve":                 # ne dépend pas du jeu choisi
+                        continue
+                    pastilles = getattr(page, "_boutons", None) or page._jeux._boutons
+                    for passage in (("première fois", "RETOUR") if tour == "première fois" else ()):
+                        for jeu, b in list(pastilles.items()):
+                            vue = getattr(page, "_encyclo", {}).get(cle)
+                            yield from self.action(
+                                f"{passage} : {onglet}, {cle}, {jeu}", "jeu", lambda b=b: _cliquer(b), apres_ms=120,
+                                complet=(lambda v=vue: not v.en_attente()) if vue is not None else None)
+                yield from self.action(f"{tour} : bibliothèque depuis {onglet}", "clic",
+                                       lambda: _cliquer(fen._title_bar.onglet(bibliotheque)), apres_ms=120)
 
     def defiler(self, nom: str, racine, pas: int = 10, intervalle_ms: int = 16, sens_alterne: bool = True):
         zone = _zone_defilante(racine)

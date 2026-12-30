@@ -7,9 +7,10 @@ rubrique, pas dans un onglet de plus.
 Folio et Relevé (`folio_jeux.page_folio`, `stats_dialog.StatsDialog`) sont posés en
 mode intégré : le Carnet porte les rubriques et le choix du jeu. Chaque rubrique est
 bâtie à la première visite ; Folio, Défis et Courses, qui dépendent du jeu choisi,
-sont refaits quand il change.
+gardent une page par jeu (`vues_gardees`), rebâtie seulement quand ses sauvegardes ont changé.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import QSize, Qt
@@ -18,9 +19,10 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QDialog, QFrame, QHBoxLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from src.core import classement, course, folio
+from src.core import classement, course, folio, sauvegardes
 from src.core.game_manager import GameManager
 from src.core.i18n import tr
+from src.ui import filtres_globaux
 from src.ui.courses_page import CoursesPage
 from src.ui.composants import colonne_centree, TAILLE_MINIMALE_PAGE, feuille_de_style, filtre, texte
 from src.ui.flow_layout import FlowLayout
@@ -28,6 +30,7 @@ from src.ui.choix_jeux import espacee, numeros, pastille
 from src.ui.icon_button import pixmap_icone
 from src.ui.theme import themed
 from src.ui.title_bar import CARNET
+from src.ui.vues_gardees import VuesGardees
 
 FOLIO = "folio"
 RELEVE = "releve"
@@ -63,10 +66,7 @@ class CarnetPage(QDialog):
         self.manager = manager
         self._jeux = [e.game for e in manager.get_games()
                       if e.game.id in folio.JEUX and manager.is_installed(e.game.id)]
-        self._folio: QDialog | None = None
         self._releve: QDialog | None = None
-        self._defis: QWidget | None = None
-        self._courses: CoursesPage | None = None
         # Les courses gardées et le classement Accio, lus UNE fois (règle 140) : la rubrique n'existe que
         # s'il y a l'un ou l'autre pour un jeu installé.
         self._gardees = course.passees()
@@ -87,6 +87,9 @@ class CarnetPage(QDialog):
         filet.setFixedHeight(1)
         racine.addWidget(filet)
         self._pile = QStackedWidget()
+        self._folios: VuesGardees[QDialog] = VuesGardees(self._pile, self._folio_retire)
+        self._defis_par_jeu: VuesGardees[QWidget] = VuesGardees(self._pile)
+        self._courses_par_jeu: VuesGardees[CoursesPage] = VuesGardees(self._pile)
         self._vide = _transparent(QWidget())
         v = QVBoxLayout(self._vide)
         v.setContentsMargins(40, 28, 40, 28)
@@ -169,11 +172,45 @@ class CarnetPage(QDialog):
     def _interne_fermee(self, resultat: int) -> None:
         self.done(resultat)
 
-    def done(self, resultat: int) -> None:
-        """Le Carnet se ferme : le folio posé dedans aussi."""
-        if self._folio is not None:
-            self._folio.arreter()
-        super().done(resultat)
+    def liberer(self) -> None:
+        """Le Carnet va être détruit (`Pages`) : ce que ses folios font tourner s'arrête."""
+        self._folios.vider()
+
+    @staticmethod
+    def _folio_retire(page: QDialog) -> None:
+        # Son `done` n'est jamais appelé ici : le fil de HP4 décodait
+        # encore toutes les illustrations d'une page détruite.
+        page.arreter()  # type: ignore[attr-defined]   # une `FolioPage`
+
+    def reprendre(self, rubrique: str, jeu: str = "") -> bool:
+        """Le Carnet gardé revient à l'écran comme si on venait de l'ouvrir ; faux si les jeux installés
+        ont changé."""
+        installes = [e.game.id for e in self.manager.get_games()
+                     if e.game.id in folio.JEUX and self.manager.is_installed(e.game.id)]
+        if installes != [g.id for g in self._jeux]:
+            return False
+        if jeu not in installes:
+            dernier = self.manager.last_played_game_id()
+            jeu = self.jeu or (dernier if dernier in installes else "")
+        self._rubrique = rubrique if rubrique in self._rubriques else FOLIO
+        if jeu:
+            self.jeu = jeu
+        self.rubrique(self._rubrique)
+        return True
+
+    def a_preparer(self) -> list[Callable[[], None]]:
+        """Ce que la page peut bâtir d'avance, un petit travail à la fois (`prechauffe`)."""
+        travaux: list[Callable[[], None]] = []
+        for g in self._jeux:
+            for batir in (self._folio_de, self._defis_de):     # bâtir, puis peindre (déjà bâtie) : deux petits travaux
+                travaux += [lambda b=batir, g=g: b(g), lambda b=batir, g=g: self._peindre(b(g))]
+        return [*travaux, lambda: self._peindre(self._releve_bati())]
+
+    def _peindre(self, page: QWidget) -> None:
+        """Mise en page et première peinture d'une page encore cachée."""
+        if page is not self._pile.currentWidget():
+            page.resize(self._pile.size())
+            page.grab()
 
     # ── Rubriques ──
 
@@ -183,42 +220,62 @@ class CarnetPage(QDialog):
         if game is None:
             self._sans_folio(jeu)
             return
-        if jeu != self.jeu:
-            self._retirer_folio()
-            self.jeu = jeu
-            self._retirer_defis()
-            self._retirer_courses()
+        self.jeu = jeu
         self._boutons[jeu].setChecked(True)
-        if self._rubrique == FOLIO:
-            self._montrer_folio()
-        elif self._rubrique == DEFIS:
-            self._montrer_defis()
-        elif self._rubrique == COURSES:
-            self._montrer_courses()
+        if self._rubrique in _PAR_JEU:
+            self._montrer_du_jeu()
 
-    def _retirer_folio(self) -> None:
-        """Le folio d'un autre jeu : rebâti à la prochaine visite de la rubrique. Changer de jeu
-        dans les Défis bâtissait aussi le folio caché, 150 à 630 ms."""
-        ancien, self._folio = self._folio, None
-        if ancien is not None:
-            ancien.finished.disconnect(self._interne_fermee)
-            # Son `done` n'est jamais appelé ici : le fil de HP4 décodait
-            # encore toutes les illustrations d'une page détruite.
-            ancien.arreter()
-            self._pile.removeWidget(ancien)
-            ancien.deleteLater()
+    @property
+    def _folio(self) -> QDialog | None:
+        return self._folios.trouver(self.jeu)
 
-    def _montrer_folio(self) -> None:
+    @property
+    def _defis(self) -> QWidget | None:
+        return self._defis_par_jeu.trouver(self.jeu)
+
+    @property
+    def _courses(self) -> CoursesPage | None:
+        return self._courses_par_jeu.trouver(self.jeu)
+
+    @staticmethod
+    def _signature(game) -> tuple[object, ...]:
+        """Ce dont dépendent le folio et les défis d'un jeu : ses sauvegardes, telles qu'elles sont sur le disque."""
+        return tuple(sorted((rel, e.modifie, e.avancement or 0)
+                            for rel, e in sauvegardes.releve(game.sauvegardes).items()))
+
+    def _montrer_du_jeu(self) -> None:
+        """La page du jeu choisi dans la rubrique ouverte. Seule elle est bâtie : changer de jeu dans les
+        Défis bâtissait aussi le folio caché, 150 à 630 ms."""
         game = next((g for g in self._jeux if g.id == self.jeu), None)
         if game is None:
             self._pile.setCurrentWidget(self._vide)
             return
-        if self._folio is None:
-            from src.ui import filtres_globaux
-            from src.ui.folio_jeux import page_folio
-            self._folio = self._poser(filtres_globaux.batie(lambda: page_folio(
-                game, self.manager.config.install_path, self, integree=True, config=self.manager.config)))
-        self._pile.setCurrentWidget(self._folio)
+        batir = {FOLIO: self._folio_de, DEFIS: self._defis_de, COURSES: self._courses_de}[self._rubrique]
+        self._pile.setCurrentWidget(batir(game))
+
+    def _folio_de(self, game) -> QDialog:
+        from src.ui.folio_jeux import page_folio
+        return self._folios.prendre(game.id, self._signature(game), lambda: self._poser(filtres_globaux.batie(
+            lambda: page_folio(game, self.manager.config.install_path, self, integree=True,
+                               config=self.manager.config))))[0]
+
+    def _defis_de(self, game) -> QWidget:
+        from src.ui.defis_page import DefisPage
+        return self._defis_par_jeu.prendre(game.id, self._signature(game), lambda: filtres_globaux.batie(
+            lambda: DefisPage(game, dossier_exe=self.manager.config.install_path / Path(game.executable).parent)))[0]
+
+    def _courses_de(self, game) -> CoursesPage:
+        if any(page.modifiee for page in self._courses_par_jeu.toutes()):
+            self._gardees = course.passees()     # une course vient d'être effacée
+            self._courses_par_jeu.vider()
+        return self._courses_par_jeu.prendre(game.id, None, lambda: CoursesPage(
+            game, self._gardees, self._classement))[0]
+
+    def _releve_bati(self) -> QDialog:
+        if self._releve is None:
+            from src.ui.stats_dialog import StatsDialog
+            self._releve = self._poser(StatsDialog(self.manager, self, folio=self._depuis_le_releve, integree=True))
+        return self._releve
 
     def _sans_folio(self, jeu: str) -> None:
         """Un jeu désinstallé ouvert depuis le Relevé (son temps de jeu reste
@@ -233,45 +290,6 @@ class CarnetPage(QDialog):
         self._groupe_jeux.setExclusive(True)
         self._pile.setCurrentWidget(self._vide)
 
-    def _retirer_defis(self) -> None:
-        """Les défis d'un autre jeu : rebâtis à la prochaine visite."""
-        if self._defis is not None:
-            self._pile.removeWidget(self._defis)
-            self._defis.deleteLater()
-            self._defis = None
-
-    def _montrer_defis(self) -> None:
-        game = next((g for g in self._jeux if g.id == self.jeu), None)
-        if game is None:
-            self._pile.setCurrentWidget(self._vide)
-            return
-        if self._defis is None:
-            from src.ui.defis_page import DefisPage
-            self._defis = DefisPage(game, dossier_exe=self.manager.config.install_path
-                                    / Path(game.executable).parent)
-            self._pile.addWidget(self._defis)
-        self._pile.setCurrentWidget(self._defis)
-
-    def _retirer_courses(self) -> None:
-        """Les courses d'un autre jeu : rebâties à la prochaine visite (sur la liste relue si une course a été
-        effacée entre-temps)."""
-        if self._courses is not None:
-            if self._courses.modifiee:
-                self._gardees = course.passees()
-            self._pile.removeWidget(self._courses)
-            self._courses.deleteLater()
-            self._courses = None
-
-    def _montrer_courses(self) -> None:
-        game = next((g for g in self._jeux if g.id == self.jeu), None)
-        if game is None:
-            self._pile.setCurrentWidget(self._vide)
-            return
-        if self._courses is None:
-            self._courses = CoursesPage(game, self._gardees, self._classement)
-            self._pile.addWidget(self._courses)
-        self._pile.setCurrentWidget(self._courses)
-
     def _depuis_le_releve(self, jeu: str) -> None:
         self.rubrique(FOLIO)
         self.montrer(jeu)
@@ -285,17 +303,9 @@ class CarnetPage(QDialog):
         if self.jeu in self._boutons:
             self._boutons[self.jeu].setChecked(True)
         if cle == RELEVE:
-            if self._releve is None:
-                from src.ui.stats_dialog import StatsDialog
-                self._releve = self._poser(StatsDialog(self.manager, self, folio=self._depuis_le_releve,
-                                                       integree=True))
-            self._pile.setCurrentWidget(self._releve)
-        elif cle == DEFIS:
-            self._montrer_defis()
-        elif cle == COURSES:
-            self._montrer_courses()
+            self._pile.setCurrentWidget(self._releve_bati())
         else:
-            self._montrer_folio()
+            self._montrer_du_jeu()
 
     @property
     def rubrique_courante(self) -> str:

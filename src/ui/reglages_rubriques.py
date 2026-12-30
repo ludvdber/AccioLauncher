@@ -31,7 +31,6 @@ from src.ui import choix_sauvegarde
 from src.ui.choix_jeux import espacee
 from src.ui.difficulte_panneau import PanneauDifficulte
 from src.ui.composants import (
-    transparent,
     MARGES_PAGE,
     ENCRE_DISCRETE, ENCRE_DOUCE, LISTE, Carte, LigneReglage, bouton, police, surtitre,
 )
@@ -40,7 +39,7 @@ from src.ui.fenetre_message import FenetreMessage
 from src.ui.fonts import body_font
 from src.ui.icon_button import pixmap_icone
 from src.ui.styles import RADIO_STYLE
-from src.ui.theme import accent_qcolor, current as current_theme, themed
+from src.ui.theme import accent_qcolor, current as current_theme, encrer, themed
 from src.ui.toggle_switch import ToggleSwitch
 from src.ui.utils import liste_deroulante, open_local_path
 
@@ -116,13 +115,12 @@ class RubriquesDuJeu:
     def _titre_rubrique(self, texte: str, verrouille: bool = False) -> QWidget:
         """Le surtitre doré d'une rubrique ; « BIENTÔT » à côté si elle est verrouillée."""
         ligne = QWidget()
-        transparent(ligne)
         h = QHBoxLayout(ligne)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(10)
         lbl = surtitre(texte)
         if verrouille:
-            lbl.setStyleSheet(f"color: {ENCRE_DISCRETE}; background: transparent;")
+            encrer(lbl, ENCRE_DISCRETE)
         h.addWidget(lbl)
         if verrouille:
             badge = QLabel(tr("BIENTÔT"))
@@ -182,7 +180,6 @@ class RubriquesDuJeu:
             self._groupe.addButton(radio)
             self._boutons[langue.code] = radio
             ligne = QWidget()
-            transparent(ligne)
             h = QHBoxLayout(ligne)
             h.setContentsMargins(20, 11, 20, 11)
             h.addWidget(radio)
@@ -207,14 +204,12 @@ class RubriquesDuJeu:
         self._editeur.modifie.connect(self._touches_modifiees)
         self._editeur.echec.connect(self._montrer_erreur)
         entete = QWidget()
-        transparent(entete)
         h = QHBoxLayout(entete)
         h.setContentsMargins(0, 0, 0, 0)
         h.addWidget(surtitre(tr("Touches une par une")))
         h.addStretch()
         h.addWidget(self._editeur.tout)
         bloc = QWidget()
-        transparent(bloc)
         v = QVBoxLayout(bloc)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(12)
@@ -224,7 +219,7 @@ class RubriquesDuJeu:
         aide.setTextFormat(Qt.TextFormat.PlainText)
         aide.setWordWrap(True)
         aide.setFont(police(13))
-        aide.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(aide, ENCRE_DOUCE)
         v.addWidget(aide)
         v.addWidget(self._editeur)
         self._section(corps, entete, bloc)
@@ -262,7 +257,6 @@ class RubriquesDuJeu:
             item.setStyleSheet(
                 "QRadioButton { color: #55556a; background: transparent; }")
             ligne = QWidget()
-            transparent(ligne)
             h = QHBoxLayout(ligne)
             h.setContentsMargins(20, 11, 20, 11)
             h.addWidget(item)
@@ -280,7 +274,7 @@ class RubriquesDuJeu:
             note.setFont(police(13))
             note.setWordWrap(True)
             note.setTextFormat(Qt.TextFormat.PlainText)
-            note.setStyleSheet("color: #e8955a; background: transparent;")
+            encrer(note, "#e8955a")
             corps.addSpacing(10)
             corps.addWidget(note)
 
@@ -397,7 +391,7 @@ class RubriquesDuJeu:
         lbl.setFont(police(13))
         lbl.setWordWrap(True)
         lbl.setTextFormat(Qt.TextFormat.PlainText)
-        lbl.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(lbl, ENCRE_DOUCE)
         lbl.setContentsMargins(20, 14, 20, 14)
         carte.ajouter(lbl)
         self._section(corps, entete, carte)
@@ -548,13 +542,12 @@ class RubriquesDuJeu:
         h.setSpacing(10)
         self._pied_info = QLabel()
         self._pied_info.setPixmap(pixmap_icone("infos", 18, accent_qcolor()))
-        transparent(self._pied_info)
         h.addWidget(self._pied_info)
         self._pied_notes = QLabel("")
         self._pied_notes.setTextFormat(Qt.TextFormat.PlainText)
         self._pied_notes.setWordWrap(True)
         self._pied_notes.setFont(police(13))
-        self._pied_notes.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self._pied_notes, ENCRE_DOUCE)
         h.addWidget(self._pied_notes, stretch=1)
         h.addStretch()   # le bouton reste à droite quand la note disparaît
         if self._bouton_reset is not None:
@@ -684,7 +677,7 @@ class RubriquesDuJeu:
         ouvrir.clicked.connect(self._ouvrir_captures)
         self._compte_captures = QLabel("")
         self._compte_captures.setFont(police(13))
-        self._compte_captures.setStyleSheet(f"color: {ENCRE_DOUCE}; background: transparent;")
+        encrer(self._compte_captures, ENCRE_DOUCE)
         rangees = tr("Dans Images › Accio Launcher.")
         titre, description = (tr("Touche {} en jeu").format(touche), rangees) if touche else (rangees, "")
         carte = Carte()

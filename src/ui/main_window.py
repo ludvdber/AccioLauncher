@@ -25,6 +25,7 @@ from src.ui.particles import ParticleOverlay
 from src.core import effets
 from src.ui.nouveautes_page import NouveautesPage
 from src.ui.pages import Pages
+from src.ui.prechauffe import Prechauffe
 from src.ui.settings_panel import SettingsDialog
 from src.ui.desinstallation_dialog import desinstaller
 from src.ui.styles import MAIN_STYLE
@@ -175,6 +176,7 @@ class MainWindow(QMainWindow):
         self._visite = PiloteVisite(self, self.config, self._pages, self._carousel, self._detail,
                                     self._title_bar, lambda: bool(self._session.nom_en_cours))
         self._detail.page_demandee.connect(self._pages.ouvrir)
+        self._detail.carnet_demande.connect(self._ouvrir_carnet)
         self._detail.jeu_demande.connect(self._carousel.select_id)
         self._title_bar.discord_demande.connect(lambda: open_url(DISCORD_URL))
         self._title_bar.contribuer_demande.connect(self._detail.ouvrir_atelier)
@@ -247,6 +249,7 @@ class MainWindow(QMainWindow):
             au_retour.brancher(self)
         self._mediatheque = Mediatheque(self, self.manager, self._pages, self._detail, self._status_bar,
                                         self._session, self._title_bar)
+        self._prechauffe = Prechauffe(self)
 
     # ──────────────────── Géométrie et mises à jour ────────────────────
     def _apply_default_geometry(self) -> None:
@@ -301,6 +304,7 @@ class MainWindow(QMainWindow):
     def _on_catalog_updated(self, catalog) -> None:
         """Le catalogue distant est plus récent — recharger."""
         self.manager.reload_catalog(catalog)
+        self._prechauffe.oublier()
         self._trailers.rattraper_apres_catalogue(self.config)
         games = [entry.game for entry in self.manager.get_games()]
         # Garder le jeu affiché s'il existe encore, décidé AVANT de
@@ -589,6 +593,7 @@ class MainWindow(QMainWindow):
         affiché INSTALLED et « JOUER » échouerait silencieusement.
         """
         self.manager.refresh_states()
+        self._prechauffe.dossier_change()
         self._detail.refresh_actions()
         self._detail.apply_audio_config()  # mute/unmute la vidéo en cours (live)
         self._carousel.refresh_indicators()
@@ -614,8 +619,12 @@ class MainWindow(QMainWindow):
     def _on_stats(self, rubrique: str = "releve") -> None:
         """Le Carnet (`carnet_page.py`) — lecture seule, rien à recâbler.
         L'onglet l'ouvre sur le Folio du dernier joué, le toast des succès sur Défis."""
+        self._ouvrir_carnet(rubrique)
+
+    def _ouvrir_carnet(self, rubrique: str, jeu: str = "") -> None:
         from src.ui.carnet_page import CarnetPage
-        self._pages.batir(lambda: CarnetPage(self.manager, self, rubrique), CARNET)
+        self._pages.rouvrir(CARNET, lambda: CarnetPage(self.manager, self, rubrique, jeu),
+                            lambda page: page.reprendre(rubrique, jeu))
 
     def _restart_launcher(self, dlg: SettingsDialog | None = None) -> None:
         """« Redémarrer maintenant » (thème/langue) : relance programmée puis fermeture propre.
@@ -673,6 +682,7 @@ class MainWindow(QMainWindow):
         if (genre := event.type()) not in EVENEMENTS_FILTRES:     # demandé UNE fois : chaque appel bâtit une énumération
             return False
         try:
+            self._prechauffe.geste()
             if genre == QEvent.Type.MouseMove:
                 local = self.mapFromGlobal(event.globalPosition().toPoint())
                 self._detail.handle_mouse_move(QPointF(local.x(), local.y()))
@@ -733,7 +743,9 @@ class MainWindow(QMainWindow):
             return
         filtres_globaux.retirer(self)
         # Une page ouverte se ferme par son chemin normal (`done()` arrête ses threads).
+        self._prechauffe.arreter()
         self._pages.fermer()
+        self._pages.oublier()
 
         # Une partie en cours garde sa barre : c'est le jeu qui la tient.
         eteindre_manette = self.config.couleur_manette and not self._session.nom_en_cours

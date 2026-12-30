@@ -15,7 +15,7 @@ from src.ui.audio_bar import AudioBar
 from src.ui import course_ui, fiche_gpu, import_copie_ui, remise_ui
 from src.ui import filtres_globaux
 from src.ui import fond_gpu
-from src.ui import bandeau_jeu
+from src.ui import bandeau_jeu, jaquettes
 from src.ui.background_widget import BackgroundWidget
 from src.ui.game_operations import GameOperations
 from src.ui.info_panel import InfoPanel
@@ -69,6 +69,7 @@ class GameDetailView(QWidget):
     cinema_toggled = pyqtSignal(bool)
     # Les réglages du jeu, à ouvrir en PAGE par la fenêtre (`pages.py`).
     page_demandee = pyqtSignal(object)
+    carnet_demande = pyqtSignal(str, str)      # rubrique, jeu
     # La bande-annonce s'entend (ou plus) : la musique de fond lui laisse la place.
     son_bande_annonce = pyqtSignal(bool)
     # Le son de la bande-annonce rallumé alors que tout le launcher est muet :
@@ -342,9 +343,12 @@ class GameDetailView(QWidget):
 
     def ouvrir_folio(self) -> None:
         """Le folio du jeu affiché, dans le Carnet (qui souligne son onglet)."""
-        from src.ui.carnet_page import CarnetPage
-        self.page_demandee.emit(filtres_globaux.batie(
-            lambda: CarnetPage(self.manager, self.window(), jeu=self.game.id)))
+        from src.ui.carnet_page import FOLIO
+        self.carnet_demande.emit(FOLIO, self.game.id)
+
+    def video_en_cours(self) -> bool:
+        """Une bande-annonce joue, ou va partir."""
+        return self._video.is_playing or self._video_timer.isActive()
 
     def particules_gpu(self) -> fond_gpu.ParticulesGPU | None:
         """Les particules dans la scène du fond, quand le fond est sur la carte
@@ -424,9 +428,11 @@ class GameDetailView(QWidget):
         return self._jumeau is None and not effets.animes()
 
     def _precharger_fonds(self) -> None:
-        """Tous les fonds prêts d'avance : passer vite d'un jeu à l'autre les montre aussitôt."""
-        self._bg.precharger([ASSETS_DIR / "backgrounds" / f"{e.game.id}_bg.jpg"
-                             for e in self.manager.get_games()])
+        """Tous les fonds prêts d'avance : passer vite d'un jeu à l'autre les montre aussitôt. Les petites jaquettes
+        du Carnet et des Collections aussi."""
+        jeux = [e.game for e in self.manager.get_games()]
+        self._bg.precharger([ASSETS_DIR / "backgrounds" / f"{jeu.id}_bg.jpg" for jeu in jeux])
+        jaquettes.precharger(jeu.cover_image for jeu in jeux)
 
     def fonds_pendant_la_partie(self, en_jeu: bool) -> None:
         """Au lancement d'une partie, les fonds préchargés (≈ 106 Mo pour les huit) sont

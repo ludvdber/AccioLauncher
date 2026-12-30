@@ -17,7 +17,7 @@ from src.core.formatting import morceaux_de_progression
 from src.core.i18n import tr
 from src.ui.composants import ENCRE_DOUCE, bouton, feuille_de_style, police, texte
 from src.ui.fonts import cinzel
-from src.ui.theme import accent_qcolor, themed
+from src.ui.theme import accent_qcolor, encrer, themed
 
 # Les phases de `GameOperations`, dans l'ordre du parcours.
 ETAPES = ("download", "install")
@@ -83,7 +83,7 @@ class CarteProgression(QWidget):
         tete.addStretch()
         self.pourcentage = QLabel()
         self.pourcentage.setFont(police(18, gras=True))
-        self.pourcentage.setStyleSheet("color: #f4f2f8; background: transparent;")
+        encrer(self.pourcentage, "#f4f2f8")
         tete.addWidget(self.pourcentage, alignment=Qt.AlignmentFlag.AlignBottom)
         lay.addLayout(tete)
         lay.addSpacing(6)

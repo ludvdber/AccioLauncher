@@ -107,7 +107,10 @@ Item {
                         id: net
                         width: bandeau.width; height: bandeau.height
                         source: couche.etenduC ? couche.src : ""
-                        fillMode: Image.Stretch
+                        // Taille et cadrage du préchargement : la même entrée du cache. Le
+                        // cadre a les proportions de l'image, rien n'est rogné.
+                        sourceSize: couche.taille
+                        fillMode: Image.PreserveAspectCrop
                         asynchronous: !couche.sync; smooth: true; mipmap: true
                     }
                 }
@@ -130,7 +133,8 @@ Item {
                             y: -parent.y
                             width: bandeau.width; height: bandeau.height
                             source: net.source
-                            fillMode: Image.Stretch
+                            sourceSize: couche.taille
+                            fillMode: Image.PreserveAspectCrop
                             asynchronous: !couche.sync; smooth: true; mipmap: true
                         }
                     }

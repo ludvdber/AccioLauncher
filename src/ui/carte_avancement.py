@@ -13,9 +13,9 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from src.core import discographie
 from src.core.i18n import tr
-from src.ui.composants import ENCRE, ENCRE_DOUCE, texte, transparent
+from src.ui.composants import ENCRE, ENCRE_DOUCE, texte
 from src.ui.fonts import cinzel
-from src.ui.theme import accent_qcolor
+from src.ui.theme import accent_qcolor, encrer
 
 
 def texte_seuil(seuil: int) -> str:
@@ -61,7 +61,7 @@ class CarteAvancement(QFrame):
         self.nom_jeu = QLabel()
         self.nom_jeu.setTextFormat(Qt.TextFormat.PlainText)
         self.nom_jeu.setFont(cinzel(11, bold=True))
-        self.nom_jeu.setStyleSheet(f"color: {ENCRE}; background: transparent;")
+        encrer(self.nom_jeu, ENCRE)
         haut.addWidget(self.nom_jeu, stretch=1)
         self.compte = texte("", 13, ENCRE_DOUCE)
         haut.addWidget(self.compte)
@@ -69,7 +69,6 @@ class CarteAvancement(QFrame):
         self.barre = Barre()
         c.addWidget(self.barre)
         self.bas = QWidget()
-        transparent(self.bas, "basAvancement")
         bas = QHBoxLayout(self.bas)
         bas.setContentsMargins(0, 0, 0, 0)
         self.avance = texte("", 12, ENCRE_DOUCE)
