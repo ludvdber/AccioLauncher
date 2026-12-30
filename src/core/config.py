@@ -80,14 +80,14 @@ CONFIG_FILE_PATH = LAUNCHER_DATA_PATH / "config.json"
 LOCAL_CATALOG_PATH = LAUNCHER_DATA_PATH / "catalog_cache.json"
 LOG_DIR = LAUNCHER_DATA_PATH / "logs"
 
-# Le cache de telechargement, LUI, suit les jeux : une archive de 7 Go doit
-# atterrir sur le meme volume que son extraction, sinon la verification
-# d'espace disque ment et le rangement final devient une copie.
+# Le cache de telechargement, LUI, suit les jeux : les paquets d'un import
+# s'y telechargent et s'y extraient, et doivent etre sur le meme volume que le jeu,
+# sinon la verification d'espace disque ment et chaque lien dur devient une copie.
 DEFAULT_CACHE_PATH = DEFAULT_INSTALL_PATH / LAUNCHER_DIR_NAME / "cache"
 
 
 def cache_pour(install_path: Path) -> Path:
-    """Ou ranger les archives quand les jeux vivent dans `install_path`."""
+    """Ou ranger les telechargements quand les jeux vivent dans `install_path`."""
     return Path(install_path) / LAUNCHER_DIR_NAME / "cache"
 
 

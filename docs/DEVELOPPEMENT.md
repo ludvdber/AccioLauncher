@@ -23,7 +23,7 @@ Codex coordonne le développement et les livraisons. Il tient les priorités, r�
 
 - Le comportement constaté se vérifie dans le code, les tests, les catalogues et les artefacts à la révision considérée. Pour un état de publication, relever la release et ses assets, ainsi que l’origine des DLL. Pour un état de travail, lire Git dans chaque worktree.
 - [Architecture](claude/ARCHITECTURE.md), [cœur](claude/ARCHITECTURE_CORE.md), [interface](claude/ARCHITECTURE_UI.md), [catalogue](claude/CATALOGUE_ET_JEUX.md), [conventions](claude/CONVENTIONS.md) et [règles détaillées](claude/REGLES.md) décrivent les contrats techniques. Consulter la fiche du module avant de le modifier et la tenir à jour s’il change de contrat.
-- [Linux et Wine](LINUX.md) décrit le préfixe, les chemins de sauvegarde et les preuves disponibles. Pour un lot moteur, consulter `docs/ARCHITECTURE.md` et `docs/FEUILLE_DE_ROUTE.md` dans le dépôt moteur.
+- [Linux et Wine](LINUX.md) décrit le préfixe, les chemins de sauvegarde et les preuves disponibles. Pour un lot moteur, consulter `ARCHITECTURE.md` et `FEUILLE_DE_ROUTE.md`, dans le dossier `docs` du dépôt moteur.
 - Un test décrit le comportement observé ou attendu. Un changement du test qui modifie ce contrat demande une justification et une référence à la décision correspondante.
 
 ## Conventions de développement

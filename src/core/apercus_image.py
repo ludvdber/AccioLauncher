@@ -9,9 +9,7 @@ décrites par `index.json` : `{jeu: {ident: {"autre": libellé de l'autre valeur
 peut se montrer à trois endroits du jeu : `<ident>_2_accio.jpg`, `<ident>_3_accio.jpg` et leur `_autre`. Un
 préréglage a les siennes sous `prereglage_<ident>`.
 
-HP1, HP2, HP3, HP5 et HP6 en ont ; HP4 aucun (sa caméra ne revient jamais au même point), HP7 et HP8 pas encore
-(leurs captures, prises en cinématique, changent plus par les personnages que par le réglage). Un réglage sans
-aperçu n'en montre aucun.
+Les jeux de HP1 à HP7 partie 2 en ont, Quidditch aucun. Un réglage sans aperçu n'en montre aucun.
 Aucune fonction ne lève.
 """
 

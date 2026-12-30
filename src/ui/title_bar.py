@@ -90,7 +90,7 @@ class _Onglet(QPushButton):
 
 def _logo_espace(couleur: QColor, icone: str = "discord") -> QIcon:
     """Le logo suivi d'un blanc, en un seul pixmap (règle 30, même remède que
-    `about_page._icone_espacee`)."""
+    `choix_jeux.espacee`)."""
     pm = pixmap_icone(icone, _TAILLE_LOGO, couleur)
     ratio = pm.devicePixelRatio()
     large = QPixmap(round((_TAILLE_LOGO + _ECART_LOGO) * ratio), round(_TAILLE_LOGO * ratio))

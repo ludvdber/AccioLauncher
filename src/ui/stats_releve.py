@@ -1,6 +1,6 @@
 """Le relevé de scolarité : une ligne par jeu, rangée sous son année.
 
-· **Toujours huit lignes**, jouées ou non : la structure ne dépend pas des
+· **Toujours une ligne par jeu du catalogue**, joué ou non : la structure ne dépend pas des
   données (une page qui change de forme a l'air cassée bien avant d'avoir l'air
   pauvre). Un jeu jamais lancé dit « Pas encore lancé », sans zéro.
 · **L'année VII a deux jeux** : la partie 2 se range sous la partie 1, reliée

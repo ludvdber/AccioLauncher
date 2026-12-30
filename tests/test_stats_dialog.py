@@ -1,7 +1,7 @@
 """La page de la saga : ce qu'elle affiche, et surtout ce qu'elle TAIT.
 
 - **Rien de normal ne s'affiche** : un compte de parties à zéro n'est pas une information.
-- **Le squelette ne dépend jamais des données** : la frise fait huit cases, qu'on ait joué à zéro jeu ou aux huit.
+- **Le squelette ne dépend jamais des données** : le relevé a une ligne par jeu du catalogue, qu'on ait joué ou non.
 - **Un `QLabel` en `wordWrap` sans hauteur imposée** ne reçoit qu'une ligne : son `sizeHint` est calculé à une largeur
   qui n'est pas la sienne."""
 
@@ -42,7 +42,7 @@ def _labels(dlg) -> str:
 
 
 class TestLeSqueletteNeBougePas:
-    """La frise fait huit cases quoi qu'il arrive.
+    """Le relevé a une ligne par jeu quoi qu'il arrive.
 
     C'est le vrai correctif de l'ancienne page : chaque bloc y changeait de
     taille selon les donnees (quatre cartes puis une, huit segments dont six

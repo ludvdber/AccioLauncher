@@ -5,8 +5,8 @@ VU : les trois `.bik` de HP3 (`eag_1920`, `wb_1920`, `KWLogo`) renommés en
 (`launch_videos`).
 
 Renommer et non effacer : remettre l'interrupteur rend les fichiers à
-l'octet, et « Vérifier / réparer », qui reprend l'archive, les fait revenir de
-toute façon. Seuls les fichiers déclarés, et leur `.off`, sont touchés.
+l'octet. « Vérifier / réparer » laisse cachée une vidéo passée
+(`import_maj._video_passee`). Seuls les fichiers déclarés, et leur `.off`, sont touchés.
 Aucune fonction ne lève.
 """
 
@@ -27,7 +27,7 @@ def _paire(dossier_jeux: Path, rel: str) -> tuple[Path, Path]:
 def passees(dossier_jeux: Path, videos: tuple[str, ...]) -> bool | None:
     """Vrai si plus aucune n'est jouée ; None si aucune n'est là, sous aucun nom.
 
-    Une seule vidéo revenue (une réparation) suffit à dire « jouées » :
+    Une seule vidéo revenue (remise à la main…) suffit à dire « jouées » :
     l'interrupteur montre ce que le jeu fera au prochain lancement.
     """
     presentes = cachees = 0
@@ -50,7 +50,7 @@ def passer(dossier_jeux: Path, videos: tuple[str, ...], oui: bool) -> bool:
                 os.replace(video, cachee)    # une vieille copie cachée est la même vidéo
             elif not oui and cachee.is_file():
                 if video.is_file():
-                    cachee.unlink()          # la réparation l'a déjà remise
+                    cachee.unlink()          # déjà remise par ailleurs
                 else:
                     os.replace(cachee, video)
         except OSError as exc:

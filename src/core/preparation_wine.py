@@ -122,7 +122,7 @@ class PreparationWine(QThread):
             if self._lanceur.famille == "wine":
                 # Wine propose d'installer Mono et Gecko à la création d'un
                 # préfixe, par des fenêtres que personne n'attend ici ; aucun
-                # des huit jeux n'en a besoin.
+                # des jeux n'en a besoin.
                 env["WINEDLLOVERRIDES"] = ";".join(
                     m for m in (env.get("WINEDLLOVERRIDES", ""), "mscoree,mshtml=") if m)
             code = self._executer(compat.commande_creation(self._lanceur), env)

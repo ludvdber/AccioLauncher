@@ -1,4 +1,4 @@
-"""« J'ai déjà le jeu » (« Apportez votre copie ») : la session d'un import, de la fiche au jeu installé.
+"""« Importer mon jeu » (« Apportez votre copie ») : la session d'un import, de la fiche au jeu installé.
 
 Depuis la fiche d'un jeu NON installé dont la table d'empreintes est là (`import_preparation.disponible`). L'écran est `page_import.ImportPage` ; ici, ce qui lui survit : un
 import en cours continue quand le joueur ferme la page pour parcourir le launcher, et le lien de la fiche y ramène.
@@ -174,7 +174,7 @@ class SessionImport(QObject):
 
 
 def ouvrir(view: GameDetailView) -> None:
-    """« J'ai déjà le jeu » sur la fiche : la page, à la place de la bibliothèque, ou celle de l'import en cours, ou de
+    """« Importer mon jeu » sur la fiche : la page, à la place de la bibliothèque, ou celle de l'import en cours, ou de
     celui qui a échoué une fois sa page fermée."""
     from src.ui import game_detail_handlers as handlers
     from src.ui.page_import import ImportPage

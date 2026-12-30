@@ -11,7 +11,7 @@ La pose de référence (les `Points`, déjà placés) se rend telle quelle ; les
 mouvements du jeu (`Animation`, l'objet nommé par `DefaultAnimation` du
 maillage) se rejouent par les os : `pose(modele, mouvement, t)`.
 
-Format (`USkeletalMesh` d'Unreal 1, version 76) : propriétés, puis les données
+Format (`USkeletalMesh` d'Unreal 1, paquets version 76 pour HP1, 79 pour HP2) : propriétés, puis les données
 de `UMesh` (boîtes, tableaux « paresseux » vides précédés de leur position de
 fin, liste des textures, échelle et origine), celles de `ULodMesh` (faces,
 coins avec UV sur un octet, matériaux) et enfin celles du squelette.

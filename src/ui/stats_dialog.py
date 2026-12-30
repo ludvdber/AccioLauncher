@@ -2,7 +2,7 @@
 
 · **le relevé** (`stats_releve.py`) : une ligne par jeu sous son année, l'année VII
   en deux lignes reliées, une section « hors des cours » pour un jeu sans année.
-  Toujours huit lignes, quelles que soient les données. On y CHOISIT un jeu ;
+  Toujours tous les jeux du catalogue, joués ou non. On y CHOISIT un jeu ;
 · une ligne ouverte (Entrée, clic) mène au **folio** du jeu ;
 · **la colonne de la saga** (total, année, mois, plus longue partie avec sa date)
   et **les douze derniers mois** en barres.
@@ -63,7 +63,7 @@ _LARGEUR_DEUX_COLONNES = 1060
 
 
 class StatsDialog(QDialog):
-    """Le Relevé : les huit jeux par année, la saga, les mois ; une ligne ouverte mène au folio."""
+    """Le Relevé : les jeux par année, la saga, les mois ; une ligne ouverte mène au folio."""
 
     def __init__(self, manager: GameManager, parent=None, folio=None, integree: bool = False) -> None:
         super().__init__(parent)

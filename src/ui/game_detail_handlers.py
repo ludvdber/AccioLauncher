@@ -257,7 +257,7 @@ def on_play(view: GameDetailView, ignorer_prerequis: bool = False) -> None:
 def signaler_elevation(view: GameDetailView, exe: Path) -> None:
     """Windows exige l'administrateur pour l'exe : dire quelle case décocher.
 
-    Aucun des huit jeux ne le demande de lui-même : c'est une case de l'onglet
+    Aucun des jeux ne le demande de lui-même : c'est une case de l'onglet
     Compatibilité, cochée à la main ou par l'assistant de Windows après un échec.
     On la LIT pour être affirmatif quand on la voit ; on ne la décoche pas : c'est
     le registre de la personne, et elle le fait en deux clics.

@@ -175,7 +175,7 @@ def _jamais_les_vraies_cartes_graphiques(monkeypatch):
     """Aucun test ne lit les cartes graphiques de la machine qui le lance.
 
     La page Image de chaque jeu demande s'il y a deux cartes (`preference_gpu`,
-    les huit jeux depuis le 2026-11-19). Un test qui force `sys.platform` à
+    tous les jeux depuis le 2026-11-19). Un test qui force `sys.platform` à
     « win32 » le force pour tout le processus : sous Linux, la lecture des cartes
     allait alors chercher `winreg` (build Linux du 2026-11-19, 8 tests rouges).
     Une seule carte par défaut ; les tests qui en veulent deux passent leurs
@@ -223,7 +223,7 @@ def _ticker_en_marche():
     l'activation le met en pause (`MainWindow.changeEvent`) sans que rien ne
     le relance une fois la fenêtre détruite. Sous xdist, un test de fenêtre
     du même worker le laissait arrêté : l'aiguille du cadran de difficulté
-    n'avançait plus et `test_un_clic_sur_la_carte_ecrit_et_marque` échouait
+    n'avançait plus et le test du clic sur une carte de preset échouait
     une fois sur deux dans la suite, jamais seul (2026-10-31).
     """
     from PyQt6 import sip

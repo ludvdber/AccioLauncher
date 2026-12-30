@@ -117,7 +117,7 @@ class TestGameData:
 
 class TestCeQuiFinitDansUnNomDeFichier:
     """Audit du 2026-10-29 : `id` et `version` du catalogue DISTANT deviennent
-    des noms de fichiers (`chemin_archive`, copies de sauvegardes), et le
+    des noms de fichiers (copies de sauvegardes), et le
     premier composant d'`executable` est ce que « Désinstaller » efface."""
 
     @pytest.mark.parametrize("version", ["../../../../tmp/pwn", "1.0/../x", "", ".1", 1.5])

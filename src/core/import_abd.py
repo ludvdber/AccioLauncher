@@ -3,7 +3,7 @@
 Le paquet de différences `.abd` (version 1) décrit UN fichier cible comme une suite d'opérations qui l'écrivent du
 premier au dernier octet : « copier tel morceau de telle source » (un fichier de la copie du joueur) ou « prendre la
 suite du flux littéral » (ce que son disque n'a pas). Format et contrôles : `notes/doc/import/PAQUET_ABD.md` de
-l'atelier, outil qui les fabrique : `big_diff.py`. Ce module en est le lecteur, aussi strict :
+l'atelier, outil qui les fabrique : `abd` du moteur (Rust). Ce module en est le lecteur, aussi strict :
 
 - avant d'écrire un octet : la magie, l'en-tête JSON, chaque opération dans sa source, la somme des opérations égale
   à la taille de la cible, chaque source de la taille et du SHA-256 annoncés ;

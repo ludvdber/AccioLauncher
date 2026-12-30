@@ -62,6 +62,8 @@ assets/vgmstream/*.exe
 # `settings.local.json` est PAR POSTE (son nom le dit) : autorisations de
 # commandes accordées sur cette machine, sans intérêt pour un contributeur.
 .claude/settings.local.json
+# Codex : ses réglages et ses identifiants sur ce poste.
+.codex/
 # CLAUDE.md, lui, EST suivi. Il porte les instructions du projet et son propre
 # en-tête annonce « checked into the codebase » — or il était ignoré, si bien
 # que les règles arrachées à chaque audit (pièges Qt, encodages, nommage du
