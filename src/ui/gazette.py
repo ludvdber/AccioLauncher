@@ -13,11 +13,12 @@ from src.core.liens import NOTES_VERSIONS_URL
 from src.core.nouveautes import GENRES, Changement, Nouveautes
 from src.ui.composants import html_lien, lien_au_clavier, police, surtitre, texte, titre_page
 from src.ui.fonts import cinzel, cinzel_decorative
-from src.ui.stats_releve import _Jaquette, _jaquette
+from src.ui.jaquettes import jaquette
+from src.ui.stats_releve import _Jaquette
 from src.ui.theme import encrer
 from src.ui.utils import open_url
 
-# Les photos de la une : décodées à 130 px de haut (`stats_releve`), nettes jusqu'à 88 px à 150 %.
+# Les photos de la une : décodées à 130 px de haut (`jaquettes`), nettes jusqu'à 88 px à 150 %.
 JAQUETTE_UNE = (64, 88)
 
 # Le papier et ses encres : contrastes relevés au-dessus de 4,5:1 sur le papier (revue de la maquette).
@@ -123,7 +124,7 @@ def jaquettes(jeux: list[GameData], taille: tuple[int, int]) -> QHBoxLayout:
     rangee = QHBoxLayout()
     rangee.setSpacing(8)
     for game in jeux:
-        vignette = _Jaquette(_jaquette(game.cover_image))
+        vignette = _Jaquette(jaquette(game.cover_image))
         vignette.setFixedSize(*taille)
         vignette.setToolTip(f"<qt>{escape(game.name, quote=False)}</qt>")
         vignette.setAccessibleName(game.name)

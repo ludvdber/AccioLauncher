@@ -14,14 +14,12 @@
 """
 
 from datetime import date
-from functools import lru_cache
 from html import escape
 
 from PyQt6.QtCore import QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QImage, QImageReader, QLinearGradient, QPainter, QPen, QPixmap
+from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from src.core.config import ASSETS_DIR
 from src.core.formatting import format_relative_date
 from src.core.i18n import tr
 from src.core.scolarite import ANNEES
@@ -29,6 +27,7 @@ from src.ui.composants import ENCRE_DISCRETE
 from src.ui.focus_visible import PROPRIETE as _FOCUS_CLAVIER, marquer
 from src.ui.fonts import body_font, cinzel
 from src.ui.galerie_page import nom_court
+from src.ui.jaquettes import jaquette
 from src.ui.theme import accent_qcolor, current as theme_courant
 
 _ROMAINS = ("I", "II", "III", "IV", "V", "VI", "VII")
@@ -49,35 +48,9 @@ _ECART = 14
 _GRIS = "#8f8db0"
 
 
-@lru_cache(maxsize=16)
-def _jaquette_decodee(nom_fichier: str) -> QImage | None:
-    """Réduite par le DÉCODEUR, comme le carrousel : décoder une jaquette de
-    1024 px pour l'afficher à 42 coûterait l'ouverture de la page.
-
-    Gardée une fois décodée : le Relevé et les pastilles des Collections la
-    redemandent à chaque visite (33 ms par ouverture). Une QImage et non une
-    QPixmap : elle peut survivre à l'application sans dommage."""
-    chemin = ASSETS_DIR / "covers" / nom_fichier
-    if not chemin.exists():
-        return None
-    lecteur = QImageReader(str(chemin))
-    source = lecteur.size()
-    if source.isValid() and source.height() > 0:
-        facteur = 2 * _hauteur_jaquette(HAUTEUR_LIGNE_MAX) / source.height()   # 2× : écrans à 200 %
-        if facteur < 1.0:
-            lecteur.setScaledSize(source * facteur)
-    image = lecteur.read()
-    return None if image.isNull() else image
-
-
 def _hauteur_jaquette(ligne: int) -> int:
     """La jaquette garde l'air de la ligne de 54 px (42 de haut) à toutes les hauteurs."""
     return round(ligne * _JAQUETTE[1] / _HAUTEUR_LIGNE)
-
-
-def _jaquette(nom_fichier: str) -> QPixmap | None:
-    image = _jaquette_decodee(nom_fichier)
-    return None if image is None else QPixmap.fromImage(image)
 
 
 class _Jaquette(QWidget):
@@ -359,7 +332,7 @@ class _Releve(QWidget):
         jeu_rang = QHBoxLayout(jeu)
         jeu_rang.setContentsMargins(0, 0, 0, 0)
         jeu_rang.setSpacing(12)
-        ligne.jaquette = _Jaquette(_jaquette(game.cover_image))
+        ligne.jaquette = _Jaquette(jaquette(game.cover_image))
         jeu_rang.addWidget(ligne.jaquette)
         jeu_rang.addWidget(_Nom(self._courts.get(gid, game.name), game.name), 1)
         rang.addWidget(jeu, 1)
@@ -452,8 +425,3 @@ class _Releve(QWidget):
         super().focusOutEvent(event)
         for ligne in self._lignes:
             ligne.update()
-
-
-def liberer() -> None:
-    """Rend les jaquettes décodées du Relevé : un jeu démarre."""
-    _jaquette_decodee.cache_clear()

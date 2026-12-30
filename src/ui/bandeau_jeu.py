@@ -13,6 +13,7 @@ le nom et l'image dès 2 048 px. Elle couvre au moins 45 % de la colonne, les vi
 moitié.
 """
 
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
@@ -79,6 +80,11 @@ def _decodage(chemin: Path) -> Future[QImage] | None:
 def hauteur_bandeau(largeur: int) -> int:
     """La hauteur du bandeau d'un jeu dans une fenêtre de `largeur` px."""
     return max(HAUTEUR_BANDEAU, min(HAUTEUR_BANDEAU_MAXI, round(largeur * 0.105)))
+
+
+def en_fond(tache: Callable[[str], object], nom: str) -> None:
+    """Une petite image de plus à décoder sur le même fil (`jaquettes.precharger`)."""
+    _FIL.submit(tache, nom)
 
 
 def precharger(ident_jeu: str) -> None:
