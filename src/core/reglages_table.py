@@ -182,8 +182,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "vue du jeu.",
             choix=(0, 1.15, 1.25, 1.4), zero="D'origine", format_choix="×{}",
             onglet="affichage"),
-    # Quidditch (`d3d8.dll`, correctif 2.6.7) : le jeu dessinait toujours pour un écran 4:3. Format et champ de
-    # vision vus en jeu ; `KeepShape` (textes, icônes, films) pas encore.
+    # Quidditch (`d3d8.dll`, correctif 2.6.7) : le jeu dessinait toujours pour un écran 4:3. Format, champ
+    # de vision et `KeepShape` (textes, icônes, films) vus en jeu.
     Reglage("format_image_quidditch", "Accio.Game", "AspectRatio",
             "Format d'image",
             "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend "
@@ -323,7 +323,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une douzaine de "
             "secondes). Éteint, ils passent comme dans le jeu d'origine.",
             defaut=False, onglet="demarrage", correctif_min=(2, 6, 5)),
-    # Le même dans Quidditch (`movies/eag`, `wb` et `Qintro`, environ 80 s) : pas encore vu en jeu jusqu'au titre.
+    # Le même dans Quidditch (`movies/eag`, `wb` et `Qintro`, environ 80 s) : vu en jeu jusqu'au titre.
     Reglage("passer_films_quidditch", "Accio.Game", "SkipIntro",
             "Passer les films au démarrage",
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos ni le film d'ouverture (environ une "
@@ -398,8 +398,8 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             choix=tuple(v for v, _ in NETTETES), zero="Aucune", etiquettes=NETTETES, chiffre=True,
             onglet="image", cout=(("GPU", 1),), depend_de="lissage"),
     # Ticket #41, VU par Ludo sur HP5 le 2026-11-21 (grand escalier, paires F12 FXAA / SMAA) : « corrige déjà pas
-    # mal d'escaliers ». Clé SMAA du correctif (06e9287) : les archives d'avant l'ignorent, donc à déclarer au
-    # catalogue avec celles qui portent cette DLL. Allumé par le seul préréglage Maximale (décision de Ludo).
+    # mal d'escaliers ». Clé SMAA du correctif (06e9287) : les correctifs d'avant l'ignorent ; déclarée au
+    # catalogue pour HP4, HP5 et HP6. Allumé par le seul préréglage Maximale (décision de Ludo).
     Reglage("smaa", "Accio.Graphics", "SMAA",
             "Lissage SMAA",
             "Avec « Adoucir les contours », lisse les escaliers des contours par le SMAA au lieu du "
@@ -507,7 +507,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             onglet="image", cout=(("GPU", 2), ("RAM", 1)), beta=True),
     # HP5, vu en jeu depuis la DLL seule : bords des ombres de Harry
     # et Ron adoucis, forme gardée. HP6 au catalogue 0.61 : VU caméra fixe, avec
-    # ShadowTextureSize=512 ; à revoir caméra en mouvement avant la 1.4.1 (les ombres ×4 y tachaient).
+    # ShadowTextureSize=512 ; caméra en mouvement, pas encore vu (les ombres ×4 y tachaient).
     Reglage("ombres_douces", "Accio.Graphics", "SoftShadows",
             "Ombres douces",
             "Adoucit le bord des ombres portées, découpé en escalier dans le jeu livré, comme "

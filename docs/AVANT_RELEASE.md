@@ -4,20 +4,20 @@ Les tests automatiques ne lancent aucun vrai jeu. Cet essai, si : il joue chaque
 
 ## Ce qu'il faut
 
-- **Le feu vert de Ludo, donné pour cet essai.** L'essai prend la souris et le clavier : le PC doit être libre pendant environ 15 minutes pour les six jeux. Le pilote refuse de partir sans `ACCIO_OUI=1` et sans le feu vert non échu de la file d'essais (Ludo, 2026-11-16 : « les essais doivent partir uniquement si je dis oui spécifiquement »).
+- **Le feu vert de Ludo, donné pour cet essai.** L'essai prend la souris et le clavier : le PC doit être libre pendant environ 15 minutes pour HP1 à HP6, plus Quidditch. Le pilote refuse de partir sans `ACCIO_OUI=1` et sans le feu vert non échu de la file d'essais (Ludo, 2026-11-16 : « les essais doivent partir uniquement si je dis oui spécifiquement »).
 - **HP7 et HP8 seulement si Ludo les demande**, par la file d'essais et au feu vert comme les autres, en dernier (HP8 s'est figé sur tous les cœurs le 2026-09-25). Le pilote les sait depuis le 2026-10-09 (`hp7a`, `hp7b` : démarrage, image qui bouge, processeur sous 50 %, Alt+Tab, fermeture) ; ce jour-là, à sa demande, 10/10 chacun, aucun figeage.
 - **Une étiquette par jeu** (`v1.2.0-hp2`…) : les preuves d'une même étiquette s'écrasent d'un jeu à l'autre.
-- Le son du jeu est coupé tout seul (`son.py`). Après un plantage du pilote : `python son.py retablir`, jeu relancé.
+- Le son du jeu est coupé tout seul (`son.py`). Après un plantage du pilote : `py -3.15 son.py retablir`, jeu relancé.
 - **Lancer le pilote tel quel, jamais sous le `timeout` de Git Bash** (2026-10-14) : le processus mourait (code 127) dès que le launcher passait dans la zone de notification, le jeu restait ouvert et la remise en état n'avait pas lieu, sur les six jeux. Depuis PowerShell, sans enveloppe, tout passe. Le filet de 12 minutes est déjà dans le pilote.
 
-## Les six lancements
+## Les lancements
 
 Le pilote vit dans l'atelier, hors dépôt : `C:\Users\User\Tools\accio_fix_atelier\essai_avant_release.py`. L'essai part d'une demande déposée dans `file_essais\a_faire\` de l'atelier (modèle : `file_essais\faits\29_principal_avant_release_135\demande.sh` ; mode d'emploi : `file_essais\LISEZMOI.md`), qui ne s'exécute qu'au feu vert de Ludo. Elle appelle, un lancement par jeu, avec `ACCIO_OUI=1` :
 
 ```text
 py -3.15 essai_avant_release.py hp1 v1.4.0-hp1
 py -3.15 essai_avant_release.py hp2 v1.4.0-hp2
-... jusqu'à hp6
+... jusqu'à hp6, puis qwc
 ```
 
 D'abord un passage à blanc, sans « oui », jeu par jeu : `set ACCIO_A_BLANC=1` (PowerShell : `$env:ACCIO_A_BLANC='1'`) puis `py -3.15 essai_avant_release.py hp4 a_blanc_v1.4.0-hp4`. Le vrai clic JOUER part, mais le jeu est remplacé par un `ping` invisible et le launcher reste hors écran. 6/6 attendu pour chaque jeu ; un échec vient alors du pilote ou du launcher, pas du jeu. Aucun jeu ne doit tourner (le pilote refuse sinon). Le passage à blanc ne lit que le launcher : il se refait sur l'arbre qui sera publié (après une fusion de branche).

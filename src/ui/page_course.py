@@ -9,8 +9,9 @@ classement Accio de la catégorie, avec le joueur à la place que prendrait son 
 avec un `Choix` : le départ lui-même est l'affaire de `course_ui.lancer`. Fermer la page autrement (retour,
 Échap, une autre page ouverte par-dessus) ne lance rien : `choix` reste None.
 
-L'affichage dans le jeu (Simple ou Complet, coin de l'écran) n'y est PAS : le correctif ne sait pas le lire, et un
-réglage que la DLL ignore mentirait. Pièces de dessin communes dans `course_visuel`.
+L'affichage dans le jeu (Simple ou Complet, coin de l'écran) s'y choisit aussi, gardé dans la config
+(`course_complet`, `course_coin`) et posé au départ (`mode_course.Affichage`). Pièces de dessin communes dans
+`course_visuel`.
 """
 
 from collections.abc import Callable

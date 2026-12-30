@@ -5,7 +5,7 @@ lissage, métriques du moteur de polices). Ce script rejoue les contrôles sur l
 `WA_DontShowOnScreen` : la fenêtre est mise en page et mesurable, jamais à l'écran. Lancé par `build.bat`, `build.sh` et
 le job Windows de `tests.yml`, bloquant pour chaque PR.
 
-Pour 8 jeux × 4 états × 4 tailles × 3 scénarios × toutes les langues :
+Pour chaque jeu × 3 états × 4 tailles × 3 scénarios × toutes les langues :
   * aucun libellé tronqué horizontalement (sizeHint vs largeur accordée) ;
   * aucun libellé en `wordWrap` coupé en bas (heightForWidth vs hauteur) ;
   * aucune barre de défilement dans le panneau d'informations.

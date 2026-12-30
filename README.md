@@ -42,10 +42,10 @@ une copie légale. Accio ne distribue aucun jeu : il corrige le vôtre pour Wind
 - **À la taille de votre écran** : *l'École des Sorciers* et *la Chambre des Secrets* s'ouvrent à la résolution de votre écran, 1440p et 4K compris, ou à celle que vous choisissez dans leurs réglages.
 - **Depuis le canapé** : le launcher se pilote entièrement à la manette — changer de jeu, lancer, régler, sans se lever pour la souris.
 - **Vos années à Poudlard** : le temps passé sur chaque jeu, le journal de vos parties, et la saga lue comme un relevé de scolarité, année par année (les deux parties des *Reliques de la Mort* partagent la septième).
-- **Un folio pour les huit jeux** : cartes de sorciers, dragées, points des maisons, sorts, boucliers, écussons et badges, lus directement dans vos sauvegardes et montrés avec les images et les icônes du jeu.
+- **Un folio pour les neuf jeux** : cartes de sorciers et de Quidditch, dragées, points des maisons, sorts, boucliers, écussons et badges, lus directement dans vos sauvegardes et montrés avec les images et les icônes du jeu.
 - **Des médailles tirées de vos sauvegardes**, dans l'onglet Défis du Carnet, de *l'École des Sorciers* au *Prince de Sang-Mêlé* : folio complet, armoire à trophées pleine, tous les écussons… Chacune repose sur ce que la sauvegarde prouve, elle est datée à la partie où elle tombe et annoncée au retour du jeu.
 - **Reprendre en un clic** : pour les trois premiers jeux, « Reprendre » ouvre votre dernière partie sans passer par les logos ni le menu (un réglage rend le menu du jeu). Un clic droit sur l'icône du launcher dans la barre des tâches lance vos derniers jeux.
-- **Les Collections** : vos captures, rangées par jeu dans vos Images et copiées en un clic pour Discord ; la musique et les cinématiques de vos jeux, avec leur son ; 174 fiches de personnages et de créatures, débloquées au fil de l'histoire, et ceux des deux premiers jeux en 3D, tels qu'ils sont dans votre jeu.
+- **Les Collections** : vos captures, rangées par jeu dans vos Images et copiées en un clic pour Discord ; la musique et les cinématiques de vos jeux, avec leur son ; 174 fiches de personnages et de créatures, débloquées au fil de l'histoire, en 3D pour les jeux 1, 2, 3, 5 et 6, tels qu'ils sont dans votre jeu.
 - **Un atelier ouvert aux artistes** : le bouton « Contribuer » liste les jaquettes, fonds, bandes-annonces, cartes, écrans de chargement et vidéos qui cherchent quelqu'un pour les refaire. Vous dessinez, montez ou animez ? Tout ce qu'il faut savoir est dedans.
 - **Les réglages lisibles** : chaque réglage d'un jeu dit ce qu'il change et ce qu'il demande à la machine, et survit à une mise à jour ou à une réparation.
 - **Vos jeux déjà installés sont repris** : au premier lancement, le launcher retrouve ceux qui sont déjà sur le disque.
@@ -172,7 +172,7 @@ environnement virtuel) produit `dist/AccioLauncher-x86_64.AppImage`.
     <td width="50%"><img src="docs/screen_defis.jpg" alt="Les Défis du Carnet : les médailles du Prince de Sang-Mêlé"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Personnages et Bestiaire, en 3D pour les deux premiers jeux</sub></td>
+    <td align="center"><sub>Personnages et Bestiaire, en 3D</sub></td>
     <td align="center"><sub>Défis : vos succès en médailles</sub></td>
   </tr>
   <tr>
@@ -229,33 +229,34 @@ git clone https://github.com/ludvdber/AccioLauncher.git
 cd AccioLauncher
 pip install -r requirements-dev.txt
 python build/module_rust.py
+python build/vgmstream.py   # musique de HP5 et HP6 (Windows), exigée par les tests
 python main.py
 ```
 
-Les lecteurs des formats des jeux (modèles 3D de HP5 et HP6, textures DXT,
-animations de HP1 à HP3) sont
-écrits en Rust, dans `rust/`. `build/module_rust.py` les construit et les
+Les lecteurs des formats des jeux (modèles 3D, textures, animations, empreintes
+de l'import) sont écrits en Rust, dans `rust/`. `build/module_rust.py` les construit et les
 installe comme module Python : il faut donc [Rust](https://rustup.rs), dont
 la version est fixée par `rust/rust-toolchain.toml`.
 
 Tests et lint :
 
 ```bash
-python -m pytest        # plus de 5 000 tests, sans écran (offscreen)
+python -m pytest        # plus de 6 000 tests, sans écran (offscreen)
 python -m ruff check .
 ```
 
 Construire l'exécutable : `build.bat` (→ `dist/AccioLauncher.exe`) sous
 Windows, `./build.sh` (→ `dist/AccioLauncher-x86_64.AppImage`) sous Linux. Ils
-construisent le module Rust, puis enchaînent vérification de l'icône, lint, tests, audit de mise en page avec
-les vraies polices, puis PyInstaller (et l'AppImage), et s'arrêtent à la
-première étape qui échoue.
+construisent le module Rust, vérifient l'icône, passent le lint et les tests,
+contrôlent la mise en page avec les vraies polices, puis lancent PyInstaller (et
+fabriquent l'AppImage). Ils s'arrêtent à la première étape qui échoue.
 
 À chaque push, la CI rejoue les tests sous Windows et Linux, et un second
-workflow passe le code aux règles de sécurité de ruff et les dépendances à pip-audit.
+workflow vérifie la sécurité du code (ruff), des dépendances (pip-audit, cargo-deny)
+et des workflows (zizmor).
 
-L'architecture, les pièges connus et les conventions sont décrits dans
-[CLAUDE.md](CLAUDE.md). Les composants tiers et leurs licences sont dans
+L'architecture, les pièges connus et les conventions sont décrits dans le
+[guide de développement](docs/DEVELOPPEMENT.md) et dans [docs/claude/](docs/claude/). Les composants tiers et leurs licences sont dans
 [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md). Pour signaler une
 faille de sécurité, voir [SECURITY.md](SECURITY.md).
 

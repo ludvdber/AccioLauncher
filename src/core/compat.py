@@ -37,7 +37,7 @@ log = logging.getLogger(__name__)
 FAMILLES = ("umu", "wine")
 
 # Dossier des préfixes, sous `_Launcher/` : la racine d'AccioLauncher
-# n'appartient qu'aux jeux (règle d'arborescence de CLAUDE.md).
+# n'appartient qu'aux jeux (règle 93 de docs/claude/REGLES.md).
 DOSSIER_PREFIXES = "prefixes"
 
 # Profil Windows des préfixes Proton. umu le crée, avec un lien du nom Unix
@@ -86,7 +86,7 @@ def dossiers_programmes() -> list[Path]:
 
 def _trouver(nom: str, which: Which = shutil.which, dossiers: list[Path] | None = None) -> str:
     """Chemin ABSOLU d'un programme, ou chaîne vide — jamais le nom seul
-    (règle 1 de CLAUDE.md)."""
+    (règle 1 de docs/claude/REGLES.md)."""
     trouve = which(nom)
     if trouve:
         return os.path.abspath(trouve)
@@ -438,7 +438,7 @@ def desechapper(texte: str) -> str:
     # Chemin rapide : presque toutes les clés d'un `system.reg` n'ont pour
     # échappement que « \\ ». La boucle caractère par caractère sur les
     # 27 000 en-têtes coûtait 124 ms avant le splash ;
-    # le résultat est identique (`TestDesechapperRapide`).
+    # le résultat est identique (`TestLectureDuRegistreRapide`).
     if "\\" not in texte.replace("\\\\", ""):
         return texte.replace("\\\\", "\\")
     sortie: list[str] = []

@@ -41,7 +41,7 @@ class TestPaquets:
 
 class TestCommande:
     """Audit du 2026-10-29 : rien de modifiable par l'utilisateur ne doit être lancé élevé. 2026-12-13 : plus de
-    PowerShell élevé, que Defender a classé cheval de Troie (règle 133) ; un `cmd` enchaîne les installeurs,
+    PowerShell élevé, que Defender a classé cheval de Troie (règle 146) ; un `cmd` enchaîne les installeurs,
     verrouillés par le launcher (`verrouiller`)."""
 
     _SOURCE = Path("C:/Users/Frédéric O'Brien (&)/AppData/Local/Temp/accio_composants_x")

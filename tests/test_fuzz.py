@@ -190,7 +190,7 @@ class TestArchive:
                                      " ./x", "a/C:x", "HP1/System/HP.exe:flux"])
     def test_points_et_espaces_refuses(self, nom):
         """Durci en préparant le fuzzing : Windows retire points et espaces en
-        fin de nom, et `check_path_traversal` jugeait « .. /x » HORS du
+        fin de nom, et `check_path_traversal` (retirée depuis) jugeait « .. /x » HORS du
         dossier quand `is_unsafe_entry` le jugeait sûr. Même désaccord sur un
         deux-points hors de la tête du nom, qui désigne sous NTFS un flux de
         données alternatif."""

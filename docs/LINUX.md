@@ -16,7 +16,7 @@ place (`game_registry.disponible`, `win_utils`, `system_checks`).
 
 ## 1. Le point clé : le launcher est natif, les jeux restent des `.exe`
 
-Les huit jeux sont des programmes Windows 32 bits de 2001-2011. Sous Linux, le
+Les neuf jeux sont des programmes Windows 32 bits de 2001-2011. Sous Linux, le
 launcher ne les lance pas lui-même : il passe par une **couche de
 compatibilité** — `umu-run` (Proton hors de Steam) de préférence, sinon le
 `wine` du système.
@@ -158,12 +158,13 @@ livre et ce que Wine fournit en interne (liste relevée dans le
 |---|---|---|---|
 | hp1 | `d3d11drv.dll` (renderer UE1 de Kentie), `Effects11.dll` ; `winmm.dll` (correctif, depuis le 2026-10-07) | `winmm` | `["winmm"]` (catalogue 0.43) |
 | hp2 | `d3d11drv.dll`, `Effects11.dll`, `OpenAL32.dll`, `ogg`/`vorbis*` ; `winmm.dll` (correctif) | `winmm` (`openal32` absent de Wine 9.0) | `["winmm"]` (catalogue 0.43) |
-| hp3 | dgVoodoo 2 : `D3D8.dll`, `D3D9.dll`, `DDraw.dll`, `D3DImm.dll` + `dgVoodoo.conf` ; `msvcr70.dll`, `binkw32.dll` | `d3d8`, `d3d9`, `ddraw`, `msvcr70` | `["msvcr70"]` — **dgVoodoo laissé de côté** : sous Proton il plante au démarrage (`UD3DRenderDevice::SetRes`, General protection fault), alors que le d3d8/d3d9 de Proton (DXVK) rend le jeu (menu, nouvelle partie, cinématique : vu le 2026-10-01). Le plafond de 60 images/s que tenait dgVoodoo devait passer par `"max_fps": 60` → `DXVK_FRAME_RATE=60` : **sans effet** (Bazzite, 2026-10-01 puis 10-20) — HP3 rend par le `d3d8` de wined3d, pas par DXVK ; le plafond reste à trouver |
+| hp3 | sa couche graphique : `D3D8.dll`, `D3D9.dll`, `DDraw.dll`, `D3DImm.dll` et leur `.conf` ; `msvcr70.dll`, `binkw32.dll` | `d3d8`, `d3d9`, `ddraw`, `msvcr70` | `["msvcr70"]` — **couche graphique laissée de côté** : sous Proton elle plante au démarrage (`UD3DRenderDevice::SetRes`, General protection fault), alors que le d3d8/d3d9 de Proton (DXVK) rend le jeu (menu, nouvelle partie, cinématique : vu le 2026-10-01). Le plafond de 60 images/s qu'elle tenait devait passer par `"max_fps": 60` → `DXVK_FRAME_RATE=60` : **sans effet** (Bazzite, 2026-10-01 puis 10-20) — HP3 rend par le `d3d8` de wined3d, pas par DXVK ; le plafond reste à trouver |
 | hp4 | `d3d9.dll` (wrapper ThirteenAG : FPS, fenêtré forcé, FOV) + `d3d9.ini`, `MSVCR71.DLL`, `GofInput.dll` | `d3d9`, `msvcr71` | `["d3d9", "msvcr71"]` |
 | hp5 | `d3d9.dll` (wrapper étendu : FXAA, SSAO, DPIAware…) chaîné à `d3d9_original.dll`, `fps.dll`, `hpexhdlr.dll`, `xinput1_3.dll` (correctif) | `d3d9`, `xinput1_3` | `["d3d9", "xinput1_3"]` |
 | hp6 | `d3d9.dll` (wrapper) + `d3d9.ini`, `fps.dll`, `xinput1_3.dll` | `d3d9`, `xinput1_3` | `["d3d9", "xinput1_3"]` |
 | hp7a | `d3d9.dll` (wrapper) + `d3d9.ini` ; `xinput1_3.dll` seulement avec le nouveau correctif (absent des archives installées au 2026-10-01 : la surcharge retombe alors sans dommage sur celle de Wine) | `d3d9`, `xinput1_3` | `["d3d9", "xinput1_3"]` |
 | hp7b | `d3d9.dll` (wrapper) + `d3d9.ini`, `paul.dll` ; `xinput1_3.dll` : comme hp7a | `d3d9`, `xinput1_3` | `["d3d9", "xinput1_3"]` |
+| qwc (ajouté en décembre 2026) | `d3d8.dll` du correctif + `d3d8.ini` | `d3d8` | `["d3d8"]` — marche chez un joueur sous Linux, pas encore relevé par nous |
 
 Remarques :
 
@@ -222,12 +223,12 @@ Si rien n'est trouvé : **message clair**, jamais un échec muet — voir §6.
 `~/Games/AccioLauncher/_Launcher/prefixes/umu/` ou `…/prefixes/wine/`. Choix
 motivé :
 
-1. **C'est le modèle que le code suppose déjà.** Sous Windows, les huit jeux
+1. **C'est le modèle que le code suppose déjà.** Sous Windows, tous les jeux
    partagent UN Documents, UN AppData et UN registre ; `sauvegardes.racines()`,
    `get_documents_dir()` et `game_registry` sont écrits pour une racine unique.
    Un préfixe par jeu aurait obligé à passer le jeu partout où ces fonctions
    sont appelées, pour reproduire une isolation que Windows n'offre pas.
-2. **Le socle `vcredist_x86` est exigé par les huit jeux.** Avec un préfixe par
+2. **Le socle `vcredist_x86` est exigé par tous les jeux.** Avec un préfixe par
    jeu, on installerait Visual C++ 2015-2022 huit fois (téléchargement et
    installation à chaque premier lancement), et on créerait huit préfixes
    Proton de plusieurs centaines de Mo. Partagé : une fois.
@@ -375,7 +376,7 @@ qui deviendra la 3.0). Détail : `docs/linux/RETOUR_BAZZITE.md`, septième passa
   Un ini sans la clé n'est pas touché.
 - **wined3d** (`PROTON_USE_WINED3D=1`) : pas de gel, le défaut est propre au
   couple DXVK + ANV.
-- **La course (1.5, branche `feat/speedrun-1.5`).** La ligne `ACCIO <code> …`
+- **La course (depuis la 1.5).** La ligne `ACCIO <code> …`
   que le correctif dessine toute la course passe par cette incrustation : elle
   n'a JAMAIS été vue sous Wine. Une course y est donc chronométrée mais pas
   classée (`course.SOUS_WINE`, dit dans le dialogue et le résultat). À lever

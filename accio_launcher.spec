@@ -140,8 +140,9 @@ a = Analysis(
 # casserait que l'exe, jamais la suite, qui tourne depuis les sources.
 _JAMAIS_ATTEINTS = (
     # Mesa, le rendu OpenGL LOGICIEL : 20,6 Mo bruts, 7,6 Mo dans l'exe, soit
-    # plus que toutes nos images réunies. L'interface est peinte au raster et
-    # la vidéo sort par QVideoSink ; seul `qwindows.dll` nomme ce fichier, en
+    # plus que toutes nos images réunies. L'interface est peinte au raster
+    # ou par Qt Quick, la vidéo sort par QVideoSink ou VideoOutput ; les modèles 3D
+    # (`modele_3d_gpu`) demandent OpenGL au pilote et retombent sur QPainter ; seul `qwindows.dll` nomme ce fichier, en
     # chargement à la demande. Vérifié en lançant l'exe (2026-09-24) : la
     # conversion vidéo passe par Direct3D 11, et même sous QT_OPENGL=software
     # aucune bibliothèque OpenGL n'est chargée — le 1.0.5, qui l'avait, ne l'a

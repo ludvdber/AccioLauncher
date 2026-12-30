@@ -110,7 +110,7 @@ jobs:
   linux-smoke:
     # Figé, pas `ubuntu-latest` : ce label passe à Ubuntu 26 le 2026-10-19, et
     # un runner qui change sous nos pieds rend un rouge ininterprétable. Même
-    # choix dans tous les workflows, sauf le build AppImage (release.yml) :
+    # choix dans tous les workflows, sauf relock.yml et le build AppImage (release.yml) :
     # `ubuntu-latest` + conteneur ubuntu:22.04, pour la glibc de la machine de
     # build.
     runs-on: ubuntu-24.04

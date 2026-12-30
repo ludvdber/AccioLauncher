@@ -56,7 +56,7 @@ def chemin_embarque(game_id: str) -> Path:
 
 
 def chemin_en_cache(sha256: str) -> Path:
-    """La table d'un bloc `import`, gardée sous son SHA-256 (`tables_en_ligne` l'y écrit après contrôle)."""
+    """La table d'un bloc `import`, gardée sous son SHA-256 (`UpdateChecker._check_tables` l'y écrit après contrôle)."""
     return DOSSIER_TABLES / f"{sha256}.json"
 
 

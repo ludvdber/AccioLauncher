@@ -1,7 +1,8 @@
-"""Lancer un jeu sur la carte graphique la plus puissante (Windows, deux cartes ; les huit jeux).
+"""Lancer un jeu sur la carte graphique la plus puissante (Windows, deux cartes ; tous les jeux).
 
 Un portable à deux cartes (Intel + NVIDIA ou AMD) laisse Windows choisir, et un
 vieux jeu 32 bits part souvent sur la puce économe. Windows range le
+choix de « Paramètres > Affichage > Graphiques » dans
 `HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences`, une valeur par exe
 (chemin complet), des paires `nom=valeur;` dont `GpuPreference=2;` (haute
 performance). Le launcher n'écrit QUE cette paire, sous HKCU (aucune UAC), au

@@ -1,13 +1,13 @@
 # Guide de développement Accio
 
-Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la bibliothèque, les correctifs, les réglages, les sauvegardes et le lancement. Windows 10 et 11 sont les cibles historiques. Linux utilise Wine ou Proton via umu et dispose d’une AppImage. La migration du poste vers Bazzite est un chantier distinct de la compatibilité du launcher.
+Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la bibliothèque, les correctifs, les réglages, les sauvegardes et le lancement. Windows 10 et 11 sont les cibles historiques. Linux utilise Wine ou Proton via umu et dispose d’une AppImage. Accio ne distribue aucun jeu : il part de la copie du joueur et la corrige.
 
 ## Dépôts et responsabilités
 
 | Dépôt ou dossier | Rôle et liens |
 |---|---|
 | [AccioLauncher](https://github.com/ludvdber/AccioLauncher) | Application PyQt6. La logique métier est dans `src/core`, l’interface dans `src/ui`, les données embarquées dans `src/data`. `rust/` produit le module Python natif `accio_lecteurs` pour les formats de jeu. |
-| [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games) | Catalogue distant, fichiers de configuration et assets des releases de jeux. Le launcher compare le catalogue distant à sa copie embarquée. L’envoi sur `main` modifie le catalogue que les clients peuvent récupérer. |
+| [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games) | Catalogue distant, tables d’empreintes de l’import, fichiers de configuration et bandes-annonces. Le launcher compare le catalogue distant à sa copie embarquée. L’envoi sur `main` modifie le catalogue que les clients peuvent récupérer. |
 | `Harry-Potter-PC-Fix` | Correctif natif C++ et configuration. Identifier la DLL livrée par jeu et par archive. Le numéro de version des sources, le dernier tag du correctif et la version livrée sont trois informations qui peuvent diverger. |
 | `accio-moteur` | Espace de travail Rust privé pour les moteurs réécrits, lecteurs de formats et outils. Pour les intégrations effectives du launcher, vérifier les dépendances dans son propre `rust/`. |
 | [accio-lecteurs](https://github.com/ludvdber/accio-lecteurs) | Dépôt public des lecteurs de formats des jeux, en Rust, utilisables hors du launcher. |
@@ -17,13 +17,13 @@ Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la 
 
 Le propriétaire arbitre le périmètre, les comportements visibles, la provenance des éléments distribués et le feu vert des essais réels. Le fichier `notes/DECISIONS_LUDO_2026-11.md` de l’atelier sert d’index historique. Pour une note dont l’attribution est incertaine, vérifier le passage d’origine ou demander un arbitrage sur le point précis. Les analyses de sécurité et les autorisations de redistribution relèvent de validations distinctes. Les dossiers privés restent sur leur support autorisé.
 
-Codex coordonne le développement et les livraisons. Il tient les priorités, répartit les lots, relit les changements et consolide les résultats. Claude Code intervient sur les lots attribués par Ludo ou préparés avec Codex. Avant de modifier quoi que ce soit, il vérifie le dépôt, le worktree et l’état Git. Après son lot, il transmet à Codex les fichiers modifiés, les tests réellement exécutés et les blocages. Ludo garde les décisions produit et le feu vert des essais en jeu et des publications.
+Ludo tient les priorités et attribue les lots. Claude Code les réalise ; Codex vient en aide quand il faut, pour un lot ou une relecture. Avant de modifier quoi que ce soit, l’assistant vérifie le dépôt, le worktree et l’état Git. Après son lot, il transmet à Ludo les fichiers modifiés, les tests réellement exécutés et les blocages. Ludo garde les décisions produit et le feu vert des essais en jeu et des publications.
 
 ## Sources de référence
 
 - Le comportement constaté se vérifie dans le code, les tests, les catalogues et les artefacts à la révision considérée. Pour un état de publication, relever la release et ses assets, ainsi que l’origine des DLL. Pour un état de travail, lire Git dans chaque worktree.
 - [Architecture](claude/ARCHITECTURE.md), [cœur](claude/ARCHITECTURE_CORE.md), [interface](claude/ARCHITECTURE_UI.md), [catalogue](claude/CATALOGUE_ET_JEUX.md), [conventions](claude/CONVENTIONS.md) et [règles détaillées](claude/REGLES.md) décrivent les contrats techniques. Consulter la fiche du module avant de le modifier et la tenir à jour s’il change de contrat.
-- [Linux et Wine](LINUX.md) décrit le préfixe, les chemins de sauvegarde et les preuves disponibles. Pour un lot moteur, consulter `docs/ARCHITECTURE.md` et `docs/FEUILLE_DE_ROUTE.md` dans le dépôt moteur.
+- [Linux et Wine](LINUX.md) décrit le préfixe, les chemins de sauvegarde et les preuves disponibles. Pour un lot moteur, consulter `ARCHITECTURE.md` et `FEUILLE_DE_ROUTE.md`, dans le dossier `docs` du dépôt moteur.
 - Un test décrit le comportement observé ou attendu. Un changement du test qui modifie ce contrat demande une justification et une référence à la décision correspondante.
 
 ## Conventions de développement
@@ -54,20 +54,15 @@ python tools/verifier_i18n_catalogue.py src/data/games.json
 python ../accio-launcher-games/tools/verifier_catalogue.py ../accio-launcher-games/games.json --launcher .
 ```
 
-Vérifier la syntaxe des JSON modifiés et l’absence de clés dupliquées. Les deux catalogues doivent avoir le même contenu pour une même version. Pour un changement d’archive, vérifier le tag, l’asset, sa taille, ses empreintes, la DLL livrée et les versions encore proposées.
+Vérifier la syntaxe des JSON modifiés et l’absence de clés dupliquées. Les deux catalogues doivent avoir le même contenu pour une même version. Pour un changement de paquet, vérifier le tag, l’asset, sa taille, ses empreintes, la DLL livrée et les versions encore proposées.
 
 Pour les widgets, utiliser `qtbot` et les fixtures existantes. Tester les parcours via la vraie fenêtre lorsque le changement touche le câblage. Les essais d’import automatisés utilisent des copies, dossiers et images synthétiques, des téléchargements simulés et des empreintes contrôlées. Utiliser une racine temporaire courte sous Windows afin de respecter les contraintes de chemin des jeux. Comparer les résultats au dernier run du même commit et à [l’historique des tests](claude/TESTS.md). Consigner les tests sautés et les essais réels encore en attente.
 
-## Publication et feuille de route
+## Publication
 
 La [procédure avant release](AVANT_RELEASE.md) couvre les essais en jeu. Pour Windows, la recette est `build.bat`. Pour Linux, c’est `build.sh`. Le workflow `release.yml` construit et atteste les artefacts et peut créer un brouillon. Le propriétaire autorise la publication. Aligner la version dans `pyproject.toml`, `src/core/config.py`, le badge README et `src/data/nouveautes.json`. Vérifier les dépendances entre releases avant d’exposer le nouveau catalogue.
 
-| Lot | Périmètre et validation |
-|---|---|
-| 1.5.1, 1.6.0, 1.6.1 | Publiées en décembre 2026 : stabilisation, import depuis la copie du joueur (« Apportez votre copie »), Coupe du Monde de Quidditch et son import. |
-| Prochaine version | Contenu choisi par le propriétaire. Liste de départ : section 0 de `notes/RESTE_A_FAIRE.md` de l’atelier. |
-| Bazzite | Migration après les imports, Quidditch compris. Valider séparément la restauration et la compatibilité sur une machine réelle. |
-| Après | Feuille de route interne de l’atelier. Le contenu détaillé et son ordre restent en discussion avec le propriétaire. |
+Le contenu et l’ordre des prochaines versions sont décidés par le propriétaire et restent dans l’atelier (`notes/RESTE_A_FAIRE.md`). Rien de cela ne s’écrit dans un dépôt public, un ticket ou une PR.
 
 Pour une version, vérifier chaque étape de la liste de départ sur les révisions et les releases réelles. Préparer les essais des nouveaux correctifs et vérifier chaque archive ou paquet avant qu’un catalogue le recommande. Après les essais autorisés, mettre les assets en ligne avant le catalogue qui les référence, puis valider le brouillon Windows et Linux et ses artefacts.
 

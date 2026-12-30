@@ -251,7 +251,7 @@ class GameDetailView(QWidget):
         self._etait_deplie = self._info.deplie()
         dispo = h - info_top - 20
         if ancree:
-            # Le BAS du panneau, donc Jouer, est le même pour les huit jeux : un contenu
+            # Le BAS du panneau, donc Jouer, est le même pour tous les jeux : un contenu
             # trop haut pour remonter jusqu'au retrait minimal raccourcit sa description
             # au lieu de pousser Jouer vers le bas.
             dispo = min(dispo, retrait + _HAUTEUR_REFERENCE - info_top)

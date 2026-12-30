@@ -36,7 +36,7 @@ Couverture mesurée le 2026-11-15 : 90,7 % des lignes, 81 % des branches ; les t
 
 ## Polices sous offscreen
 
-`QFontDatabase.families()` y rend **zéro famille** (revérifié le 2026-10-25, Qt 6.11). Le piège était Georgia, police du système, que Qt remplaçait par Cinzel (+24 % de largeur, +6 à +12 % d'interligne selon la taille) : la suite mesurait une autre police que l'utilisateur. **Résolu depuis que les trois polices sont embarquées** (Gelasio pour le corps, `fonts.py`, gardé par `test_aucune_famille_ne_depend_du_systeme`) : offscreen mesure les vraies. Ne JAMAIS appeler une police par son nom système (règle 89), sinon le piège revient. Le rendu natif (DPI, lissage) reste propre à chaque plateforme, d'où **`tools/audit_geometrie.py`**, lancé par `build.bat`, `build.sh` et le job Windows de `tests.yml` (bloquant pour chaque PR) sur la plateforme native avec `WA_DontShowOnScreen` : 8 jeux × 4 états × 4 tailles × **3 scénarios** (`nominal`, `bandeau`, `charge`) × toutes les langues. Le scénario `bandeau` a été ajouté parce que l'outil écartait le bandeau d'alerte — exactement là où vivait un débordement de 20 px en espagnol.
+`QFontDatabase.families()` y rend **zéro famille** (revérifié le 2026-10-25, Qt 6.11). Le piège était Georgia, police du système, que Qt remplaçait par Cinzel (+24 % de largeur, +6 à +12 % d'interligne selon la taille) : la suite mesurait une autre police que l'utilisateur. **Résolu depuis que les trois polices sont embarquées** (Gelasio pour le corps, `fonts.py`, gardé par `test_aucune_famille_ne_depend_du_systeme`) : offscreen mesure les vraies. Ne JAMAIS appeler une police par son nom système (règle 89), sinon le piège revient. Le rendu natif (DPI, lissage) reste propre à chaque plateforme, d'où **`tools/audit_geometrie.py`**, lancé par `build.bat`, `build.sh` et le job Windows de `tests.yml` (bloquant pour chaque PR) sur la plateforme native avec `WA_DontShowOnScreen` : tous les jeux du catalogue × 3 états (absent, installé, en opération) × 4 tailles × **3 scénarios** (`nominal`, `bandeau`, `charge`) × toutes les langues. Le scénario `bandeau` a été ajouté parce que l'outil écartait le bandeau d'alerte — exactement là où vivait un débordement de 20 px en espagnol.
 
 ## La machine par défaut est « prête à jouer »
 
@@ -47,6 +47,10 @@ Sous Linux aussi : `conftest._linux_pret_a_jouer` pose un lanceur FACTICE (chemi
 ## Le vrai Documents
 
 **Aucun test n'écrit dans le vrai Documents** : `conftest._documents_hors_du_vrai_dossier` redirige `get_documents_dir` de `post_install` et `pre_launch`, sur le même dossier que la garde des sauvegardes. Les tests de lancement neutralisaient les étapes UNE PAR UNE, par leur nom : une étape ajoutée sans compléter la liste aurait écrit chez la personne qui lance la suite.
+
+## Contrôle des documents
+
+**`tools/verifier_docs.py`** relit les documents Markdown suivis par git : un lien interne mène à un fichier et à un titre qui existent ; dans les documents d'usage (README, AGENTS, `docs/AVANT_RELEASE.md`…), un chemin cité et le script d'une commande existent. Il ne lit aucune tournure de phrase et n'essaie pas les adresses web. `tests/test_docs.py` le lance sur ce dépôt et compare le README à la version de Python de `pyproject.toml` et au nombre de jeux du catalogue. Les CI du catalogue, du site et d'`accio-lecteurs` appellent ce même fichier : `python tools/verifier_docs.py ../accio-launcher-games .` accepte en plus les chemins d'un dépôt voisin.
 
 ## Banc de rapidité
 

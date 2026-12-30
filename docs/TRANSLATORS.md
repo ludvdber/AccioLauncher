@@ -23,9 +23,11 @@ Tout se passe dans des fichiers de données. **Aucune ligne de Python à écrire
 
 ### 1. Partez de l'anglais
 
-Copiez [`src/data/i18n/en.json`](src/data/i18n/en.json) sous le code de votre
-langue — `de.json` pour l'allemand, `pt.json` pour le portugais, `ja.json` pour
-le japonais… (codes [ISO 639-1](https://fr.wikipedia.org/wiki/Liste_des_codes_ISO_639-1)).
+Copiez [`src/data/i18n/en.json`](../src/data/i18n/en.json) sous le code de votre
+langue — `de.json` pour l'allemand, `pt.json` pour le portugais, `it.json` pour
+l'italien… (codes [ISO 639-1](https://fr.wikipedia.org/wiki/Liste_des_codes_ISO_639-1)).
+Le launcher n'accepte que des langues à alphabet latin : ses polices n'ont pas les
+autres écritures.
 
 ### 2. Remplissez
 
@@ -80,7 +82,7 @@ Déposez votre fichier dans :
 
 (sous Linux : `~/Games/AccioLauncher/_Launcher/i18n/de.json`)
 
-Relancez le launcher : votre langue apparaît dans **Paramètres → Langue**.
+Relancez le launcher : votre langue apparaît dans **Paramètres → Général**.
 Le dossier utilisateur est fusionné **par-dessus** les traductions embarquées,
 donc vous voyez immédiatement vos modifications, sans attendre ni build ni
 release. Vous pouvez itérer autant que vous voulez.

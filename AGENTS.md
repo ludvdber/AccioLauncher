@@ -6,4 +6,4 @@ Lis le [guide commun de développement](docs/DEVELOPPEMENT.md) avant de travaill
 - Garde chaque lot sur sa branche et dans sa PR. L’import est dans `main` depuis la 1.6.0 : son cadrage est dans `notes/IMPORT_1.6.md` de l’atelier, son état dans `notes/IMPORT_1.6_SUITE.md`.
 - L’import lit la source originale du joueur. Toute extraction, pose, réparation ou mise à jour écrit dans une destination distincte et préserve les sauvegardes.
 - Vérifie les faits sur les révisions et artefacts concernés. Les souvenirs d’assistants restent des pistes à corroborer. Signale les choix qui attendent une décision du propriétaire.
-- Demande l’autorisation du propriétaire avant une publication ou un essai en jeu. Lui seul fusionne dans `main` du launcher et du catalogue et publie une release : les assistants travaillent sur une branche et ouvrent une PR.
+- Demande l’autorisation du propriétaire avant une publication ou un essai en jeu. Lui seul fusionne dans `main` des dépôts publics (launcher, catalogue, site, `accio-lecteurs`) et publie une release : les assistants travaillent sur une branche et ouvrent une PR.

@@ -1,6 +1,6 @@
 """4 Go d'adresses pour les jeux 32 bits : le drapeau « Large Address Aware ».
 
-Les huit exécutables sont des programmes 32 bits SANS ce drapeau (atelier,
+Les exécutables de HP1 à HP7 partie 2 sont des programmes 32 bits SANS ce drapeau (atelier,
 `notes/CACHE_ET_CONFIG.md`) : Windows les borne à 2 Go d'adresses, quelle que
 soit la mémoire du PC. Avec lui, ils reçoivent 4 Go sous Windows 64 bits (et sous
 Wine), préalable aux packs HD de HP5 et HP6.
