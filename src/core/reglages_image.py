@@ -45,6 +45,8 @@ _PLACES: dict[str, tuple[str, str]] = {
     "champ_vision_quidditch": ("ecran", "Affichage"),
     "formes_quidditch": ("ecran", "Affichage"),
     "fov_course": ("ecran", "Affichage"),
+    "hauteur_gardee": ("ecran", "Affichage"),
+    "taille_sous_titres": ("ecran", "Affichage"),
     "camera_libre": ("ecran", "Caméra"),
     "camera_orbite": ("ecran", "Caméra"),
     "ecran_jeu": ("ecran", "Fenêtre"),

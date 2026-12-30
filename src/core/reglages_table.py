@@ -201,6 +201,17 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont "
             "étirés en largeur, comme dans le jeu d'origine.",
             onglet="affichage", beta=True),
+    # HP5 et HP6 : leur moteur prend l'angle de vue en largeur, calé pour le 16:9 ; plus large, il coupait la hauteur.
+    Reglage("hauteur_gardee", "Accio.Game", "KeepFovHeight",
+            "Image entière en écran large",
+            "Avec un format plus large que le 16:9 (21:9, 32:9), l'image montre plus de décor sur les côtés. "
+            "Éteint : la vue du jeu, coupée en haut et en bas.",
+            onglet="affichage", depend_de="format_image", correctif_min=(2, 6, 14)),
+    Reglage("taille_sous_titres", "Accio.Game", "SubtitleScale",
+            "Taille des sous-titres",
+            "Agrandit les sous-titres, plus faciles à lire de loin ou sur un petit écran.",
+            choix=(1, 1.25, 1.5, 2), zero="D'origine", format_choix="×{}",
+            onglet="affichage", se_voit=True, correctif_min=(2, 6, 14)),
     # HP6, [Accio.Game] AdaptiveFov du correctif (VU nuit, livré allumé ; clé absente = allumé) :
     # au-delà de ×1,15, la course faisait « TGV » et la caméra voyait à travers les vêtements de Harry.
     Reglage("fov_course", "Accio.Game", "AdaptiveFov",
