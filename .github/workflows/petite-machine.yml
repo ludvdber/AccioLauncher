@@ -70,7 +70,10 @@ jobs:
           "$python" -m compileall -q src tools main.py
           reel=$("$python" tools/petite_machine.py etalon)
           export HOME="$RUNNER_TEMP/maison"
-          "$python" tools/petite_machine.py preparer "$HOME"
+          # Le quota cache la lenteur au launcher (tools/petite_machine.py) : effets coupés, comme sur un vrai 1 GHz.
+          effets=()
+          if [ "$GHZ" != 0 ]; then effets=(non); fi
+          "$python" tools/petite_machine.py preparer "$HOME" "${effets[@]}"
           limites=(-p AllowedCPUs=0,1 -p "MemoryMax=${MEMOIRE}M" -p "MemorySwapMax=${ECHANGE}M")
           quota=aucun
           if [ "$GHZ" != 0 ]; then

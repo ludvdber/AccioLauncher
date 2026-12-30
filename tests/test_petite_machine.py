@@ -35,6 +35,15 @@ def test_la_maison_preparee_a_tous_les_jeux_et_une_config_muette(tmp_path):
     assert all((jeux / jeu.executable).is_file() for jeu in catalogue)
 
 
-def test_une_commande_inconnue_est_refusee(capsys):
-    assert pm.principal(["autre"]) == 2
+def test_les_effets_coupes_seulement_a_la_demande(tmp_path):
+    for suite, attendu in (([], "auto"), (["non"], "non")):
+        maison = tmp_path / attendu
+        assert pm.principal(["preparer", str(maison), *suite]) == 0
+        config = json.loads((maison / "Games/AccioLauncher/_Launcher/config.json").read_text(encoding="utf-8"))
+        assert config["effets_animes"] == attendu
+
+
+@pytest.mark.parametrize("argv", [["autre"], ["preparer"], ["preparer", "d", "oui"]])
+def test_une_commande_inconnue_est_refusee(capsys, argv):
+    assert pm.principal(argv) == 2
     assert "preparer DOSSIER" in capsys.readouterr().err

@@ -1,7 +1,7 @@
 """La petite machine sous Linux : 2 processeurs à 1 GHz, 1 Go de mémoire, disque dur lent.
 
     python tools/petite_machine.py etalon                       # la fréquence réelle de ce processeur
-    python tools/petite_machine.py preparer DOSSIER             # un dossier personnel fabriqué, neuf jeux posés
+    python tools/petite_machine.py preparer DOSSIER [non]       # un dossier personnel fabriqué, neuf jeux posés
     python tools/petite_machine.py mesurer RESULTAT -- COMMANDE # la commande, et la mémoire de son cgroup
 
 Le workflow `petite-machine.yml` borne la mémoire, le processeur et le disque avec `systemd-run` (cgroup v2) et
@@ -11,6 +11,10 @@ lance `tools/banc_rapidite.py` dedans.
 attend la précédente : 3 cycles l'une sur les x86-64 courants. Il donne la fréquence, donc la part de temps qui
 vaut 1 GHz. Reste ce que chaque cycle fait : un vieux processeur en fait à peu près moitié moins (hypothèse, pas
 une mesure), d'où deux bornes, l'une avec le quota calculé, l'autre avec sa moitié.
+
+Le quota laisse aussi passer les premières millisecondes à pleine vitesse : le launcher, qui chronomètre un calcul
+très court pour couper seul les effets animés, y voit un processeur rapide. `preparer DOSSIER non` pose le choix
+qu'un vrai processeur lent obtiendrait.
 """
 
 import json
@@ -56,7 +60,7 @@ def etalon() -> float:
     return frequence_ghz(min(durees))
 
 
-def preparer(maison: Path) -> None:
+def preparer(maison: Path, effets: str = "auto") -> None:
     """Les neuf jeux « installés » (exécutables vides) et une config muette : ce que le banc copie et lit."""
     sys.path.insert(0, str(DEPOT))
     from src.core.assistant import ETAPES_RATTRAPABLES
@@ -73,7 +77,7 @@ def preparer(maison: Path) -> None:
         versions[jeu.id] = "1.0"
     (donnees / "config.json").write_text(json.dumps({
         "install_path": str(jeux), "cache_path": str(donnees / "cache"), "langue": "fr", "theme": "serdaigle",
-        "son_coupe": True, "discord_presence": False, "visite_vue": True, "installed_versions": versions,
+        "son_coupe": True, "effets_animes": effets, "discord_presence": False, "visite_vue": True, "installed_versions": versions,
         # Sans elles, l'assistant pose ses dernières questions, et la page Nouveautés couvre l'accueil mesuré.
         "etapes_assistant": list(ETAPES_RATTRAPABLES), "version_lancee": APP_VERSION},
         indent=1), encoding="utf-8")
@@ -138,8 +142,8 @@ def mesurer(resultat: Path, commande: list[str]) -> int:
 def principal(argv: list[str]) -> int:
     if argv[:1] == ["etalon"]:
         print(f"{etalon():.3f}")
-    elif argv[:1] == ["preparer"] and len(argv) == 2:
-        preparer(Path(argv[1]).resolve())
+    elif argv[:1] == ["preparer"] and len(argv) in (2, 3) and argv[2:] in ([], ["non"]):
+        preparer(Path(argv[1]).resolve(), *argv[2:])
     elif argv[:1] == ["mesurer"] and len(argv) > 3 and argv[2] == "--":
         return mesurer(Path(argv[1]), argv[3:])
     else:
