@@ -64,6 +64,26 @@ class TestCollections:
         win._pages.page.montrer("hp2")
         assert vue._listes.courante is liste and vue._lignes == lignes
 
+    def test_les_premieres_lignes_se_peignent_avant_la_suite(self, qtbot):
+        from PyQt6.QtWidgets import QLabel, QVBoxLayout
+
+        from src.ui.mediatheque_page import _Paquets
+        peintes = []
+
+        class Corps(QWidget):
+            def paintEvent(self, _event):
+                peintes.append(len(self.findChildren(QLabel)))
+        corps = Corps()
+        qtbot.addWidget(corps)
+        paquets = _Paquets(corps, QVBoxLayout(corps))
+        corps.resize(400, 300)
+        corps.show()
+        qtbot.waitExposed(corps)
+        peintes.clear()
+        paquets.remplir([lambda parent: QLabel("ligne", parent)] * 109)
+        qtbot.waitUntil(lambda: len(corps.findChildren(QLabel)) == 109, timeout=5000)
+        assert peintes and peintes[0] == _Paquets.TAILLE
+
     def test_nouveau_ne_se_voit_qu_a_la_premiere_visite(self, fenetre_avec_jeux):  # noqa: F811
         win = fenetre_avec_jeux
         win._mediatheque.ouvrir("cinematiques", "hp3")

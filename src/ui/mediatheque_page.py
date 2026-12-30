@@ -160,14 +160,18 @@ class _Paquets:
     """
 
     TAILLE = 30
+    # Entre deux paquets : l'écran se peint. À 0, toute la liste passait AVANT la première image, et les
+    # 109 lignes de HP4 cachées sous le bord retardaient les visibles.
+    PAUSE_MS = 40
     TAILLE_D_AVANCE = 8         # hors de l'écran : un geste n'attend jamais plus que cela
 
     def __init__(self, parent: QWidget, pile: QVBoxLayout) -> None:
         self._pile = pile
         self._attente: list = []
         self._minuteur = QTimer(parent)
-        self._minuteur.setInterval(0)
-        self._minuteur.timeout.connect(self._suite)
+        self._minuteur.setInterval(self.PAUSE_MS)
+        self._minuteur.timeout.connect(self._au_battement)
+        self._laisser_peindre = False
 
     def remplir(self, fabriques: list) -> None:
         self._minuteur.stop()
@@ -193,8 +197,16 @@ class _Paquets:
         if self._attente:
             self._suite()
 
+    def _au_battement(self) -> None:
+        if self._laisser_peindre:       # l'ouverture a pu durer plus que la pause : elle repart d'ici
+            self._laisser_peindre = False
+            self._minuteur.start()
+            return
+        self._suite()
+
     def _suite(self) -> None:
         self._poser(self.TAILLE)
+        self._laisser_peindre = True
         if self._attente:
             self._minuteur.start()
         else:
@@ -259,7 +271,8 @@ class _Listes[L: _Ligne](QStackedWidget):
         if liste is not quittee:
             quittee.paquets.suspendre()
             self.setCurrentWidget(liste)
-            liste.paquets.reprendre()
+            if not neuve:
+                liste.paquets.reprendre()
             if liste.montree:
                 # « Nouveau » ne vaut que pour la première visite.
                 for ligne in liste.lignes:
