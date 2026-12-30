@@ -189,7 +189,7 @@ def exporter_version(jeu: str, gardee: copies_sauvegardes.Version, destination: 
                             gardee.quand.timestamp())
         compagnons = [Fichier(gz.name.removesuffix(".gz"), gzip.decompress(gz.read_bytes()), _date_gzip(gz))
                       for gz in sorted(groupe.glob("*.gz"))] if groupe.is_dir() else []
-    except (OSError, EOFError, gzip.BadGzipFile) as exc:
+    except (OSError, EOFError, zlib.error) as exc:
         log.warning("Export de la version %s impossible : %s", gardee.chemin, exc)
         return False
     return _ecrire_zip(jeu, gardee.rel, [principal, *compagnons], destination, version)

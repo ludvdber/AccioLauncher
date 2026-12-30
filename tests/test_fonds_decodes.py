@@ -121,6 +121,26 @@ def test_le_voisin_arrive_deja_a_la_taille_de_la_fenetre(qtbot, monkeypatch, ret
     assert _octets(montree) == _octets(fond._prepared.toImage())
 
 
+def test_jouer_juste_apres_avoir_change_de_jeu_montre_le_bon_fond(qtbot, tmp_path, monkeypatch):
+    """Le lancement vide les fonds préparés : celui qu'on attendait encore doit arriver quand même,
+    sinon l'ancien jeu reste derrière la fiche du nouveau."""
+    monkeypatch.setattr(background_widget, "_FONDS_DECODES", background_widget.OrderedDict())
+    from threading import Event
+    porte, vrai = Event(), background_widget._decoder
+    a, b, c, d, e = _fonds(tmp_path, 5)
+    fond = BackgroundWidget()
+    qtbot.addWidget(fond)
+    fond.set_image(a)
+    monkeypatch.setattr(background_widget, "_decoder", lambda *x: (porte.wait(5), vrai(*x))[1])
+    fond.precharger([a, b, c, d, e])
+    fond.set_image(c)
+    fond.precharger([])
+    assert set(fond._voisins) <= {str(c)}, "les autres sont rendus au jeu"
+    porte.set()
+    qtbot.waitUntil(lambda: fond._courant == str(c), timeout=5000)
+    assert fond._voisins == {}
+
+
 class TestTailleDeDecodage:
     """f115, f127 : un fond se décode à la taille du plus grand écran, jamais au-delà de l'original."""
 

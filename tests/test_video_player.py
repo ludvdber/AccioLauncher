@@ -40,6 +40,22 @@ class TestVraieLecture:
         assert couleur.red() > 180 and couleur.green() < 80, couleur.name()
         assert not lecteur.is_playing, "la fin rend les ressources"
 
+    @pytest.mark.parametrize("octets", [b"", b"pas une video" * 500, None])
+    def test_une_video_illisible_ou_absente_finit_aussi(self, lecteur, qtbot, tmp_path, octets):
+        chemin = tmp_path / "abimee.mp4"
+        if octets is not None:
+            chemin.write_bytes(octets)
+        with qtbot.waitSignal(lecteur.playback_ended, timeout=10000):
+            lecteur.play(str(chemin), muted=True)
+        assert lecteur._player is None
+
+    def test_une_video_illisible_n_arrete_pas_la_suivante(self, lecteur, qtbot, tmp_path):
+        lecteur.play(str(tmp_path / "absente.mp4"), muted=True)
+        ancien = lecteur._player
+        lecteur.play(str(VIDEO), muted=True)
+        lecteur._abandonner(ancien)
+        assert lecteur._player is not None
+
     def test_la_duree_et_la_position_pour_la_barre_de_lecture(self, lecteur, qtbot):
         durees = []
         lecteur.duration_changed.connect(durees.append)

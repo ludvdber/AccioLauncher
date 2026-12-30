@@ -31,6 +31,7 @@ import uuid
 from collections.abc import Mapping
 from typing import Any, Protocol
 
+from src.core import json_garde
 from src.core.i18n import tr
 from src.core.liens import DISCORD_URL, SITE_URL
 
@@ -66,6 +67,7 @@ def _cle_asset(game_id: str) -> str:
     cle = (game_id or "").lower()
     return cle if _CLE_SURE.fullmatch(cle) else ""
 
+_TRAME_MAX = 1 << 20      # une réponse de Discord tient en quelques Ko
 _OP_HANDSHAKE = 0
 _OP_FRAME = 1
 
@@ -265,10 +267,12 @@ class DiscordPresence:
     @classmethod
     def _read(cls, ipc: _Tuyau) -> tuple[int, dict[str, Any]]:
         op, length = struct.unpack("<II", cls._read_exact(ipc, 8))
+        if length > _TRAME_MAX:
+            raise OSError(f"trame Discord de {length} octets refusée")
         raw = cls._read_exact(ipc, length) if length else b"{}"
         try:
-            return op, json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+            return op, json_garde.decoder(raw.decode("utf-8"))
+        except ValueError:
             return op, {}
 
     @staticmethod

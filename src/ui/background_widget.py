@@ -332,7 +332,9 @@ class BackgroundWidget(QWidget):
         Linux). Liste vide (pendant une partie) : plus rien d'avance, la mémoire revient au jeu."""
         self._ordre = [str(c) for c in chemins if c.exists()]
         if not self._ordre:
-            self._voisins.clear()
+            # Le fond demandé et pas encore livré reste attendu : sans lui, l'ancien jeu resterait affiché.
+            for cle in [c for c in self._voisins if c != self._attendu]:
+                self._voisins.pop(cle).cancel()
             return
         if self._fil is None:
             self._fil = ThreadPoolExecutor(max_workers=1, thread_name_prefix="fonds")

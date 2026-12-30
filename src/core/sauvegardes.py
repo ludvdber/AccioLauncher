@@ -42,7 +42,7 @@ from pathlib import Path
 
 from src.core import json_garde, octets_gardes
 from src.core.catalogue_blocs import Sauvegardes
-from src.core.ecriture_atomique import ecrire_atomique, mettre_de_cote
+from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
 
 log = logging.getLogger(__name__)
 
@@ -367,7 +367,7 @@ def numero(rel: str, spec: Sauvegardes, nb_fichiers: int) -> int | None:
     """
     if "#" in rel:
         chiffres = rel.rsplit("#", 1)[1]
-        return int(chiffres) if chiffres.isdigit() and int(chiffres) >= 1 else None
+        return int(chiffres) if chiffres.isascii() and chiffres.isdigit() and int(chiffres) >= 1 else None
     if nb_fichiers <= 1 and "*" not in spec.fichiers:
         return None
     trouve = re.search(r"\d+", rel)
@@ -396,7 +396,13 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, Any]]
         return {}
     try:
         data = json_garde.lire(chemin)     # lu une fois tant qu'il ne change pas (10 lectures par parcours)
-    except (OSError, ValueError) as exc:
+        marquer_illisible(chemin, False)
+    except OSError as exc:
+        # Tenu par un autre programme, donc pas corrompu : ni mis de côté, ni écrasé par un relevé vide.
+        log.warning("Relevé des sauvegardes non lu (%s) : rien ne sera écrit par-dessus", exc)
+        marquer_illisible(chemin)
+        return {}
+    except ValueError as exc:
         log.warning("Relevé des sauvegardes illisible (%s) — mis de côté", exc)
         mettre_de_cote(chemin)
         return {}
@@ -420,7 +426,7 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, Any]]
             if not isinstance(duree, int) or isinstance(duree, bool) or duree <= 0:
                 continue
             try:
-                debut = datetime.fromisoformat(str(p.get("debut")))
+                debut = json_garde.moment(p.get("debut"))
             except (ValueError, TypeError):
                 continue
             parties.append((debut, duree))
@@ -432,7 +438,7 @@ def charger(chemin: Path | None = None) -> dict[tuple[str, str], dict[str, Any]]
         nouvelles_brutes = e.get("nouvelles")
         for brut in nouvelles_brutes if isinstance(nouvelles_brutes, list) else ():
             try:
-                nouvelles.append(datetime.fromisoformat(str(brut)))
+                nouvelles.append(json_garde.moment(brut))
             except (ValueError, TypeError):
                 continue
         prereglage = e.get("prereglage")
@@ -458,6 +464,9 @@ def _date(brut: object) -> date | None:
 
 def _ecrire(stock: dict[tuple[str, str], dict[str, Any]], chemin: Path) -> None:
     """Écriture atomique (tmp + rename), même contrat que le journal."""
+    if ne_pas_ecraser(chemin):
+        raise PermissionError(f"relevé non lu, non écrasé : {chemin}")
+
     def ligne(jeu: str, fichier: str, v: dict[str, Any]) -> dict[str, Any]:
         e: dict[str, Any] = {
             "jeu": jeu, "fichier": fichier,
