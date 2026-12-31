@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import (captures, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
-                      resolution_jeu, texte_ue1, videos_lancement)
+                      resolution_jeu, texte_ue1, videos_lancement, voix_hp1)
 from src.core import difficulte_presets as dp
 from src.core.i18n import tr
 from src.core.reglages_table import Reglage
@@ -480,6 +480,23 @@ class RubriquesDuJeu:
         self._egaliser(carte)
         self._section(corps, self._titre_rubrique(tr("Démarrage")), carte)
         return True
+
+    def _section_son(self, corps: QVBoxLayout) -> bool:
+        """« Son » de HP1 : ses voix avec tous leurs aigus, posées au lancement (`voix_hp1`)."""
+        if not voix_hp1.gere(self.game):
+            return False
+        bascule = ToggleSwitch(bool(self.manager.config.voix_claires))
+        bascule.toggled.connect(self._on_voix)
+        carte = Carte()
+        carte.ajouter(self._ligne(tr("Voix plus claires"), bascule, tr(
+            "Les voix françaises et espagnoles retrouvent les aigus que le jeu coupait. Certains bruitages "
+            "sonnent aussi plus brillants.")))
+        self._section(corps, self._titre_rubrique(tr("Son")), carte)
+        return True
+
+    def _on_voix(self, oui: bool) -> None:
+        self.manager.config.voix_claires = oui
+        self.manager.config.save()
 
     def _on_reprise(self, oui: bool) -> None:
         # Choisi ici : la question d'après la première partie n'a plus lieu d'être.

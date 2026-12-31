@@ -314,9 +314,10 @@ class TestToucheDuCorrectif:
 
 class TestFenetre:
     def _dialogue(self, qtbot, jeu, tmp_path):
+        from src.core.config import Config
         from src.ui.game_settings_dialog import GameSettingsDialog
         manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
-                                  config=SimpleNamespace(install_path=tmp_path, reprise={}))
+                                  config=Config(install_path=tmp_path))
         dlg = GameSettingsDialog(jeu, manager, lambda code: True)
         qtbot.addWidget(dlg)
         return toutes(dlg)

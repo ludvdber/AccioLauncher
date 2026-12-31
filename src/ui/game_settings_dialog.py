@@ -351,6 +351,8 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
             rempli = self._section_demarrage(corps)
             if self._section_correctif(corps, "jeu", titre=tr("En arrière-plan")):
                 rempli = True
+            if self._section_son(corps):
+                rempli = True
             if self._section_commandes(corps):
                 rempli = True
             return self._section_captures(corps) or rempli
