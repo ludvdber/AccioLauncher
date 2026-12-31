@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.78",
+  "catalog_version": "0.79",
   "contributors": [
     {
       "name": "ASTeam",
@@ -11,6 +11,9 @@
         },
         "es": {
           "role": "Creación, desarrollo, catálogo"
+        },
+        "pl": {
+          "role": "Twórca, rozwój, katalog"
         }
       }
     },
@@ -24,6 +27,9 @@
         },
         "es": {
           "role": "Revisión del español (web y launcher)"
+        },
+        "pl": {
+          "role": "Korekta wersji hiszpańskiej (strona i launcher)"
         }
       }
     },
@@ -36,6 +42,9 @@
         },
         "es": {
           "role": "Apoyo al proyecto"
+        },
+        "pl": {
+          "role": "Wsparcie projektu"
         }
       }
     }
@@ -552,6 +561,10 @@
         "es": {
           "name": "Harry Potter y la piedra filosofal",
           "description": "Ponte en la piel de Harry Potter y descubre el mundo mágico de Hogwarts por primera vez. Explora los pasillos del castillo, aprende hechizos, prepara pociones y encuentra pasadizos secretos mientras sigues la trama del primer libro. Participa en frenéticos partidos de quidditch y enfréntate a criaturas mágicas en esta aventura inolvidable."
+        },
+        "pl": {
+          "name": "Harry Potter i Kamień Filozoficzny",
+          "description": "Wciel się w Harry'ego Pottera i po raz pierwszy odkryj magiczny świat Hogwartu. Przemierzaj korytarze zamku, ucz się zaklęć, warz eliksiry i odnajduj tajne przejścia, śledząc historię z pierwszej książki. Weź udział w szalonych meczach quidditcha i staw czoła magicznym stworzeniom w tej niezapomnianej przygodzie."
         }
       },
       "saves": {
@@ -654,6 +667,9 @@
               },
               "es": {
                 "rule": "Terminar el juego lo más rápido posible, por cualquier medio."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej, wszelkimi sposobami."
               }
             }
           },
@@ -669,6 +685,10 @@
               "es": {
                 "rule": "Los 25 cromos (incluido el de las 250 grageas), los cinco dibujos de hechizos superados en sus cuatro niveles, una puntuación perfecta en el entrenamiento de escoba, y todos los ingredientes, semillas de fuego y estrellas entregados.",
                 "note": "speedrun.com detiene este tiempo en la segunda página del libro final, cuando Ron da el cromo; el cronómetro de Accio se detiene antes, en la cinemática tras Voldemort."
+              },
+              "pl": {
+                "rule": "Wszystkie 25 kart (także ta za 250 fasolek), wszystkie pięć rysunków zaklęć zaliczonych na czterech poziomach, najwyższy wynik na treningu miotlarskim oraz oddane wszystkie składniki, ogniste nasiona i gwiazdki.",
+                "note": "speedrun.com zatrzymuje ten czas na drugiej stronie książki kończącej grę, gdy Ron daje kartę; zegar Accio zatrzymuje się wcześniej, przy przerywniku po Voldemorcie."
               }
             }
           },
@@ -681,6 +701,9 @@
               },
               "es": {
                 "rule": "Terminar el juego sin ningún fallo: ni caminar sobre una pared ni atravesarla, ni supersaltos, ni invencibilidad, ni reabrir el juego a mitad."
+              },
+              "pl": {
+                "rule": "Ukończ grę bez żadnych błędów gry: bez chodzenia po ścianach i przenikania przez nie, bez superskoków, bez nieśmiertelności, bez ponownego otwierania gry w trakcie biegu."
               }
             }
           },
@@ -699,6 +722,11 @@
                 "name": "Todos los cromos",
                 "rule": "Terminar el juego con los 25 cromos de magos.",
                 "note": "speedrun.com detiene este tiempo en la segunda página del libro final, cuando Ron da el cromo; el cronómetro de Accio se detiene antes, en la cinemática tras Voldemort."
+              },
+              "pl": {
+                "name": "Wszystkie karty",
+                "rule": "Ukończ grę ze wszystkimi 25 kartami czarodziejów.",
+                "note": "speedrun.com zatrzymuje ten czas na drugiej stronie książki kończącej grę, gdy Ron daje kartę; zegar Accio zatrzymuje się wcześniej, przy przerywniku po Voldemorcie."
               }
             }
           }
@@ -711,6 +739,10 @@
           "es": {
             "start": "Al hacer clic para crear la partida nueva: «Sí» para reemplazar una partida, o una ranura vacía.",
             "end": "Cuando empieza la cinemática tras vencer a Voldemort."
+          },
+          "pl": {
+            "start": "W chwili kliknięcia, które tworzy nową grę: „Tak”, aby zastąpić grę, albo puste miejsce.",
+            "end": "Gdy zaczyna się przerywnik po pokonaniu Voldemorta."
           }
         }
       },
@@ -1354,6 +1386,11 @@
           "name": "Harry Potter y la cámara secreta",
           "description": "Vuelve al mundo mágico con un Hogwarts más abierto y rico de explorar que nunca. Aprende nuevos hechizos como Expelliarmus y Lumos para resolver enigmas y derrotar a tus enemigos. Entre partidos de quidditch, infiltraciones bajo la capa invisible y expediciones al Bosque Prohibido, cada rincón del castillo esconde secretos por descubrir.",
           "controller_note": "El juego se juega con mando, pero su ventana de inicio (antes de la partida) requiere el ratón."
+        },
+        "pl": {
+          "name": "Harry Potter i Komnata Tajemnic",
+          "description": "Wróć do świata czarodziejów, do Hogwartu bardziej otwartego i bogatszego niż kiedykolwiek. Poznaj nowe zaklęcia, takie jak Expelliarmus i Lumos, aby rozwiązywać zagadki i pokonywać przeciwników. Mecze quidditcha, skradanie się pod peleryną-niewidką, wyprawy do Zakazanego Lasu: każdy zakątek zamku kryje sekrety do odkrycia.",
+          "controller_note": "W grę można grać padem, ale jej okno startowe (przed grą) wymaga myszy."
         }
       },
       "saves": {
@@ -1404,6 +1441,9 @@
               },
               "es": {
                 "rule": "Terminar el juego lo más rápido posible, sin trampas."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej, bez kodów."
               }
             }
           },
@@ -1416,6 +1456,9 @@
               },
               "es": {
                 "rule": "Los 101 cromos, todos los secretos (Hogwarts de día y de noche), todos los duelos y los 6 partidos de Quidditch ganados (un empate cuenta), todas las mejoras de Quidditch, y el tiempo objetivo de cada desafío de hechizo superado."
+              },
+              "pl": {
+                "rule": "Wszystkie 101 kart, wszystkie sekrety (Hogwart w dzień i w nocy), wygrane wszystkie pojedynki i wszystkie 6 meczów quidditcha (remis się liczy), wszystkie ulepszenia do quidditcha i pobity czas docelowy każdego wyzwania zaklęć."
               }
             }
           },
@@ -1431,6 +1474,10 @@
               "es": {
                 "name": "Sin warp",
                 "rule": "Como Any%, sin warp de Quidditch (iniciar un partido desde el marcador del menú) ni salto del desafío Rictusempra."
+              },
+              "pl": {
+                "name": "Bez warpów",
+                "rule": "Jak Any%, ale bez warpu quidditchowego (rozpoczęcia meczu z tabeli wyników w menu pauzy) i bez pominięcia Rictusempry."
               }
             }
           },
@@ -1443,6 +1490,9 @@
               },
               "es": {
                 "rule": "Terminar el juego sin ningún fallo: ni warp de Quidditch, ni caminar sobre una pared, ni cancelar un hechizo con la pausa, ni reabrir el juego a mitad."
+              },
+              "pl": {
+                "rule": "Ukończ grę bez żadnych błędów gry: bez warpu quidditchowego, bez chodzenia po ścianach, bez rzucania zaklęć przez pauzę, bez ponownego otwierania gry w trakcie biegu."
               }
             }
           },
@@ -1458,6 +1508,10 @@
               "es": {
                 "name": "Todos los cromos",
                 "rule": "Terminar el juego con los 101 cromos (50 de bronce, 40 de plata, 11 de oro), sin comprar ninguno."
+              },
+              "pl": {
+                "name": "Wszystkie karty",
+                "rule": "Ukończ grę ze wszystkimi 101 kartami (50 brązowych, 40 srebrnych, 11 złotych), żadnej nie kupując."
               }
             }
           }
@@ -1470,6 +1524,10 @@
           "es": {
             "start": "El launcher abre una partida nueva en Privet Drive: el cronómetro arranca cuando se carga.",
             "end": "Cuando empieza a cargarse la ceremonia de la Copa de las Casas, tras el basilisco."
+          },
+          "pl": {
+            "start": "Launcher otwiera nową grę na Privet Drive: zegar rusza, gdy się wczyta.",
+            "end": "Gdy zaczyna się wczytywać ceremonia Pucharu Domów, po bazyliszku."
           }
         }
       },
@@ -2026,6 +2084,10 @@
         "es": {
           "name": "Harry Potter y el prisionero de Azkaban",
           "description": "Por primera vez no solo controlas a Harry, sino también a Ron y Hermione, cada uno con habilidades y hechizos propios. Recorre Hogwarts y sus alrededores con libertad, resuelve enigmas alternando entre los tres personajes y surca el cielo a lomos de un hipogrifo. Con sus misiones secundarias y sus combates mágicos, esta aventura ofrece una experiencia rica y variada."
+        },
+        "pl": {
+          "name": "Harry Potter i Więzień Azkabanu",
+          "description": "Po raz pierwszy zagraj nie tylko jako Harry, ale też jako Ron i Hermiona: każde z nich ma własne umiejętności i zaklęcia. Swobodnie zwiedzaj Hogwart i jego okolice, rozwiązuj zagadki, przełączając się między trojgiem bohaterów, i wzbij się w powietrze na hipogryfie. Zadania poboczne i magiczne pojedynki czynią tę przygodę bogatą i różnorodną."
         }
       },
       "saves": {
@@ -2325,6 +2387,10 @@
               "es": {
                 "rule": "Terminar el juego lo más rápido posible.",
                 "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej.",
+                "note": "HP3 mierzy szybkość procesora przy każdym uruchomieniu, z dokładnością do 0,4%: gra może działać odrobinę szybciej lub wolniej od jednego uruchomienia do drugiego (do 13 s na godzinę biegu). Accio tego nie poprawia."
               }
             }
           },
@@ -2340,6 +2406,10 @@
               "es": {
                 "rule": "Todos los secretos, los 80 cromos, todos los escudos de los desafíos y los exámenes, y las 8 contraseñas de los cuadros.",
                 "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
+              },
+              "pl": {
+                "rule": "Wszystkie sekrety, wszystkie 80 kart, wszystkie tarcze z wyzwań i egzaminu końcowego oraz wszystkie 8 haseł do portretów.",
+                "note": "HP3 mierzy szybkość procesora przy każdym uruchomieniu, z dokładnością do 0,4%: gra może działać odrobinę szybciej lub wolniej od jednego uruchomienia do drugiego (do 13 s na godzinę biegu). Accio tego nie poprawia."
               }
             }
           },
@@ -2358,6 +2428,11 @@
                 "name": "Todos los requisitos",
                 "rule": "Sin saltar los requisitos: los 5 cromos de los 3 minijuegos, 10 escudos en los 3 desafíos de hechizos, y las 8 contraseñas de los cuadros.",
                 "note": "speedrun.com detiene este tiempo al cerrar la lista de requisitos cumplidos de Dumbledore; el cronómetro de Accio, en la cinemática del tren, antes de los créditos. HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
+              },
+              "pl": {
+                "name": "Wszystkie wymagania",
+                "rule": "Bez pomijania wymagań: wszystkie 5 kart z 3 minigier, 10 tarcz w 3 wyzwaniach zaklęć i wszystkie 8 haseł do portretów.",
+                "note": "speedrun.com zatrzymuje ten czas, gdy zamyka się ukończoną listę wymagań Dumbledore'a; zegar Accio przy przerywniku w pociągu, przed napisami końcowymi. HP3 mierzy szybkość procesora przy każdym uruchomieniu, z dokładnością do 0,4%: gra może działać odrobinę szybciej lub wolniej od jednego uruchomienia do drugiego (do 13 s na godzinę biegu). Accio tego nie poprawia."
               }
             }
           },
@@ -2376,6 +2451,11 @@
                 "name": "Todos los cromos",
                 "rule": "Terminar el juego con los 80 cromos de magos.",
                 "note": "HP3 mide la velocidad del procesador en cada arranque, con un margen del 0,4 %: el juego puede ir un poco más rápido o más lento de un arranque a otro (hasta 13 s por hora de carrera). Accio no lo corrige."
+              },
+              "pl": {
+                "name": "Wszystkie karty",
+                "rule": "Ukończ grę ze wszystkimi 80 kartami czarodziejów.",
+                "note": "HP3 mierzy szybkość procesora przy każdym uruchomieniu, z dokładnością do 0,4%: gra może działać odrobinę szybciej lub wolniej od jednego uruchomienia do drugiego (do 13 s na godzinę biegu). Accio tego nie poprawia."
               }
             }
           }
@@ -2388,6 +2468,10 @@
           "es": {
             "start": "Cuando empieza la partida nueva.",
             "end": "En el primer fotograma de la cinemática del tren, tras decir que sí a Dumbledore."
+          },
+          "pl": {
+            "start": "Gdy zaczyna się nowa gra.",
+            "end": "W pierwszej klatce przerywnika w pociągu, po odpowiedzi „tak” Dumbledore'owi."
           }
         }
       },
@@ -2441,6 +2525,9 @@
               },
               "es": {
                 "rule": "Terminar el juego lo más rápido posible."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej."
               }
             }
           },
@@ -2456,6 +2543,10 @@
               "es": {
                 "rule": "Los 38 escudos, todos los cromos de colección comprados, todos los cromos de misión y de criatura, el rango Maestro, y el oro en los 5 desafíos de Moody y las 3 pruebas. El vídeo muestra la pantalla de cromos de criatura completa.",
                 "note": "El cronómetro de Accio se detiene en la cinemática tras la estatua: todo debe recogerse antes. speedrun.com también permite terminar en la pantalla de maestría, al último objeto recogido tras Voldemort."
+              },
+              "pl": {
+                "rule": "Wszystkie 38 tarcz, kupione wszystkie karty kolekcjonerskie, wszystkie karty zadań i stworzeń, ranga Mistrza oraz złoto w 5 wyzwaniach Moody'ego i 3 zadaniach turnieju. Film pokazuje ekran ukończonych kart stworzeń.",
+                "note": "Zegar Accio zatrzymuje się przy przerywniku po posągu: wszystko trzeba zebrać wcześniej. speedrun.com pozwala też zakończyć na ekranie mistrzostwa, przy ostatniej rzeczy zebranej po Voldemorcie."
               }
             }
           },
@@ -2471,6 +2562,10 @@
               "es": {
                 "name": "Todos los escudos",
                 "rule": "Terminar el juego con los 38 escudos de los Tres Magos."
+              },
+              "pl": {
+                "name": "Wszystkie tarcze",
+                "rule": "Ukończ grę ze wszystkimi 38 tarczami Turnieju Trójmagicznego."
               }
             }
           }
@@ -2483,6 +2578,10 @@
           "es": {
             "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
             "end": "En el primer fotograma de la cinemática tras la estatua, en el último nivel."
+          },
+          "pl": {
+            "start": "Gdy zaczyna się nowa gra: gra startuje bez zapisu, na czas biegu dostaje pusty folder.",
+            "end": "W pierwszej klatce przerywnika po posągu, na ostatnim poziomie."
           }
         }
       },
@@ -2907,6 +3006,10 @@
         "es": {
           "name": "Harry Potter y el cáliz de fuego",
           "description": "Afronta las pruebas del Torneo de los Tres Magos encarnando a Harry, Ron o Hermione en esta aventura de acción cooperativa. Lanza hechizos poderosos, combate criaturas temibles y supera las tres pruebas mortales del torneo hasta el enfrentamiento final con lord Voldemort. Juega en cooperativo con hasta dos amigos por primera vez en la saga."
+        },
+        "pl": {
+          "name": "Harry Potter i Czara Ognia",
+          "description": "Weź udział w Turnieju Trójmagicznym jako Harry, Ron lub Hermiona w tej kooperacyjnej grze akcji. Rzucaj potężne zaklęcia, walcz z groźnymi stworzeniami i zmierz się z trzema śmiertelnie niebezpiecznymi zadaniami turnieju, aż po ostateczne starcie z Lordem Voldemortem. Po raz pierwszy w serii zagraj wspólnie z jednym lub dwojgiem przyjaciół."
         }
       },
       "controller": "yes",
@@ -2968,6 +3071,9 @@
               },
               "es": {
                 "rule": "Terminar el juego lo más rápido posible."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej."
               }
             }
           },
@@ -2983,6 +3089,10 @@
               "es": {
                 "rule": "Todo lo que cuenta el 100 % del menú: puntos de descubrimiento, minijuegos ganados, contraseñas, fantasmas y criaturas, misiones de los profesores y mejores notas, objetos ocultos, Hogwarts ordenado, y luego el juego terminado.",
                 "note": "speedrun.com detiene este tiempo cuando el menú muestra el 100 %; el cronómetro de Accio, en la cinemática tras Voldemort."
+              },
+              "pl": {
+                "rule": "Wszystko, co menu liczy do 100%: punkty odkryć, wygrane minigry, hasła, duchy i stworzenia, zadania nauczycieli i najwyższe oceny, ukryte przedmioty, uporządkowany Hogwart, a potem ukończona gra.",
+                "note": "speedrun.com zatrzymuje ten czas, gdy menu pokazuje 100%; zegar Accio przy przerywniku po Voldemorcie."
               }
             }
           }
@@ -2995,6 +3105,10 @@
           "es": {
             "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
             "end": "Al empezar la cinemática tras vencer a Voldemort."
+          },
+          "pl": {
+            "start": "Gdy zaczyna się nowa gra: gra startuje bez zapisu, na czas biegu dostaje pusty folder.",
+            "end": "Na początku przerywnika po pokonaniu Voldemorta."
           }
         }
       },
@@ -3462,6 +3576,10 @@
         "es": {
           "name": "Harry Potter y la Orden del Fénix",
           "description": "Explora una recreación completa y detallada de Hogwarts en mundo abierto, sin una sola pantalla de carga, en la aventura más inmersiva de la saga. Recluta miembros para el Ejército de Dumbledore, enfréntate a los Slytherin en duelos de magos e interactúa con todo el castillo gracias a tus hechizos. Descubre cada rincón del colegio mientras cumples las misiones inspiradas en el libro y la película."
+        },
+        "pl": {
+          "name": "Harry Potter i Zakon Feniksa",
+          "description": "Zwiedzaj wiernie i szczegółowo odtworzony Hogwart, otwarty świat bez ekranów wczytywania, w najbardziej wciągającej przygodzie serii. Zbieraj członków Gwardii Dumbledore'a, tocz pojedynki ze Ślizgonami i wpływaj zaklęciami na cały zamek. Odkryj każdy zakątek szkoły, wykonując misje inspirowane książką i filmem."
         }
       },
       "saves": {
@@ -3531,6 +3649,9 @@
               },
               "es": {
                 "rule": "Terminar el juego lo más rápido posible."
+              },
+              "pl": {
+                "rule": "Ukończ grę jak najszybciej."
               }
             }
           },
@@ -3546,6 +3667,10 @@
               "es": {
                 "rule": "Los 150 blasones, y todas las insignias de plata y oro en Quidditch, duelos y pociones.",
                 "note": "El cronómetro de Accio se detiene en la cinemática tras Bellatrix: todo debe recogerse antes. speedrun.com también permite terminar en el último blasón o insignia."
+              },
+              "pl": {
+                "rule": "Wszystkie 150 herbów oraz wszystkie srebrne i złote odznaki w quidditchu, pojedynkach i eliksirach.",
+                "note": "Zegar Accio zatrzymuje się przy przerywniku po Bellatriks: wszystko trzeba zebrać wcześniej. speedrun.com pozwala też zakończyć na ostatnim herbie lub ostatniej odznace."
               }
             }
           },
@@ -3561,6 +3686,10 @@
               "es": {
                 "name": "Todos los blasones",
                 "rule": "Terminar el juego con los 150 blasones."
+              },
+              "pl": {
+                "name": "Wszystkie herby",
+                "rule": "Ukończ grę ze wszystkimi 150 herbami."
               }
             }
           }
@@ -3573,6 +3702,10 @@
           "es": {
             "start": "Cuando empieza la partida nueva: el juego arranca sin partida guardada, recibe una carpeta vacía durante la carrera.",
             "end": "Al empezar la cinemática tras vencer a Bellatrix."
+          },
+          "pl": {
+            "start": "Gdy zaczyna się nowa gra: gra startuje bez zapisu, na czas biegu dostaje pusty folder.",
+            "end": "Na początku przerywnika po pokonaniu Bellatriks."
           }
         }
       },
@@ -3978,6 +4111,10 @@
         "es": {
           "name": "Harry Potter y el misterio del príncipe",
           "description": "Recorre una vez más los pasillos de Hogwarts en esta aventura de acción centrada en los duelos de magos, la preparación de pociones y el quidditch. Enfréntate a tus rivales en intensos combates mágicos, perfecciona tu talento con el caldero y lleva al equipo de Gryffindor a la victoria. Explora el castillo a distintas horas del día y desvela los misterios que rodean al Príncipe Mestizo."
+        },
+        "pl": {
+          "name": "Harry Potter i Książę Półkrwi",
+          "description": "Znów przemierzaj korytarze Hogwartu w tej przygodowej grze akcji, w której liczą się pojedynki czarodziejów, warzenie eliksirów i quidditch. Pokonuj przeciwników w zaciętych magicznych walkach, doskonal się w sztuce eliksirów i poprowadź drużynę Gryffindoru do zwycięstwa. Zwiedzaj zamek o różnych porach dnia i rozwikłaj tajemnicę Księcia Półkrwi."
         }
       },
       "saves": {
@@ -4323,6 +4460,10 @@
         "es": {
           "name": "Harry Potter y las Reliquias de la Muerte — Parte 1",
           "description": "Adéntrate en el capítulo más oscuro de la saga. Harry, Ron y Hermione han dejado Hogwarts para buscar y destruir los Horrocruxes de Voldemort. Combate contra carroñeros y mortífagos en intensos enfrentamientos en tercera persona, infíltrate en el Ministerio de Magia y sobrevive en territorio hostil. Con su jugabilidad orientada a la acción y sus misiones de sigilo, este juego te sitúa en el corazón de una guerra donde cada hechizo cuenta."
+        },
+        "pl": {
+          "name": "Harry Potter i Insygnia Śmierci — Część 1",
+          "description": "Wkrocz w najmroczniejszy rozdział sagi. Harry, Ron i Hermiona opuścili Hogwart, aby odnaleźć i zniszczyć horkruksy Voldemorta. Walcz ze szmalcownikami i śmierciożercami w zaciętych starciach z widokiem zza pleców, przeniknij do Ministerstwa Magii i przetrwaj na wrogim terenie. Dynamiczna akcja i misje skradankowe stawiają cię w samym środku wojny, w której liczy się każde zaklęcie."
         }
       },
       "dpi_aware": true,
@@ -4650,6 +4791,11 @@
           "name": "Harry Potter y las Reliquias de la Muerte — Parte 2",
           "description": "La batalla final por Hogwarts. Encarna a Harry y a sus aliados en un explosivo juego de acción centrado en la Batalla de Hogwarts. Encadena hechizos ofensivos y defensivos en enfrentamientos espectaculares, protege el castillo de las fuerzas de Voldemort y lidera el combate final. Con sus coberturas, sus intensos duelos de varitas y sus momentos cinematográficos, esta conclusión épica pone el punto final a la saga de videojuegos de Harry Potter.",
           "warning": "Su antivirus puede eliminar Paul.dll durante la instalación."
+        },
+        "pl": {
+          "name": "Harry Potter i Insygnia Śmierci — Część 2",
+          "description": "Ostateczna bitwa o Hogwart. Zagraj jako Harry i jego sojusznicy w wybuchowej grze akcji poświęconej bitwie o Hogwart. Łącz zaklęcia ofensywne i obronne w widowiskowych starciach, broń zamku przed siłami Voldemorta i poprowadź ostatni opór. Walka zza osłon, zacięte pojedynki na różdżki i filmowe sceny: to epickie zakończenie serii gier o Harrym Potterze.",
+          "warning": "Program antywirusowy może usunąć plik Paul.dll podczas instalacji."
         }
       },
       "dpi_aware": true,
@@ -4914,6 +5060,10 @@
         "es": {
           "name": "Harry Potter: Quidditch, Copa del Mundo",
           "description": "Monta en tu escoba en un juego dedicado por completo al Quidditch. Entrena con el equipo de tu casa, gana la Copa de Hogwarts y lleva a una de las nueve selecciones nacionales al título mundial. Pases, combinaciones y la persecución de la snitch dorada, en solitario o con un amigo en la misma pantalla."
+        },
+        "pl": {
+          "name": "Harry Potter: Mistrzostwa Świata w Quidditchu",
+          "description": "Dosiądź miotły w grze w całości poświęconej quidditchowi. Trenuj z drużyną swojego domu, zdobądź Puchar Hogwartu, a potem poprowadź jedną z dziewięciu reprezentacji po tytuł mistrza świata. Podania, kombinacje i pogoń za złotym zniczem, samemu lub z przyjacielem na jednym ekranie."
         }
       },
       "telechargements_archives": 58

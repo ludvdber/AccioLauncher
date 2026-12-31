@@ -19,7 +19,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from html import escape
 
-from PyQt6.QtCore import QDate, QLocale, QRectF, QSize, Qt, QTime, QTimer, pyqtSignal
+from PyQt6.QtCore import QLocale, QRectF, QSize, Qt, QTime, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QGuiApplication, QImage, QImageReader, QKeyEvent, QMouseEvent, QPainter, QPixmap,
 )
@@ -81,14 +81,14 @@ QFrame#vitrine {
 
 
 def nom_court(nom: str) -> str:
-    """« Harry Potter et la Coupe de Feu » → « La Coupe de Feu » (fr, en, es)."""
-    court = re.sub(r"^Harry Potter(\s+(et|and|y))?\s*[:\-–]?\s*", "", nom).strip()
+    """« Harry Potter et la Coupe de Feu » → « La Coupe de Feu » (fr, en, es, pl)."""
+    court = re.sub(r"^Harry Potter(\s+(et|and|y|i))?\s*[:\-–]?\s*", "", nom).strip()
     return (court[:1].upper() + court[1:]) if court else nom
 
 
 def mois(annee: int, numero: int) -> str:
-    """« OCTOBRE 2026 » dans la langue de l'interface."""
-    return QLocale(get_language()).toString(QDate(annee, numero, 1), "MMMM yyyy").upper()
+    """« OCTOBRE 2026 » dans la langue de l'interface, au nominatif (polonais : le mois d'une date est au génitif)."""
+    return f"{QLocale(get_language()).standaloneMonthName(numero)} {annee}".upper()
 
 
 def quand(capture: galerie.Capture) -> str:

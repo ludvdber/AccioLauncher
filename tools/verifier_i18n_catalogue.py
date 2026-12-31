@@ -6,8 +6,9 @@ Le catalogue porte ses propres traductions (blocs `i18n`, résolus par
 script ne fait que dire ce qui manque, langue par langue, pour chaque champ que
 `_loc` traduit : `name`, `description`, `warning`, `controller_note` des jeux,
 `changes` des versions, `role` des contributeurs (un nom propre ne se traduit
-pas). Les langues exigées sont l'anglais et l'espagnol : le polonais de
-l'interface retombe sur l'anglais du catalogue (`i18n.langues_de_repli`).
+pas). Les langues exigées sont l'anglais et l'espagnol : le polonais n'a
+que les titres, présentations et courses, et retombe sur l'anglais pour les
+`changes` (`i18n.langues_de_repli`).
 
 Usage :
     python tools/verifier_i18n_catalogue.py src/data/games.json
