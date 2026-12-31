@@ -137,6 +137,54 @@
             "en": "HP3: saves from every menu slot are now backed up and listed; those in the second slot were left out.",
             "es": "HP3: las partidas de todos los espacios del menú se copian y aparecen; las del segundo quedaban fuera."
           }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP3 : les sous-titres et les menus suivent la taille de votre écran, comme dans HP1 et HP2. Leur taille se règle.",
+            "en": "HP3: subtitles and menus follow your screen size, as in HP1 and HP2. You can change their size.",
+            "es": "HP3: los subtítulos y los menús siguen el tamaño de tu pantalla, como en HP1 y HP2. Puedes cambiar su tamaño."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP6 importé : la difficulté choisie s'applique avec toutes ses finesses.",
+            "en": "Imported HP6: the difficulty you choose applies with all its details.",
+            "es": "HP6 importado: la dificultad que eliges se aplica con todos sus detalles."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Personnages en 3D : l'hippogriffe, Aragog, Norbert, Peeves, Touffu et le Basilic restent au milieu de la vue.",
+            "en": "3D characters: the Hippogriff, Aragog, Norbert, Peeves, Fluffy and the Basilisk stay centred in the view.",
+            "es": "Personajes en 3D: el hipogrifo, Aragog, Norberto, Peeves, Fluffy y el basilisco se quedan en el centro de la vista."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP5 ne reste plus figé sur l'écran titre.",
+            "en": "HP5 no longer freezes on the title screen.",
+            "es": "HP5 ya no se queda congelado en la pantalla de título."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP4 se lance au-delà de 4096 points de large, et les sous-titres de ses films se lisent sur tous les écrans.",
+            "en": "HP4 runs above 4096 pixels wide, and its movie subtitles are readable on any screen.",
+            "es": "HP4 funciona por encima de 4096 píxeles de ancho, y los subtítulos de sus vídeos se leen en cualquier pantalla."
+          }
+        },
+        {
+          "genre": "ameliore",
+          "texte": {
+            "fr": "HP5 et HP6 en écran large (21:9, 32:9) : l'image n'est plus coupée en haut et en bas.",
+            "en": "HP5 and HP6 in widescreen (21:9, 32:9): the picture is no longer cropped at the top and bottom.",
+            "es": "HP5 y HP6 en pantalla ancha (21:9, 32:9): la imagen ya no se corta por arriba y por abajo."
+          }
         }
       ]
     },

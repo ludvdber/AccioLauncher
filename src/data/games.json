@@ -2661,13 +2661,42 @@
       "latest_version": "1.11",
       "recommended_version": "1.11",
       "import": {
-        "version": "1.12",
-        "cible": "hp4-v1.12",
+        "version": "1.13",
+        "cible": "hp4-v1.13",
         "code": "dolomie",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.12.json",
-        "table_sha256": "230b8e9c5d5a7c4fa989777715edb99cd697f5d47d3cb140a16831debd79a87c"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp4-1.13.json",
+        "table_sha256": "530644852698dd9e50241905d3cbd29840d28d14faf0c8eb6348438f2a9e3e95"
       },
       "versions": [
+        {
+          "version": "1.13",
+          "date": "2026-12-31",
+          "size_mb": 1,
+          "changes": [
+            "Une nouvelle partie se charge aussi au-delà de 4096 points de large (4K avec un rendu ×1,5 ou ×2)",
+            "Sous-titres des scènes et des films à la taille de l'écran : ils étaient minuscules",
+            "Le format de l'image suit celui de votre écran",
+            "Correctif PC 2.6.14"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "A new game now loads above 4096 pixels wide too (4K with ×1.5 or ×2 rendering)",
+                "Scene and movie subtitles now fit your screen: they were tiny",
+                "The picture follows the shape of your screen",
+                "PC fix 2.6.14"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Una partida nueva también se carga por encima de 4096 píxeles de ancho (4K con renderizado ×1,5 o ×2)",
+                "Subtítulos de las escenas y los vídeos al tamaño de la pantalla: eran minúsculos",
+                "El formato de la imagen sigue el de tu pantalla",
+                "Parche de PC 2.6.14"
+              ]
+            }
+          }
+        },
         {
           "version": "1.12",
           "date": "2026-12-30",
@@ -3190,13 +3219,39 @@
       "latest_version": "1.12",
       "recommended_version": "1.12",
       "import": {
-        "version": "1.13",
-        "cible": "hp5-v1.13",
+        "version": "1.14",
+        "cible": "hp5-v1.14",
         "code": "epidote",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.13.json",
-        "table_sha256": "190e7ca6bbfa12115cec0c2984f879ed0c2ea0dd39e64d175c627eca1ba9b191"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp5-1.14.json",
+        "table_sha256": "c1e0315c97b5ff3f56aee5ceb35be0d44fbb3d894cd20cb1f04212f72f152e86"
       },
       "versions": [
+        {
+          "version": "1.14",
+          "date": "2026-12-31",
+          "size_mb": 1,
+          "changes": [
+            "Le jeu ne reste plus figé sur l'écran titre",
+            "Écran large (21:9, 32:9) : l'image n'est plus coupée en haut et en bas",
+            "Correctif PC 2.6.14"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "The game no longer freezes on the title screen",
+                "Widescreen (21:9, 32:9): the picture is no longer cropped at the top and bottom",
+                "PC fix 2.6.14"
+              ]
+            },
+            "es": {
+              "changes": [
+                "El juego ya no se queda congelado en la pantalla de título",
+                "Pantalla ancha (21:9, 32:9): la imagen ya no se corta por arriba y por abajo",
+                "Parche de PC 2.6.14"
+              ]
+            }
+          }
+        },
         {
           "version": "1.13",
           "date": "2026-12-30",
@@ -3804,13 +3859,39 @@
       "latest_version": "1.9",
       "recommended_version": "1.9",
       "import": {
-        "version": "1.10",
-        "cible": "hp6-v1.10",
+        "version": "1.11",
+        "cible": "hp6-v1.11",
         "code": "feldspath",
-        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.10.json",
-        "table_sha256": "6f3f9fe0629324b4e232ddc53565a7d260f30728852a601ce3da985366882cd6"
+        "table": "https://raw.githubusercontent.com/ludvdber/accio-launcher-games/main/tables/hp6-1.11.json",
+        "table_sha256": "84f9424ba444b75b02eb652a2cb1a5b923956d97c12e1ba5d298ecada4f849be"
       },
       "versions": [
+        {
+          "version": "1.11",
+          "date": "2026-12-31",
+          "size_mb": 1,
+          "changes": [
+            "Un film interrompu ne peut plus figer le jeu",
+            "Écran large (21:9, 32:9) : l'image n'est plus coupée en haut et en bas",
+            "Correctif PC 2.6.14"
+          ],
+          "i18n": {
+            "en": {
+              "changes": [
+                "An interrupted movie can no longer freeze the game",
+                "Widescreen (21:9, 32:9): the picture is no longer cropped at the top and bottom",
+                "PC fix 2.6.14"
+              ]
+            },
+            "es": {
+              "changes": [
+                "Un vídeo interrumpido ya no puede congelar el juego",
+                "Pantalla ancha (21:9, 32:9): la imagen ya no se corta por arriba y por abajo",
+                "Parche de PC 2.6.14"
+              ]
+            }
+          }
+        },
         {
           "version": "1.10",
           "date": "2026-12-30",
