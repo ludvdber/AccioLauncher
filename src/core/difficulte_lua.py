@@ -27,7 +27,7 @@ import logging
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from src.core.ecriture_atomique import ecrire_atomique
 
@@ -86,6 +86,13 @@ def pret(jeu: Path, ident: str, dossier_lua: str | None) -> bool:
     scripts = jeu / dossier_lua.strip()
     return (scripts.is_dir() and _modele(jeu, ident).is_file()
             and ((jeu / HOTE).is_file() or (scripts / HOTE).is_file()))
+
+
+def manque(jeu: Path, dossier_lua: str) -> bool:
+    """Tout est là pour passer par Lua, sauf le dossier de scripts que l'ini nomme à côté du jeu."""
+    return (dossier_lua not in ("", "0") and PureWindowsPath(dossier_lua).name == dossier_lua
+            and not (jeu / dossier_lua).exists() and (jeu / HOTE).is_file()
+            and (jeu / DOSSIER_MODELES).is_dir())
 
 
 def _motif(variable: str) -> re.Pattern[str]:

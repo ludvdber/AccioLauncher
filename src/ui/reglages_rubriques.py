@@ -279,14 +279,17 @@ class RubriquesDuJeu:
             corps.addWidget(note)
 
     def _controle_texte(self) -> QComboBox:
-        """La taille du texte de HP1/HP2 : automatique, ou plus petite ou plus grande (ligne d'« Écran »).
+        """La taille du texte de HP1 à HP3 : automatique, ou plus petite ou plus grande (ligne d'« Écran »).
 
         Une liste et non un curseur : à la manette, ← → réglaient le curseur
         sans pouvoir en sortir (`manette_nav`). Posée au lancement (`texte_ue1`).
         """
         choix = self._liste()
-        place = resolution_jeu.place_pour(self.game, self.manager.config)
-        taille = resolution_jeu.voulue(self.manager.config.resolution_jeu.get(self.game.id, ""), place)
+        if self.game.plein_ecran is not None:
+            taille = resolution_jeu.ecran_entier()
+        else:
+            place = resolution_jeu.place_pour(self.game, self.manager.config)
+            taille = resolution_jeu.voulue(self.manager.config.resolution_jeu.get(self.game.id, ""), place)
         auto = texte_ue1.facteur(taille[1], "") if taille is not None else None
         choix.addItem(tr("Automatique (×{})").format(reglages_correctif.texte_valeur(auto))
                       if auto else tr("Automatique"), "")

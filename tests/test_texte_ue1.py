@@ -193,7 +193,7 @@ class TestAuLancement:
     def test_sans_hauteur_ou_autre_jeu(self, jeu):
         game, config, paquet, original = jeu
         assert t.appliquer(game, config, None) is None
-        assert t.appliquer(SimpleNamespace(id="hp3", executable="HP3/system/x.exe"), config, 1440) is None
+        assert t.appliquer(SimpleNamespace(id="hp4", executable="HP4/x.exe"), config, 1440) is None
         assert paquet.read_bytes() == original
 
     def test_paquet_absent(self, qapp, jeu):

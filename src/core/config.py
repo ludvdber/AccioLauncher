@@ -254,7 +254,7 @@ class Config:
     # Taille de fenêtre choisie POUR CHAQUE JEU (id → « 2560x1440 »). Absent :
     # celle de l'écran, recalculée à chaque lancement (`resolution_jeu`).
     resolution_jeu: dict[str, str] = field(default_factory=dict)
-    # Taille du texte de HP1/HP2 (id → « petit », « grand », « tres_grand »,
+    # Taille du texte de HP1 à HP3 (id → « petit », « grand », « tres_grand »,
     # « origine »). Absent : automatique, d'après la hauteur de l'image (`texte_ue1`).
     taille_texte: dict[str, str] = field(default_factory=dict)
     # Le rendu D3D11 de HP1/HP2 réglé dans le launcher (id → {clé de `[D3D11Drv.D3D11RenderDevice]` →
