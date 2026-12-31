@@ -210,12 +210,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "vision choisi vaut partout.",
             onglet="affichage", depend_de="champ_vision"),
     # HP6, source/camera.cpp du correctif, éteintes dans l'ini livré. La version 2.6 : avant elle, la caméra
-    # libre pouvait poser Harry hors de toute cellule. L'orbite va avec le retour de distance : sans lui, la
-    # caméra rapprochée par un mur ne recule plus. En bêta : combats et passages étroits pas vus.
+    # libre pouvait poser Harry hors de toute cellule. La 2.6.14 : zoom, inclinaison, F7, et la caméra libre de HP5.
+    # L'orbite va avec le retour de distance : sans lui, la caméra rapprochée par un mur ne recule plus. En bêta :
+    # combats et passages étroits pas vus.
     Reglage("camera_libre", "Accio.Game", "FreeCamera",
             "Caméra libre",
-            "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.",
-            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6)),
+            "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. La molette zoome, W et C penchent l'image, X la remet droite. F7 laisse vivre la scène, F8 pose Harry là où se trouve la caméra.",
+            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6, 14)),
     Reglage("camera_orbite", "Accio.Game", "CameraOrbit",
             "Caméra qui ne tourne pas seule",
             "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
