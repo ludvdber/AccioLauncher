@@ -28,8 +28,10 @@ LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "
             "Éteint", "Forts", "Plus nettes", "Aucun", "Celui du jeu", "Celle du jeu",
             # HP6, étalonnage (paires du 2026-12-06).
             "Plus sombre", "Relevés", "Forte",
-            # Paires du 2026-12-31  : réglages de couleur.
-            "Plus clairs", "Marqué", "Vert difficile à voir")
+            # Paires du 2026-12-31 : réglages de couleur.
+            "Plus clairs", "Marqué", "Vert difficile à voir",
+            # Sous-titres de HP1 à HP3.
+            "Jamais", "Dyslexie", "Très grande", "Jaune")
 
 
 @dataclass(frozen=True, slots=True)

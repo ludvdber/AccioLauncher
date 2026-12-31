@@ -5,6 +5,30 @@
   },
   "rendu_anticrenelage": {
    "autre": "D'origine"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp2": {
@@ -13,11 +37,59 @@
   },
   "rendu_anticrenelage": {
    "autre": "D'origine"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp3": {
   "graph_antialiasing": {
    "autre": "Aucun"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp5": {
