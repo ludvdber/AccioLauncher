@@ -221,7 +221,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
             defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6),
             cles_liees=(("CameraDistanceReturn", "2"),)),
-    # HP4, HP5 et HP6, `StillCamera` du correctif : l'appel qui ajoute les secousses à la caméra est retiré.
+    # HP4, HP5 et HP6, `StillCamera` du correctif : les secousses n'arrivent plus à la caméra.
     Reglage("secousses", "Accio.Game", "CameraShake",
             "Secousses de la caméra",
             "Les explosions et les chutes font trembler l'image. Éteint, la caméra reste stable : utile si elles "
