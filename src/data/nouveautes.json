@@ -137,6 +137,30 @@
             "en": "HP3: saves from every menu slot are now backed up and listed; those in the second slot were left out.",
             "es": "HP3: las partidas de todos los espacios del menú se copian y aparecen; las del segundo quedaban fuera."
           }
+        },
+        {
+          "genre": "nouveau",
+          "texte": {
+            "fr": "HP3 : les sous-titres et les menus suivent la taille de votre écran, comme dans HP1 et HP2. Leur taille se règle.",
+            "en": "HP3: subtitles and menus follow your screen size, as in HP1 and HP2. You can change their size.",
+            "es": "HP3: los subtítulos y los menús siguen el tamaño de tu pantalla, como en HP1 y HP2. Puedes cambiar su tamaño."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "HP6 importé : la difficulté choisie s'applique avec toutes ses finesses.",
+            "en": "Imported HP6: the difficulty you choose applies with all its details.",
+            "es": "HP6 importado: la dificultad que eliges se aplica con todos sus detalles."
+          }
+        },
+        {
+          "genre": "corrige",
+          "texte": {
+            "fr": "Personnages en 3D : l'hippogriffe, Aragog, Norbert, Peeves, Touffu et le Basilic restent au milieu de la vue.",
+            "en": "3D characters: the Hippogriff, Aragog, Norbert, Peeves, Fluffy and the Basilisk stay centred in the view.",
+            "es": "Personajes en 3D: el hipogrifo, Aragog, Norberto, Peeves, Fluffy y el basilisco se quedan en el centro de la vista."
+          }
         }
       ]
     },
