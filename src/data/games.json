@@ -2539,6 +2539,7 @@
         "retenue_jaune",
         "petits_objets_lointains",
         "horizon",
+        "secousses",
         "sauvegarde_sans_plantage"
       ],
       "dll_overrides": [
