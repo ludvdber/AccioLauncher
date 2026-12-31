@@ -14,6 +14,7 @@ Français, anglais et espagnol, les langues dont les noms sont sûrs. Les autres
 
 import re
 
+_LANGUES = ("fr", "en", "es")
 _SEPARATEUR = {"fr": " : ", "en": ": ", "es": ": "}
 
 # Un nom qui ne se traduit pas s'écrit seul ; sinon (français, anglais, espagnol).
@@ -72,6 +73,17 @@ _HP3: dict[str, _Nom] = _COMMUNS | {
 }
 _CODES = {"hp2": _HP2, "hp3": _HP3}
 
+# Le ton que HP2 et HP3 notent devant la réplique ; neutre (« Normal », « _Calm ») : rien à dire. En français et en
+# espagnol, un nom : un adjectif s'accorderait avec le personnage.
+_JOIE = ("joie", "happy", "alegría")
+_COLERE = ("colère", "angry", "enfado")
+_TONS: dict[str, tuple[str, str, str]] = {
+    "happy": _JOIE, "joy": _JOIE, "mad": _COLERE, "angry": _COLERE, "sad": ("tristesse", "sad", "tristeza"),
+    "sarcastic": ("ironie", "sarcastic", "ironía"), "whisper": ("tout bas", "whispering", "en voz baja"),
+    "fear": ("peur", "scared", "miedo"), "surprise": ("surprise", "surprised", "sorpresa"),
+    "disgust": ("dégoût", "disgusted", "asco"), "smirk": ("malice", "smirking", "malicia"),
+}
+
 _LIGNE = re.compile(r'(?m)^(?P<nom>[^=\r\n;\[]+)=(?P<avant>"?(?:\[[^\]\r\n]*\])?)(?P<texte>[^\r\n]*)')
 
 
@@ -83,16 +95,19 @@ def qui_parle(game_id: str, replique: str, langue: str) -> str:
     else:
         morceaux = replique.strip().lower().split("_")
         nom = _CODES[game_id].get(morceaux[1], "") if len(morceaux) > 2 and morceaux[0] == "pc" else ""
-    return nom if isinstance(nom, str) else nom[("fr", "en", "es").index(langue)]
+    return nom if isinstance(nom, str) else nom[_LANGUES.index(langue)]
 
 
-def transformer(game_id: str, texte: str, langue: str, oui: bool) -> str:
-    """Le fichier avec les noms, ou sans : partir de l'un ou de l'autre donne le même résultat."""
+def transformer(game_id: str, texte: str, langue: str, oui: bool, ton: bool = False) -> str:
+    """Le fichier avec les noms (et le ton : « Ron (peur) : »), ou sans : partir de l'un ou de l'autre donne le
+    même résultat."""
     def ligne(m: re.Match[str]) -> str:
         nom = qui_parle(game_id, m["nom"], langue)
         if not nom or not m["texte"].strip(' "'):
             return m[0]
-        pose = nom + _SEPARATEUR[langue]
-        nu = m["texte"].removeprefix(pose)
+        note = _TONS.get(m["avant"].strip('"[]').lower())
+        avec_ton = f"{nom} ({note[_LANGUES.index(langue)]})" if note else nom
+        nu = m["texte"].removeprefix(nom + _SEPARATEUR[langue]).removeprefix(avec_ton + _SEPARATEUR[langue])
+        pose = (avec_ton if ton else nom) + _SEPARATEUR[langue]
         return f"{m['nom']}={m['avant']}{pose if oui else ''}{nu}"
     return _LIGNE.sub(ligne, texte)
