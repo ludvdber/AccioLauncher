@@ -390,15 +390,16 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
 
     def _section_commandes(self, corps: QVBoxLayout) -> bool:
         """Manette ou touches, dans la page Jeu."""
+        a_la_visee = self._section_visee(corps)
         if not self._correctif_actif():
             # Une seule note pour les touches ET la manette du correctif.
             note = (self._section_correctif(corps, "commandes")
                     or self._section_correctif(corps, "manette"))
-            return self._section_manette(corps) or note
+            return self._section_manette(corps) or note or a_la_visee
         a_des_touches = self._section_disposition(corps)
         if a_des_touches and "touches_zqsd" in self._controles:
             self._section_touches(corps)
-        return self._section_manette(corps) or a_des_touches
+        return self._section_manette(corps) or a_des_touches or a_la_visee
 
     def _page_image(self, corps: QVBoxLayout) -> bool:
         """Affichage et qualité d'image à gauche, chaque effet à droite.

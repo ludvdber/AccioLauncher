@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import (captures, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
-                      resolution_jeu, texte_ue1, videos_lancement)
+                      resolution_jeu, texte_ue1, videos_lancement, visee)
 from src.core import difficulte_presets as dp
 from src.core.i18n import tr
 from src.core.reglages_table import Reglage
@@ -395,6 +395,24 @@ class RubriquesDuJeu:
         lbl.setContentsMargins(20, 14, 20, 14)
         carte.ajouter(lbl)
         self._section(corps, entete, carte)
+
+    def _section_visee(self, corps: QVBoxLayout) -> bool:
+        """« Viser d'un clic » (HP1 à HP3) : la visée tenue sans garder le bouton enfoncé, posée au lancement."""
+        if not visee.gere(self.game):
+            return False
+        bascule = ToggleSwitch(self.manager.config.visee_d_un_clic.get(self.game.id, False))
+        bascule.toggled.connect(self._on_visee)
+        carte = Carte()
+        carte.ajouter(self._ligne(tr("Viser d'un clic"), bascule, tr(
+            "Un premier clic pour viser, un second pour lancer le sort : plus besoin de garder le bouton "
+            "enfoncé. Vaut aussi pour la manette.")))
+        self._section(corps, self._titre_rubrique(tr("Visée")), carte)
+        return True
+
+    def _on_visee(self, oui: bool) -> None:
+        config = self.manager.config
+        config.visee_d_un_clic[self.game.id] = oui
+        config.save()
 
     def _section_manette(self, corps: QVBoxLayout) -> bool:
         """« Jouer à la manette » (HP5, HP6) : le choix que le jeu garde dans le registre.
