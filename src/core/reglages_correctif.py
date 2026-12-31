@@ -734,6 +734,25 @@ def aligner_plafond(ini: Path) -> bool:
     return poser_valeur(ini, *_PLAFOND, str(limite))
 
 
+def creer_dossier_lua(ini: Path) -> bool:
+    """HP6 : le dossier de scripts du joueur, vide donc absent d'un jeu importé, sans lequel le correctif ne
+    charge pas l'hôte Lua. La difficulté déjà réglée par les clés du correctif passe alors aux scripts.
+
+    Rend True s'il l'a créé. Une valeur écrite à la main, que l'interface ne sait pas redire, laisse tout en place.
+    """
+    dossier = (valeur_posee(ini, *_DOSSIER_LUA) or "").strip()
+    if not difficulte_lua.manque(ini.parent, dossier):
+        return False
+    regles = [(r, lire(ini, r)) for r in REGLAGES.values() if r.ident in difficulte_lua.TRADUCTIONS]
+    if any(etat.personnalise for _, etat in regles):
+        return False
+    (ini.parent / dossier).mkdir()
+    for reglage, etat in regles:
+        if not meme_valeur(etat.valeur, reglage.choix[0]):
+            ecrire(ini, reglage, etat.valeur)
+    return True
+
+
 def rattraper(ini: Path) -> None:
     """Remet à jour les valeurs livrées d'un ini déjà installé, sans toucher aux choix du joueur.
 
@@ -743,7 +762,8 @@ def rattraper(ini: Path) -> None:
         return
     for geste, fait in ((aligner_plafond, "plafond d'images aligné sur la limite"),
                         (lever_plafond_ssaa, "plafond du suréchantillonnage levé"),
-                        (livrer_modeles_detailles, "modèles détaillés allumés")):
+                        (livrer_modeles_detailles, "modèles détaillés allumés"),
+                        (creer_dossier_lua, "dossier des scripts Lua créé")):
         try:
             if geste(ini):
                 log.info("Correctif : %s dans %s", fait, ini)

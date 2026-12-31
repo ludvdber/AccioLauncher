@@ -88,6 +88,13 @@ def pret(jeu: Path, ident: str, dossier_lua: str | None) -> bool:
             and ((jeu / HOTE).is_file() or (scripts / HOTE).is_file()))
 
 
+def manque(jeu: Path, dossier_lua: str) -> bool:
+    """Tout est là pour passer par Lua, sauf le dossier de scripts que l'ini nomme à côté du jeu."""
+    return (dossier_lua not in ("", "0") and Path(dossier_lua).name == dossier_lua
+            and not (jeu / dossier_lua).exists() and (jeu / HOTE).is_file()
+            and (jeu / DOSSIER_MODELES).is_dir())
+
+
 def _motif(variable: str) -> re.Pattern[str]:
     return re.compile(rf"^({re.escape(variable)} = )(\S+)", re.MULTILINE)
 
