@@ -182,6 +182,7 @@ def _jamais_les_vraies_cartes_graphiques(monkeypatch):
     lignes à `plusieurs_cartes` ou remplacent `proposee`.
     """
     monkeypatch.setattr("src.core.preference_gpu._deux_cartes", lambda: False)
+    monkeypatch.setattr("src.core.conseil_image._cartes", lambda: ())
     yield
 
 
