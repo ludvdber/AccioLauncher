@@ -40,6 +40,7 @@ _PLACES: dict[str, tuple[str, str]] = {
     "mode_fenetre": ("ecran", "Affichage"),
     "plein_ecran": ("ecran", "Affichage"),
     "format_image": ("ecran", "Affichage"),
+    "format_image_hp4": ("ecran", "Affichage"),
     "champ_vision": ("ecran", "Affichage"),
     "format_image_quidditch": ("ecran", "Affichage"),
     "champ_vision_quidditch": ("ecran", "Affichage"),

@@ -85,7 +85,8 @@ class TestReglages:
 
     def test_ecran_large_et_sous_titres(self, catalogue):
         """HP4 prend l'angle de vue en hauteur : rien n'y est coupé en écran large."""
-        attendus = {"hauteur_gardee": {"hp5", "hp6"}, "taille_sous_titres": {"hp4", "hp5", "hp6"}}
+        attendus = {"format_image_hp4": {"hp4"}, "format_image": {"hp5", "hp6", "hp7a"},
+                    "hauteur_gardee": {"hp5", "hp6"}, "taille_sous_titres": {"hp4", "hp5", "hp6"}}
         for ident, jeux in attendus.items():
             assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
 

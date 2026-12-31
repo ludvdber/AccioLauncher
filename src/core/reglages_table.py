@@ -34,8 +34,8 @@ MODES_FENETRE = ((1, "Plein écran sans bordure"), (2, "Fenêtre"), (3, "Fenêtr
                  (4, "Sans bordure, à la taille de l'image"))
 # AspectRatio : 0 = format livré. Les rapports sont écrits tels que le correctif les lit.
 FORMATS = (("0", ""), ("16:9", "16:9"), ("16:10", "16:10"), ("21:9", "21:9"), ("32:9", "32:9"))
-# AspectRatio de Quidditch : « auto » suit la taille de l'image ; 4:3 rend la vue de 2003.
-FORMATS_QUIDDITCH = (("auto", ""), ("4:3", "4:3"), *FORMATS[1:])
+# AspectRatio de HP4 et de Quidditch : « auto » suit la taille de l'image ; 4:3 rend la vue d'origine.
+FORMATS_AUTO = (("auto", ""), ("4:3", "4:3"), *FORMATS[1:])
 # RemovedSpells du correctif (HP6) : les noms qu'il connaît, séparés par des virgules.
 SORTS_RETIRES = (
     ("", ""), ("protego", "Protego"), ("protego,expelliarmus", "Protego et Expelliarmus"),
@@ -169,11 +169,16 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             onglet="affichage"),
     Reglage("format_image", "Accio.Game", "AspectRatio",
             "Format d'image",
-            "Le format de l'image. « D'origine » garde celui que prévoit le jeu ; choisissez "
-            "celui de votre écran (16:10, 21:9, 32:9) pour que l'image le remplisse sans être"
-            " étirée.",
+            "Le format de l'image. « D'origine » laisse faire le jeu ; choisissez celui de votre écran "
+            "(16:10, 21:9, 32:9) si l'image est étirée.",
             choix=tuple(v for v, _ in FORMATS), zero="D'origine", noms_choix=FORMATS,
             onglet="affichage"),
+    Reglage("format_image_hp4", "Accio.Game", "AspectRatio",
+            "Format d'image",
+            "« Celui de l'écran » suit la résolution choisie. « 4:3 » rend la vue d'origine, étirée sur un "
+            "écran large.",
+            choix=tuple(v for v, _ in FORMATS_AUTO), zero="Celui de l'écran", noms_choix=FORMATS_AUTO,
+            onglet="affichage", correctif_min=(2, 6, 14)),
     Reglage("champ_vision", "Accio.Game", "FOV",
             "Champ de vision",
             "Élargit l'angle de vue de la caméra : on voit davantage autour du personnage, "
@@ -188,7 +193,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Format d'image",
             "« Celui de l'écran » montre plus de terrain sur les côtés, sans étirer les joueurs. « 4:3 » rend "
             "la vue d'origine, étirée sur un écran large.",
-            choix=tuple(v for v, _ in FORMATS_QUIDDITCH), zero="Celui de l'écran", noms_choix=FORMATS_QUIDDITCH,
+            choix=tuple(v for v, _ in FORMATS_AUTO), zero="Celui de l'écran", noms_choix=FORMATS_AUTO,
             onglet="affichage"),
     Reglage("champ_vision_quidditch", "Accio.Game", "FOV",
             "Champ de vision",
@@ -206,7 +211,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Image entière en écran large",
             "Avec un format plus large que le 16:9 (21:9, 32:9), l'image montre plus de décor sur les côtés. "
             "Éteint : la vue du jeu, coupée en haut et en bas.",
-            onglet="affichage", depend_de="format_image", correctif_min=(2, 6, 14)),
+            onglet="affichage", correctif_min=(2, 6, 14)),
     Reglage("taille_sous_titres", "Accio.Game", "SubtitleScale",
             "Taille des sous-titres",
             "Agrandit les sous-titres, plus faciles à lire de loin ou sur un petit écran.",
@@ -938,7 +943,7 @@ CURSEURS: dict[str, tuple[float, float, float]] = {
 # (filtrage, mode d'affichage : le jeu les choisit selon la carte), ou n'y a pas d'équivalent (l'heure et
 # la couleur du ciel n'existent qu'avec le correctif) : la fiche le dit.
 VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
-    "format_image": "0", "champ_vision": 0, "premier_plan": False, "plein_ecran": False,
+    "format_image": "0", "format_image_hp4": "4:3", "champ_vision": 0, "premier_plan": False, "plein_ecran": False,
     "lissage": False, "nettete": 0, "smaa": False, "anticrenelage": 0, "anticrenelage_transparence": False,
     "surechantillonnage": 1, "textures_lointaines": 0, "feuillage_lointain": False,
     "mipmaps_fins": False, "textures_hd": False, "occlusion": False, "ombres_nettes": 1,
