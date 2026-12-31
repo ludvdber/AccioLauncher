@@ -3057,6 +3057,7 @@
         "halo_fin",
         "modeles_detailles",
         "secousses",
+        "eleves",
         "demarrage_sans_blocage"
       ],
       "dll_overrides": [
@@ -3648,6 +3649,7 @@
         "particules_lointaines",
         "modeles_detailles",
         "secousses",
+        "eleves",
         "camera_libre",
         "camera_orbite"
       ],

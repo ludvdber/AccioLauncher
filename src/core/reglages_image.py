@@ -76,6 +76,7 @@ _PLACES: dict[str, tuple[str, str]] = {
     "seuil_halo": ("lumiere", GROUPE_FIN),
     "longueur_rayons": ("lumiere", GROUPE_FIN),
     "modeles_detailles": ("distance", "Personnages"),
+    "eleves": ("distance", "Personnages"),
     "decor_entier": ("distance", "Décor"),
     "petits_objets_lointains": ("distance", "Décor"),
     "horizon": ("distance", "Décor"),

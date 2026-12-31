@@ -567,6 +567,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "De loin, le jeu remplace les personnages et les objets par des versions simplifiées : les visages deviennent grossiers à quelques mètres. « Toujours » garde leur version détaillée à toute distance.",
             choix=(0, -8), zero="D'origine", etiquettes=((-8, "Toujours"),),
             onglet="image", cout=(("GPU", 1),), se_voit=True),
+    # HP5 et HP6, `Students` du correctif : le nombre d'élèves voulu par salle est multiplié ; le jeu garde sa
+    # limite (17 dans HP6, 24 dans HP5 avec le correctif) et ses salles vides.
+    Reglage("eleves", "Accio.Game", "Students",
+            "Élèves dans l'école",
+            "Plus d'élèves se promènent dans les couloirs et les cours. La nuit et pendant l'histoire, les lieux vides le restent.",
+            choix=(1, 2, 3), zero="D'origine", etiquettes=((2, "Deux fois plus"), (3, "Trois fois plus")),
+            onglet="image", cout=(("CPU", 1), ("GPU", 1)), se_voit=True, correctif_min=(2, 6, 15)),
     # HP4, [Accio.Graphics] CullDistance et MaxFarClip du correctif (livrés 64 et 100 dans l'exe ; la clé
     # absente ou 0 les laisse). Posés ensemble le 2026-10-22 au camping de la Coupe du monde (16 et 1000) :
     # rien de cassé, mais le camping est fermé. En bêta jusqu'à un extérieur dégagé (lac, Forêt).
@@ -925,7 +932,7 @@ VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
     "ombres_douces": False, "ombres_floutees": 0, "particules_lointaines": 0, "decor_entier": 1, "halo": False,
     "force_halo": 100, "rayons": False, "couleurs": False, "vivacite": 0, "contraste": 0,
     "vignette": 0, "brouillard": True, "vert_relief": 0, "ciel": 0,
-    "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False, "secousses": True,
+    "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False, "secousses": True, "eleves": 1,
     "ombres_fines": 0, "halo_fin": 0, "petits_objets_lointains": 0, "horizon": 0,
     "tons_moyens": 1, "temperature": 0, "noirs_releves": 0, "exposition": 1, "teinte": 0, "virage": 0,
     "retenue_jaune": 0, "retenue_vert": 0,
