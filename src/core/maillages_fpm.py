@@ -107,7 +107,9 @@ def assembler(flux: list[bytes], annexes: Iterable[bytes] = (),
     hausse, hp5 = 0.0, False
     for rang, un in enumerate(flux):
         if rang == 1 and hp5:
-            hausse = _hausse_de_la_tete(points, faces_brutes)
+            # La tête de George commence plus haut que `_COL` : elle est déjà à la hauteur du corps « tall ».
+            base = min((p[2] for f in _fpms(un) for p in lire(f, 0, 0.0, "_bloom")[0]), default=0.0)
+            hausse = _hausse_de_la_tete(points, faces_brutes) if base <= _COL else 0.0
         for fpm in _fpms(un):
             hp5 = hp5 or (rang == 0 and fpm[:4] == b"FPM4")
             # Le halo d'un fantôme (blanc uni : `ct_moa_body_bloom` de HP5,

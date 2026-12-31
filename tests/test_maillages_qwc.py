@@ -27,8 +27,8 @@ class TestAssembler:
         assert modele.points == ((1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (3.0, 0.0, 0.0))
         assert modele.materiaux[0].drapeaux & PF_MASQUE and textures["peau"] == (1, 1, bytes(4))
         assert animation.mouvements[0].duree == pytest.approx(0.1)
-        # le cadre : le joueur (de 1 à 3) et un quart d'air
-        assert modele.cadre == ((0.75, -1.25, -1.25), (3.25, 1.25, 1.25))
+        # le cadre : le joueur (de 1 à 3) et deux cinquièmes d'air
+        assert modele.cadre is not None and sum(modele.cadre, ()) == pytest.approx((0.6, -1.4, -1.4, 3.4, 1.4, 1.4))
         assert pose(modele, animation.mouvements[0], 0.05)[0] == pytest.approx((2.0, 0.0, 0.0))
 
     def test_un_rang_absent_ou_aucun_mouvement(self, lecteurs):

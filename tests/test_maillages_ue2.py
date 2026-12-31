@@ -83,10 +83,10 @@ class TestLecture:
     def test_un_triangle_et_son_squelette(self):
         m = m2.lire(_Paquet(modele_brut()), "x")
         assert m is not None
-        # Origine (0, 0, 5) retirée, échelle 2 appliquée d'avance.
-        assert [c for p in m.points for c in p] == pytest.approx([0, 0, 0, 0, 2, 0, 20, 0, 0])
+        # Origine (0, 0, 5) retirée, échelle 2 appliquée d'avance, Y retourné (à droite dans Unreal 2).
+        assert [c for p in m.points for c in p] == pytest.approx([0, 0, 0, 0, -2, 0, 20, 0, 0])
         assert m.origine == (0, 0, 0) and m.echelle == (1, 1, 1)
-        assert m.faces == (mu.Face((0, 1, 2), ((0, 0), (1, 0), (0, 1)), 0),)
+        assert m.faces == (mu.Face((0, 2, 1), ((0, 0), (0, 1), (1, 0)), 0),)
         assert m.materiaux == (mu.Materiau("Tissus.PeauS", 0),)
         assert [o.nom for o in m.squelette] == ["Racine", "Bras"]
         assert len(m.influences) == 3 and m.animation == ""
@@ -153,7 +153,7 @@ class TestMouvements:
         for pose, ref in zip(mu.pose(m, walk, 0.0), m.points, strict=True):
             assert pose == pytest.approx(ref, abs=1e-6)
         assert mu.pose(m, walk, 1.0)[1] == pytest.approx((2, 0, 0), abs=1e-6)
-        assert mu.pose(m, walk, 1.0)[2] == pytest.approx((0, -20, 0), abs=1e-6)
+        assert mu.pose(m, walk, 1.0)[2] == pytest.approx((0, 20, 0), abs=1e-6)
 
     def test_une_fin_inattendue_se_refuse(self):
         p = _PaquetAnime(modele_brut(), animation_brute(fin_coupee=True))

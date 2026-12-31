@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 _OS = 39                # le squelette des joueurs ; `Anims.ccd` porte aussi ceux du Vif d'or et du Vivet doré
 _ANIMATIONS = "root/Anims.ccd"
 _BALAI = ("BroomControl", "TailMesh")
-_AIR = 1.25              # la part du cadre laissée autour du joueur
+_AIR = 1.4               # la part du cadre laissée autour du joueur
 
 # Les mouvements montrés pour chaque poste, le premier pour le repos (celui de l'attrapeur, d'une seule
 # image, ne se joue pas). `Anims.ccd` en a 150 : restent dehors ceux qui en répètent un autre (la reprise
