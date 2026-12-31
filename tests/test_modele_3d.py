@@ -367,3 +367,23 @@ def test_le_sol_tombe_sous_les_pieds_meme_d_un_modele_plus_large_que_haut(qtbot,
     bas = v.projeter()[:2]                          # les deux coins du bas
     pieds = (bas[0][1] + bas[1][1]) / 2
     assert y == pytest.approx(pieds, abs=3)
+
+
+def test_un_mouvement_a_cote_de_la_pose_se_recentre(qtbot):
+    """L'hippogriffe de HP3 : ses mouvements partaient une demi-hauteur trop haut, la tête hors de l'image."""
+    from tests.test_maillages_ue1 import _Paquet, modele_brut
+    m = mu.lire(_Paquet(modele_brut()), "x")
+
+    def anime(hausse: float) -> mu.Animation:
+        os_ = m.squelette[0]
+        x, y, z = os_.position
+        piste = mu.Piste((os_.rotation,), ((x, y, z + hausse),), (0.0,))
+        return mu.Animation("a", (mu.Mouvement("Idle", "", 1.0, 30, (os_.nom,), (piste,)),))
+
+    v = Modele3D()
+    qtbot.addWidget(v)
+    for hausse, attendue in ((50.0, 50.0), (0.5, 0.0)):     # un petit écart appartient au mouvement
+        v.poser(m, {}, anime(hausse))
+        x, y, z = v.centre()
+        assert v.animer("Idle") and v.centre() == pytest.approx((x, y, z + attendue), abs=1e-3)
+        assert v.animer(None) and v.centre() == (x, y, z)
