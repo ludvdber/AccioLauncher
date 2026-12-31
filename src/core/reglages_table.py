@@ -51,6 +51,8 @@ COULEURS_CIEL = (("5a9eef", ""), ("ff9a5a", "Orange"), ("f2c14e", "Doré"), ("b4
 # d'abord, celui que le correctif prend sans la clé. Des teintes claires : le texte a une ombre, pas de fond.
 COULEURS_COMPTEUR = (("d6a72c", ""), ("f0f0f4", "Blanc"), ("7ee07e", "Vert"), ("6ec8ff", "Bleu"),
                      ("ffe14d", "Jaune"), ("ff9a5a", "Orange"), ("ff7ab8", "Rose"))
+COULEURS_SOUS_TITRES = (("f7f3e6", ""), ("ffffff", "Blanc"), ("ffe07a", "Jaune"), ("a9d8ff", "Bleu clair"),
+                        ("b9efc0", "Vert clair"), ("ffc48c", "Orange clair"), ("ffb8d8", "Rose clair"))
 LANGUES_MENU = (
     ("auto", ""), ("en", "English"), ("fr", "Français"), ("es", "Español"), ("de", "Deutsch"),
     ("it", "Italiano"), ("nl", "Nederlands"), ("pt", "Português"), ("pt-br", "Português (Brasil)"),
@@ -217,6 +219,52 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Agrandit les sous-titres, plus faciles à lire de loin ou sur un petit écran.",
             choix=(1, 1.25, 1.5, 2), zero="D'origine", format_choix="×{}",
             onglet="affichage", se_voit=True, correctif_min=(2, 6, 14)),
+    # HP1 à HP3, [Accio.Subtitles] du correctif (`source/subtitles.h`) : les répliques dessinées par la DLL. La
+    # section est neuve : une DLL qui ne la connaît pas ne montre aucun de ces réglages.
+    Reglage("st_modernes", "Accio.Subtitles", "Modern",
+            "Sous-titres modernes",
+            "Des sous-titres nets à toutes les résolutions, avec la police, la taille et les couleurs choisies "
+            "ci-dessous. Éteint : ceux du jeu.",
+            onglet="affichage", se_voit=True),
+    Reglage("st_bandes", "Accio.Subtitles", "Bars",
+            "Bandes noires",
+            "« Toujours » : comme dans le jeu, même quand un personnage vient simplement parler. "
+            "« Cinématiques » : seulement pendant les scènes. « Jamais » : l'image reste entière.",
+            choix=(2, 1, 0), zero="Toujours", etiquettes=((1, "Cinématiques"), (0, "Jamais")),
+            onglet="affichage", se_voit=True),
+    Reglage("st_police", "Accio.Subtitles", "Font",
+            "Police des sous-titres",
+            "« Dyslexie » : OpenDyslexic, une police pensée pour les personnes dyslexiques.",
+            choix=(0, 1, 2), zero="Du jeu", etiquettes=((1, "Simple"), (2, "Dyslexie")),
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
+    Reglage("st_taille", "Accio.Subtitles", "Size",
+            "Taille des sous-titres",
+            "Agrandit les sous-titres, plus faciles à lire de loin ou sur un petit écran. Dans une bande noire, "
+            "une longue réplique se réduit pour y tenir.",
+            choix=(1, 1.25, 1.5), zero="Normale", etiquettes=((1.25, "Grande"), (1.5, "Très grande")),
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
+    Reglage("st_couleur", "Accio.Subtitles", "Color",
+            "Couleur du texte",
+            "La couleur des sous-titres, sauf le nom de celui qui parle.",
+            choix=tuple(v for v, _ in COULEURS_SOUS_TITRES), zero="Blanc cassé", noms_choix=COULEURS_SOUS_TITRES,
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
+    Reglage("st_couleur_deux", "Accio.Subtitles", "SecondColor",
+            "Couleur de la deuxième langue",
+            "Une autre couleur aide à suivre une seule des deux langues. La deuxième langue se choisit dans la page "
+            "« Langue ».",
+            choix=("same", *(v for v, _ in COULEURS_SOUS_TITRES)), zero="Comme la première",
+            noms_choix=(("same", ""), ("f7f3e6", "Blanc cassé"), *COULEURS_SOUS_TITRES[1:]),
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
+    Reglage("st_noms_couleur", "Accio.Subtitles", "NameColors",
+            "Noms en couleur",
+            "Le nom de celui qui parle a sa propre couleur. Il s'affiche ou se cache dans « Accessibilité ».",
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
+    Reglage("st_fond", "Accio.Subtitles", "Background",
+            "Fond derrière le texte",
+            "Un fond sombre derrière les sous-titres quand il n'y a pas de bande noire. « Aucun » : les lettres gardent "
+            "un contour sombre.",
+            choix=(0, 65, 82, 100), zero="Aucun", etiquettes=((65, "Léger"), (82, "Sombre"), (100, "Plein")),
+            onglet="affichage", se_voit=True, depend_de="st_modernes"),
     # HP6, [Accio.Game] AdaptiveFov du correctif (VU nuit, livré allumé ; clé absente = allumé) :
     # au-delà de ×1,15, la course faisait « TGV » et la caméra voyait à travers les vêtements de Harry.
     Reglage("fov_course", "Accio.Game", "AdaptiveFov",
@@ -956,6 +1004,7 @@ VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
     "ombres_douces": False, "ombres_floutees": 0, "particules_lointaines": 0, "decor_entier": 1, "halo": False,
     "force_halo": 100, "rayons": False, "couleurs": False, "vivacite": 0, "contraste": 0,
     "vignette": 0, "brouillard": True, "vert_relief": 0, "ciel": 0,
+    "st_modernes": False, "st_bandes": 2,
     "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False,
     "ombres_fines": 0, "halo_fin": 0, "petits_objets_lointains": 0, "horizon": 0,
     "tons_moyens": 1, "temperature": 0, "noirs_releves": 0, "exposition": 1, "teinte": 0, "virage": 0,

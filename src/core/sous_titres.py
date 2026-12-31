@@ -14,7 +14,7 @@ import logging
 import re
 from pathlib import Path
 
-from src.core import boutons_dialogues, game_language, manette_lecture, noms_dialogues
+from src.core import boutons_dialogues, game_language, manette_lecture, noms_dialogues, reglages_correctif
 from src.core.catalogue_blocs import LangueFichiers
 from src.core.config import Config
 from src.core.ecriture_atomique import ecrire_octets_atomique
@@ -42,6 +42,17 @@ def concerne(game_id: str, chemin: Path) -> bool:
     """Un fichier que le launcher peut réécrire : une réparation ne doit pas le croire abîmé."""
     return (game_id in JEUX and chemin.stem.lower() in _FICHIERS
             and _SUFFIXE.fullmatch(chemin.suffix.lower()) is not None)
+
+
+def noms_montres(game: GameData, config: Config) -> bool | None:
+    """Le nom de celui qui parle s'affiche-t-il ? Sans choix du joueur : oui avec les sous-titres modernes, qui le
+    mettent en couleur, non si on les éteint ; None quand le correctif installé ne les connaît pas."""
+    choisi = config.noms_dialogues.get(game.id)
+    if choisi is not None or not gere(game):
+        return choisi
+    ini = reglages_correctif.ini_du_correctif((config.install_path / game.executable).parent)
+    moderne = reglages_correctif.valeur_posee(ini, "Accio.Subtitles", "Modern")
+    return None if moderne is None else moderne.strip() != "0"
 
 
 def langues(game: GameData, config: Config) -> tuple[LangueFichiers, ...]:
@@ -106,7 +117,7 @@ def appliquer(game: GameData, config: Config) -> int:
     boutons = config.boutons_dialogues.get(game.id)
     if boutons is None:
         boutons = manette_lecture.manette_branchee()
-    noms = config.noms_dialogues.get(game.id)
+    noms = noms_montres(game, config)
     ton = config.ton_dialogues.get(game.id, False)
 
     def aider(fichier: Path, avec_noms: bool | None) -> str:
