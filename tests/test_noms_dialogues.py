@@ -55,3 +55,18 @@ def test_jamais_regle_aucun_fichier_n_est_touche(hp3):
     game, config, systeme, octets = hp3
     assert sous_titres.appliquer(game, config) == 0
     assert {f.name: f.read_bytes() for f in systeme.iterdir()} == octets
+
+
+@pytest.mark.parametrize("langue, avant, apres", [
+    ("fr", "[Fear]Cours !", "[Fear]Ron (peur) : Cours !"),
+    ("en", "[Mad]Stop!", "[Mad]Ron (angry): Stop!"),
+    ("es", "[_Calm]Vamos.", "[_Calm]Ron: Vamos."),
+])
+def test_le_ton_suit_le_nom_sauf_neutre(langue, avant, apres):
+    avant, apres = f"pc_ron_a_1={avant}\r\n", f"pc_ron_a_1={apres}\r\n"
+    avec = n.transformer("hp3", avant, langue, True, True)
+    assert avec == apres
+    assert n.transformer("hp3", avec, langue, True, True) == avec
+    nom_seul = n.transformer("hp3", avec, langue, True)
+    assert "(" not in nom_seul and n.transformer("hp3", nom_seul, langue, True, True) == avec
+    assert n.transformer("hp3", avec, langue, False) == avant

@@ -106,13 +106,15 @@ def appliquer(game: GameData, config: Config) -> int:
     if boutons is None:
         boutons = manette_lecture.manette_branchee()
     noms = config.noms_dialogues.get(game.id)
+    ton = config.ton_dialogues.get(game.id, False)
 
     def aider(fichier: Path, avec_noms: bool | None) -> str:
         texte, langue = lus[fichier][2], _AIDEES.get(fichier.suffix.lower())
         if langue is None:
             return texte
         texte = boutons_dialogues.transformer(game.id, texte, langue, boutons)
-        return texte if avec_noms is None else noms_dialogues.transformer(game.id, texte, langue, avec_noms)
+        return texte if avec_noms is None else noms_dialogues.transformer(
+            game.id, texte, langue, avec_noms, ton)
 
     codes = {lg.code: _suffixe(lg) for lg in langues(game, config)}
     voix = codes.get(game_language.resoudre(game, config) or "")

@@ -268,6 +268,8 @@ class Config:
     visee_d_un_clic: dict[str, bool] = field(default_factory=dict)
     # Le nom devant chaque sous-titre (HP1 à HP3, id → oui) : absent, leurs textes restent tels quels (`noms_dialogues`).
     noms_dialogues: dict[str, bool] = field(default_factory=dict)
+    # Le ton après ce nom (HP2 et HP3, id → oui) : « Ron (peur) : ».
+    ton_dialogues: dict[str, bool] = field(default_factory=dict)
     # Les langues des sous-titres (HP1 à HP3, id → code) : absent, celle des voix, et pas de deuxième (`sous_titres`).
     sous_titres: dict[str, str] = field(default_factory=dict)
     sous_titres_deux: dict[str, str] = field(default_factory=dict)
@@ -344,6 +346,7 @@ class Config:
                     taille_texte=_as_map(data.get("taille_texte"), str),
                     visee_d_un_clic=_as_oui_non(data.get("visee_d_un_clic")),
                     noms_dialogues=_as_oui_non(data.get("noms_dialogues")),
+                    ton_dialogues=_as_oui_non(data.get("ton_dialogues")),
                     sous_titres=_as_map(data.get("sous_titres"), str),
                     sous_titres_deux=_as_map(data.get("sous_titres_deux"), str),
                     boutons_dialogues=_as_oui_non(data.get("boutons_dialogues")),
@@ -413,6 +416,7 @@ class Config:
                 "taille_texte": self.taille_texte,
                 "visee_d_un_clic": self.visee_d_un_clic,
                 "noms_dialogues": self.noms_dialogues,
+                "ton_dialogues": self.ton_dialogues,
                 "sous_titres": self.sous_titres,
                 "sous_titres_deux": self.sous_titres_deux,
                 "boutons_dialogues": self.boutons_dialogues,
