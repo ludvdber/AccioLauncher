@@ -5,27 +5,15 @@ pour les élèves croisés dans les couloirs), une réplique par ligne. Le nom d
 la prononce : « 124Hagrid5 », « snape_new_2 » dans HP1, `PC_Ron_…` dans HP2 et HP3. Le launcher pose
 donc « Ron : » au début du texte, après l'humeur que HP2 et HP3 mettent entre crochets.
 
-Rien d'autre ne change et rien n'est gardé de côté : la même règle sait retirer ce qu'elle a posé. Un
-fichier remis par une réparation est simplement repris au lancement suivant. Une réplique dont on ne sait
-pas qui la dit (narrateur, cartes de sorciers, conseils du jeu) garde son texte.
+Rien n'est gardé de côté : la même règle sait retirer ce qu'elle a posé. Une réplique dont on ne sait pas
+qui la dit (narrateur, cartes de sorciers, conseils du jeu) garde son texte. `sous_titres` lit et écrit
+les fichiers.
 
 Français, anglais et espagnol, les langues dont les noms sont sûrs. Les autres gardent leurs sous-titres.
 """
 
-import logging
 import re
-from pathlib import Path
 
-from src.core import boutons_dialogues, manette_lecture
-from src.core.config import Config
-from src.core.ecriture_atomique import ecrire_octets_atomique
-from src.core.game_data import GameData
-
-log = logging.getLogger(__name__)
-
-JEUX = ("hp1", "hp2", "hp3")
-_FICHIERS = ("hpdialog", "bumpdialog")
-_LANGUES = {".fre": "fr", ".int": "en", ".usa": "en", ".spa": "es"}
 _SEPARATEUR = {"fr": " : ", "en": ": ", "es": ": "}
 
 # Un nom qui ne se traduit pas s'écrit seul ; sinon (français, anglais, espagnol).
@@ -87,15 +75,6 @@ _CODES = {"hp2": _HP2, "hp3": _HP3}
 _LIGNE = re.compile(r'(?m)^(?P<nom>[^=\r\n;\[]+)=(?P<avant>"?(?:\[[^\]\r\n]*\])?)(?P<texte>[^\r\n]*)')
 
 
-def gere(game: GameData) -> bool:
-    return game.id in JEUX
-
-
-def concerne(game_id: str, chemin: Path) -> bool:
-    """Un fichier que ce réglage peut réécrire : une réparation ne doit pas le croire abîmé."""
-    return game_id in JEUX and chemin.stem.lower() in _FICHIERS and chemin.suffix.lower() in _LANGUES
-
-
 def qui_parle(game_id: str, replique: str, langue: str) -> str:
     """Le nom à montrer pour cette réplique ; vide si on ne le sait pas."""
     if game_id == "hp1":
@@ -117,38 +96,3 @@ def transformer(game_id: str, texte: str, langue: str, oui: bool) -> str:
         nu = m["texte"].removeprefix(pose)
         return f"{m['nom']}={m['avant']}{pose if oui else ''}{nu}"
     return _LIGNE.sub(ligne, texte)
-
-
-def appliquer(game: GameData, config: Config) -> int:
-    """Pose ou retire les noms, et les boutons de la manette (`boutons_dialogues`), juste avant le
-    lancement. Les noms suivent le choix du joueur ; les boutons aussi, et sans choix de sa part, ils sont
-    là quand une manette est branchée. Rend le nombre de fichiers réécrits."""
-    if not gere(game):
-        return 0
-    boutons = config.boutons_dialogues.get(game.id)
-    aides = [(boutons_dialogues.transformer, manette_lecture.manette_branchee() if boutons is None else boutons)]
-    if (noms := config.noms_dialogues.get(game.id)) is not None:
-        aides.append((transformer, noms))
-    ecrits = 0
-    dossier = (config.install_path / game.executable).parent
-    try:
-        fichiers = [f for f in dossier.iterdir() if concerne(game.id, f)]
-    except OSError:
-        log.warning("Noms des dialogues : %s illisible", dossier, exc_info=True)
-        return 0
-    for fichier in fichiers:
-        try:
-            octets = fichier.read_bytes()
-            # HP3 écrit les siens en UTF-16 (avec sa marque), HP1 et HP2 dans la page de codes de Windows ;
-            # latin-1 rend chaque octet tel quel, et les noms posés n'ont aucun caractère qui y manque.
-            code = "utf-16-le" if octets.startswith(b"\xff\xfe") else "latin-1"
-            texte = octets.decode(code)
-            for faire, oui in aides:
-                texte = faire(game.id, texte, _LANGUES[fichier.suffix.lower()], oui)
-            neuf = texte.encode(code)
-            if neuf != octets:
-                ecrire_octets_atomique(fichier, neuf)
-                ecrits += 1
-        except (OSError, UnicodeError):
-            log.warning("Noms des dialogues : %s non réécrit", fichier.name, exc_info=True)
-    return ecrits

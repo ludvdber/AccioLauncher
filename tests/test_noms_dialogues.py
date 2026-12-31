@@ -1,11 +1,11 @@
 """Le nom de celui qui parle devant ses sous-titres (HP1 à HP3, issue #67)."""
 
-from types import SimpleNamespace
-
 import pytest
 
 from src.core import noms_dialogues as n
+from src.core import sous_titres
 from src.core.config import Config
+from src.core.game_data import load_catalog
 
 # Une ligne de chaque forme, inventée : les textes des jeux ne sont pas dans le dépôt.
 HP1 = ("[all]\r\n124Hagrid5=Bravo !\r\nBlankRon2=Viens !\r\nStoryBook6=Il était une fois.\r\n"
@@ -37,21 +37,21 @@ def hp3(tmp_path):
               "HGame.Fre": b"pc_her_a_1=autre fichier\r\n"}
     for nom, contenu in octets.items():
         (systeme / nom).write_bytes(contenu)
-    return SimpleNamespace(id="hp3", executable="HP3/system/hppoa.exe"), Config(install_path=tmp_path), systeme, octets
+    return next(g for g in load_catalog().games if g.id == "hp3"), Config(install_path=tmp_path), systeme, octets
 
 
 def test_seuls_les_dialogues_des_langues_connues_changent_et_reviennent(hp3):
     game, config, systeme, octets = hp3
     config.noms_dialogues["hp3"] = True
-    assert n.appliquer(game, config) == 1
+    assert sous_titres.appliquer(game, config) == 1
     assert (systeme / "HpDialog.Fre").read_bytes().decode("utf-16") == "[all]\r\npc_her_a_1=[Joy]Hermione : Œuf !\r\n"
-    assert n.appliquer(game, config) == 0, "rien à réécrire au lancement suivant"
+    assert sous_titres.appliquer(game, config) == 0, "rien à réécrire au lancement suivant"
     config.noms_dialogues["hp3"] = False
-    assert n.appliquer(game, config) == 1
+    assert sous_titres.appliquer(game, config) == 1
     assert {f.name: f.read_bytes() for f in systeme.iterdir()} == octets
 
 
 def test_jamais_regle_aucun_fichier_n_est_touche(hp3):
     game, config, systeme, octets = hp3
-    assert n.appliquer(game, config) == 0
+    assert sous_titres.appliquer(game, config) == 0
     assert {f.name: f.read_bytes() for f in systeme.iterdir()} == octets
