@@ -22,8 +22,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.core import (captures, difficulte_jeu, manette, noms_dialogues, preference_gpu, reglages_correctif, reprise,
-                      resolution_jeu, texte_ue1, videos_lancement, visee)
+from src.core import (captures, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
+                      resolution_jeu, sous_titres, texte_ue1, videos_lancement, visee)
 from src.core import difficulte_presets as dp
 from src.core.i18n import tr
 from src.core.reglages_table import Reglage
@@ -185,7 +185,29 @@ class RubriquesDuJeu:
             h.addWidget(radio)
             carte.ajouter(ligne)
         self._section(corps, None, carte)
+        self._section_sous_titres(corps)
         self._note_langues(corps)
+
+    def _section_sous_titres(self, corps: QVBoxLayout) -> None:
+        """HP1 à HP3 : la langue des sous-titres, et une deuxième en dessous. Posées au lancement."""
+        langues = sous_titres.langues(self.game, self.manager.config)
+        if len(langues) < 2:
+            return
+        config = self.manager.config
+        carte = Carte()
+        for titre, sans, choix, aide in (
+                (tr("Langue des sous-titres"), tr("Comme les voix"), config.sous_titres, ""),
+                (tr("Deuxième langue"), tr("Aucune"), config.sous_titres_deux, tr(
+                    "Elle s'affiche à la suite de la première : « Suis-moi ! / Follow me! »."))):
+            liste = self._liste()
+            liste.addItem(sans, "")
+            for langue in langues:
+                liste.addItem(langue.label, langue.code)
+            liste.setCurrentIndex(max(0, liste.findData(choix.get(self.game.id, ""))))
+            liste.currentIndexChanged.connect(
+                lambda _i, li=liste, c=choix: self._on_choix_du_jeu(c, li.currentData()))
+            carte.ajouter(self._ligne(titre, liste, aide))
+        self._section(corps, self._titre_rubrique(tr("Sous-titres")), carte)
 
     def _note_langues(self, corps: QVBoxLayout) -> None:
         """Prévenir que la liste n'est pas celle du launcher :
@@ -296,7 +318,7 @@ class RubriquesDuJeu:
             choix.addItem(libelle, cle)
         courant = self.manager.config.taille_texte.get(self.game.id, "")
         choix.setCurrentIndex(max(0, choix.findData(courant)))
-        choix.currentIndexChanged.connect(lambda _i, c=choix: self._on_taille_texte(c.currentData()))
+        choix.currentIndexChanged.connect(lambda _i, c=choix: self._on_choix_du_jeu(self.manager.config.taille_texte, c.currentData()))
         return choix
 
     def _aide_texte(self) -> str:
@@ -306,12 +328,12 @@ class RubriquesDuJeu:
             "automatique, le texte retrouve sa place d'origine dans les cadres. Plus grand peut "
             "déborder de certains cadres.").format(annee=self.game.year)
 
-    def _on_taille_texte(self, valeur: str) -> None:
-        tailles = self.manager.config.taille_texte
+    def _on_choix_du_jeu(self, choix: dict[str, str], valeur: str) -> None:
+        """Un choix rangé par jeu ; vide, le défaut : rien n'est gardé."""
         if valeur:
-            tailles[self.game.id] = valeur
+            choix[self.game.id] = valeur
         else:
-            tailles.pop(self.game.id, None)
+            choix.pop(self.game.id, None)
         self.manager.config.save()
 
     def _controle_carte_puissante(self) -> ToggleSwitch:
@@ -405,7 +427,7 @@ class RubriquesDuJeu:
             lignes.append((config.visee_d_un_clic, tr("Viser d'un clic"), tr(
                 "Un premier clic pour viser, un second pour lancer le sort : plus besoin de garder le bouton "
                 "enfoncé. Vaut aussi pour la manette.")))
-        if noms_dialogues.gere(self.game):
+        if sous_titres.gere(self.game):
             lignes.append((config.noms_dialogues, tr("Nom de celui qui parle"), tr(
                 "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en "
                 "français, en anglais et en espagnol.")))
@@ -416,7 +438,7 @@ class RubriquesDuJeu:
             bascule = ToggleSwitch(choix.get(self.game.id, False))
             bascule.toggled.connect(lambda oui, c=choix: self._on_accessibilite(c, oui))
             carte.ajouter(self._ligne(titre, bascule, aide))
-        if noms_dialogues.gere(self.game):
+        if sous_titres.gere(self.game):
             carte.ajouter(self._ligne(tr("Boutons de la manette dans les conseils"), self._controle_boutons(), tr(
                 "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. "
                 "« Maintiens le bouton gauche de la souris [R2/RT]. » Automatique : quand une manette est "

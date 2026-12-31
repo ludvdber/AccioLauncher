@@ -5,7 +5,7 @@ s'ajoute derrière, une fois par réplique et par bouton. Les noms valent pour l
 Xbox, avec les boutons que le launcher et son correctif leur donnent dans ces jeux.
 
 Seules les consignes dont le bouton est sûr sont complétées. Les cours de sorts de HP2 et les flèches de
-HP3 gardent leur texte. `noms_dialogues` lit et écrit les fichiers, pour les deux aides en une fois.
+HP3 gardent leur texte. `sous_titres` lit et écrit les fichiers, pour les deux aides en une fois.
 """
 
 import re

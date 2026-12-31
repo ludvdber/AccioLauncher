@@ -1,15 +1,18 @@
 """Le bouton de la manette à côté de la touche nommée par les conseils (HP1 à HP3, issue #67)."""
 
-from types import SimpleNamespace
-
 import pytest
 
 from src.core import boutons_dialogues as b
-from src.core import manette_lecture, noms_dialogues
+from src.core import manette_lecture, sous_titres
 from src.core.config import Config
+from src.core.game_data import load_catalog
 
 
 # Des phrases inventées, avec les formules des jeux.
+def _jeu(ident):
+    return next(g for g in load_catalog().games if g.id == ident)
+
+
 @pytest.mark.parametrize("jeu, langue, avant, apres", [
     ("hp3", "fr", "Le bouton gauche de la souris, puis relâche le bouton de la souris.",
      "Le bouton gauche de la souris [R2/RT], puis relâche le bouton de la souris."),
@@ -40,13 +43,13 @@ def test_les_deux_aides_se_posent_et_se_retirent_ensemble(tmp_path):
     fichier.parent.mkdir(parents=True)
     d_origine = "[All]\r\nPC_Ron_a_1=[Normal]Le bouton gauche de la souris !\r\n".encode("latin-1")
     fichier.write_bytes(d_origine)
-    game, config = SimpleNamespace(id="hp2", executable="HP2/system/Game.exe"), Config(install_path=tmp_path)
+    game, config = _jeu("hp2"), Config(install_path=tmp_path)
     config.boutons_dialogues["hp2"] = config.noms_dialogues["hp2"] = True
-    assert noms_dialogues.appliquer(game, config) == 1
+    assert sous_titres.appliquer(game, config) == 1
     assert fichier.read_bytes() == (
         "[All]\r\nPC_Ron_a_1=[Normal]Ron : Le bouton gauche de la souris [R2/RT] !\r\n".encode("latin-1"))
     config.boutons_dialogues["hp2"] = config.noms_dialogues["hp2"] = False
-    noms_dialogues.appliquer(game, config)
+    sous_titres.appliquer(game, config)
     assert fichier.read_bytes() == d_origine
 
 
@@ -55,10 +58,10 @@ def test_sans_choix_les_boutons_suivent_la_manette_branchee(tmp_path, monkeypatc
     fichier.parent.mkdir(parents=True)
     d_origine = "PC_Ron_a_1=[Joy]Le bouton gauche de la souris.\r\n".encode("latin-1")
     fichier.write_bytes(d_origine)
-    game, config = SimpleNamespace(id="hp3", executable="HP3/system/hppoa.exe"), Config(install_path=tmp_path)
+    game, config = _jeu("hp3"), Config(install_path=tmp_path)
     for branchee in (False, True, False):
         monkeypatch.setattr(manette_lecture, "manette_branchee", lambda b=branchee: b)
-        noms_dialogues.appliquer(game, config)
+        sous_titres.appliquer(game, config)
         assert (b"[R2/RT]" in fichier.read_bytes()) is branchee
     assert fichier.read_bytes() == d_origine
 
