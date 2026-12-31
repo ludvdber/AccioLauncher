@@ -79,6 +79,22 @@ def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path, nom, cham
         assert getattr(Config.load(), champ) == {"hp3": True}
 
 
+def test_le_ton_attend_le_nom_et_manque_a_hp1(qtbot, tmp_path):
+    with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
+        for ident in ("hp1", "hp2"):
+            dlg = GameSettingsDialog(_jeu(ident), GameManager(Config(install_path=tmp_path)), lambda c: True)
+            qtbot.addWidget(dlg)
+            dlg.ouvrir_onglet("jeu")
+            bascules = {b.accessibleName(): b for b in dlg.findChildren(ToggleSwitch)}
+            assert ("Ton de la voix" in bascules) == (ident == "hp2")
+        ton = bascules["Ton de la voix"]
+        assert not ton.isEnabled()
+        bascules["Nom de celui qui parle"]._basculer()
+        assert ton.isEnabled()
+        ton._basculer()
+        assert Config.load().ton_dialogues == {"hp2": True}
+
+
 def test_les_boutons_des_conseils_suivent_la_manette_sauf_choix_du_joueur(qtbot, tmp_path):
     with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
         config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")

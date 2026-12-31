@@ -431,13 +431,24 @@ class RubriquesDuJeu:
             lignes.append((config.noms_dialogues, tr("Nom de celui qui parle"), tr(
                 "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en "
                 "français, en anglais et en espagnol.")))
+            if self.game.id != "hp1":
+                lignes.append((config.ton_dialogues, tr("Ton de la voix"), tr(
+                    "Ajouté au nom quand la voix n'est pas neutre : « Ron (peur) : Suis-moi ! ».")))
         if not lignes:
             return False
         carte = Carte()
+        bascules = []
         for choix, titre, aide in lignes:
             bascule = ToggleSwitch(choix.get(self.game.id, False))
             bascule.toggled.connect(lambda oui, c=choix: self._on_accessibilite(c, oui))
             carte.ajouter(self._ligne(titre, bascule, aide))
+            bascules.append((choix, bascule))
+        # Le ton s'écrit après le nom : sans nom, il n'a pas où se mettre.
+        nom, ton = (next((b for c, b in bascules if c is choix), None)
+                    for choix in (config.noms_dialogues, config.ton_dialogues))
+        if nom is not None and ton is not None:
+            ton.setEnabled(nom.isChecked())
+            nom.toggled.connect(ton.setEnabled)
         if sous_titres.gere(self.game):
             carte.ajouter(self._ligne(tr("Boutons de la manette dans les conseils"), self._controle_boutons(), tr(
                 "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. "
