@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.core import (preference_gpu, qualite_rendu, reglages_correctif, reglages_graphiques, resolution_jeu,
+from src.core import (pack_textures, preference_gpu, qualite_rendu, reglages_correctif, reglages_graphiques, resolution_jeu,
                       texte_ue1)
 from src.core.game_data import GameData
 from src.core.game_manager import GameManager
@@ -50,6 +50,7 @@ from src.ui.entree_focus import entree_suit_le_focus
 from src.core.reglages_image import Magasin, MagasinCorrectif
 from src.core.reglages_table import Reglage
 from src.ui.page_image import LARGEUR_LISTE, LigneLibre, PageAvecFiche, PageImage, _LigneImage
+from src.ui.pack_textures_ui import PackTextures
 from src.ui.theme import encrer, themed
 from src.ui.theme import current as theme_courant
 from src.ui.toggle_switch import ToggleSwitch
@@ -351,6 +352,8 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
             rempli = self._section_demarrage(corps)
             if self._section_correctif(corps, "jeu", titre=tr("En arrière-plan")):
                 rempli = True
+            if self._section_son(corps):
+                rempli = True
             if self._section_commandes(corps):
                 rempli = True
             return self._section_captures(corps) or rempli
@@ -390,15 +393,16 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
 
     def _section_commandes(self, corps: QVBoxLayout) -> bool:
         """Manette ou touches, dans la page Jeu."""
+        accessibilite = self._section_accessibilite(corps)
         if not self._correctif_actif():
             # Une seule note pour les touches ET la manette du correctif.
             note = (self._section_correctif(corps, "commandes")
                     or self._section_correctif(corps, "manette"))
-            return self._section_manette(corps) or note
+            return self._section_manette(corps) or note or accessibilite
         a_des_touches = self._section_disposition(corps)
         if a_des_touches and "touches_zqsd" in self._controles:
             self._section_touches(corps)
-        return self._section_manette(corps) or a_des_touches
+        return self._section_manette(corps) or a_des_touches or accessibilite
 
     def _page_image(self, corps: QVBoxLayout) -> bool:
         """Affichage et qualité d'image à gauche, chaque effet à droite.
@@ -431,8 +435,8 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         return True
 
     def _lignes_libres(self) -> tuple[LigneLibre, ...]:
-        """Ce que le launcher règle lui-même dans « Écran » : la taille du texte de HP1 à HP3 et, sur un PC
-        à deux cartes graphiques, la plus puissante pour le jeu (tous les jeux)."""
+        """Ce que le launcher règle lui-même : dans « Écran », la taille du texte de HP1 à HP3 et, sur un PC à
+        deux cartes graphiques, la plus puissante pour le jeu (tous les jeux) ; sous « Textures HD », le pack."""
         libres = []
         if texte_ue1.gere(self.game.id):
             libres.append(LigneLibre("taille_texte", tr("Taille du texte"), self._aide_texte(),
@@ -440,7 +444,25 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         if preference_gpu.proposee():
             libres.append(LigneLibre("carte_puissante", tr("Lancer sur la carte graphique la plus puissante"),
                                      self._aide_carte_puissante(), self._controle_carte_puissante()))
+        if pack_textures.gere(self.game) and any(r.ident == pack_textures.REGLAGE for r in self._reglages) \
+                and self._correctif_actif():
+            libres.append(LigneLibre("pack_textures", tr("Pack de textures"), tr(
+                "Prenez le vôtre : un zip ou un dossier de textures .dds. Le launcher n'en fournit aucun. "
+                "Le jeu le montre à son prochain démarrage."), PackTextures(
+                    self.game, self.manager.config, self._allumer_textures, self._dire_du_pack,
+                    self._partie_en_cours), sous=pack_textures.REGLAGE))
         return tuple(libres)
+
+    def _allumer_textures(self) -> None:
+        if self._page_img is not None:
+            self._page_img.regler(pack_textures.REGLAGE, True)
+
+    def _dire_du_pack(self, message: str) -> None:
+        """Un échec du pack, au même endroit que ceux des réglages ; vide, il s'efface."""
+        if message:
+            self._montrer_erreur(message)
+        elif self._erreur is not None:
+            self._erreur.hide()
 
     @staticmethod
     def _surtitre_cale(titre: str) -> QLabel:

@@ -65,11 +65,10 @@ class TestReglages:
             for ident in jeu.get("fix_settings", ()):
                 assert ident in rc.REGLAGES, f"{jeu['id']} : {ident}"
 
-    def test_textures_hd_sur_hp6_seulement(self, catalogue):
-        """Catalogue 0.57 (2026-11-12) : le pack de textures HD bêta n'existe que pour HP6 ; ailleurs,
-        l'interrupteur promettrait des textures qu'aucun pack ne fournit."""
+    def test_textures_hd_sur_hp5_et_hp6_seulement(self, catalogue):
+        """Les deux jeux où un pack a été vu en jeu ; le joueur apporte le sien (`pack_textures`)."""
         porteurs = {j["id"] for j in catalogue["games"] if "textures_hd" in j.get("fix_settings", ())}
-        assert porteurs == {"hp6"}
+        assert porteurs == {"hp5", "hp6"}
 
     def test_force_du_halo_sur_hp5_et_hp6(self, catalogue):
         """Catalogue 0.57 (2026-11-12) : `NativeBloomStrength` vu en jeu sur HP5 (livré à 60) et sur HP6
@@ -77,9 +76,16 @@ class TestReglages:
         porteurs = {j["id"] for j in catalogue["games"] if "force_halo" in j.get("fix_settings", ())}
         assert porteurs == {"hp5", "hp6"}
 
-    def test_format_d_image_par_jeu(self, catalogue):
-        """HP4 suit la taille de l'image (`auto`) depuis le correctif 2.6.14 ; les autres gardent le format du jeu."""
-        attendus = {"format_image_hp4": {"hp4"}, "format_image": {"hp5", "hp6", "hp7a"}}
+    def test_aide_pour_daltoniens_de_hp4_a_hp7_partie_2(self, catalogue):
+        """Le filtre est dans la dernière passe de `d3d9.dll` : HP1 à HP3 et Quidditch ne l'ont pas."""
+        for ident in ("daltonien", "daltonien_force"):
+            porteurs = {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())}
+            assert porteurs == {"hp4", "hp5", "hp6", "hp7a", "hp7b"}
+
+    def test_ecran_large_et_sous_titres(self, catalogue):
+        """HP4 prend l'angle de vue en hauteur : rien n'y est coupé en écran large."""
+        attendus = {"format_image_hp4": {"hp4"}, "format_image": {"hp5", "hp6", "hp7a"},
+                    "hauteur_gardee": {"hp5", "hp6"}, "taille_sous_titres": {"hp4", "hp5", "hp6"}}
         for ident, jeux in attendus.items():
             assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
 

@@ -80,7 +80,7 @@ def _chaine(texte: str) -> bytes:
 
 def sauvegarde(cartes=(), marchands=(), dragees=0, points=None, etoiles=None,
                titre="Whomping Willow", sorts=(), objets=None, defis=(), duel=0,
-               potentiel=None, carte="Adv1Willow.unr") -> bytes:
+               potentiel=None, carte="Adv1Willow.unr", objectif="") -> bytes:
     """`harry` et `LevelInfo0`, comme une sauvegarde du jeu. `potentiel` : la
     valeur vers laquelle un compteur monte, écrite AVANT le compte."""
     p = _Paquet()
@@ -108,6 +108,8 @@ def sauvegarde(cartes=(), marchands=(), dragees=0, points=None, etoiles=None,
     if duel:
         props += p.prop("curWizardDuelRank", 2, struct.pack("<i", duel))
     props += p.prop("CurrentGameState", 13, _chaine("GSTATE040"))
+    if objectif:
+        props += p.prop("strObjectiveId", 13, _chaine(objectif))
     p.exporter(p.importer("harry"), "harry0", props + p.fin())
     p.exporter(p.importer("LevelInfo"), "LevelInfo0",
                (p.prop("Title", 13, _chaine(titre)) if titre else b"")
@@ -338,3 +340,18 @@ class TestIcones:
 
     def test_sans_le_jeu_pas_d_icone(self, tmp_path):
         assert folio_hp2.image_menu(tmp_path / "system", "HP2CardFolio") is None
+
+
+def test_l_objectif_du_livre_avec_les_mots_du_jeu(hp2):
+    """Le texte d'origine, même quand le launcher a réécrit les sous-titres (nom, bouton, deuxième langue)."""
+    jeu, racine, system, saves = hp2
+    _ecrire(saves, 1, sauvegarde(dragees=5, objectif="PC_Hry_Aller_02"), datetime(2026, 10, 1))
+    assert folio_hp2.resume(jeu.sauvegardes, system, "fr").objectif == "", "pas de dialogues : rien d'inventé"
+    dialogues = "[All]\r\nPC_Hry_Aller_01=[Normal]Autre chose.\r\nPC_Hry_Aller_02=[Normal]{}\r\n"
+    fichier = system / "HpDialog.fre"
+    fichier.write_bytes(dialogues.format("Je dois aller à la serre.").encode("cp1252"))
+    assert folio_hp2.resume(jeu.sauvegardes, system, "fr").objectif == "Je dois aller à la serre."
+    corps = dialogues.format("Je dois aller à la serre.")
+    fichier.write_bytes((dialogues.format("Harry : Je dois aller à la serre. / I must go.")
+                         + "\r\n[AccioOriginal]" + corps.removeprefix("[All]")).encode("cp1252"))
+    assert folio_hp2.resume(jeu.sauvegardes, system, "fr").objectif == "Je dois aller à la serre."

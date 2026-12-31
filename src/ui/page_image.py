@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import reglages_correctif as rc
-from src.core import apercus_image, reglages_image, resolution_jeu
+from src.core import apercus_image, conseil_image, reglages_image, resolution_jeu
 from src.core.config import Config
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn, typo
@@ -741,12 +741,14 @@ def _textes_cherches(r: Reglage) -> tuple[str, str]:
 
 @dataclass(frozen=True)
 class LigneLibre:
-    """Une ligne d'« Écran » que le launcher règle lui-même (taille du texte, carte graphique de HP1/HP2) :
-    son contrôle, déjà branché par la fenêtre, et ce que dit sa fiche."""
+    """Une ligne que le launcher règle lui-même (taille du texte, carte graphique, pack de textures) : son
+    contrôle, déjà branché par la fenêtre, et ce que dit sa fiche. Elle suit le réglage `sous` ; sans lui,
+    elle est dans « Écran »."""
     ident: str
     nom: str
     aide: str
     controle: QWidget
+    sous: str = ""
 
 
 class PageImage(QWidget):
@@ -788,9 +790,10 @@ class PageImage(QWidget):
         # La résolution : réglée par le launcher, écrite au lancement (`resolution_jeu`).
         self._resolution = game.resolution is not None
         self._libres = {li.ident: li for li in libres}
+        self._libres_ecran = tuple(li for li in libres if not li.sous)
         self._note_ecran = note_ecran
         self.categories = reglages_image.ranger(reglages)
-        if (self._resolution or libres) and not any(c.ident == "ecran" for c in self.categories):
+        if (self._resolution or self._libres_ecran) and not any(c.ident == "ecran" for c in self.categories):
             self.categories = (reglages_image.Categorie("ecran", tr("Écran"), (
                 reglages_image.Groupe("Affichage", ()),)), *self.categories)
         if prereglages is None:
@@ -840,11 +843,14 @@ class PageImage(QWidget):
     def ligne(self, ident: str) -> _LigneImage:
         """La ligne d'un réglage dans sa catégorie, bâtie au besoin (la catégorie s'ouvre)."""
         if ident not in self._lignes or not self._lignes[ident]:
-            rang = next(i for i, c in enumerate(self.categories)
-                        if ident in {r.ident for r in c.reglages}
-                        or ((ident == RESOLUTION or ident in self._libres) and c.ident == "ecran"))
-            self.montrer(rang)
+            self.montrer(self._rang_de(ident))
         return self._lignes[ident][0]
+
+    def _rang_de(self, ident: str) -> int:
+        """La catégorie où est cette ligne ; une ligne libre suit son réglage voisin, ou « Écran »."""
+        voisin = self._libres[ident].sous if ident in self._libres else ident
+        return next(i for i, c in enumerate(self.categories)
+                    if voisin in {r.ident for r in c.reglages} or (voisin in ("", RESOLUTION) and c.ident == "ecran"))
 
     def categorie_de(self, ident: str) -> str:
         return next(c.ident for c in self.categories if ident in {r.ident for r in c.reglages})
@@ -982,8 +988,8 @@ class PageImage(QWidget):
         if self.isVisible():
             self._placer_fiche()
         premier = next(iter(self.categories[rang].reglages), None)
-        if self.categories[rang].ident == "ecran" and (self._resolution or self._libres):
-            self._activer(RESOLUTION if self._resolution else next(iter(self._libres)), main=False)
+        if self.categories[rang].ident == "ecran" and (self._resolution or self._libres_ecran):
+            self._activer(RESOLUTION if self._resolution else self._libres_ecran[0].ident, main=False)
         elif premier is not None:
             self._activer(premier.ident, main=False)
         self._maj()
@@ -1005,7 +1011,7 @@ class PageImage(QWidget):
         v.setSpacing(0)
         for groupe in cat.groupes:
             ecran = cat.ident == "ecran" and groupe.nom == "Affichage"
-            if not groupe.reglages and not (ecran and (self._resolution or self._libres)):
+            if not groupe.reglages and not (ecran and (self._resolution or self._libres_ecran)):
                 continue
             carte = QFrame()
             carte.setObjectName("carteImage")
@@ -1022,11 +1028,14 @@ class PageImage(QWidget):
             if ecran:
                 if self._resolution:
                     lay.addWidget(self._ligne_resolution())
-                for libre in self._libres.values():
+                for libre in self._libres_ecran:
                     lay.addWidget(self._ligne_libre(libre))
             presents = {r.ident for r in groupe.reglages}
             for r in groupe.reglages:
                 lay.addWidget(self._ligne(r, retrait=r.depend_de in presents))
+                for libre in self._libres.values():
+                    if libre.sous == r.ident:
+                        lay.addWidget(self._ligne_libre(libre))
         if cat.ident == "ecran" and self._note_ecran:
             note = QLabel(self._note_ecran)
             note.setObjectName("noteEcran")
@@ -1122,8 +1131,10 @@ class PageImage(QWidget):
         self._groupe_prereglages = QButtonGroup(self)
         self._groupe_prereglages.setExclusive(True)
         cartes = []
+        conseil = conseil_image.pour_ce_pc(resolution_jeu.ecran_entier())
         for rang, (ident, nom, texte, _v) in enumerate(self._prereglages):
-            carte = _CartePrereglage(tr(nom), tr(texte), _Points(min(rang + 1, 3), largeur_segment=16))
+            carte = _CartePrereglage(tr(nom), tr(texte), _Points(min(rang + 1, 3), largeur_segment=16),
+                                     conseille=ident == conseil)
             carte.clicked.connect(lambda _c=False, i=ident: self.choisir_prereglage(i))
             carte.setProperty("prereglage", ident)
             carte.installEventFilter(self)
@@ -1593,8 +1604,8 @@ class PageImage(QWidget):
         if self._resolution:
             ailleurs.insert(0, (RESOLUTION, tr("Résolution"), self._aide_resolution()))
         for ident, nom, aide in ailleurs:
-            vers = lien(tr("{}, dans « Écran »").format(nom))
-            vers.clicked.connect(lambda _c=False, i=ident: self._vers_ecran(i))
+            vers = lien(tr("{}, dans « {} »").format(nom, tr(self.categories[self._rang_de(ident)].nom)))
+            vers.clicked.connect(lambda _c=False, i=ident: self._vers_sa_place(i))
             lay.addWidget(vers, alignment=Qt.AlignmentFlag.AlignLeft)
             self._trouvables[ident] = (nom, aide, vers)
         self._carte_trouves = QFrame()
@@ -1626,10 +1637,10 @@ class PageImage(QWidget):
                 w.deleteLater()
         self._trouvables = None
 
-    def _vers_ecran(self, ident: str) -> None:
-        rang = next(i for i, cat in enumerate(self.categories) if cat.ident == "ecran")
+    def _vers_sa_place(self, ident: str) -> None:
+        rang = self._rang_de(ident)
         self.recherche.clear()          # vide les résultats et rouvre la catégorie d'avant…
-        self.montrer(rang)              # …puis Écran, la ligne trouvée active
+        self.montrer(rang)              # …puis la sienne, la ligne trouvée active
         controle = self.liste_resolution if ident == RESOLUTION else self._libres[ident].controle
         controle.setFocus(Qt.FocusReason.TabFocusReason)
 

@@ -1,4 +1,5 @@
 """Passer les vidéos de lancement de HP3 (VU dans l'atelier le 2026-10-21)."""
+from src.core.config import Config
 from src.core import videos_lancement as v
 from src.core.catalogue_blocs import _videos_de_lancement_valides
 from tests.rubriques import toutes
@@ -56,7 +57,7 @@ def test_l_interrupteur_de_la_fiche_renomme_les_videos(qtbot, tmp_path):
         "id": "hp3", "name": "HP3", "year": 2004, "description": "d", "developer": "d",
         "executable": "HP3/system/hppoa.exe", "cover_image": "c.jpg", "launch_videos": list(VIDEOS)})
     manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
-                              config=SimpleNamespace(install_path=d, reprise={}))
+                              config=Config(install_path=d))
     dlg = GameSettingsDialog(jeu, manager, lambda c: True)
     qtbot.addWidget(dlg)
     toutes(dlg)

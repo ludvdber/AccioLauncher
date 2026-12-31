@@ -9,6 +9,7 @@ découvrir le launcher dans sa propre langue.
 | Français *(langue source)* | `fr` | ASTeam |
 | English | `en` | ASTeam |
 | Español | `es` | ASTeam |
+| Polski | `pl` | ASTeam |
 
 Ces crédits sont aussi affichés dans le launcher, dans **Paramètres → À propos**.
 Ils sont lus directement depuis le bloc `_meta.translators` de chaque fichier de

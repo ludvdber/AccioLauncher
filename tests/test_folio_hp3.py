@@ -39,6 +39,10 @@ class _Paquet:
         corps = self.n(valeur)
         return self.n(nom) + bytes([0x06 | 0x50]) + bytes([len(corps)]) + corps
 
+    def chaine(self, nom: str, valeur: str) -> bytes:
+        corps = _compact(len(valeur) + 1) + valeur.encode() + b"\x00"
+        return self.n(nom) + bytes([0x0D | 0x50]) + bytes([len(corps)]) + corps
+
     def classe(self, nom: str, valeur: str) -> bytes:
         # Une référence de classe : un import, d'indice négatif.
         self.n(valeur)
@@ -97,6 +101,7 @@ def _partie() -> bytes:
     p.objet("JellybeanCollection", p.entier("iNumItems", 813))
     p.objet("PumpkinPastyCollection", p.entier("iNumItems", 23))
     p.objet("hgame", p.nom("CurrentGameState", "GState010"))
+    p.objet("harry", p.chaine("PlayerObjectiveDialogTag", "MenuObjectives_3"))
     carte = lambda classe, statut: p.classe("CardClass", classe) + p.octet("Status", statut)  # noqa: E731
     p.objet("WizardCardManager", p.tableau("Cards", [
         carte("WC_ZouYen", 5), carte("wc_ThaddeusThurkell", 5), carte("WC_Merlin", 1)]))
@@ -289,3 +294,13 @@ class TestIconesDuMenu:
 
     def test_sans_le_jeu(self, tmp_path):
         assert folio_hp3.image_menu(tmp_path / "system", "Beans") is None
+
+
+def test_l_objectif_du_livre_avec_les_mots_du_jeu(tmp_path):
+    sauvegarde = tmp_path / "Save0.usa"
+    sauvegarde.write_bytes(_partie())
+    system = tmp_path / "system"
+    system.mkdir()
+    assert folio_hp3.resume({"Save0.usa": sauvegarde}, system, "fr").objectif == ""
+    (system / "HpMenu.Fre").write_bytes("[All]\r\nmenuobjectives_3=Suis le guide.\r\n".encode("utf-16"))
+    assert folio_hp3.resume({"Save0.usa": sauvegarde}, system, "fr").objectif == "Suis le guide."

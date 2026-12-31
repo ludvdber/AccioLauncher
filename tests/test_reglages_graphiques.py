@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 from PyQt6.QtCore import Qt
 
+from src.core.config import Config
 from src.core import reglages_graphiques as rg
 from src.core.game_data import GameData
 from tests.rubriques import toutes
@@ -246,7 +247,7 @@ class TestFenetre:
             "id": "hp3", "name": "HP3", "year": 2004, "description": "d", "developer": "d",
             "executable": "HP3/system/hppoa.exe", "cover_image": "c.jpg"})
         manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
-                                  config=SimpleNamespace(install_path=tmp_path, resolution_jeu={}, taille_texte={}, reprise={}))
+                                  config=Config(install_path=tmp_path))
         d = GameSettingsDialog(jeu, manager, lambda code: True)
         qtbot.addWidget(d)
         return d
@@ -321,7 +322,7 @@ class TestFenetre:
             "executable": "HP3/system/hppoa.exe", "cover_image": "c.jpg",
             "fix_settings": ["son_arriere_plan_hp3", "compteur_fps_hp3"]})
         manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
-                                  config=SimpleNamespace(install_path=tmp_path, resolution_jeu={}, taille_texte={}, reprise={}))
+                                  config=Config(install_path=tmp_path))
         d = toutes(GameSettingsDialog(jeu, manager, lambda code: True))
         qtbot.addWidget(d)
         assert set(d._page_img.reglages) == set(R) | {"compteur_fps_hp3"}

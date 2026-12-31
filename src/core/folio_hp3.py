@@ -11,6 +11,7 @@ un paquet Unreal 2 (version 129) dont quelques objets portent la partie :
     ChallengeStarManager.FoundStatus[]   LevelID, NumInLevel, Found[0..9]
     SecretManager.FoundStatus[]          LevelID, NumFound, NumInLevel
     hgame.CurrentGameState               avancement de l'histoire (GState010)
+    harry.PlayerObjectiveDialogTag       l'objectif du livre (MenuObjectives_3, clé de HpMenu)
     LevelInfo.LevelEnterText             niveau (HP3_INSIDEHUB)
 
 Unreal n'écrit que ce qui diffère du défaut : un objet absent vaut zéro. Une
@@ -69,6 +70,7 @@ class Releve:
     total_cartes: int = 0
     etoiles: tuple[Niveau, ...] = ()
     secrets: tuple[Niveau, ...] = ()
+    objectif: str = ""                       # « MenuObjectives_3 »
 
     @property
     def rapide(self) -> bool:
@@ -128,6 +130,7 @@ class _Partie:
     secrets: tuple[Niveau, ...]
     histoire: str
     niveau: str
+    objectif: str
 
 
 def lire(contenu: bytes) -> _Partie | None:
@@ -136,7 +139,7 @@ def lire(contenu: bytes) -> _Partie | None:
         p = textures_ue1.Paquet(contenu)
         objets = {c: p.lues(c) for c in (
             "JellybeanCollection", "PumpkinPastyCollection", "CauldronCakeCollection",
-            "hgame", "LevelInfo", "WizardCardManager", "ChallengeStarManager", "SecretManager")}
+            "hgame", "harry", "LevelInfo", "WizardCardManager", "ChallengeStarManager", "SecretManager")}
     except ValueError:
         log.warning("Folio HP3 : sauvegarde illisible", exc_info=True)
         return None
@@ -160,6 +163,7 @@ def lire(contenu: bytes) -> _Partie | None:
         return None
     histoire = _champs(objets["hgame"]).get("CurrentGameState")
     niveau = _champs(objets["LevelInfo"]).get("LevelEnterText")
+    objectif = _champs(objets["harry"]).get("PlayerObjectiveDialogTag")
     return _Partie(
         dragees, pasties, gateaux, frozenset(possedees),
         # Les classes, sans la casse : `wc_ThaddeusThurkell` et ses 79 sœurs en
@@ -168,7 +172,8 @@ def lire(contenu: bytes) -> _Partie | None:
         _niveaux(objets["ChallengeStarManager"], etoiles=True),
         _niveaux(objets["SecretManager"], etoiles=False),
         histoire if isinstance(histoire, str) else "",
-        niveau if isinstance(niveau, str) else "")
+        niveau if isinstance(niveau, str) else "",
+        objectif if isinstance(objectif, str) else "")
 
 
 @lru_cache(maxsize=8)
@@ -195,7 +200,7 @@ def releve(chemin: Path) -> Releve | None:
         return Releve(n + 1, chemin, modifie)
     v = valeurs
     return Releve(n + 1, chemin, modifie, True, v.histoire, v.niveau, v.dragees, v.pasties,
-                  v.gateaux, v.cartes, v.total_cartes, v.etoiles, v.secrets)
+                  v.gateaux, v.cartes, v.total_cartes, v.etoiles, v.secrets, v.objectif)
 
 
 def emplacements(fichiers: dict[str, Path]) -> list[Releve]:
@@ -431,7 +436,8 @@ def resume(fichiers: dict[str, Path], system: Path, langue: str) -> folio.Resume
     if releve is None:
         return None
     return folio.Resume(releve, "", len(releve.cartes), releve.total_cartes or CARTES,
-                        releve.modifie)
+                        releve.modifie,
+                        objectif=_menu(system, langue).get(releve.objectif.lower(), "") if releve.objectif else "")
 
 
 def liberer() -> None:

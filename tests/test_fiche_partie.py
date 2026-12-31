@@ -212,6 +212,12 @@ class TestPhrases:
         assert "Dernière partie hier" in texte
         assert "<b>" not in texte and "&lt;b&gt;Cachots" in texte
 
+    def test_l_objectif_entre_guillemets_sous_le_lieu(self):
+        from src.ui.resume_partie import phrase_derniere_partie
+        set_language("fr")
+        texte = phrase_derniere_partie(datetime(2026, 10, 14, 20), "Parc", date(2026, 10, 15), "Va <là>.")
+        assert texte.index("Parc") < texte.index("<br>") < texte.index("« Va &lt;là&gt;. »")
+
     def test_au_dela_d_un_mois_la_date(self):
         from src.ui.resume_partie import phrase_derniere_partie
         set_language("fr")

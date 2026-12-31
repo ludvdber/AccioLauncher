@@ -230,7 +230,7 @@ def _memoire() -> str:
     return f"{total:.0f} Go" if total > 0 else ""
 
 
-def _cartes_graphiques() -> list[str]:
+def cartes_graphiques() -> list[str]:
     """Une ligne par adaptateur d'affichage : nom, pilote, date, mémoire.
 
     Lu dans le REGISTRE : `wmic` a quitté Windows 11 24H2 et PowerShell prend une
@@ -281,7 +281,7 @@ def puce_intel(cartes: list[str] | None = None) -> bool:
     Un portable à deux puces (Intel + NVIDIA) répond oui aussi : c'est vrai,
     et le jeu peut tourner sur l'une comme sur l'autre.
     """
-    lignes = _cartes_graphiques() if cartes is None else cartes
+    lignes = cartes_graphiques() if cartes is None else cartes
     return any("intel" in ligne.lower() for ligne in lignes)
 
 
@@ -289,7 +289,7 @@ def plusieurs_cartes(cartes: list[str] | None = None) -> bool:
     """Vrai si la machine a deux cartes graphiques RÉELLES au moins (portable
     Intel + NVIDIA, par exemple). Un adaptateur virtuel (écran distant, Parsec)
     ou celui de base de Microsoft ne compte pas : il n'y a rien à choisir."""
-    lignes = _cartes_graphiques() if cartes is None else cartes
+    lignes = cartes_graphiques() if cartes is None else cartes
     reelles = [ligne for ligne in lignes
                if not ligne.endswith(" · virtuel") and not carte_virtuelle(ligne)]
     return len(reelles) >= 2
@@ -311,7 +311,7 @@ def sans_pilote_graphique(cartes: list[str] | None = None) -> bool:
     """Vrai si AUCUNE carte n'a de pilote : seul l'adaptateur de base de Microsoft
     répond, et tout ce qui s'affiche est dessiné par le processeur. Une liste vide
     (registre illisible, système inconnu) répond non."""
-    lignes = _cartes_graphiques() if cartes is None else cartes
+    lignes = cartes_graphiques() if cartes is None else cartes
     return bool(lignes) and all("microsoft basic" in ligne.lower() for ligne in lignes)
 
 
@@ -451,7 +451,7 @@ def materiel() -> list[str]:
     lignes = []
     memoire = _memoire()
     lignes.append(f"Processeur : {_processeur()}" + (f" · {memoire} de mémoire" if memoire else ""))
-    cartes = _cartes_graphiques()
+    cartes = cartes_graphiques()
     if cartes:
         lignes.append("Carte graphique : " + cartes[0] if len(cartes) == 1
                       else "Cartes graphiques :")

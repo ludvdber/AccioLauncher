@@ -206,6 +206,17 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Sur un écran large, les textes, les icônes et les films gardent leur forme. Éteint, ils sont "
             "étirés en largeur, comme dans le jeu d'origine.",
             onglet="affichage", beta=True),
+    # HP5 et HP6 : leur moteur prend l'angle de vue en largeur, calé pour le 16:9 ; plus large, il coupait la hauteur.
+    Reglage("hauteur_gardee", "Accio.Game", "KeepFovHeight",
+            "Image entière en écran large",
+            "Avec un format plus large que le 16:9 (21:9, 32:9), l'image montre plus de décor sur les côtés. "
+            "Éteint : la vue du jeu, coupée en haut et en bas.",
+            onglet="affichage", correctif_min=(2, 6, 14)),
+    Reglage("taille_sous_titres", "Accio.Game", "SubtitleScale",
+            "Taille des sous-titres",
+            "Agrandit les sous-titres, plus faciles à lire de loin ou sur un petit écran.",
+            choix=(1, 1.25, 1.5, 2), zero="D'origine", format_choix="×{}",
+            onglet="affichage", se_voit=True, correctif_min=(2, 6, 14)),
     # HP6, [Accio.Game] AdaptiveFov du correctif (VU nuit, livré allumé ; clé absente = allumé) :
     # au-delà de ×1,15, la course faisait « TGV » et la caméra voyait à travers les vêtements de Harry.
     Reglage("fov_course", "Accio.Game", "AdaptiveFov",
@@ -215,12 +226,13 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "vision choisi vaut partout.",
             onglet="affichage", depend_de="champ_vision"),
     # HP6, source/camera.cpp du correctif, éteintes dans l'ini livré. La version 2.6 : avant elle, la caméra
-    # libre pouvait poser Harry hors de toute cellule. L'orbite va avec le retour de distance : sans lui, la
-    # caméra rapprochée par un mur ne recule plus. En bêta : combats et passages étroits pas vus.
+    # libre pouvait poser Harry hors de toute cellule. La 2.6.14 : zoom, inclinaison, F7, et la caméra libre de HP5.
+    # L'orbite va avec le retour de distance : sans lui, la caméra rapprochée par un mur ne recule plus. En bêta :
+    # combats et passages étroits pas vus.
     Reglage("camera_libre", "Accio.Game", "FreeCamera",
             "Caméra libre",
-            "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.",
-            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6)),
+            "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. La molette zoome, W et C penchent l'image, X la remet droite. F7 laisse vivre la scène, F8 pose Harry là où se trouve la caméra.",
+            defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6, 14)),
     Reglage("camera_orbite", "Accio.Game", "CameraOrbit",
             "Caméra qui ne tourne pas seule",
             "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
@@ -328,6 +340,12 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une douzaine de "
             "secondes). Éteint, ils passent comme dans le jeu d'origine.",
             defaut=False, onglet="demarrage", correctif_min=(2, 6, 5)),
+    # Le même dans HP4 (`AVea`, `AVwbie`) : vu en jeu, neuf secondes de moins.
+    Reglage("passer_logos_hp4", "Accio.Game", "SkipIntro",
+            "Passer les logos au démarrage",
+            "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une dizaine de "
+            "secondes). Éteint, ils passent comme dans le jeu d'origine.",
+            defaut=False, onglet="demarrage", correctif_min=(2, 6, 14)),
     # Le même dans Quidditch (`movies/eag`, `wb` et `Qintro`, environ 80 s) : vu en jeu jusqu'au titre.
     Reglage("passer_films_quidditch", "Accio.Game", "SkipIntro",
             "Passer les films au démarrage",
@@ -471,14 +489,14 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Arbres lointains plus fournis",
             "Forêts et arbres lointains gardent leur feuillage au lieu de fondre dans la pente.",
             defaut=False, onglet="image", cout=(("GPU", 1),)),
-    # HP6, lu au démarrage seulement : 1 = les .dds de accio_remplacements\ à côté de hp6.exe prennent la place
+    # HP5 et HP6, lu au démarrage seulement : 1 = les .dds de accio_remplacements\ à côté de l'exe prennent la place
     # des textures du jeu ; sans ce dossier, l'image ne change pas. Pas dans les PREREGLAGES : il dépend d'un
-    # pack posé à la main. Coût « RAM » : la mémoire vidéo n'a pas de repère à elle.
+    # pack que le joueur apporte (`pack_textures`). Coût « RAM » : la mémoire vidéo n'a pas de repère à elle.
     Reglage("textures_hd", "Accio.Graphics", "TextureReplace",
             "Textures HD",
             "Remplace les textures du jeu par des versions plus détaillées : murs, sols et décor plus nets de près. "
-            "Il faut le pack de textures HD bêta, à télécharger sur le Discord d'Accio et à décompresser dans le "
-            "dossier du jeu ; sans lui, ce réglage ne change rien. Demande plus de mémoire vidéo.",
+            "Il faut un pack de textures, à installer juste en dessous ; sans lui, ce réglage ne change rien. "
+            "Demande plus de mémoire vidéo.",
             defaut=False, onglet="image", cout=(("GPU", 1), ("RAM", 1)), se_voit=True, beta=True),
     Reglage("occlusion", "Accio.Graphics", "SSAO",
             "Ombres de contact",
@@ -659,6 +677,21 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "rend des coins aussi clairs que le reste. Seulement avec « Couleurs retravaillées ».",
             choix=tuple(v for v, _ in VIGNETTES), zero="Aucune", etiquettes=VIGNETTES, chiffre=True,
             onglet="image", se_voit=True, depend_de="couleurs"),
+    # HP4 à HP7 partie 2 : la correction de Machado (2009), dernière étape de l'image, même sans « Couleurs
+    # retravaillées ». Le compteur du correctif est dessiné après : ses couleurs ne changent pas.
+    Reglage("daltonien", "Accio.Graphics", "ColorFilter",
+            "Aide pour daltoniens",
+            "Décale les couleurs qu'on confond vers celles qu'on distingue. Le noir, le blanc et les gris ne changent pas. "
+            "Rouge difficile à voir : protanopie. Vert difficile à voir : deutéranopie. Bleu et jaune confondus : "
+            "tritanopie.",
+            choix=(0, 1, 2, 3), zero="Aucune",
+            etiquettes=((1, "Rouge difficile à voir"), (2, "Vert difficile à voir"), (3, "Bleu et jaune confondus")),
+            onglet="image", se_voit=True, correctif_min=(2, 6, 14)),
+    Reglage("daltonien_force", "Accio.Graphics", "ColorFilterStrength",
+            "Force de l'aide pour daltoniens",
+            "À baisser si les couleurs changent trop.",
+            choix=(1, 0.75, 0.5, 0.25), zero="Entière", etiquettes=((0.75, "Forte"), (0.5, "Moyenne"), (0.25, "Légère")),
+            onglet="image", depend_de="daltonien", correctif_min=(2, 6, 14)),
     # HP4-HP6, l'étalonnage du correctif (shaders/fxaa.hlsl, `grade`) : Gain multiplie, Lift ajoute, Gamma
     # est l'exposant (sous 1 = plus clair) ; Temperature et Tint -1 à 1, SplitTone et YellowRestraint 0 à 1.
     # Le premier choix est le neutre, la valeur d'une clé absente. Le jeu d'origine n'a pas d'étalonnage :

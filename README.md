@@ -36,7 +36,7 @@ une copie légale. Accio ne distribue aucun jeu : il corrige le vôtre pour Wind
 - **Un plantage expliqué** : quand un jeu s'arrête brutalement, le launcher lit ce que Windows a noté et dit où chercher (pilote graphique, programme qui s'incruste, fichier du jeu, fichier retiré par l'antivirus), avec un détail à copier pour demander de l'aide.
 - **La difficulté à votre mesure**, de *l'École des Sorciers* au *Prince de Sang-Mêlé* : Détendu, Normal, Difficile ou Hardcore, Récit dans *l'Ordre du Phénix*, et « Sur mesure » pour régler chaque modificateur à part. Pour les plus courageux, **une seule vie** : la première mort termine la partie, jouée dans son propre dossier sans jamais toucher à vos sauvegardes. Encore en test : vos retours sont attendus sur Discord.
 - **Le mode course** (en bêta) : chronométrez vos parties en Any%, 100 % ou Glitchless, temps sans les chargements, carnet de vos courses et export LiveSplit. Un fantôme vous donne l'écart à votre record à chaque niveau.
-- **L'image réglée jeu par jeu**, dans l'onglet Image de l'engrenage : chaque effet se règle et s'explique, avec trois préréglages de Légère à Maximale, sans ouvrir un fichier au Bloc-notes. Sur un PC à deux cartes graphiques, chaque jeu peut se lancer sur la plus puissante, et le launcher prévient si l'écran est branché sur la carte mère au lieu de la carte graphique.
+- **L'image réglée jeu par jeu**, dans l'onglet Image de l'engrenage : chaque effet se règle et s'explique, avec trois préréglages de Légère à Maximale, dont celui conseillé pour votre PC, sans ouvrir un fichier au Bloc-notes. Sur un PC à deux cartes graphiques, chaque jeu peut se lancer sur la plus puissante, et le launcher prévient si l'écran est branché sur la carte mère au lieu de la carte graphique.
 - **Vos sauvegardes à l'abri** : avant chaque partie, le launcher garde une copie de chaque sauvegarde qui a changé. Une partie abîmée par un plantage revient à sa version de la veille en deux clics. Une sauvegarde s'exporte aussi en .zip, pour la garder ou la reprendre sur un autre PC.
 - **Plus que le jeu d'origine**, réglable dans l'engrenage de chaque jeu : le texte de *l'École des Sorciers* et de *la Chambre des Secrets* redessiné à la taille de l'image, un ciel bleu ou à l'heure de votre ordinateur dans *le Prince de Sang-Mêlé*, et un Quidditch plus difficile pour les deux premiers jeux.
 - **À la taille de votre écran** : *l'École des Sorciers* et *la Chambre des Secrets* s'ouvrent à la résolution de votre écran, 1440p et 4K compris, ou à celle que vous choisissez dans leurs réglages.
@@ -50,7 +50,7 @@ une copie légale. Accio ne distribue aucun jeu : il corrige le vôtre pour Wind
 - **Les réglages lisibles** : chaque réglage d'un jeu dit ce qu'il change et ce qu'il demande à la machine, et survit à une mise à jour ou à une réparation.
 - **Vos jeux déjà installés sont repris** : au premier lancement, le launcher retrouve ceux qui sont déjà sur le disque.
 - **Une ambiance soignée** : le Choixpeau vous répartit au premier lancement et propose le thème de votre maison ; l'**Almanach de Poudlard** habille le launcher au fil des mois — les lettres de Poudlard en septembre, les braises en octobre, la neige en décembre, les bougies en juillet — et glisse chaque jour un fait dans un coin. Bandes-annonces en fond et musique des jeux, facultatives. Tout est désactivable.
-- **En français, en anglais et en espagnol** pour le launcher. Les jeux parlent jusqu'à douze langues, voix comprises, et la langue se choisit dans les réglages de chaque jeu.
+- **En français, en anglais, en espagnol et en polonais** pour le launcher. Les jeux parlent jusqu'à douze langues, voix comprises, et la langue se choisit dans les réglages de chaque jeu.
 - **Le launcher se met à jour tout seul**, en un clic, sans rien réinstaller.
 
 ## Les jeux
@@ -205,7 +205,7 @@ outils de développement. Il ne donne accès à aucun jeu et ne paie aucun jeu.
 
 ## Traduire le launcher
 
-Le launcher parle français, anglais et espagnol. Une autre langue est la
+Le launcher parle français, anglais, espagnol et polonais. Une autre langue est la
 bienvenue, et **aucune ligne de code n'est à écrire** : une traduction est un
 simple fichier texte, que vous pouvez essayer dans le launcher avant de le
 proposer. Tout est expliqué dans [docs/TRANSLATORS.md](docs/TRANSLATORS.md).
@@ -310,7 +310,7 @@ playtime and a log of your sessions, a folio for every game read from your
 saves (cards, beans, house points, shields, crests and badges), achievements
 drawn from what your saves prove, one-click Resume straight into your last game (first three games), a gallery of your screenshots, house themes, seasonal effects,
 optional trailers, and a launcher that updates itself. The interface is available in
-English, French and Spanish.
+English, French, Spanish and Polish.
 
 **Get started:** download `AccioLauncher.exe` from the
 [latest release](https://github.com/ludvdber/AccioLauncher/releases/latest),

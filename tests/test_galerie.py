@@ -78,6 +78,7 @@ class TestTextes:
         ("Harry Potter et la Coupe de Feu", "La Coupe de Feu"),
         ("Harry Potter and the Goblet of Fire", "The Goblet of Fire"),
         ("Harry Potter y el cáliz de fuego", "El cáliz de fuego"),
+        ("Harry Potter i Czara Ognia", "Czara Ognia"),
         ("Autre jeu", "Autre jeu"),
     ])
     def test_nom_court(self, nom, court):
@@ -87,6 +88,11 @@ class TestTextes:
     def test_le_mois_en_capitales(self):
         from src.ui.galerie_page import mois
         assert mois(2026, 10) == "OCTOBRE 2026"
+
+    def test_le_mois_polonais_au_nominatif(self, monkeypatch):
+        from src.ui import galerie_page
+        monkeypatch.setattr(galerie_page, "get_language", lambda: "pl")
+        assert galerie_page.mois(2026, 12) == "GRUDZIEŃ 2026"
 
 
 class TestPage:

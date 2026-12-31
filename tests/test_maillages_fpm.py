@@ -100,6 +100,15 @@ def test_la_tete_d_un_eleve_monte_sur_le_col_de_son_corps():
     assert all(m.drapeaux & PF_DEUX_FACES for m in maillage.materiaux)
 
 
+def test_une_tete_deja_au_dessus_du_col_ne_monte_pas(monkeypatch):
+    """George, dans HP5 : montée comme les autres, sa tête flottait au-dessus de ses épaules."""
+    lire = mf.lire
+    monkeypatch.setattr(mf, "lire", lambda fpm, premier=0, hausse=0.0, sans="": lire(fpm, premier, hausse + (
+        1.5 if b"tete" in fpm else 0.0), sans))
+    maillage, _ = mf.assembler([_strm(_fpm(hauteur=1.6)), _strm(_fpm(hauteur=1.0, texture="tete"))])
+    assert [p[2] for p in maillage.points[4:]] == [1.5, 1.5, 2.5, 2.5]
+
+
 def test_hp6_garde_la_tete_ou_le_jeu_l_a_modelee():
     """Les têtes de HP6 sont déjà à la hauteur de leur corps : les monter
     ouvrait un espace sous le menton de Ron (Ludo, 2026-10-31)."""

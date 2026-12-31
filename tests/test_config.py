@@ -255,7 +255,8 @@ class TestChaqueReglageEstReellementPersiste:
             actuel = getattr(base, champ.name)
             if isinstance(actuel, dict) and champ.name == "playtime_seconds":
                 temoin = {"hp1": 4242}
-            elif champ.name == "reprise":       # id → choix (bool), par jeu
+            elif champ.name in ("reprise", "visee_d_un_clic", "noms_dialogues", "boutons_dialogues",
+                                "ton_dialogues"):     # id → choix (bool), par jeu
                 temoin = {"hp1": True}
             elif champ.name == "rendu_d3d11":   # id → {clé → valeur}, par jeu
                 temoin = {"hp1": {"Antialiasing": "4"}}
