@@ -68,6 +68,7 @@ LACET_DEPART = 20.0      # degrés : trois quarts, le relief se voit tout de sui
 _REPOS = ("breath", "idle", "stand", "fidget", "look", "wait", "hover", "fly", "walk")
 TANGAGE_MAX = 35.0       # degrés, vers le haut comme vers le bas
 _ZOOM = (0.6, 2.5)
+_ECART_REPOS = 0.3       # en tailles du modèle : au-delà, ses mouvements se recentrent
 _MARGE_CADRE = 1.04      # le cadre du modèle, un rien plus grand que lui : un geste ample n'en sort pas
 _PAS_DU_CADRE = 32       # pixels : le cadre grandit par paliers, sans refaire son image à chaque cran de zoom
 _INTERVALLE = 16          # ms entre deux images (60 par seconde) ; le double au repos
@@ -160,6 +161,7 @@ class Visionneuse:
         self._pix: dict[str, QPixmap] = {}
         self._images: dict[str, QImage] = {}
         self._centre = (0.0, 0.0, 0.0)
+        self._ecart: tuple[float, float, float] | None = None   # voir `_ecart_du_repos`
         self._taille = 1.0
         self._bas = -0.5        # le bas du modèle sous son centre, en tailles
         self.lacet, self.tangage, self.zoom = LACET_DEPART, 8.0, 1.0
@@ -200,6 +202,7 @@ class Visionneuse:
         self._face = maillages_ue1.face(modele) if modele is not None else None
         self._animation = animation if modele is not None else None
         self._mouvement = None
+        self._ecart = None
         points = self.points_du_moment()
         if points:
             # Cadré sur la pose montrée, pas sur la croix : sinon les bras tendus
@@ -250,6 +253,35 @@ class Visionneuse:
         self._mettre_en_route()
         self.update()
         return True
+
+    def _ecart_du_repos(self) -> tuple[float, float, float]:
+        """De combien le jeu place ses mouvements à côté de la pose de référence : l'hippogriffe de HP3 vole
+        près d'une demi-hauteur trop haut, Touffu (HP1) sort de l'image de côté. Mesuré sur le mouvement de
+        repos, une fois par modèle ; un petit écart, lui, appartient au mouvement."""
+        if self._ecart is None:
+            self._ecart = (0.0, 0.0, 0.0)
+            modele, animation, mouvement = self._modele, self._animation, self._mouvement
+            nom = mouvement_de_repos(animation) if animation is not None else None
+            if modele is not None and animation is not None and modele.points:
+                repos = next(m for m in animation.mouvements if m.nom == nom)
+                self._mouvement = None      # la pose montrée : tournée de face, bras baissés
+                montree = self.points_du_moment()
+                self._mouvement = mouvement
+                # À la fin du mouvement : le Bundimun de HP3 commence le sien sous terre.
+                posee = maillages_ue1.pose(modele, repos, 0.99 * repos.duree)
+                (x, y, z), (rx, ry, rz) = (zip(*p, strict=True) for p in (posee, montree))
+                # De côté, le milieu des points (une pièce au loin déplacerait les bornes) ; en hauteur, les pieds.
+                ecart = (sum(x) - sum(rx)) / len(x), (sum(y) - sum(ry)) / len(y), min(z) - min(rz)
+                if max(abs(e) for e in ecart) > _ECART_REPOS * self._taille:
+                    self._ecart = ecart
+        return self._ecart
+
+    def centre(self) -> tuple[float, float, float]:
+        """Le point du modèle au milieu de l'image."""
+        if self._mouvement is None:
+            return self._centre
+        (x, y, z), (dx, dy, dz) = self._centre, self._ecart_du_repos()
+        return x + dx, y + dy, z + dz
 
     def instant(self) -> float:
         """Secondes écoulées depuis le lancement du mouvement."""
@@ -377,7 +409,7 @@ class Visionneuse:
         return Camera(
             cl=math.cos(math.radians(self.lacet)), sl=math.sin(math.radians(self.lacet)),
             ct=math.cos(math.radians(self.tangage)), st=math.sin(math.radians(self.tangage)),
-            centre=self._centre, k=1.0 / self._taille,
+            centre=self.centre(), k=1.0 / self._taille,
             # Respiration : le modèle monte et descend d'un rien.
             souffle=0.008 * math.sin(self._phase), distance=_DISTANCE,
             focale=min(self.width(), self.height() * 0.82) * _DISTANCE * 0.95 * self.zoom,
@@ -560,7 +592,7 @@ class Modele3D(Visionneuse, QWidget):
         if points is self._mesures or not points:
             return False
         self._mesures = points
-        ecarts = (max(max(axe) - c, c - min(axe)) for axe, c in zip(zip(*points, strict=True), self._centre, strict=True))
+        ecarts = (max(max(axe) - c, c - min(axe)) for axe, c in zip(zip(*points, strict=True), self.centre(), strict=True))
         rayon = math.hypot(*ecarts)
         if rayon <= self._rayon:
             return False
