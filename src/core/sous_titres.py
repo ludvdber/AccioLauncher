@@ -30,6 +30,7 @@ _SUFFIXE = re.compile(r"\.[a-z]{3}")
 
 _GARDE = "\r\n[AccioOriginal]"
 _ENTRE = " / "
+_LETTRES_MAX = 500   # cinq lignes, ce que tient la bande noire sous l'image ; au-delà, une seule langue
 _LIGNE = re.compile(r'(?m)^(?P<nom>[^=\r\n;\[]+)=(?P<avant>"?(?:\[[^\]\r\n]*\])?)(?P<texte>[^"\r\n]*)(?P<apres>[^\r\n]*)')
 
 
@@ -69,7 +70,7 @@ def fondre(voix: str, premier: str, second: str) -> str:
             return m[0]
         texte = un.get(nom) or m["texte"].strip()
         suite = deux.get(nom, "")
-        if suite and suite != texte:
+        if suite and suite != texte and len(texte) + len(suite) <= _LETTRES_MAX:
             texte += _ENTRE + suite
         return f"{m['nom']}={m['avant']}{texte}{m['apres']}"
     return _LIGNE.sub(ligne, voix)

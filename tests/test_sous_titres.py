@@ -107,3 +107,11 @@ def test_les_listes_proposent_les_langues_installees(qtbot, hp3, tmp_path):
         assert Config.load().sous_titres_deux == {"hp3": "nl"}
         deux.setCurrentIndex(0)
         assert Config.load().sous_titres_deux == {}
+
+
+def test_une_replique_trop_longue_reste_en_une_langue():
+    def fichier(mot: str, combien: int) -> str:
+        return f"[All]\r\nCourte={mot}\r\nLongue={mot * combien}\r\n"
+    rendu = sous_titres.fondre(fichier("a", 251), "", fichier("b", 250))
+    assert "Courte=a / b\r\n" in rendu
+    assert f"Longue={'a' * 251}\r\n" in rendu, "le bas du texte sortirait de l'écran"
