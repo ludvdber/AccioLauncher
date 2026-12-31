@@ -49,7 +49,7 @@ def test_deux_langues_puis_retour_a_l_original(hp3):
     config.sous_titres_deux["hp3"] = "nl"
     assert sous_titres.appliquer(game, config) == 2
     assert _dialogue(systeme / "HpDialog.Fre") == (
-        '[All]\r\npc_ron_a_1=[Joy]Viens ! | [NL] Kom op!\r\nPC_Her_a_2="Œuf | [NL] Ei"\r\nPC_Emo_a=[Joy]\r\n')
+        '[All]\r\npc_ron_a_1=[Joy]Viens !|[NL] Kom op!\r\nPC_Her_a_2="Œuf|[NL] Ei"\r\nPC_Emo_a=[Joy]\r\n')
     assert sous_titres.appliquer(game, config) == 0, "rien à réécrire au lancement suivant"
     config.sous_titres_deux.clear()
     assert sous_titres.appliquer(game, config) == 2
@@ -62,12 +62,12 @@ def test_les_sous_titres_dans_d_autres_langues_que_la_voix(hp3):
     config.sous_titres["hp3"], config.sous_titres_deux["hp3"] = "nl", "en"
     config.noms_dialogues["hp3"] = True
     sous_titres.appliquer(game, config)
-    assert "[Joy]Kom op! | [EN] Come on!\r\n" in _dialogue(systeme / "HpDialog.Fre")
+    assert "[Joy]Kom op!|[EN] Come on!\r\n" in _dialogue(systeme / "HpDialog.Fre")
     # La voix passe à l'anglais : le français retrouve son texte, l'anglais prend les deux autres.
     config.game_language["hp3"] = "en"
     config.sous_titres["hp3"], config.sous_titres_deux["hp3"] = "fr", "nl"
     sous_titres.appliquer(game, config)
-    assert "[Joy]Ron : Viens ! | [NL] Kom op!\r\n" in _dialogue(systeme / "HpDialog.int")
+    assert "[Joy]Ron : Viens !|[NL] Kom op!\r\n" in _dialogue(systeme / "HpDialog.int")
     assert "AccioOriginal" not in (systeme / "HpDialog.Fre").read_bytes().decode("utf-16")
     config.sous_titres.clear()
     config.sous_titres_deux.clear()
