@@ -29,7 +29,7 @@ LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "
             # HP6, étalonnage (paires du 2026-12-06).
             "Plus sombre", "Relevés", "Forte",
             # Paires du 2026-12-31 : réglages de couleur.
-            "Plus clairs", "Marqué", "Vert difficile à voir",
+            "Plus clairs", "Marqué", "Vert difficile à voir", "Plus rose", "Plus verte", "Plus froide",
             # Sous-titres de HP1 à HP3.
             "Jamais", "Dyslexie", "Très grande", "Jaune")
 

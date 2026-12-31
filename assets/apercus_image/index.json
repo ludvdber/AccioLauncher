@@ -125,6 +125,12 @@
   },
   "retenue_jaune": {
    "autre": "Aucun"
+  },
+  "teinte": {
+   "autre": "Plus rose"
+  },
+  "halo": {
+   "autre": "Éteint"
   }
  },
  "hp6": {
@@ -175,6 +181,15 @@
   },
   "daltonien": {
    "autre": "Vert difficile à voir"
+  },
+  "temperature": {
+   "autre": "Plus froide"
+  },
+  "teinte": {
+   "autre": "Plus verte"
+  },
+  "virage": {
+   "autre": "Marqué"
   }
  },
  "hp7a": {
@@ -209,6 +224,21 @@
   },
   "virage": {
    "autre": "Marqué"
+  },
+  "contraste": {
+   "autre": "D'origine"
+  },
+  "vignette": {
+   "autre": "Forte"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "teinte": {
+   "autre": "Plus verte"
+  },
+  "daltonien": {
+   "autre": "Vert difficile à voir"
   }
  },
  "hp7b": {
