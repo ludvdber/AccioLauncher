@@ -215,9 +215,16 @@ def get_language() -> str:
     return _lang
 
 
+def langues_de_repli(langue: str) -> tuple[str, ...]:
+    """Où chercher un texte, dans l'ordre de `tr` : la langue, l'anglais, le français. Le français n'a pas de repli."""
+    if langue == SOURCE_LANGUAGE:
+        return (SOURCE_LANGUAGE,)
+    return tuple(dict.fromkeys((langue, DEFAULT_LANGUAGE, SOURCE_LANGUAGE)))
+
+
 def texte_dans(valeur: object, langue: str) -> str:
     """Un texte de catalogue (chaîne, ou `{code: texte}`) dans `langue`, sinon dans
-    la langue source ; "" si rien d'utilisable. Pure.
+    ses langues de repli ; "" si rien d'utilisable. Pure.
 
     Recopiée à l'identique dans `atelier` et `nouveautes` jusqu'au 2026-10-25.
     """
@@ -225,7 +232,7 @@ def texte_dans(valeur: object, langue: str) -> str:
         return valeur.strip()
     if not isinstance(valeur, dict):
         return ""
-    for code in (langue, SOURCE_LANGUAGE):
+    for code in langues_de_repli(langue):
         texte = valeur.get(code)
         if isinstance(texte, str) and texte.strip():
             return texte.strip()

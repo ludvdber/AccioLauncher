@@ -412,7 +412,7 @@ def tuile_effets(mode: str, nom: str, sous: str) -> Tuile:
 # Le drapeau de chaque langue du launcher (flag-icons, MIT, `assets/icons/drapeaux/`). Un drapeau dit un pays,
 # pas une langue : il accompagne TOUJOURS le nom de la langue écrit dans cette langue, jamais seul. Une langue
 # ajoutée sans drapeau garde sa pastille, sans image.
-_DRAPEAUX = {"fr": "fr", "en": "gb", "es": "es"}
+_DRAPEAUX = {"fr": "fr", "en": "gb", "es": "es", "pl": "pl"}
 _DOSSIER_DRAPEAUX = ASSETS_DIR / "icons" / "drapeaux"
 
 
