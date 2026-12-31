@@ -17,6 +17,7 @@ un paquet Unreal 1 ; l'acteur `harry` porte la partie :
     SilverCardSave[i]     (ECardOwner, lu dans hgame.u : 0 personne,
     GoldCardSave[i]       1 Harry, 2 un marchand)
     CurrentGameState      avancement de l'histoire (GSTATE010)
+    strObjectiveId        l'objectif du livre : le nom d'une réplique de `HpDialog`
 
 et `LevelInfo0.Title` nomme le niveau, en anglais (« Whomping Willow »).
 
@@ -39,7 +40,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.core import octets_gardes
-from src.core import folio, textures_ue1
+from src.core import folio, sous_titres, textures_ue1
 from src.core.catalogue_blocs import Sauvegardes
 from src.core.formatting import date_locale
 from src.core.sans_casse import trouver
@@ -136,6 +137,7 @@ class Releve(folio.Releve):
     defis: tuple[int, int] | None = None  # meilleurs scores, et le maximum
     duel: int = 0                         # rang au club de duel ; 0 : pas commencé
     carte: str = ""                       # « Grandstaircase_hub », sans son extension
+    objectif: str = ""                    # « PC_Hry_GoToDADA2_02 »
 
     @property
     def avancement(self) -> tuple[int, int, int]:
@@ -156,6 +158,7 @@ class _Partie:
     defis: tuple[int, int] | None = None
     duel: int = 0
     carte: str = ""
+    objectif: str = ""
 
 
 def lire(contenu: bytes) -> _Partie | None:
@@ -175,7 +178,7 @@ def lire(contenu: bytes) -> _Partie | None:
     sorts: set[str] = set()
     meilleurs, maxima = 0, 0
     duel = 0
-    histoire = ""
+    histoire = objectif = ""
     for nom, _, valeur in harry:
         if not isinstance(valeur, bytes):
             continue
@@ -197,6 +200,8 @@ def lire(contenu: bytes) -> _Partie | None:
                     marchands.add(ident)
         elif nom == "CurrentGameState":
             histoire = _chaine(p, valeur)
+        elif nom == "strObjectiveId":
+            objectif = _chaine(p, valeur)
         elif nom == "SpellBook":
             try:
                 sorts.add(p._classe(textures_ue1._Lecteur(valeur).index()))
@@ -217,7 +222,7 @@ def lire(contenu: bytes) -> _Partie | None:
         {m: compteurs.get(item, 0) for item, m in _MAISONS.items()},
         compteurs.get(_ETOILES), histoire, titre, frozenset(sorts),
         {o[0]: compteurs[o[0]] for o in OBJETS if o[0] in compteurs},
-        (meilleurs, maxima) if maxima else None, duel, entree.rsplit(".", 1)[0])
+        (meilleurs, maxima) if maxima else None, duel, entree.rsplit(".", 1)[0], objectif)
 
 
 def _chaine(p: textures_ue1.Paquet, brut: bytes) -> str:
@@ -245,7 +250,7 @@ def releve(chemin: Path, emplacement: int) -> Releve | None:
         return Releve(emplacement, chemin, modifie)
     return Releve(emplacement, chemin, modifie, "", True, v.cartes, v.dragees, v.points, 0,
                   v.histoire, v.titre, v.etoiles, v.marchands, v.sorts, v.objets, v.defis,
-                  v.duel, v.carte)
+                  v.duel, v.carte, v.objectif)
 
 
 def emplacements(spec: Sauvegardes | None) -> list[Releve]:
@@ -269,7 +274,18 @@ def resume(spec: Sauvegardes | None, system: Path, langue: str) -> folio.Resume 
     if releve_ is None:
         return None
     return folio.Resume(releve_, lieu(system, langue, releve_.titre, releve_.carte), len(releve_.cartes), CARTES,
-                        releve_.modifie)
+                        releve_.modifie, objectif=_phrase(system, langue, releve_.objectif))
+
+
+def _phrase(system: Path, langue: str, replique: str) -> str:
+    """L'objectif avec les mots du jeu : la réplique `replique` de `HpDialog.<langue>`."""
+    fichier = folio.fichier_textes(system, langue, "hpdialog") if replique else None
+    if fichier is None:
+        return ""
+    try:
+        return sous_titres.replique("hp2", folio._decoder(octets_gardes.lire(fichier)), replique)
+    except OSError:
+        return ""
 
 
 # ── Le catalogue, dans le jeu installé ──

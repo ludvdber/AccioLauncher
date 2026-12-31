@@ -780,7 +780,7 @@ class InfoPanel(QWidget):
                 tr("{} % terminé").format(avancee.avancement)))
         if resume is not None and game is not None:
             self._derniere.setText(phrase_derniere_partie(resume.quand or datetime.now(),
-                                                          lieu_resume(resume)))
+                                                          lieu_resume(resume), objectif=resume.objectif))
             system = self._manager.config.install_path / Path(game.executable).parent
             self._bloc.montrer(resume, cartes_eventail(game.id, system, resume.releve,
                                                        self.devicePixelRatioF()))

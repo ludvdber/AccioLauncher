@@ -35,8 +35,8 @@ QFrame#blocFolio:hover {{ background: rgba(255, 255, 255, 0.07); }}
 """
 
 
-def phrase_derniere_partie(modifie: datetime, lieu: str, today: date | None = None) -> str:
-    """« Dernière partie hier · Parc de Poudlard », en RichText échappé.
+def phrase_derniere_partie(modifie: datetime, lieu: str, today: date | None = None, objectif: str = "") -> str:
+    """« Dernière partie hier · Parc de Poudlard », en RichText échappé, puis l'objectif du jeu entre guillemets.
 
     La date est celle que le JEU a écrite (la sauvegarde), pas la dernière
     session du launcher : elle va avec le lieu, et une partie lancée hors du
@@ -56,6 +56,8 @@ def phrase_derniere_partie(modifie: datetime, lieu: str, today: date | None = No
     if lieu:
         texte += ('<span style="color:#b4b4d0;">&nbsp;·&nbsp;</span>'
                   + escape(lieu, quote=False))
+    if objectif:
+        texte += '<br><span style="color:#b4b4d0;">' + escape(tr("« {} »").format(objectif), quote=False) + "</span>"
     return texte
 
 

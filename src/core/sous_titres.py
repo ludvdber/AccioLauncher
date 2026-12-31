@@ -58,6 +58,17 @@ def original(texte: str) -> str:
     return tete[:tete.index("]") + 1] + corps if garde else texte
 
 
+def replique(game_id: str, contenu: str, nom: str) -> str:
+    """Le texte d'une réplique tel que le jeu l'a livré, sans le ton entre crochets ; vide si elle manque."""
+    ligne = re.search(rf"(?mi)^{re.escape(nom)}=[^\r\n]*", original(contenu))
+    if ligne is None:
+        return ""
+    texte = ligne[0]
+    for langue in dict.fromkeys(_AIDEES.values()):
+        texte = noms_dialogues.transformer(game_id, texte, langue, False)
+    return _repliques(boutons_dialogues.transformer(game_id, texte, "fr", False)).get(nom.strip().lower(), "")
+
+
 def fondre(voix: str, premier: str, second: str) -> str:
     """Le fichier de la voix avec les textes de `premier`, suivis de ceux de `second` ; l'un ou l'autre vide :
     ceux de la voix, ou aucune deuxième langue."""
