@@ -266,7 +266,7 @@ class Config:
     visee_d_un_clic: dict[str, bool] = field(default_factory=dict)
     # Le nom devant chaque sous-titre (HP1 à HP3, id → oui) : absent, leurs textes restent tels quels (`noms_dialogues`).
     noms_dialogues: dict[str, bool] = field(default_factory=dict)
-    # Le bouton de la manette dans les conseils (HP1 à HP3, id → oui), même règle (`boutons_dialogues`).
+    # Le bouton de la manette dans les conseils (HP1 à HP3, id → oui) : absent, selon la manette branchée.
     boutons_dialogues: dict[str, bool] = field(default_factory=dict)
     # Le rendu D3D11 de HP1/HP2 réglé dans le launcher (id → {clé de `[D3D11Drv.D3D11RenderDevice]` →
     # valeur écrite}), posé à chaque lancement (`qualite_rendu`). Une clé absente : l'ini garde la sienne.

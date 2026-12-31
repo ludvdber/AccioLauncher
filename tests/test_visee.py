@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from PyQt6.QtWidgets import QComboBox
 
 from src.core import pre_launch, visee
 from src.core.config import Config
@@ -65,8 +66,7 @@ def test_les_autres_jeux_n_ont_pas_ce_reglage():
 
 
 @pytest.mark.parametrize("nom, champ", [("Viser d'un clic", "visee_d_un_clic"),
-                                        ("Nom de celui qui parle", "noms_dialogues"),
-                                        ("Boutons de la manette dans les conseils", "boutons_dialogues")])
+                                        ("Nom de celui qui parle", "noms_dialogues")])
 def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path, nom, champ):
     with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
         config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")
@@ -77,3 +77,17 @@ def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path, nom, cham
         assert not bascule.isChecked()
         bascule._basculer()
         assert getattr(Config.load(), champ) == {"hp3": True}
+
+
+def test_les_boutons_des_conseils_suivent_la_manette_sauf_choix_du_joueur(qtbot, tmp_path):
+    with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
+        config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")
+        dlg = GameSettingsDialog(_jeu("hp3"), GameManager(config), lambda c: True)
+        qtbot.addWidget(dlg)
+        dlg.ouvrir_onglet("jeu")
+        liste = next(c for c in dlg.findChildren(QComboBox)
+                     if c.accessibleName() == "Boutons de la manette dans les conseils")
+        assert liste.currentData() is None
+        for rang, attendu in ((1, {"hp3": True}), (2, {"hp3": False}), (0, {})):
+            liste.setCurrentIndex(rang)
+            assert Config.load().boutons_dialogues == attendu
