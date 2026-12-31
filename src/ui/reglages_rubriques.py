@@ -14,6 +14,7 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -447,8 +448,14 @@ class RubriquesDuJeu:
         nom, ton = (next((b for c, b in bascules if c is choix), None)
                     for choix in (config.noms_dialogues, config.ton_dialogues))
         if nom is not None and ton is not None:
-            ton.setEnabled(nom.isChecked())
-            nom.toggled.connect(ton.setEnabled)
+            effet = QGraphicsOpacityEffect(ton)
+            ton.setGraphicsEffect(effet)
+
+            def suivre(oui: bool) -> None:
+                ton.setEnabled(oui)
+                effet.setOpacity(1.0 if oui else 0.42)
+            suivre(nom.isChecked())
+            nom.toggled.connect(suivre)
         if sous_titres.gere(self.game):
             carte.ajouter(self._ligne(tr("Boutons de la manette dans les conseils"), self._controle_boutons(), tr(
                 "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. "
