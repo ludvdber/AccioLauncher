@@ -23,6 +23,7 @@ from src.core import (
     captures,
     compteur_morts,
     config_cassee,
+    coupe_hp2,
     diagnostic_plantage,
     etat_processus,
     folio,
@@ -96,7 +97,7 @@ class GameSession(QObject):
         self._pid: int | None = None
         # La carte Discord : son chrono, et les sauvegardes telles qu'à sa dernière pose.
         self._presence_debut: float | None = None
-        self._presence_releve: dict[str, sauvegardes.Etat] = {}
+        self._dernier_releve: dict[str, sauvegardes.Etat] = {}
         # Les sauvegardes telles qu'elles étaient AU LANCEMENT : comparées à
         # celles de la fermeture, elles disent dans laquelle on a joué.
         self._avant: dict[str, sauvegardes.Etat] = {}
@@ -134,7 +135,7 @@ class GameSession(QObject):
         self._avant = sauvegardes.releve(self._spec_partie)
         self._monitor.start(process, game_name, relance=jeu is not None and jeu.relance)
         self._presence_debut = time.time()
-        self._presence_releve = dict(self._avant)
+        self._dernier_releve = dict(self._avant)
         if self._manager.config.discord_presence:
             self._presence.set_playing(game_name, game_id, self.ligne_profil(game_id),
                                        debut=self._presence_debut)
@@ -189,16 +190,24 @@ class GameSession(QObject):
         return " · ".join(parties)
 
     def _on_battement(self) -> None:
-        """Le jeu tourne encore : on rafraîchit le filet de reprise, et la carte
-        Discord si le jeu vient de sauvegarder (une minute au plus de retard)."""
+        """Le jeu tourne encore : on rafraîchit le filet de reprise et, si le jeu vient de sauvegarder
+        (une minute au plus de retard), la carte Discord et la Coupe de HP2."""
         stats.battre_session(datetime.now())
         config = self._manager.config
-        if not config.discord_presence or not config.discord_partie or not self._game_id:
+        carte = config.discord_presence and config.discord_partie
+        game = self._manager.get_game_by_id(self._game_id)
+        coupe = game is not None and coupe_hp2.gere(game) and config.coupe_vrais_points
+        if not (carte or coupe):
             return
         releve = sauvegardes.releve(self._spec_partie)
-        if releve != self._presence_releve:
-            self._presence_releve = releve
+        if releve == self._dernier_releve:
+            return
+        self._dernier_releve = releve
+        if carte:
             self._presence_partie(self._monitor.game_name, self._game_id)
+        if coupe:
+            threading.Thread(target=coupe_hp2.appliquer, args=(game, config, self._spec_partie),
+                             name="coupe-hp2", daemon=True).start()
 
     def _on_game_exited(self, game_name: str, code: object, duree: float) -> None:
         """Fin du jeu. `duree` est le temps OBSERVÉ, grâce exclue ; ce qui compte

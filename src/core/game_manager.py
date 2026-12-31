@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from src.core import captures, compat, demarrage, import_maj, incrustation_wine, manette
+from src.core import captures, compat, coupe_hp2, demarrage, import_maj, incrustation_wine, manette
 from src.core.chemins import chemin_relatif_sur
 from src.core import game_language as langue
 from src.core import copies_sauvegardes, memoire_4go, reglages_correctif, reprise, resolution_jeu, stats
@@ -325,6 +325,8 @@ class GameManager:
         visee.appliquer(game, self.config)
         sous_titres.appliquer(game, self.config)
         voix_hp1.appliquer(game, self.config)
+        # HP2 : la cérémonie de la Coupe au classement de la dernière partie.
+        coupe_hp2.appliquer(game, self.config, une_vie.pour_la_partie(game, self.config.install_path).sauvegardes)
         # Taille de fenêtre APRÈS la restauration, qui recopierait le modèle
         # (1024×768 pour HP2) ; écrite à chaque fois, raison dans le module.
         taille = resolution_jeu.appliquer(game, self.config, resolution_jeu.place_pour(game, self.config),

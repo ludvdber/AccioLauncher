@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.core import (captures, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
+from src.core import (captures, coupe_hp2, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
                       resolution_jeu, sous_titres, texte_ue1, videos_lancement, visee, voix_hp1)
 from src.core import difficulte_presets as dp
 from src.core.i18n import tr
@@ -586,6 +586,23 @@ class RubriquesDuJeu:
 
     def _on_voix(self, oui: bool) -> None:
         self.manager.config.voix_claires = oui
+        self.manager.config.save()
+
+    def _section_histoire(self, corps: QVBoxLayout) -> bool:
+        """« Histoire » de HP2 : la Coupe à la maison qui a le plus de points (`coupe_hp2`)."""
+        if not coupe_hp2.gere(self.game):
+            return False
+        bascule = ToggleSwitch(self.manager.config.coupe_vrais_points)
+        bascule.toggled.connect(self._on_coupe)
+        carte = Carte()
+        carte.ajouter(self._ligne(tr("La Coupe suit vos points"), bascule, tr(
+            "À la fin du jeu, la maison qui a le plus de points gagne la Coupe des Quatre Maisons, avec ses voix "
+            "et ses bannières. Éteint : Gryffondor gagne toujours.")))
+        self._section(corps, self._titre_rubrique(tr("Histoire")), carte)
+        return True
+
+    def _on_coupe(self, oui: bool) -> None:
+        self.manager.config.coupe_vrais_points = oui
         self.manager.config.save()
 
     def _on_reprise(self, oui: bool) -> None:

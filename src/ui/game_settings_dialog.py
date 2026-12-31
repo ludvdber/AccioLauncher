@@ -354,6 +354,8 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
                 rempli = True
             if self._section_son(corps):
                 rempli = True
+            if self._section_histoire(corps):
+                rempli = True
             if self._section_commandes(corps):
                 rempli = True
             return self._section_captures(corps) or rempli

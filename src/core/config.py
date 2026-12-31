@@ -206,6 +206,8 @@ class Config:
     reprise: dict[str, bool] = field(default_factory=dict)
     # HP1 : sortir le son à 44 100 Hz (`voix_hp1`) ; None, jamais réglé : `HP.ini` garde sa ligne.
     voix_claires: bool | None = None
+    # HP2 : la Coupe des Quatre Maisons suit les vrais points (`coupe_hp2`).
+    coupe_vrais_points: bool = False
     autoplay_videos: bool = True
     # Muet par DÉFAUT : un logiciel qui fait du bruit dès sa première
     # ouverture est une mauvaise surprise, et le son se rétablit d'un clic
@@ -320,6 +322,7 @@ class Config:
                     copies_sauvegardes=_as_bool(data.get("copies_sauvegardes"), True),
                     reprise=_as_reprise(data),
                     voix_claires=v if isinstance(v := data.get("voix_claires"), bool) else None,
+                    coupe_vrais_points=_as_bool(data.get("coupe_vrais_points"), False),
                     autoplay_videos=_as_bool(data.get("autoplay_videos"), True),
                     mute_videos=_as_bool(data.get("mute_videos"), True),
                     trailers_optin=_as_bool(data.get("trailers_optin"), False),
@@ -392,6 +395,7 @@ class Config:
                 "copies_sauvegardes": self.copies_sauvegardes,
                 "reprise": self.reprise,
                 "voix_claires": self.voix_claires,
+                "coupe_vrais_points": self.coupe_vrais_points,
                 "autoplay_videos": self.autoplay_videos,
                 "mute_videos": self.mute_videos,
                 "trailers_optin": self.trailers_optin,
