@@ -77,6 +77,12 @@ class TestReglages:
         porteurs = {j["id"] for j in catalogue["games"] if "force_halo" in j.get("fix_settings", ())}
         assert porteurs == {"hp5", "hp6"}
 
+    def test_format_d_image_par_jeu(self, catalogue):
+        """HP4 suit la taille de l'image (`auto`) depuis le correctif 2.6.14 ; les autres gardent le format du jeu."""
+        attendus = {"format_image_hp4": {"hp4"}, "format_image": {"hp5", "hp6", "hp7a"}}
+        for ident, jeux in attendus.items():
+            assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
+
     def test_decor_entier_sur_hp6_seulement(self, catalogue):
         """Catalogue 0.57 (2026-11-13) : `ZoneCulling` n'existe que dans le correctif de HP6 ; l'ini livré porte
         2 (décision de Ludo), le joueur le change dans l'onglet Image."""

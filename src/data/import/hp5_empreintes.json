@@ -65,17 +65,17 @@
   }
  },
  "archives": {
-  "hp5-v1.13": {
+  "hp5-v1.14": {
    "fichiers": [
     {
      "chemin": "HP5/d3d9.dll",
-     "taille": 795648,
-     "sha256": "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+     "taille": 823296,
+     "sha256": "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37"
     },
     {
      "chemin": "HP5/d3d9.ini",
-     "taille": 20492,
-     "sha256": "f3799346708fbdd97ca6fef1bbfac717ee308b72fb9b9987e9eb534bad0c9b92"
+     "taille": 21365,
+     "sha256": "840f0cda996989ed19dccada23d669e159d081651d2bf55b63df1f8eae8bf934"
     },
     {
      "chemin": "HP5/data.big",
@@ -463,18 +463,18 @@
      ]
     },
     {
-     "nom": "correctif-1.13",
+     "nom": "correctif-1.14",
      "parts": [
       {
-       "nom": "epidote-correctif-1.13.7z",
-       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.13/epidote-correctif-1.13.7z",
-       "taille": 277280,
-       "sha256": "b83d608373ae399604b9497e1c9b889f5d89f6d68fca287fe378507f5b73a15d"
+       "nom": "epidote-correctif-1.14.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/epidote-1.14/epidote-correctif-1.14.7z",
+       "taille": 289154,
+       "sha256": "0a29cf6f22aec47d16f82021c51b113ee0d8ef483576124a27ecbc8e4b5fcd3b"
       }
      ],
      "fichiers": [
-      "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838",
-      "f3799346708fbdd97ca6fef1bbfac717ee308b72fb9b9987e9eb534bad0c9b92"
+      "840f0cda996989ed19dccada23d669e159d081651d2bf55b63df1f8eae8bf934",
+      "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37"
      ]
     }
    ]

@@ -4,7 +4,7 @@
  "commun": [],
  "editions": {},
  "archives": {
-  "hp6-v1.10": {
+  "hp6-v1.11": {
    "fichiers": [
     {
      "chemin": "HP6/accio_hp6_hote.dll",
@@ -13,13 +13,13 @@
     },
     {
      "chemin": "HP6/d3d9.dll",
-     "taille": 795648,
-     "sha256": "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+     "taille": 823296,
+     "sha256": "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37"
     },
     {
      "chemin": "HP6/d3d9.ini",
-     "taille": 21630,
-     "sha256": "39916dbf511801dc1978500ba72d699bab671f2b3954e2c778c85e496bed3719"
+     "taille": 22308,
+     "sha256": "de6d105a344e59224acfca3697124563457dd131b23a62c1b7d4de20e7f8911f"
     },
     {
      "chemin": "HP6/data.big",
@@ -356,18 +356,18 @@
      ]
     },
     {
-     "nom": "correctif-1.10",
+     "nom": "correctif-1.11",
      "parts": [
       {
-       "nom": "feldspath-correctif-1.10.7z",
-       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/feldspath-1.10/feldspath-correctif-1.10.7z",
-       "taille": 277756,
-       "sha256": "bb96e272eabd6ab863a3f2ef24168ed9988f9f33452f3cecfbd0a50059d0201c"
+       "nom": "feldspath-correctif-1.11.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/feldspath-1.11/feldspath-correctif-1.11.7z",
+       "taille": 289581,
+       "sha256": "88c7db808337c47417b599b53c7a1fa6f7e5ff7d797882bc5007cd48e4619901"
       }
      ],
      "fichiers": [
-      "39916dbf511801dc1978500ba72d699bab671f2b3954e2c778c85e496bed3719",
-      "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+      "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37",
+      "de6d105a344e59224acfca3697124563457dd131b23a62c1b7d4de20e7f8911f"
      ]
     }
    ]
