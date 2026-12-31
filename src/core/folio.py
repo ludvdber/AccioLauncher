@@ -385,6 +385,7 @@ class Resume:
     total: int = 0        # … sur tant
     quand: datetime | None = None    # la date que le JEU a écrite
     unite: str = "cartes"            # « cartes », « boucliers », « pourcent », « ecussons », « missions »
+    objectif: str = ""               # ce que le livre du jeu demande de faire, avec ses mots (HP2, HP3)
 
 
 def resume_hp1(fichiers: dict[str, Path], system: Path, langue: str) -> Resume | None:
@@ -411,8 +412,8 @@ def _decoder(brut: bytes) -> str:
         return brut.decode("cp1252", "replace")
 
 
-def fichier_textes(system: Path, langue: str) -> Path | None:
-    """`HPMenu.<ext>` dans la langue du launcher, sinon l'anglais."""
+def fichier_textes(system: Path, langue: str, base: str = "hpmenu") -> Path | None:
+    """`HPMenu.<ext>` (ou un autre fichier de textes) dans la langue du launcher, sinon l'anglais."""
     if not system.is_dir():
         return None
     try:
@@ -420,7 +421,7 @@ def fichier_textes(system: Path, langue: str) -> Path | None:
     except OSError:
         return None
     for ext in (_EXTENSIONS.get(langue, "int"), "int"):
-        trouve = noms.get(f"hpmenu.{ext}")
+        trouve = noms.get(f"{base}.{ext}")
         if trouve is not None:
             return trouve
     return None
