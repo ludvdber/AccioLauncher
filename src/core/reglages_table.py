@@ -339,6 +339,12 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une douzaine de "
             "secondes). Éteint, ils passent comme dans le jeu d'origine.",
             defaut=False, onglet="demarrage", correctif_min=(2, 6, 5)),
+    # Le même dans HP4 (`AVea`, `AVwbie`) : vu en jeu, neuf secondes de moins.
+    Reglage("passer_logos_hp4", "Accio.Game", "SkipIntro",
+            "Passer les logos au démarrage",
+            "Le jeu s'ouvre directement sur l'écran titre, sans les logos des éditeurs (une dizaine de "
+            "secondes). Éteint, ils passent comme dans le jeu d'origine.",
+            defaut=False, onglet="demarrage", correctif_min=(2, 6, 14)),
     # Le même dans Quidditch (`movies/eag`, `wb` et `Qintro`, environ 80 s) : vu en jeu jusqu'au titre.
     Reglage("passer_films_quidditch", "Accio.Game", "SkipIntro",
             "Passer les films au démarrage",
