@@ -65,11 +65,10 @@ class TestReglages:
             for ident in jeu.get("fix_settings", ()):
                 assert ident in rc.REGLAGES, f"{jeu['id']} : {ident}"
 
-    def test_textures_hd_sur_hp6_seulement(self, catalogue):
-        """Catalogue 0.57 (2026-11-12) : le pack de textures HD bêta n'existe que pour HP6 ; ailleurs,
-        l'interrupteur promettrait des textures qu'aucun pack ne fournit."""
+    def test_textures_hd_sur_hp5_et_hp6_seulement(self, catalogue):
+        """Les deux jeux où un pack a été vu en jeu ; le joueur apporte le sien (`pack_textures`)."""
         porteurs = {j["id"] for j in catalogue["games"] if "textures_hd" in j.get("fix_settings", ())}
-        assert porteurs == {"hp6"}
+        assert porteurs == {"hp5", "hp6"}
 
     def test_force_du_halo_sur_hp5_et_hp6(self, catalogue):
         """Catalogue 0.57 (2026-11-12) : `NativeBloomStrength` vu en jeu sur HP5 (livré à 60) et sur HP6

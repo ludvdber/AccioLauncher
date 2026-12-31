@@ -467,14 +467,14 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Arbres lointains plus fournis",
             "Forêts et arbres lointains gardent leur feuillage au lieu de fondre dans la pente.",
             defaut=False, onglet="image", cout=(("GPU", 1),)),
-    # HP6, lu au démarrage seulement : 1 = les .dds de accio_remplacements\ à côté de hp6.exe prennent la place
+    # HP5 et HP6, lu au démarrage seulement : 1 = les .dds de accio_remplacements\ à côté de l'exe prennent la place
     # des textures du jeu ; sans ce dossier, l'image ne change pas. Pas dans les PREREGLAGES : il dépend d'un
-    # pack posé à la main. Coût « RAM » : la mémoire vidéo n'a pas de repère à elle.
+    # pack que le joueur apporte (`pack_textures`). Coût « RAM » : la mémoire vidéo n'a pas de repère à elle.
     Reglage("textures_hd", "Accio.Graphics", "TextureReplace",
             "Textures HD",
             "Remplace les textures du jeu par des versions plus détaillées : murs, sols et décor plus nets de près. "
-            "Il faut le pack de textures HD bêta, à télécharger sur le Discord d'Accio et à décompresser dans le "
-            "dossier du jeu ; sans lui, ce réglage ne change rien. Demande plus de mémoire vidéo.",
+            "Il faut un pack de textures, à installer juste en dessous ; sans lui, ce réglage ne change rien. "
+            "Demande plus de mémoire vidéo.",
             defaut=False, onglet="image", cout=(("GPU", 1), ("RAM", 1)), se_voit=True, beta=True),
     Reglage("occlusion", "Accio.Graphics", "SSAO",
             "Ombres de contact",

@@ -162,3 +162,25 @@ class TestPage:
         page.recherche.setText("teinte vert")
         nom, _aide, ligne = page._trouvables["teinte"]
         assert nom == "Teinte vert-rose" and not ligne.isHidden()
+
+    def test_le_pack_de_textures_suit_son_reglage_et_l_allume(self, qtbot, tmp_path):
+        dossier = tmp_path / "HP4"
+        dossier.mkdir()
+        ini = dossier / "d3d9.ini"
+        ini.write_bytes(INI_HP4.replace("FXAA=1", "FXAA=1\r\nTextureReplace=0").encode("ascii"))
+        page = _dialogue(qtbot, _jeu(tmp_path, [*IDENTS_HP4, "textures_hd"]), _manager(tmp_path))._page_img
+        ligne, pack = page.ligne("textures_hd"), page.ligne("pack_textures")
+        assert pack.parentWidget() is ligne.parentWidget()
+        assert page.categories[page._rang].ident == "qualite"
+        source = tmp_path / "pack"
+        source.mkdir()
+        (source / "mur_0123456789abcdef.dds").write_bytes(b"DDS " + bytes(124))
+        pack.controle.installer(source)
+        qtbot.waitUntil(lambda: page.valeur("textures_hd") is True)
+        assert "TextureReplace=1" in ini.read_text("ascii")
+        page.recherche.setText("pack de textures")
+        lien = page._trouvables["pack_textures"][2]
+        assert lien.text() == "Pack de textures, dans « Qualité »"
+        page.montrer(0)
+        page._vers_sa_place("pack_textures")
+        assert page.categories[page._rang].ident == "qualite"

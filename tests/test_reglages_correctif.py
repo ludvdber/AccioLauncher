@@ -621,9 +621,9 @@ class TestCameraFluideHp5:
         assert "camera_fluide" in jeu.fix_settings
 
 
-class TestTexturesHdHp6:
-    """HP6 : [Accio.Graphics] TextureReplace du correctif (settings.cpp, texdump.cpp) ; 0 = textures du
-    jeu, 1 = les .dds de accio_remplacements\\ prennent leur place (pack HD bêta de la 1.3.4)."""
+class TestTexturesHd:
+    """HP5 et HP6 : [Accio.Graphics] TextureReplace du correctif (settings.cpp, texdump.cpp) ; 0 = textures du
+    jeu, 1 = les .dds de accio_remplacements\\ prennent leur place."""
 
     R = rc.REGLAGES["textures_hd"]
 
@@ -634,7 +634,7 @@ class TestTexturesHdHp6:
         assert ("RAM", 1) in self.R.cout
 
     def test_l_aide_dit_qu_il_faut_le_pack(self):
-        assert "Discord d'Accio" in self.R.aide and "ne change rien" in self.R.aide
+        assert "Il faut un pack de textures" in self.R.aide and "ne change rien" in self.R.aide
 
     def test_eteint_quand_la_cle_manque_puis_aller_retour(self, ini):
         assert rc.lire(ini, self.R) == rc.Etat(False)
