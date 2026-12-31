@@ -571,7 +571,7 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
     # porte 2.
     Reglage("decor_entier", "Accio.Graphics", "ZoneCulling",
             "Décor entier affiché",
-            "Le jeu ne dessine que les parties du parc reliées par un passage à l'endroit d'où l'on regarde : hors de la vue de Harry, des objets disparaissent. "
+            "Le jeu ne dessine que les parties du décor reliées par un passage à l'endroit d'où l'on regarde : hors de la vue de Harry, des objets disparaissent. "
             "« En caméra libre » les garde pendant le vol, « Toujours » aussi en jouant. Demande plus à la carte graphique et au processeur : à laisser « D'origine » sur un PC modeste.",
             choix=(1, 2, 0), zero="D'origine",
             etiquettes=((2, "En caméra libre"), (0, "Toujours")),

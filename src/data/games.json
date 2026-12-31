@@ -3169,6 +3169,7 @@
         "champ_vision",
         "hauteur_gardee",
         "taille_sous_titres",
+        "decor_entier",
         "camera_libre",
         "ecran_jeu",
         "ecran_principal",
