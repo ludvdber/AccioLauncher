@@ -2,6 +2,7 @@
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QLabel
 
 from src.core import folio
 
@@ -211,3 +212,24 @@ def test_le_releve_prend_la_hauteur_de_la_fenetre(fenetre_carnet, qtbot):
     qtbot.waitUntil(lambda: releve.hauteur_ligne > _HAUTEUR_LIGNE, timeout=3000)
     zone = page._releve._zone
     assert page._releve._contenu.height() <= zone.viewport().height() + 1, "rien ne défile pour autant"
+
+
+@pytest.mark.parametrize("langue", ["fr", "en", "es", "pl"])
+def test_le_releve_ne_coupe_ni_duree_ni_date(qtbot, langue):
+    """En polonais, « 15 godz. 05 min » et « 14 października 2026 » débordaient de leurs colonnes."""
+    from datetime import date
+    from types import SimpleNamespace
+
+    from src.core import i18n
+    from src.ui import stats_releve
+
+    i18n.set_language(langue)
+    jeu = SimpleNamespace(id="hp5", name="Harry Potter", annee=5, cover_image="")
+    releve = stats_releve._Releve([SimpleNamespace(game=jeu)], {"hp5": 15 * 3600 + 300}, {"hp5": 14},
+                                  {"hp5": date(2025, 9, 28)}, {}, set())
+    qtbot.addWidget(releve)
+    releve.resize(900, 200)
+    releve.show()
+    for lbl in releve._lignes[0].findChildren(QLabel):
+        if lbl.text() and not isinstance(lbl, stats_releve._Nom):
+            assert lbl.width() >= lbl.sizeHint().width(), lbl.text()
