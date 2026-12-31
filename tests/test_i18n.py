@@ -48,6 +48,8 @@ IDENTIQUES_TOLEREES = {
     "En {}",
     # Le nom du menu de Sécurité Windows en anglais (aide antivirus).
     "Exclusions",
+    # « Almanach » s'écrit pareil en polonais.
+    "Almanach",
     # « Contraste » : même mot en espagnol (réglage d'image du correctif).
     "Contraste",
     # « Vignette » (coins assombris, réglage d'image du correctif) : même mot en anglais.

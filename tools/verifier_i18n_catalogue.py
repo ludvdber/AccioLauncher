@@ -6,7 +6,8 @@ Le catalogue porte ses propres traductions (blocs `i18n`, résolus par
 script ne fait que dire ce qui manque, langue par langue, pour chaque champ que
 `_loc` traduit : `name`, `description`, `warning`, `controller_note` des jeux,
 `changes` des versions, `role` des contributeurs (un nom propre ne se traduit
-pas). Les langues sont celles de l'interface (`src/data/i18n/*.json`).
+pas). Les langues exigées sont l'anglais et l'espagnol : le polonais de
+l'interface retombe sur l'anglais du catalogue (`i18n.langues_de_repli`).
 
 Usage :
     python tools/verifier_i18n_catalogue.py src/data/games.json
@@ -20,8 +21,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_I18N = Path(__file__).resolve().parent.parent / "src" / "data" / "i18n"
-LANGUES = tuple(sorted(p.stem for p in _I18N.glob("*.json")))
+LANGUES = ("en", "es")
 
 _CHAMPS_JEU = ("name", "description", "warning", "controller_note")
 

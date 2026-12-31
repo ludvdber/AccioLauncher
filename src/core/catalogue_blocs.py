@@ -11,7 +11,7 @@ from typing import Any, TypeGuard
 
 from src.core import game_registry as registre
 from src.core.chemins import chemin_relatif_sur
-from src.core.i18n import SOURCE_LANGUAGE, get_language
+from src.core.i18n import get_language, langues_de_repli
 
 log = logging.getLogger(__name__)
 
@@ -56,26 +56,24 @@ def _taille_mo(value: Any) -> int:
 
 
 def _loc(data: dict[str, Any], key: str, default: Any) -> Any:
-    """Valeur du champ `key` dans la langue active, sinon en français.
+    """Valeur du champ `key` dans la langue active, sinon en anglais, sinon en français.
 
     Traductions DANS le catalogue (bloc `i18n`, règle 55) : un jeu ajouté
     arrive traduit sans republier l'exe. Résolu au parsing (`set_language()`
     tourne avant `load_catalog()`). Repli par CHAMP.
     """
-    lang = get_language()
-    if lang != SOURCE_LANGUAGE:
-        block = data.get("i18n")
-        if isinstance(block, dict):
-            translated = block.get(lang)
-            if isinstance(translated, dict) and key in translated:
-                value = translated[key]
-                # Un bloc i18n trafiqué ne doit pas changer le TYPE du champ…
-                if isinstance(value, type(default)):
-                    # …ni le VIDER (fiche sans titre) : vide = absent → français.
-                    if isinstance(value, str) and not value.strip():
-                        log.warning("Traduction vide (%s/%s) — repli sur le français", lang, key)
-                    else:
-                        return value
+    block = data.get("i18n")
+    for lang in langues_de_repli(get_language())[:-1]:      # le français est le champ lui-même
+        translated = block.get(lang) if isinstance(block, dict) else None
+        if isinstance(translated, dict) and key in translated:
+            value = translated[key]
+            # Un bloc i18n trafiqué ne doit pas changer le TYPE du champ…
+            if isinstance(value, type(default)):
+                # …ni le VIDER (fiche sans titre) : vide = absent → langue de repli.
+                if isinstance(value, str) and not value.strip():
+                    log.warning("Traduction vide (%s/%s) : langue de repli", lang, key)
+                else:
+                    return value
     return data.get(key, default)
 
 

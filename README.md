@@ -50,7 +50,7 @@ une copie légale. Accio ne distribue aucun jeu : il corrige le vôtre pour Wind
 - **Les réglages lisibles** : chaque réglage d'un jeu dit ce qu'il change et ce qu'il demande à la machine, et survit à une mise à jour ou à une réparation.
 - **Vos jeux déjà installés sont repris** : au premier lancement, le launcher retrouve ceux qui sont déjà sur le disque.
 - **Une ambiance soignée** : le Choixpeau vous répartit au premier lancement et propose le thème de votre maison ; l'**Almanach de Poudlard** habille le launcher au fil des mois — les lettres de Poudlard en septembre, les braises en octobre, la neige en décembre, les bougies en juillet — et glisse chaque jour un fait dans un coin. Bandes-annonces en fond et musique des jeux, facultatives. Tout est désactivable.
-- **En français, en anglais et en espagnol** pour le launcher. Les jeux parlent jusqu'à douze langues, voix comprises, et la langue se choisit dans les réglages de chaque jeu.
+- **En français, en anglais, en espagnol et en polonais** pour le launcher. Les jeux parlent jusqu'à douze langues, voix comprises, et la langue se choisit dans les réglages de chaque jeu.
 - **Le launcher se met à jour tout seul**, en un clic, sans rien réinstaller.
 
 ## Les jeux
@@ -205,7 +205,7 @@ outils de développement. Il ne donne accès à aucun jeu et ne paie aucun jeu.
 
 ## Traduire le launcher
 
-Le launcher parle français, anglais et espagnol. Une autre langue est la
+Le launcher parle français, anglais, espagnol et polonais. Une autre langue est la
 bienvenue, et **aucune ligne de code n'est à écrire** : une traduction est un
 simple fichier texte, que vous pouvez essayer dans le launcher avant de le
 proposer. Tout est expliqué dans [docs/TRANSLATORS.md](docs/TRANSLATORS.md).
@@ -309,7 +309,7 @@ playtime and a log of your sessions, a folio for every game read from your
 saves (cards, beans, house points, shields, crests and badges), achievements
 drawn from what your saves prove, one-click Resume straight into your last game (first three games), a gallery of your screenshots, house themes, seasonal effects,
 optional trailers, and a launcher that updates itself. The interface is available in
-English, French and Spanish.
+English, French, Spanish and Polish.
 
 **Get started:** download `AccioLauncher.exe` from the
 [latest release](https://github.com/ludvdber/AccioLauncher/releases/latest),
