@@ -91,6 +91,12 @@ def test_limite_d_images():
     assert sky.tenue("0") and sky.tenue("1") and not sky.tenue("2") and not sky.tenue("3")
 
 
+def test_autant_d_eleves_que_le_jeu():
+    for jeu in ("hp5", "hp6"):
+        t = next(t for t in mode_course.A_TENIR[jeu] if t.cle == "Students")
+        assert t.tenue("1") and t.tenue(None) and not t.tenue("2")
+
+
 def test_la_course_suit_la_version_du_correctif(tmp_path):
     """Le correctif de la version du catalogue (`fix_min`) ou plus récent : course ; plus ancien, sans DLL, ou un
     ancien correctif sans `[Accio.Window]` : pas de course (la page le dit). HP7 n'a pas de course."""
