@@ -198,7 +198,7 @@ class RubriquesDuJeu:
         for titre, sans, choix, aide in (
                 (tr("Langue des sous-titres"), tr("Comme les voix"), config.sous_titres, ""),
                 (tr("Deuxième langue"), tr("Aucune"), config.sous_titres_deux, tr(
-                    "Elle s'affiche à la suite de la première : « Suis-moi ! / Follow me! »."))):
+                    "Elle s'affiche après la première, avec sa langue devant : « Suis-moi ! [EN] Follow me! »."))):
             liste = self._liste()
             liste.addItem(sans, "")
             for langue in langues:

@@ -2,7 +2,7 @@
 
 Le jeu prend ses voix et ses textes du même code de langue. Le launcher garde donc ce code pour la voix, et
 écrit dans SES fichiers de dialogues (`HpDialog.*`, `BumpDialog.*`) les textes de la langue choisie, suivis
-d'une deuxième au besoin : « Suis-moi ! / Follow me! ». Les répliques portent les mêmes noms dans toutes les
+d'une deuxième au besoin : « Suis-moi ! / [EN] Follow me! », sur sa propre ligne dans HP3. Les répliques portent les mêmes noms dans toutes les
 langues. Les menus restent dans la langue de la voix.
 
 L'original voyage dans le fichier réécrit, sous une section que le jeu ne lit pas (`_GARDE`) : rien à côté qui
@@ -29,7 +29,7 @@ _AIDEES = {".fre": "fr", ".int": "en", ".usa": "en", ".spa": "es"}
 _SUFFIXE = re.compile(r"\.[a-z]{3}")
 
 _GARDE = "\r\n[AccioOriginal]"
-_ENTRE = " / "
+_ENTRE = {"hp3": " | "}   # HP3 y passe à la ligne ; HP1 et HP2 n'ont aucun signe pour ça (vus en jeu)
 _LETTRES_MAX = 500   # cinq lignes, ce que tient la bande noire sous l'image ; au-delà, une seule langue
 _LIGNE = re.compile(r'(?m)^(?P<nom>[^=\r\n;\[]+)=(?P<avant>"?(?:\[[^\]\r\n]*\])?)(?P<texte>[^"\r\n]*)(?P<apres>[^\r\n]*)')
 
@@ -59,9 +59,9 @@ def original(texte: str) -> str:
     return tete[:tete.index("]") + 1] + corps if garde else texte
 
 
-def fondre(voix: str, premier: str, second: str) -> str:
-    """Le fichier de la voix avec les textes de `premier`, suivis de ceux de `second` ; l'un ou l'autre vide :
-    ceux de la voix, ou aucune deuxième langue."""
+def fondre(voix: str, premier: str, second: str, entre: str) -> str:
+    """Le fichier de la voix avec les textes de `premier`, puis `entre` et ceux de `second` ; l'un ou l'autre
+    vide : ceux de la voix, ou aucune deuxième langue."""
     un, deux = _repliques(premier), _repliques(second)
 
     def ligne(m: re.Match[str]) -> str:
@@ -70,8 +70,8 @@ def fondre(voix: str, premier: str, second: str) -> str:
             return m[0]
         texte = un.get(nom) or m["texte"].strip()
         suite = deux.get(nom, "")
-        if suite and suite != texte and len(texte) + len(suite) <= _LETTRES_MAX:
-            texte += _ENTRE + suite
+        if suite and suite != texte and len(texte) + len(entre) + len(suite) <= _LETTRES_MAX:
+            texte += entre + suite
         return f"{m['nom']}={m['avant']}{texte}{m['apres']}"
     return _LIGNE.sub(ligne, voix)
 
@@ -111,12 +111,13 @@ def appliquer(game: GameData, config: Config) -> int:
     if second == premier:
         second = None
     freres = {(f.stem.lower(), f.suffix.lower()): f for f in lus}
+    entre = f"{_ENTRE.get(game.id, ' / ')}[{config.sous_titres_deux.get(game.id, '').upper()}] "
     ecrits = 0
     for fichier, (octets, code, nu) in lus.items():
         texte = aider(fichier, noms)
         if fichier.suffix.lower() == voix and (premier != voix or second) and nu.lstrip("\ufeff").startswith("["):
             un, deux = (freres.get((fichier.stem.lower(), s or "")) for s in (premier, second))
-            texte = fondre(texte, aider(un, noms) if un else "", aider(deux, False) if deux else "")
+            texte = fondre(texte, aider(un, noms) if un else "", aider(deux, False) if deux else "", entre)
             texte += _GARDE + nu[nu.index("]") + 1:]
         try:
             neuf = texte.encode(code)
