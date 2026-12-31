@@ -8,9 +8,11 @@ touche elle-même ne suffit pas dans HP1 et HP2 : relâcher l'alias y remet le b
 
 Le choix vit dans la config du launcher (`Config.visee_d_un_clic`) et s'écrit au LANCEMENT, comme le
 rendu (`qualite_rendu`) : le jeu réécrit son ini en quittant. Jamais réglé, rien n'est écrit ; éteint
-après avoir servi, la ligne d'origine revient.
+après avoir servi, la ligne d'origine revient. Elle revient aussi pendant une course (`mode_course`) : tout le
+monde y vise de la même façon.
 """
 
+from src.core import mode_course
 from src.core.config import Config
 from src.core.game_data import GameData
 from src.core.pre_launch import ecrire_cles_ini
@@ -38,6 +40,6 @@ def appliquer(game: GameData, config: Config) -> bool:
     if fichier is None or oui is None:
         return False
     rang, commande = _ALIAS[game.id]
-    geste = "Toggle" if oui else "Button"
+    geste = "Toggle" if oui and not mode_course.en_cours(game.id) else "Button"
     ligne = f'(Command="{geste} b{commande} | {commande}",Alias={commande})'
     return ecrire_cles_ini(fichier, SECTION, {f"Aliases[{rang}]": ligne}, game, config)

@@ -107,3 +107,12 @@ def test_les_boutons_des_conseils_suivent_la_manette_sauf_choix_du_joueur(qtbot,
         for rang, attendu in ((1, {"hp3": True}), (2, {"hp3": False}), (0, {})):
             liste.setCurrentIndex(rang)
             assert Config.load().boutons_dialogues == attendu
+
+
+def test_une_course_se_joue_avec_la_visee_du_jeu(pose):
+    game, config, ini = pose("hp3")
+    config.visee_d_un_clic["hp3"] = True
+    assert visee.appliquer(game, config)
+    with patch("src.core.mode_course.en_cours", return_value=[object()]):
+        assert visee.appliquer(game, config)
+    assert ini.read_bytes().decode(pre_launch._INI_ENCODING) == INI
