@@ -397,8 +397,8 @@ class RubriquesDuJeu:
         self._section(corps, entete, carte)
 
     def _section_accessibilite(self, corps: QVBoxLayout) -> bool:
-        """HP1 à HP3 : viser sans garder le bouton enfoncé, et le nom devant chaque sous-titre. Tous deux
-        posés au lancement."""
+        """HP1 à HP3 : viser sans garder le bouton enfoncé, et ce que les sous-titres disent en plus : qui
+        parle, et le bouton de la manette. Posés au lancement."""
         config = self.manager.config
         lignes = []
         if visee.gere(self.game):
@@ -409,6 +409,9 @@ class RubriquesDuJeu:
             lignes.append((config.noms_dialogues, tr("Nom de celui qui parle"), tr(
                 "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en "
                 "français, en anglais et en espagnol.")))
+            lignes.append((config.boutons_dialogues, tr("Boutons de la manette dans les conseils"), tr(
+                "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. "
+                "« Maintiens le bouton gauche de la souris [R2/RT]. »")))
         if not lignes:
             return False
         carte = Carte()

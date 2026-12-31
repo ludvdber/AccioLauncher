@@ -65,7 +65,8 @@ def test_les_autres_jeux_n_ont_pas_ce_reglage():
 
 
 @pytest.mark.parametrize("nom, champ", [("Viser d'un clic", "visee_d_un_clic"),
-                                        ("Nom de celui qui parle", "noms_dialogues")])
+                                        ("Nom de celui qui parle", "noms_dialogues"),
+                                        ("Boutons de la manette dans les conseils", "boutons_dialogues")])
 def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path, nom, champ):
     with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
         config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")

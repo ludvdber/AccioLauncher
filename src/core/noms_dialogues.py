@@ -16,6 +16,7 @@ import logging
 import re
 from pathlib import Path
 
+from src.core import boutons_dialogues
 from src.core.config import Config
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -119,10 +120,12 @@ def transformer(game_id: str, texte: str, langue: str, oui: bool) -> str:
 
 
 def appliquer(game: GameData, config: Config) -> int:
-    """Pose ou retire les noms selon le choix du joueur, juste avant le lancement. Rend le nombre de
-    fichiers réécrits ; jamais réglé, aucun n'est lu."""
-    oui = config.noms_dialogues.get(game.id)
-    if not gere(game) or oui is None:
+    """Pose ou retire les noms, et les boutons de la manette (`boutons_dialogues`), selon le choix du
+    joueur, juste avant le lancement. Rend le nombre de fichiers réécrits ; jamais réglé, aucun n'est lu."""
+    aides = [(faire, oui) for faire, oui in ((transformer, config.noms_dialogues.get(game.id)),
+                                             (boutons_dialogues.transformer, config.boutons_dialogues.get(game.id)))
+             if oui is not None]
+    if not gere(game) or not aides:
         return 0
     ecrits = 0
     dossier = (config.install_path / game.executable).parent
@@ -137,7 +140,10 @@ def appliquer(game: GameData, config: Config) -> int:
             # HP3 écrit les siens en UTF-16 (avec sa marque), HP1 et HP2 dans la page de codes de Windows ;
             # latin-1 rend chaque octet tel quel, et les noms posés n'ont aucun caractère qui y manque.
             code = "utf-16-le" if octets.startswith(b"\xff\xfe") else "latin-1"
-            neuf = transformer(game.id, octets.decode(code), _LANGUES[fichier.suffix.lower()], oui).encode(code)
+            texte = octets.decode(code)
+            for faire, oui in aides:
+                texte = faire(game.id, texte, _LANGUES[fichier.suffix.lower()], oui)
+            neuf = texte.encode(code)
             if neuf != octets:
                 ecrire_octets_atomique(fichier, neuf)
                 ecrits += 1
