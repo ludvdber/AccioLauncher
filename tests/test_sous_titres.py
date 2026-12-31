@@ -115,3 +115,17 @@ def test_une_replique_trop_longue_reste_en_une_langue():
     rendu = sous_titres.fondre(fichier("a", 251), "", fichier("b", 250), " / [EN] ")
     assert "Courte=a / [EN] b\r\n" in rendu
     assert f"Longue={'a' * 251}\r\n" in rendu, "le bas du texte sortirait de l'écran"
+
+
+def test_les_noms_suivent_les_sous_titres_modernes(hp3):
+    """Sans choix du joueur, le nom s'affiche avec les sous-titres du correctif et pas avec ceux du jeu."""
+    game, config, systeme = hp3
+    assert sous_titres.noms_montres(game, config) is None
+    ini = systeme / "dinput8.ini"
+    for moderne, attendu in (("1", True), ("0", False)):
+        ini.write_text(f"[Accio.Window]\nScreenshotKey=123\n[Accio.Subtitles]\nModern={moderne}\n", "ascii")
+        assert sous_titres.noms_montres(game, config) is attendu
+        sous_titres.appliquer(game, config)
+        assert ("Ron : Viens !" in _dialogue(systeme / "HpDialog.Fre")) is attendu
+    config.noms_dialogues["hp3"] = True
+    assert sous_titres.noms_montres(game, config)

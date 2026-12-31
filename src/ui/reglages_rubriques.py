@@ -443,7 +443,8 @@ class RubriquesDuJeu:
         carte = Carte()
         bascules = []
         for choix, titre, aide in lignes:
-            bascule = ToggleSwitch(choix.get(self.game.id, False))
+            bascule = ToggleSwitch(bool(sous_titres.noms_montres(self.game, config)) if choix is config.noms_dialogues
+                                   else choix.get(self.game.id, False))
             bascule.toggled.connect(lambda oui, c=choix: self._on_accessibilite(c, oui))
             carte.ajouter(self._ligne(titre, bascule, aide))
             bascules.append((choix, bascule))

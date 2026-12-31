@@ -5,6 +5,30 @@
   },
   "rendu_anticrenelage": {
    "autre": "D'origine"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp2": {
@@ -13,11 +37,59 @@
   },
   "rendu_anticrenelage": {
    "autre": "D'origine"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp3": {
   "graph_antialiasing": {
    "autre": "Aucun"
+  },
+  "st_modernes": {
+   "autre": "Éteint"
+  },
+  "st_bandes": {
+   "autre": "Jamais"
+  },
+  "st_fond": {
+   "autre": "Aucun"
+  },
+  "st_police": {
+   "autre": "Dyslexie"
+  },
+  "st_taille": {
+   "autre": "Très grande"
+  },
+  "st_couleur": {
+   "autre": "Jaune"
+  },
+  "st_noms_couleur": {
+   "autre": "Éteint"
+  },
+  "st_couleur_deux": {
+   "autre": "Jaune"
   }
  },
  "hp5": {
@@ -53,6 +125,12 @@
   },
   "retenue_jaune": {
    "autre": "Aucun"
+  },
+  "teinte": {
+   "autre": "Plus rose"
+  },
+  "halo": {
+   "autre": "Éteint"
   }
  },
  "hp6": {
@@ -103,6 +181,15 @@
   },
   "daltonien": {
    "autre": "Vert difficile à voir"
+  },
+  "temperature": {
+   "autre": "Plus froide"
+  },
+  "teinte": {
+   "autre": "Plus verte"
+  },
+  "virage": {
+   "autre": "Marqué"
   }
  },
  "hp7a": {
@@ -114,6 +201,24 @@
   },
   "contraste": {
    "autre": "Allumé"
+  },
+  "vivacite": {
+   "autre": "Très forte"
+  },
+  "vignette": {
+   "autre": "Forte"
+  },
+  "tons_moyens": {
+   "autre": "Plus clairs"
+  },
+  "noirs_releves": {
+   "autre": "Relevés"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "virage": {
+   "autre": "Marqué"
   }
  },
  "hp4": {
@@ -137,6 +242,21 @@
   },
   "virage": {
    "autre": "Marqué"
+  },
+  "contraste": {
+   "autre": "D'origine"
+  },
+  "vignette": {
+   "autre": "Forte"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "teinte": {
+   "autre": "Plus verte"
+  },
+  "daltonien": {
+   "autre": "Vert difficile à voir"
   }
  },
  "hp7b": {
@@ -151,6 +271,30 @@
   },
   "nettete": {
    "autre": "Aucune"
+  },
+  "couleurs": {
+   "autre": "Allumé"
+  },
+  "vivacite": {
+   "autre": "Très forte"
+  },
+  "tons_moyens": {
+   "autre": "Plus clairs"
+  },
+  "noirs_releves": {
+   "autre": "Relevés"
+  },
+  "exposition": {
+   "autre": "Plus sombre"
+  },
+  "teinte": {
+   "autre": "Plus rose"
+  },
+  "virage": {
+   "autre": "Marqué"
+  },
+  "daltonien": {
+   "autre": "Vert difficile à voir"
   }
  }
 }
