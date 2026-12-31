@@ -39,7 +39,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.core import json_garde
+from src.core import json_garde, texte_hp3
 from src.core.config import Config, cache_pour
 from src.core.ecriture_atomique import ecrire_atomique, ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -84,7 +84,7 @@ ORIGINE = "origine"
 
 
 def gere(game_id: str) -> bool:
-    return game_id in PAQUETS
+    return game_id in PAQUETS or game_id == texte_hp3.JEU
 
 
 def facteur(hauteur: int, choix: str) -> float:
@@ -496,10 +496,11 @@ def appliquer(game: GameData, config: Config, hauteur: int | None) -> float | No
     hauteur inconnue, paquet absent ou déjà regravé ailleurs). Ne lève
     jamais : un échec laisse le jeu tel quel et se lit dans le journal.
     """
-    paquets = PAQUETS.get(game.id)
-    if paquets is None or hauteur is None:
+    if hauteur is None or not gere(game.id):
         return None
     f = facteur(hauteur, config.taille_texte.get(game.id, ""))
+    if game.id == texte_hp3.JEU:
+        return texte_hp3.appliquer(game, config, f)
     racine = (config.install_path / game.executable).parent.parent
     cache = _dossier_cache(game, config)
     try:
@@ -509,7 +510,7 @@ def appliquer(game: GameData, config: Config, hauteur: int | None) -> float | No
     if not isinstance(etat, dict):
         etat = {}
     pose: float | None = f
-    for spec in paquets:
+    for spec in PAQUETS[game.id]:
         try:
             pose = _poser(racine / spec.chemin, cache / spec.chemin, spec, f, etat) and pose
         except (OSError, ValueError, KeyError, struct.error) as exc:
