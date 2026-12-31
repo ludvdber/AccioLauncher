@@ -1,6 +1,7 @@
 """La difficulté propre à HP2, réglée depuis le launcher (Ludo, 2026-10-30)."""
 from types import SimpleNamespace
 
+from src.core.config import Config
 from src.core import difficulte_jeu
 from src.core.catalogue_blocs import _parse_difficulte
 from src.core.game_data import GameData
@@ -78,7 +79,7 @@ def test_la_liste_de_la_fiche_ecrit_le_cran_choisi(qtbot, tmp_path):
     from src.ui.game_settings_dialog import GameSettingsDialog
     chemin = _ini(tmp_path)
     manager = SimpleNamespace(game_language=lambda g: None, langues_disponibles=lambda g: (),
-                              config=SimpleNamespace(install_path=tmp_path, reprise={}))
+                              config=Config(install_path=tmp_path))
     dlg = GameSettingsDialog(_jeu(), manager, lambda c: True)
     qtbot.addWidget(dlg)
     toutes(dlg)
