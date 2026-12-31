@@ -330,8 +330,8 @@ class GameManager:
                                           confirmer=confirmer)
         # HP3 : son plein écran à la taille de l'écran entier, après le repli 1920×1080 des patchs.
         if game.plein_ecran is not None:
-            resolution_jeu.appliquer_plein_ecran(game, self.config, resolution_jeu.ecran_entier())
-        # Les polices de HP1/HP2 à la hauteur de cette image (rien si elle n'a pas changé).
+            taille = resolution_jeu.appliquer_plein_ecran(game, self.config, resolution_jeu.ecran_entier())
+        # Le texte de HP1 à HP3 à la hauteur de cette image (rien si elle n'a pas changé).
         texte_ue1.appliquer(game, self.config, taille[1] if taille is not None else None)
         # 4 Go d'adresses au lieu de 2 pour l'exe 32 bits (`memoire_4go`).
         memoire_4go.appliquer(game.id, exe_path)

@@ -432,10 +432,10 @@ class GameSettingsDialog(RubriquesDuJeu, QDialog):
         return True
 
     def _lignes_libres(self) -> tuple[LigneLibre, ...]:
-        """Ce que le launcher règle lui-même dans « Écran » : la taille du texte de HP1/HP2 et, sur un PC
+        """Ce que le launcher règle lui-même dans « Écran » : la taille du texte de HP1 à HP3 et, sur un PC
         à deux cartes graphiques, la plus puissante pour le jeu (tous les jeux)."""
         libres = []
-        if texte_ue1.gere(self.game.id) and self.game.resolution is not None:
+        if texte_ue1.gere(self.game.id):
             libres.append(LigneLibre("taille_texte", tr("Taille du texte"), self._aide_texte(),
                                      self._controle_texte()))
         if preference_gpu.proposee():
