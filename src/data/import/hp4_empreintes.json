@@ -56,17 +56,17 @@
   }
  },
  "archives": {
-  "hp4-v1.12": {
+  "hp4-v1.13": {
    "fichiers": [
     {
      "chemin": "HP4/d3d9.dll",
-     "taille": 795648,
-     "sha256": "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+     "taille": 823296,
+     "sha256": "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37"
     },
     {
      "chemin": "HP4/d3d9.ini",
-     "taille": 17925,
-     "sha256": "2b5fcf6ce80a8f9b13c3f60b363527bfc83ea92d21f9c5f56c17a813ef5a028d"
+     "taille": 18438,
+     "sha256": "f60f64ff7695ea550755412637b5b5d503f0dd03af89124dfb8c626a9b22af64"
     },
     {
      "chemin": "HP4/data.big",
@@ -257,18 +257,18 @@
      ]
     },
     {
-     "nom": "correctif-1.12",
+     "nom": "correctif-1.13",
      "parts": [
       {
-       "nom": "dolomie-correctif-1.12.7z",
-       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.12/dolomie-correctif-1.12.7z",
-       "taille": 276489,
-       "sha256": "efe03e80da6bb6f650cf21af524d7d8e6bda50f780088112a183bac7b6e38ddc"
+       "nom": "dolomie-correctif-1.13.7z",
+       "url": "https://github.com/ASTeamDB/asteam-ressources/releases/download/dolomie-1.13/dolomie-correctif-1.13.7z",
+       "taille": 288242,
+       "sha256": "f11458dfca20da220bd73d8dc8547a5e033e7cc399c24c1eb3a044d40fef7b8d"
       }
      ],
      "fichiers": [
-      "2b5fcf6ce80a8f9b13c3f60b363527bfc83ea92d21f9c5f56c17a813ef5a028d",
-      "cf0d496ac20ecaf8f9cb13b4699bbcfee8f3049ccaa24c643bde9612a10dc838"
+      "af4a6fd20deee36b2da93a7a0c9c5dbdac375a21150bff9abdb5762651010a37",
+      "f60f64ff7695ea550755412637b5b5d503f0dd03af89124dfb8c626a9b22af64"
      ]
     }
    ]
