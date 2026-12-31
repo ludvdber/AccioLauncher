@@ -89,11 +89,11 @@ class TestReglages:
         for ident, jeux in attendus.items():
             assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
 
-    def test_decor_entier_sur_hp6_seulement(self, catalogue):
-        """Catalogue 0.57 (2026-11-13) : `ZoneCulling` n'existe que dans le correctif de HP6 ; l'ini livré porte
-        2 (décision de Ludo), le joueur le change dans l'onglet Image."""
+    def test_decor_entier_sur_hp5_et_hp6(self, catalogue):
+        """`ZoneCulling`, HP6 puis HP5 ; l'ini livré porte 2 (décision de Ludo), le joueur le change dans l'onglet
+        Image. Un correctif sans la clé ne montre pas la ligne."""
         porteurs = {j["id"] for j in catalogue["games"] if "decor_entier" in j.get("fix_settings", ())}
-        assert porteurs == {"hp6"}
+        assert porteurs == {"hp5", "hp6"}
 
     def test_egal_au_catalogue_publie_quand_son_depot_est_la(self):
         """Les deux catalogues ensemble : l'embarqué et `accio-launcher-games/games.json` portent le même
