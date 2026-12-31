@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.core import boutons_dialogues as b
-from src.core import noms_dialogues
+from src.core import manette_lecture, noms_dialogues
 from src.core.config import Config
 
 
@@ -48,3 +48,23 @@ def test_les_deux_aides_se_posent_et_se_retirent_ensemble(tmp_path):
     config.boutons_dialogues["hp2"] = config.noms_dialogues["hp2"] = False
     noms_dialogues.appliquer(game, config)
     assert fichier.read_bytes() == d_origine
+
+
+def test_sans_choix_les_boutons_suivent_la_manette_branchee(tmp_path, monkeypatch):
+    fichier = tmp_path / "HP3" / "system" / "HpDialog.fre"
+    fichier.parent.mkdir(parents=True)
+    d_origine = "PC_Ron_a_1=[Joy]Le bouton gauche de la souris.\r\n".encode("latin-1")
+    fichier.write_bytes(d_origine)
+    game, config = SimpleNamespace(id="hp3", executable="HP3/system/hppoa.exe"), Config(install_path=tmp_path)
+    for branchee in (False, True, False):
+        monkeypatch.setattr(manette_lecture, "manette_branchee", lambda b=branchee: b)
+        noms_dialogues.appliquer(game, config)
+        assert (b"[R2/RT]" in fichier.read_bytes()) is branchee
+    assert fichier.read_bytes() == d_origine
+
+
+def test_linux_voit_la_manette_dans_dev_input(tmp_path, monkeypatch):
+    monkeypatch.setattr(manette_lecture.sys, "platform", "linux")
+    assert not manette_lecture.manette_branchee(tmp_path)
+    (tmp_path / "js0").touch()
+    assert manette_lecture.manette_branchee(tmp_path)

@@ -286,6 +286,13 @@ def peripheriques_de_jeu() -> frozenset[str] | None:
     return frozenset(trouves)
 
 
+def manette_branchee(dossier: Path = Path("/dev/input")) -> bool:
+    """Une manette est-elle là, maintenant ? Sans l'ouvrir ni la lire."""
+    if sys.platform == "win32":
+        return bool(peripheriques_de_jeu())
+    return any(dossier.glob("js*"))
+
+
 class LecteurWindows:
     """Les manettes WinMM. Les emplacements sont re-sondés chaque seconde
     (une manette branchée en cours de route) ; entre-temps, seuls les

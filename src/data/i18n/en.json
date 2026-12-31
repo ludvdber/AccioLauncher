@@ -1224,7 +1224,7 @@
     "Nom de celui qui parle": "Name of the speaker",
     "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en français, en anglais et en espagnol.": "Each subtitle starts with the character's name: “Ron: Follow me!”. For the game in French, English and Spanish.",
     "Boutons de la manette dans les conseils": "Controller buttons in the tips",
-    "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. « Maintiens le bouton gauche de la souris [R2/RT]. »": "The game's tips talk about the mouse: the controller button is added next to it. “Hold down the left mouse button [R2/RT].”",
+    "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. « Maintiens le bouton gauche de la souris [R2/RT]. » Automatique : quand une manette est branchée au lancement.": "The game's tips talk about the mouse: the controller button is added next to it. “Hold down the left mouse button [R2/RT].” Automatic: when a controller is connected at launch.",
     "Accessibilité": "Accessibility",
     "Passer les logos": "Skip the logos",
     "Le jeu s'ouvre directement sur son menu, sans les logos des studios. Les vidéos sont gardées : il suffit de rallumer pour les revoir.": "The game opens straight on its menu, without the studio logos. The videos are kept: switch this back on to see them again.",

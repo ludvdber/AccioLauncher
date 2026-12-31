@@ -16,7 +16,7 @@ import logging
 import re
 from pathlib import Path
 
-from src.core import boutons_dialogues
+from src.core import boutons_dialogues, manette_lecture
 from src.core.config import Config
 from src.core.ecriture_atomique import ecrire_octets_atomique
 from src.core.game_data import GameData
@@ -120,13 +120,15 @@ def transformer(game_id: str, texte: str, langue: str, oui: bool) -> str:
 
 
 def appliquer(game: GameData, config: Config) -> int:
-    """Pose ou retire les noms, et les boutons de la manette (`boutons_dialogues`), selon le choix du
-    joueur, juste avant le lancement. Rend le nombre de fichiers réécrits ; jamais réglé, aucun n'est lu."""
-    aides = [(faire, oui) for faire, oui in ((transformer, config.noms_dialogues.get(game.id)),
-                                             (boutons_dialogues.transformer, config.boutons_dialogues.get(game.id)))
-             if oui is not None]
-    if not gere(game) or not aides:
+    """Pose ou retire les noms, et les boutons de la manette (`boutons_dialogues`), juste avant le
+    lancement. Les noms suivent le choix du joueur ; les boutons aussi, et sans choix de sa part, ils sont
+    là quand une manette est branchée. Rend le nombre de fichiers réécrits."""
+    if not gere(game):
         return 0
+    boutons = config.boutons_dialogues.get(game.id)
+    aides = [(boutons_dialogues.transformer, manette_lecture.manette_branchee() if boutons is None else boutons)]
+    if (noms := config.noms_dialogues.get(game.id)) is not None:
+        aides.append((transformer, noms))
     ecrits = 0
     dossier = (config.install_path / game.executable).parent
     try:

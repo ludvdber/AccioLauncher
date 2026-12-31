@@ -1225,7 +1225,7 @@
     "Nom de celui qui parle": "Nombre de quien habla",
     "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en français, en anglais et en espagnol.": "Cada subtítulo empieza con el nombre del personaje: «Ron: ¡Sígueme!». Para el juego en francés, inglés y español.",
     "Boutons de la manette dans les conseils": "Botones del mando en los consejos",
-    "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. « Maintiens le bouton gauche de la souris [R2/RT]. »": "Los consejos del juego hablan del ratón: el botón del mando se añade al lado. «Mantén pulsado el botón izquierdo del ratón [R2/RT].»",
+    "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. « Maintiens le bouton gauche de la souris [R2/RT]. » Automatique : quand une manette est branchée au lancement.": "Los consejos del juego hablan del ratón: el botón del mando se añade al lado. «Mantén pulsado el botón izquierdo del ratón [R2/RT].» Automático: cuando hay un mando conectado al iniciar.",
     "Accessibilité": "Accesibilidad",
     "Passer les logos": "Saltar los logotipos",
     "Le jeu s'ouvre directement sur son menu, sans les logos des studios. Les vidéos sont gardées : il suffit de rallumer pour les revoir.": "El juego se abre directamente en su menú, sin los logotipos de los estudios. Los vídeos se conservan: basta con volver a activarlo para verlos de nuevo.",
