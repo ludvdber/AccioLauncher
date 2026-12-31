@@ -40,6 +40,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import json_garde, octets_gardes
 from src.core.catalogue_blocs import Sauvegardes
 from src.core.ecriture_atomique import ecrire_atomique, marquer_illisible, mettre_de_cote, ne_pas_ecraser
@@ -243,10 +245,6 @@ def _entete(chemin: Path) -> bytes:
         return b""
 
 
-def _texte(entete: bytes, debut: int, taille: int) -> str:
-    return entete[debut:debut + taille].split(b"\0", 1)[0].decode("ascii", "replace")
-
-
 Emplacement = tuple[int, "float | None", "int | None"]   # numéro, date écrite, avancement
 
 
@@ -265,26 +263,19 @@ def fiches_hp4(entete: bytes) -> list[FicheHP4]:
     en-tête : les statistiques (`emplacements_hp4`) et le folio (`folio_hp4.lire`)
     passent par lui.
 
-    Magie `20CM`, puis trois fiches de 0xAC octets. Dans chacune, le nom à +0x0C,
-    la date « 28/09/2026 » à +0x6C, l'heure « 12:23:58 » à +0x8C, et deux entiers à
-    +0xAC (rang, boucliers) qui valent -1 et -1 pour un emplacement vide. Tout
-    écart de format rend une liste vide, jamais une exception.
+    Un emplacement vide n'y est pas ; tout écart de format rend une liste vide, jamais une exception.
     """
-    if len(entete) < _ENTETE_HP4 or entete[:4] != b"20CM":
+    try:
+        lues = accio_lecteurs.fiches_hp4(entete)
+    except ValueError:
         return []
     fiches: list[FicheHP4] = []
-    for k in range(3):
-        base = 0x10 + k * 0xAC
-        rang = int.from_bytes(entete[base + 0xAC:base + 0xB0], "little", signed=True)
-        if rang < 0:
-            continue
-        boucliers = int.from_bytes(entete[base + 0xB0:base + 0xB4], "little", signed=True)
-        jour, heure = _texte(entete, base + 0x6C, 16), _texte(entete, base + 0x8C, 16)
+    for numero, nom, jour, heure, rang, boucliers in lues:
         try:
             ecrite: datetime | None = datetime.strptime(f"{jour} {heure}", "%d/%m/%Y %H:%M:%S")
         except ValueError:
             ecrite = None
-        fiches.append(FicheHP4(k + 1, ecrite, _texte(entete, base + 0x0C, 0x40), rang, boucliers))
+        fiches.append(FicheHP4(numero, ecrite, nom, rang, boucliers))
     return fiches
 
 
@@ -303,30 +294,21 @@ def emplacements_hp4(entete: bytes) -> list[Emplacement]:
 def emplacements_hp5(entete: bytes) -> list[Emplacement]:
     """HP5 : (numéro, horodatage écrit par le jeu, pourcentage) de chaque partie.
 
-    Magie `20CM`, puis trois fiches de 0x178 octets à partir de 0x20. Dans chacune,
-    le nom interne du lieu (« Hogwarts »), puis à +0x40 des entiers 32 bits : année,
-    mois, jour de la semaine, jour, heure, minute, seconde ; le pourcentage à +0x70.
     Une fiche sans lieu ou sans date plausible est sautée (l'emplacement vide n'a
     pas encore été vu).
     """
-    if len(entete) < 0x20 + 3 * 0x178 or entete[:4] != b"20CM":
+    try:
+        lues = accio_lecteurs.parties_hp5(entete)
+    except ValueError:
         return []
     trouves: list[Emplacement] = []
-    for k in range(3):
-        base = 0x20 + k * 0x178
-        if not re.fullmatch(r"[A-Za-z0-9_]+", _texte(entete, base, 0x40)):
-            continue
-        champs = [int.from_bytes(entete[base + 0x40 + 4 * i:base + 0x44 + 4 * i], "little")
-                  for i in range(7)]
-        annee, mois, _, jour, heure, minute, seconde = champs
+    for numero, (annee, mois, _, jour, heure, minute, seconde), pourcent, *_ in lues:
         try:
             ecrit = datetime(annee, mois, jour, heure, minute, seconde).timestamp()
         except (ValueError, OverflowError, OSError):
             continue
-        if not 2000 <= annee <= 2100:
-            continue
-        pourcent = int.from_bytes(entete[base + 0x70:base + 0x74], "little")
-        trouves.append((k + 1, ecrit, pourcent if pourcent <= 100 else None))
+        if 2000 <= annee <= 2100:
+            trouves.append((numero, ecrit, pourcent if pourcent <= 100 else None))
     return trouves
 
 

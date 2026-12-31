@@ -38,6 +38,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import octets_gardes
 from src.core import folio, textures_ue1
 from src.core.catalogue_blocs import Sauvegardes
@@ -164,7 +166,7 @@ def lire(contenu: bytes) -> _Partie | None:
         p = textures_ue1.Paquet(contenu)
         harry = p.proprietes("harry")
         niveau = p.lues("LevelInfo")
-    except (ValueError, IndexError, struct.error):
+    except ValueError:
         log.warning("Folio HP2 : sauvegarde illisible", exc_info=True)
         return None
     if harry is None:
@@ -176,18 +178,18 @@ def lire(contenu: bytes) -> _Partie | None:
     meilleurs, maxima = 0, 0
     duel = 0
     histoire = ""
-    for nom, _, valeur in harry:
+    for nom, _, _, valeur in harry:
         if not isinstance(valeur, bytes):
             continue
         if nom == "StatusSave":
-            lec = textures_ue1._Lecteur(valeur)
             try:
-                lec.index()
-                objet = p._classe(lec.index())
-            except (IndexError, ValueError):
+                _, suite = accio_lecteurs.index_compact_ue(valeur)
+                reference, suite = accio_lecteurs.index_compact_ue(valeur, suite)
+                objet = p.nom_objet(reference)
+            except ValueError:
                 continue
-            if len(valeur) - lec.p >= 8:     # nPotential, puis nCount
-                compteurs.setdefault(objet, max(0, struct.unpack_from("<i", valeur, lec.p + 4)[0]))
+            if len(valeur) - suite >= 8:     # nPotential, puis nCount
+                compteurs.setdefault(objet, max(0, struct.unpack_from("<i", valeur, suite + 4)[0]))
         elif nom in _LISTES and len(valeur) == 8:
             ident, proprietaire = struct.unpack("<ii", valeur)
             if 1 <= ident <= CARTES:
@@ -196,11 +198,11 @@ def lire(contenu: bytes) -> _Partie | None:
                 elif proprietaire == 2:
                     marchands.add(ident)
         elif nom == "CurrentGameState":
-            histoire = _chaine(p, valeur)
+            histoire = accio_lecteurs.chaine_ue(valeur) or ""
         elif nom == "SpellBook":
             try:
-                sorts.add(p._classe(textures_ue1._Lecteur(valeur).index()))
-            except (IndexError, ValueError):
+                sorts.add(p.nom_objet(accio_lecteurs.index_compact_ue(valeur)[0]))
+            except ValueError:
                 continue
         elif nom == "ChallengeScores" and len(valeur) == 8:
             haut, plafond = struct.unpack("<ii", valeur)
@@ -218,11 +220,6 @@ def lire(contenu: bytes) -> _Partie | None:
         compteurs.get(_ETOILES), histoire, titre, frozenset(sorts),
         {o[0]: compteurs[o[0]] for o in OBJETS if o[0] in compteurs},
         (meilleurs, maxima) if maxima else None, duel, entree.rsplit(".", 1)[0])
-
-
-def _chaine(p: textures_ue1.Paquet, brut: bytes) -> str:
-    valeur = p._valeur(textures_ue1._CHAINE, brut, 0)
-    return valeur if isinstance(valeur, str) else ""
 
 
 @lru_cache(maxsize=8)
@@ -323,15 +320,14 @@ def _propriete(p: textures_ue1.Paquet, octets: bytes, nom: str, genre: int) -> b
     classe : on essaie la lecture à chaque endroit où son étiquette apparaît,
     et seule une étiquette du bon TYPE compte (l'index d'un nom, un octet,
     se retrouve aussi dans le code de la classe)."""
-    indice = p.indice_nom(nom)
-    if indice is None:
+    if nom not in p.noms:
         return None
-    etiquette = folio.index_compact(indice)
+    etiquette = folio.index_compact(p.noms.index(nom))
     debut = octets.find(etiquette)
     while debut >= 0:
         try:
-            lues = p._brutes(textures_ue1._Lecteur(octets, debut), len(octets))
-        except (ValueError, IndexError, struct.error):
+            lues = p.proprietes_dans(octets, debut)
+        except ValueError:
             lues = []
         if lues and lues[0][0] == nom and lues[0][2] == genre and isinstance(lues[0][3], bytes):
             return lues[0][3]
@@ -358,16 +354,16 @@ def _catalogue(system_txt: str, langue: str) -> dict[int, CarteHP2]:
     try:
         for classe, octets in p.classes("WC").items():
             categorie = _PARENTS.get(p.parent(classe).lower())
-            ident = _propriete(p, octets, "Id", textures_ue1._ENTIER)
+            ident = _propriete(p, octets, "Id", textures_ue1.ENTIER)
             if categorie is None or not isinstance(ident, bytes) or len(ident) != 4:
                 continue
             numero = int.from_bytes(ident, "little", signed=True)
             if not 1 <= numero <= CARTES:
                 continue
-            cle = _propriete(p, octets, "strDescriptionId", textures_ue1._CHAINE)
+            cle = _propriete(p, octets, "strDescriptionId", textures_ue1.CHAINE)
             cle_txt = cle[1:].split(b"\0")[0].decode("latin-1") if isinstance(cle, bytes) else ""
-            image = _propriete(p, octets, "textureBig", textures_ue1._OBJET)
-            nom_image = (p._classe(textures_ue1._Lecteur(image).index())
+            image = _propriete(p, octets, "textureBig", textures_ue1.OBJET)
+            nom_image = (p.nom_objet(accio_lecteurs.index_compact_ue(image)[0])
                          if isinstance(image, bytes) and image else "")
             if not nom_image.lower().startswith("wizcard"):
                 # Relevé : `WCVablatsky` n'écrit pas sa texture, et l'étiquette
@@ -376,7 +372,7 @@ def _catalogue(system_txt: str, langue: str) -> dict[int, CarteHP2]:
             nom, dates, texte = decouper(textes.get(cle_txt.lower(), ""), classe)
             cartes[numero] = CarteHP2(numero, classe, categorie, nom or classe[2:], dates,
                                       texte, nom_image)
-    except (ValueError, IndexError, struct.error):
+    except ValueError:
         log.warning("Folio HP2 : %s illisible", hgame, exc_info=True)
         return {}
     return cartes

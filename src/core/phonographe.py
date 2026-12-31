@@ -34,6 +34,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import accio_lecteurs
+
 from src.core import archives_ea, vgmstream
 
 log = logging.getLogger(__name__)
@@ -52,7 +54,6 @@ _MUS_A_NU: dict[str, tuple[str, str]] = {"qwc": ("audio", "music")}
 _A_CONVERTIR = frozenset({"hp5", "hp6"})
 _PLAFOND_WAV = 400 << 20
 SEUIL_MORCEAU = 700 << 10
-_MAGIC_UE1 = 0x9E2A83C1
 # Formats que le lecteur sait ouvrir une fois le flux sorti du paquet.
 _FORMATS_LISIBLES = frozenset({"mp2", "mp3", "ogg", "wav"})
 # Suffixes de travail des compositeurs, retirés du titre affiché.
@@ -179,90 +180,12 @@ def _pistes_mus_a_nu(jeu: str, fichiers: tuple[tuple[Path, int, float], ...]) ->
 
 # ─── Paquets Unreal 1 ───
 
-def _compact(d: bytes, i: int) -> tuple[int, int]:
-    """Index compact UE1 (signe + 6 bits, puis 7 bits par octet). IndexError hors des données."""
-    b = d[i]
-    i += 1
-    valeur = b & 0x3F
-    if b & 0x40:
-        decalage = 6
-        for _ in range(4):
-            c = d[i]
-            i += 1
-            valeur |= (c & 0x7F) << decalage
-            decalage += 7
-            if not c & 0x80:
-                break
-    return (-valeur if b & 0x80 else valeur), i
-
-
-def _u32(d: bytes, i: int) -> int:
-    if i + 4 > len(d):
-        raise IndexError(i)
-    return int.from_bytes(d[i:i + 4], "little")
-
-
-def _noms(d: bytes, version: int) -> list[str]:
-    nombre, i = _u32(d, 12), _u32(d, 16)
-    noms: list[str] = []
-    for _ in range(nombre):
-        if version >= 64:
-            longueur, i = _compact(d, i)
-            brut = d[i:i + max(longueur - 1, 0)]
-            i += max(longueur, 0)
-        else:
-            fin = d.index(b"\0", i)
-            brut = d[i:fin]
-            i = fin + 1
-        noms.append(brut.decode("latin-1"))
-        i += 4                               # drapeaux du nom
-    return noms
-
-
 def flux_umx(d: bytes) -> tuple[str, bytes] | None:
-    """(format, octets) du premier objet `Music` d'un paquet UE1, ou None.
-
-    Disposition relevée sur les paquets de HP1 (version 75) : propriétés vides
-    (index de « None »), index du nom de format, int32 de saut, index compact
-    du nombre d'octets, puis le flux.
-    """
+    """(format, octets) du premier morceau d'un paquet Unreal 1 (`.umx` de HP1), ou None."""
     try:
-        if _u32(d, 0) != _MAGIC_UE1:
-            return None
-        version = int.from_bytes(d[4:6], "little")
-        if version < 62:                     # pas de saut avant le tableau paresseux
-            return None
-        noms = _noms(d, version)
-        i = _u32(d, 24)
-        for _ in range(_u32(d, 20)):
-            _classe, i = _compact(d, i)
-            _parent, i = _compact(d, i)
-            i += 4
-            _nom, i = _compact(d, i)
-            i += 4
-            taille, i = _compact(d, i)
-            if taille <= 0:
-                continue
-            debut, i = _compact(d, i)
-            # Un index compact est SIGNÉ : négatif (paquet abîmé), Python le
-            # lisait depuis la fin de la liste ou du fichier.
-            if debut < 0:
-                continue
-            j = debut
-            propriete, j = _compact(d, j)
-            if propriete < 0 or noms[propriete] != "None":    # un objet avec propriétés n'est pas une musique nue
-                continue
-            index_format, j = _compact(d, j)
-            if index_format < 0:
-                continue
-            j += 4
-            nombre, j = _compact(d, j)
-            if nombre <= 0 or j + nombre > len(d):
-                continue
-            return noms[index_format].lower(), d[j:j + nombre]
-    except (IndexError, ValueError):
+        return accio_lecteurs.PaquetUe(d).musique()
+    except ValueError:
         return None
-    return None
 
 
 _INTERDITS = '<>:"/\\|?*'

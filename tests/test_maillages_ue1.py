@@ -6,7 +6,6 @@ import struct
 import pytest
 
 from src.core import maillages_ue1 as mu
-from src.core.textures_ue1 import _Lecteur
 
 
 def _tab(n: int, octets: bytes = b"") -> bytes:
@@ -83,14 +82,14 @@ class _Paquet:
     noms = ["None", "Racine", "Bras", "walk"]
 
     def __init__(self, data: bytes, animation: bytes = b"") -> None:
-        self.data = data
-        self.animation = animation
+        self.donnees = data + animation
+        self.debut_animation = len(data)
 
     def objet(self, nom: str, classe: str):
         if classe == "SkeletalMesh":
-            return _Lecteur(self.data), len(self.data)
-        if classe == "Animation" and self.animation:
-            return _Lecteur(self.animation), len(self.animation)
+            return 0, self.debut_animation
+        if classe == "Animation" and len(self.donnees) > self.debut_animation:
+            return self.debut_animation, len(self.donnees)
         return None
 
     def nom_objet(self, ref: int) -> str:

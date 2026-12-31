@@ -36,7 +36,6 @@ hors tableau ou une lecture qui ne finit pas sur la fin de l'objet rend None.
 import bisect
 import logging
 import math
-import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache, partial
@@ -153,9 +152,9 @@ def lire(p: Paquet, nom: str) -> Maillage | None:
     objet = p.objet(nom, "SkeletalMesh")
     if objet is None:
         return None
-    lec, fin = objet
+    debut, fin = objet
     textures, materiaux, points, faces, os_, influences, origine, echelle, animation = (
-        accio_lecteurs.maillage_ue1(lec.d, lec.p, fin, len(p.noms)))
+        accio_lecteurs.maillage_ue1(p.donnees, debut, fin, len(p.noms)))
     noms = [p.nom_objet(r) for r in textures]
     return Maillage(
         tuple(points), tuple(Face(*f) for f in faces),
@@ -181,12 +180,12 @@ def lire_animation(p: Paquet, nom: str) -> Animation | None:
     objet = p.objet(nom, "Animation")
     if objet is None:
         return None
-    lec, fin = objet
-    noms_os, lus, (dq, _), (dp, _), (dt, _) = accio_lecteurs.animation_ue1(lec.d, lec.p, fin, len(p.noms))
+    debut, fin = objet
+    noms_os, lus, (dq, _), (dp, _), (dt, _) = accio_lecteurs.animation_ue1(p.donnees, debut, fin, len(p.noms))
     os_ = [p.noms[i] for i in noms_os]
     return Animation(nom, tuple(
         Mouvement(p.noms[nom_seq], p.noms[groupe], duree, images, tuple(os_[r] for r in rangs),
-                  partial(_pistes, lec.d, dq, dp, dt, plan))
+                  partial(_pistes, p.donnees, dq, dp, dt, plan))
         for nom_seq, groupe, duree, images, rangs, plan in lus))
 
 
@@ -415,7 +414,7 @@ def animation(chemin: Path, nom: str) -> Animation | None:
         return None
     try:
         return lire_animation(p, nom)
-    except (ValueError, IndexError, struct.error):
+    except (ValueError, IndexError):
         log.warning("Animation %s illisible dans %s", nom, chemin, exc_info=True)
         return None
 
@@ -427,6 +426,6 @@ def maillage(chemin: Path, nom: str) -> Maillage | None:
         return None
     try:
         return lire(p, nom)
-    except (ValueError, IndexError, struct.error):
+    except (ValueError, IndexError):
         log.warning("Modèle %s illisible dans %s", nom, chemin, exc_info=True)
         return None

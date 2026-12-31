@@ -59,12 +59,12 @@ if errorlevel 1 (
     exit /b 1
 )
 :deps_faites
-:: Le module Rust (lecteurs des formats d'EA) : toujours, release comprise. Il ne recompile que
-:: ce qui a change ; src/core l'importe, les tests aussi.
+:: Le module Rust (lecteurs des formats des jeux) : toujours, release comprise. Telecharge une fois,
+:: verifie par empreinte ; src/core l'importe, les tests aussi.
 echo Module Rust (accio_lecteurs)...
 %PY% "build\module_rust.py"
 if errorlevel 1 (
-    echo ERREUR : Module Rust non construit - voir build\module_rust.py.
+    echo ERREUR : Module Rust non pose - voir build\module_rust.py.
     %PAUSE%
     exit /b 1
 )

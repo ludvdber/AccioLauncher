@@ -1,64 +1,65 @@
-"""Construit et installe `accio_lecteurs`, le module Rust du launcher (`rust/`), dans ce Python.
+"""Pose `accio_lecteurs`, le module Rust qui lit les formats des jeux, dans ce Python.
 
     python build/module_rust.py
 
 `src/core` l'importe : sans lui, le launcher ne démarre pas depuis les sources et les tests échouent.
 Ce qu'il contient et ce qu'il a fait gagner : docs/claude/ARCHITECTURE.md, « Le module Rust ».
 
-Il faut Rust (https://rustup.rs), à la version de `rust/rust-toolchain.toml`. maturin construit une roue
-abi3 avec `--locked` (les dépendances de `rust/Cargo.lock`, jamais d'autres) dans `build/rust/`, installée
-sans réseau. `build.bat`, `build.sh` et la CI l'appellent avant les tests ; seul ce qui a changé se recompile.
+Le code est dans le dépôt public accio-lecteurs, dont chaque version publie une roue par système. Celle-ci est
+figée par son empreinte : téléchargée une fois dans `build/rust/`, vérifiée à chaque passage, installée sans réseau.
+
+Changer de version : `VERSION` et les deux empreintes, prises dans le `SHA256SUMS` de la release.
 """
 
-import os
-import shutil
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-PROJET = RACINE / "rust" / "python"
+sys.path.insert(0, str(RACINE / "build"))
+
+from telechargement import telecharger  # noqa: E402
+
 ROUES = RACINE / "build" / "rust"
+VERSION = "0.2.0"
+URL = f"https://github.com/ludvdber/accio-lecteurs/releases/download/v{VERSION}/"
+# Système → (étiquette de la roue, SHA-256).
+EMPREINTES = {
+    "win32": ("win_amd64", "abf3068f7902e2db1ebebba3d53c90378e53176491f3225a7c432a96b7fbbebc"),
+    "linux": ("manylinux_2_35_x86_64", "93dd0913cff4657a51c2ead2cd0e79b04e262cd983bd22d6bf1e0e1fe8b6ae2a"),
+}
 
 
-def _trouver_cargo() -> bool:
-    """Vrai si cargo est joignable ; sinon, le cherche où rustup le pose et complète le PATH, dont maturin hérite.
-
-    `build.bat` s'arrêtait là le 2026-12-02, Rust pourtant installé, mais hors du PATH."""
-    if shutil.which("cargo") is not None:
-        return True
-    maison = os.environ.get("CARGO_HOME")
-    dossier = (Path(maison) if maison else Path.home() / ".cargo") / "bin"
-    if shutil.which("cargo", path=str(dossier)) is None:
-        return False
-    os.environ["PATH"] = f"{dossier}{os.pathsep}{os.environ.get('PATH', '')}"
-    return True
+def roue(systeme: str = sys.platform) -> Path:
+    """La roue de ce système, téléchargée si elle manque ou ne correspond pas. `OSError` si elle est introuvable,
+    `ValueError` si le contenu reçu n'a pas l'empreinte attendue (rien n'est alors écrit)."""
+    etiquette, attendue = EMPREINTES[systeme]
+    chemin = ROUES / f"accio_lecteurs-{VERSION}-cp312-abi3-{etiquette}.whl"
+    if chemin.is_file() and hashlib.sha256(chemin.read_bytes()).hexdigest() == attendue:
+        return chemin
+    print(f"accio_lecteurs {VERSION} : téléchargement de {URL}{chemin.name}")
+    octets = telecharger(URL + chemin.name)
+    if hashlib.sha256(octets).hexdigest() != attendue:
+        raise ValueError(f"l'empreinte de {chemin.name} ne correspond pas, rien n'est posé")
+    ROUES.mkdir(parents=True, exist_ok=True)
+    chemin.write_bytes(octets)
+    return chemin
 
 
 def main() -> int:
-    if not _trouver_cargo():
-        print("ERREUR : Rust est absent (cargo introuvable). L'installer depuis https://rustup.rs, "
-              "puis relancer ce script.", file=sys.stderr)
+    if sys.platform not in EMPREINTES:
+        print(f"ERREUR : pas de roue accio_lecteurs pour {sys.platform}.", file=sys.stderr)
         return 1
-    ROUES.mkdir(parents=True, exist_ok=True)
-    for ancienne in ROUES.glob("*.whl"):
-        ancienne.unlink()                 # nos propres roues : pip doit prendre la nouvelle
-    # Lancé depuis rust/python : rustup y lit rust/rust-toolchain.toml. Relu (S603) : ce Python,
-    # des arguments fixes et nos propres dossiers ; rien ne vient de l'extérieur.
-    construit = subprocess.run(  # nosec B603  # noqa: S603
-        [sys.executable, "-m", "maturin", "build", "--release", "--locked",
-         "--interpreter", sys.executable, "--out", str(ROUES)], cwd=PROJET, check=False)
-    if construit.returncode != 0:
-        print("ERREUR : construction du module Rust échouée.", file=sys.stderr)
-        return construit.returncode
-    roues = sorted(ROUES.glob("accio_lecteurs-*.whl"))
-    if len(roues) != 1:
-        print(f"ERREUR : une roue attendue dans {ROUES}, trouvé {len(roues)}.", file=sys.stderr)
+    try:
+        chemin = roue()
+    except (OSError, ValueError) as exc:
+        print(f"ERREUR : accio_lecteurs n'a pas pu être posé : {exc}", file=sys.stderr)
         return 1
-    # Relu (S603) : ce Python, des arguments fixes et la roue que nous venons de construire.
+    # Relu (S603) : ce Python, des arguments fixes et la roue que nous venons de vérifier.
     return subprocess.run(  # nosec B603  # noqa: S603
         [sys.executable, "-m", "pip", "install", "--force-reinstall", "--no-deps", "--no-index",
-         "--quiet", str(roues[0])], check=False).returncode
+         "--quiet", str(chemin)], check=False).returncode
 
 
 if __name__ == "__main__":

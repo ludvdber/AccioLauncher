@@ -31,8 +31,7 @@ from typing import IO, Any, BinaryIO, Self
 
 import accio_lecteurs
 
-from src.core import disque_tournant, memoire_4go, reglages_graphiques
-from src.core.cab_installshield import Cabinet
+from src.core import cab_installshield, disque_tournant, memoire_4go, reglages_graphiques
 from src.core.chemins import chemin_relatif_sur
 from src.core.disque_iso import EntreeDisque, ImageDisque, ImageIllisible
 from src.core.i18n import tr
@@ -275,7 +274,7 @@ class Inventaire:
             if chemin.suffix.lower() == ".exe":
                 self._avant_le_drapeau(nom, chemin)
             if chemin.name.lower() in ENTETES_CABINET and self._premier_du_cabinet(str(chemin.parent)):
-                self._cabinet(nom, partial(Cabinet, chemin.parent), total)
+                self._cabinet(nom, partial(cab_installshield.ouvrir, chemin.parent), total)
             elif chemin.suffix.lower() == ".zip":
                 self._zip(nom, ouvrir, total)
         for chemin, image in images.items():
@@ -364,16 +363,16 @@ class Inventaire:
             dossier, _, nom = entree.chemin.rpartition("/")
             if nom.lower() in ENTETES_CABINET and self._premier_du_cabinet(prefixe + dossier):
                 ouvreur = partial(_ouvrir_voisin, image, par_dossier[dossier.lower()])
-                self._cabinet(nom_entier, partial(Cabinet, ouvreur), total)
+                self._cabinet(nom_entier, partial(cab_installshield.ouvrir, ouvreur), total)
             elif nom.lower().endswith(".zip"):
                 self._zip(nom_entier, partial(image.ouvrir, entree), total)
 
-    def _cabinet(self, origine: str, ouvrir: Callable[[], Cabinet], total: int) -> None:
+    def _cabinet(self, origine: str, ouvrir: Callable[[], accio_lecteurs.Cabinet], total: int) -> None:
         with self._ou_illisible(origine):
             cabinet = ouvrir()
-            for f in cabinet.fichiers:
-                if f.valide:
-                    self._ajouter(f"{origine} → {f.chemin}", partial(cabinet.contenu, f), total)
+            for index, (chemin, _taille, plein) in enumerate(cabinet.fichiers()):
+                if plein:
+                    self._ajouter(f"{origine} → {chemin}", partial(cabinet.contenu, index), total)
 
     def _zip(self, origine: str, ouvrir: Callable[[], IO[bytes]], total: int) -> None:
         with self._ou_illisible(origine):

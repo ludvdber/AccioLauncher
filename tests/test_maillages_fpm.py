@@ -4,6 +4,8 @@ import struct
 
 import pytest
 
+import accio_lecteurs
+
 from src.core import maillages_fpm as mf
 from src.core.maillages_ue1 import PF_DEUX_FACES
 
@@ -77,13 +79,14 @@ def test_fpm8_et_refus():
     with pytest.raises(ValueError):
         mf.lire(b"FPM20k" + bytes(0x300))
     with pytest.raises(ValueError):
-        mf.assets_strm(b"pas un flux")
+        mf.assembler([b"pas un flux"])
 
 
 def test_les_assets_d_un_flux():
-    assets = mf.assets_strm(_strm(_fpm(), _fpm()))
-    assert [(t, n) for t, n, _d in assets] == [(0x6B43, "m0.fpm"), (0x6B43, "m1.fpm")]
-    assert assets[0][2] == _fpm()
+    flux = _strm(_fpm(), _fpm())
+    assets = accio_lecteurs.elements_strm(flux)
+    assert [(t, n) for t, n, _p, _k in assets] == [(0x6B43, "m0.fpm"), (0x6B43, "m1.fpm")]
+    assert flux[assets[0][2]:][:assets[0][3]] == _fpm()
 
 
 def test_la_tete_d_un_eleve_monte_sur_le_col_de_son_corps():

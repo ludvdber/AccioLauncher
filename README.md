@@ -233,10 +233,11 @@ python build/vgmstream.py   # musique de HP5 et HP6 (Windows), exigée par les t
 python main.py
 ```
 
-Les lecteurs des formats des jeux (modèles 3D, textures, animations, empreintes
-de l'import) sont écrits en Rust, dans `rust/`. `build/module_rust.py` les construit et les
-installe comme module Python : il faut donc [Rust](https://rustup.rs), dont
-la version est fixée par `rust/rust-toolchain.toml`.
+Les lecteurs des formats des jeux (archives, images de disque, modèles 3D, textures,
+animations, empreintes de l'import) sont écrits en Rust, dans le dépôt public
+[accio-lecteurs](https://github.com/ludvdber/accio-lecteurs). `build/module_rust.py`
+télécharge la version utilisée ici, vérifie son empreinte et l'installe : Rust n'est
+pas nécessaire.
 
 Tests et lint :
 
@@ -247,12 +248,12 @@ python -m ruff check .
 
 Construire l'exécutable : `build.bat` (→ `dist/AccioLauncher.exe`) sous
 Windows, `./build.sh` (→ `dist/AccioLauncher-x86_64.AppImage`) sous Linux. Ils
-construisent le module Rust, vérifient l'icône, passent le lint et les tests,
+posent le module Rust, vérifient l'icône, passent le lint et les tests,
 contrôlent la mise en page avec les vraies polices, puis lancent PyInstaller (et
 fabriquent l'AppImage). Ils s'arrêtent à la première étape qui échoue.
 
 À chaque push, la CI rejoue les tests sous Windows et Linux, et un second
-workflow vérifie la sécurité du code (ruff), des dépendances (pip-audit, cargo-deny)
+workflow vérifie la sécurité du code (ruff), des dépendances (pip-audit)
 et des workflows (zizmor).
 
 L'architecture, les pièges connus et les conventions sont décrits dans le

@@ -4,6 +4,8 @@
 import struct
 from datetime import datetime
 
+import accio_lecteurs
+
 from src.core import folio_hp5, folio_hp6
 from tests.test_sauvegardes import _hpootp
 
@@ -245,7 +247,7 @@ class TestBadges:
             return struct.pack("<II", cle, len(brut)) + brut + struct.pack("<II", 0, 0)
 
         flux = b"xx" + b"TX  " + struct.pack("<I", 1) + entree(7, "Badge") + entree(9, "Été")
-        assert folio_hp6.table_textes(flux + b"\xff" * 8) == {7: "Badge", 9: "Été"}
+        assert accio_lecteurs.textes_tx(flux + b"\xff" * 8) == [(7, "Badge"), (9, "Été")]
 
     def test_sans_le_jeu_rien(self, tmp_path):
         assert folio_hp6.images_badges(tmp_path) == {}

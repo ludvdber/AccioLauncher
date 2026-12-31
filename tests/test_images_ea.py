@@ -160,7 +160,7 @@ class TestSHPI:
 
     def test_un_cote_hors_des_blocs_dxt_ne_leve_pas(self):
         """Un côté de 6 levait StopIteration (DXT1) ou IndexError (DXT5)."""
-        for code in (images_ea.DXT1, images_ea.DXT5):
+        for code in (0x60, 0x62):
             flux = _shpi([("IMG", code, 6, 8, bytes(64), 0)])
             assert images_ea.image(flux, images_ea.images_nommees(flux)["IMG"]) is None
 
@@ -186,8 +186,7 @@ class TestBIG:
 
     def test_l_index_se_lit_une_fois(self, tmp_path, monkeypatch, vieillir):
         """Banc de rapidité, 2026-11-13 : chaque image du folio de HP4-HP5 relisait et réanalysait
-        l'index de l'archive (data.big ×15 sur un parcours). Mesure : les octets lus."""
-        import builtins
+        l'index de l'archive (data.big ×15 sur un parcours). Mesure : les lectures de l'index."""
         contenu = b"bonjour"
         nom = b"Chapters/FrontEnd.str\0"
         tete = 16 + 8 + len(nom)
@@ -196,15 +195,8 @@ class TestBIG:
                            + struct.pack(">II", tete, len(contenu)) + nom + contenu)
         vieillir(chemin)
         lectures = []
-        vrai_open = builtins.open
-
-        def compter(f, *a, **k):
-            fichier = vrai_open(f, *a, **k)
-            if str(f).endswith("index.big"):
-                vraie_lecture = fichier.read
-                fichier.read = lambda n=-1: (lambda o: (lectures.append(len(o)), o)[1])(vraie_lecture(n))
-            return fichier
-        monkeypatch.setattr(builtins, "open", compter)
+        vrai = images_ea.accio_lecteurs.entrees_big
+        monkeypatch.setattr(images_ea.accio_lecteurs, "entrees_big", lambda c: (lectures.append(c), vrai(c))[1])
         for _ in range(10):
             assert images_ea.entree_big(chemin, "chapters/frontend.str") == contenu
-        assert sum(lectures) <= tete + 10 * len(contenu), lectures   # l'index une fois, puis l'entrée seule
+        assert len(lectures) == 1

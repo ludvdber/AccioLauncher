@@ -27,7 +27,6 @@ Son code (`CardID` « VP05 ») donne sa série et son image (`LVP05`,
 
 import logging
 import re
-import struct
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
@@ -138,7 +137,7 @@ def lire(contenu: bytes) -> _Partie | None:
         objets = {c: p.lues(c) for c in (
             "JellybeanCollection", "PumpkinPastyCollection", "CauldronCakeCollection",
             "hgame", "LevelInfo", "WizardCardManager", "ChallengeStarManager", "SecretManager")}
-    except (ValueError, IndexError, struct.error):
+    except ValueError:
         log.warning("Folio HP3 : sauvegarde illisible", exc_info=True)
         return None
     cartes = _champs(objets["WizardCardManager"]).get("Cards")
@@ -227,10 +226,10 @@ def _proprietes_cartes(hgame: Path) -> tuple[dict[str, int], dict[str, str]]:
     est un entier sur 4 octets, `CardID` une chaîne de 5 (« VP05 » et son zéro)."""
     try:
         p = textures_ue1.Paquet(hgame.read_bytes())
-    except (OSError, ValueError, IndexError, struct.error):
+    except (OSError, ValueError):
         log.warning("Folio HP3 : %s illisible", hgame, exc_info=True)
         return {}, {}
-    dialog, carte = p.indice_nom("dialogId"), p.indice_nom("CardID")
+    dialog, carte = (p.noms.index(nom) if nom in p.noms else None for nom in ("dialogId", "CardID"))
     if dialog is None:
         return {}, {}
     motif = re.compile(re.escape(folio.index_compact(dialog) + b"\x22") + b"(....)", re.DOTALL)

@@ -452,7 +452,7 @@ Depuis les sources de la branche de la phase 2 (Bazzite 45 fournit Python 3.15, 
 
 ```sh
 uv venv --python 3.15 ~/accio-venv && uv pip install --python ~/accio-venv/bin/python -r requirements-dev.txt
-~/accio-venv/bin/python build/module_rust.py     # le module Rust : Rust requis (rustup)
+~/accio-venv/bin/python build/module_rust.py     # le module Rust, téléchargé et vérifié
 ~/accio-venv/bin/python main.py
 ```
 

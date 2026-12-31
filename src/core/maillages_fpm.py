@@ -20,7 +20,7 @@ comptes justes sur 7 modèles des trois jeux) :
 - Repère : Y en haut, le modèle regarde +Z. Converti vers celui des modèles
   Unreal de la visionneuse (X devant, Y à sa gauche, Z en haut).
 
-La lecture du FPM est en Rust (`rust/lecteurs/src/fpm.rs`, module `accio_lecteurs`).
+La lecture du FPM est en Rust (`accio_lecteurs`).
 
 Seule la pose de liaison se montre : les mouvements sont des banques CCT
 (`.rcb` + `.bnk`) que personne n'a encore décodées. Le niveau de détail 0
@@ -57,44 +57,6 @@ _COMMUNS = ("events/body_models/body_generic_female.str.shd", "chapters/hogwarts
 Textures = dict[str, tuple[int, int, bytes]]
 
 
-def _u32(d: bytes, p: int) -> int:
-    v: int = struct.unpack_from("<I", d, p)[0]
-    return v
-
-
-def _chaine(d: bytes, p: int) -> str:
-    return d[p:d.index(b"\0", p)].decode("latin-1")
-
-
-def assets_strm(flux: bytes) -> list[tuple[int, str, bytes]]:
-    """(type, nom, données) de chaque asset d'un flux STRM (magies écrites à
-    l'envers : « MRTS »)."""
-    def magie(p: int) -> tuple[bytes, int]:
-        return flux[p:p + 4][::-1], _u32(flux, p + 4)
-    m, taille = magie(0)
-    if m != b"STRM" or taille != len(flux):
-        raise ValueError("pas un flux STRM complet")
-    sortie = []
-    p = 8
-    while p + 8 <= len(flux):
-        m, t = magie(p)
-        if m != b"AGRP" or t < 8:
-            break
-        q = p + 8
-        while q + 8 <= p + t:
-            m3, t3 = magie(q)
-            if m3 == b"ASET":
-                _id, type_, _a, _b, _c, debut, longueur, nom, _d = struct.unpack_from("<IHHIIIIII", flux, q + 8)
-                if debut + longueur > len(flux):
-                    raise ValueError("asset hors du flux")
-                sortie.append((type_, _chaine(flux, nom), flux[debut:debut + longueur]))
-            if t3 < 8:
-                raise ValueError("bloc vide")
-            q += t3
-        p += t
-    return sortie
-
-
 # Les points (repère de la visionneuse) et les triangles (sommets, UV, nom de texture) du niveau de
 # détail 0 d'un FPM4 ou FPM8 ; ValueError s'il ne se lit pas comme relevé.
 lire = accio_lecteurs.lire_fpm
@@ -103,7 +65,8 @@ lire = accio_lecteurs.lire_fpm
 def _fpms(flux: bytes) -> list[bytes]:
     """Les FPM d'un flux : un seul d'ordinaire, deux quand la tête d'un adulte
     est à part de son corps dans le même flux (Dumbledore de HP5)."""
-    trouves = [d for type_, _nom, d in assets_strm(flux) if type_ == _TYPE_FPM and d[:4] in _MAGIES]
+    trouves = [flux[debut:debut + taille] for genre, _nom, debut, taille in accio_lecteurs.elements_strm(flux)
+               if genre == _TYPE_FPM and flux.startswith(_MAGIES, debut)]
     if not trouves:
         raise ValueError("pas de FPM dans le flux")
     return trouves

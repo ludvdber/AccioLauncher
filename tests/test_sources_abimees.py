@@ -9,16 +9,27 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.core import cab_installshield as cab
-from src.core import disque_iso, extractors, import_paquets, memoire_4go
+from src.core import cab_installshield, disque_iso, extractors, import_paquets, memoire_4go
 from src.core.import_copie import FichierCible, ImportRefuse, Inventaire, planifier
-from tests.fabrique_copies import BON, MAILLON, SECTEUR, bloc, cabinet, deflate, enreg, faire_iso, sha, un_zip
+from tests.fabrique_copies import (
+    BON,
+    MAILLON,
+    SECTEUR,
+    SYNC,
+    bloc,
+    cabinet,
+    deflate,
+    enreg,
+    faire_iso,
+    sha,
+    un_zip,
+)
 from tests.test_import_copie import _exe_d_origine
 from tests.test_import_fil import _fil, _image
 
 def test_le_cabinet_fabrique_se_lit(tmp_path):
-    c = cab.Cabinet(cabinet(tmp_path, [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}]))
-    assert [(f.chemin, b"".join(c.contenu(f))) for f in c.fichiers] == [
+    c = cab_installshield.ouvrir(cabinet(tmp_path, [BON, {"nom": "Copie.u", "stocke": b"", "taille": 500, "lien": 0}]))
+    assert [(chemin, b"".join(c.contenu(i))) for i, (chemin, _, _) in enumerate(c.fichiers())] == [
         ("Core.u", b"noyau" * 100), ("Copie.u", b"noyau" * 100)]
 
 
@@ -41,13 +52,13 @@ def test_un_cabinet_abime_se_signale_et_le_reste_se_lit(tmp_path, fichiers):
 def test_une_liste_chainee_qui_boucle_est_refusee(tmp_path):
     # Le maillon se désigne lui-même comme suivant ; son descripteur est lisible.
     maillon = struct.pack("<3I", 0, MAILLON + 16, MAILLON).ljust(64, b"\0")
-    with pytest.raises(cab.CabinetIllisible):
-        cab.Cabinet(cabinet(tmp_path, [BON], maillon))
+    with pytest.raises(ValueError):
+        cab_installshield.ouvrir(cabinet(tmp_path, [BON], maillon))
 
 
 def test_un_nom_de_cabinet_sans_fin_est_refuse(tmp_path):
     with pytest.raises(ValueError):
-        cab._chaine(b"a" * (1 << 20) + b"\0", 0)
+        cab_installshield.ouvrir(cabinet(tmp_path, [{**BON, "nom": "a" * 2000}]))
 
 
 # --- Images de disque ----------------------------------------------------------------------------------------------
@@ -74,10 +85,14 @@ def test_un_dossier_de_disque_abime_est_refuse(tmp_path, racine):
         image.fichiers()
 
 
-def test_trop_d_entrees_est_refuse(tmp_path, monkeypatch):
-    monkeypatch.setattr(disque_iso, "ENTREES_MAX", 3, raising=False)
+def test_trop_d_entrees_est_refuse(tmp_path):
+    """Un dossier de plus de 200 000 fichiers : aucun vrai disque n'en a, et les lister viderait la mémoire."""
+    fiche = enreg("a".encode("utf-16-be"), 22, 1, False)
+    secteur = (fiche * (SECTEUR // len(fiche))).ljust(SECTEUR, b"\0")
+    nombre = 200_001 // (SECTEUR // len(fiche)) + 1
+    premier = len(ISO) // SECTEUR
     iso = tmp_path / "x.iso"
-    iso.write_bytes(faire_iso({f"{i}.txt": b"x" for i in range(5)}))
+    iso.write_bytes(_racine(ISO, enreg("d".encode("utf-16-be"), premier, nombre * SECTEUR, True)) + secteur * nombre)
     with disque_iso.ImageDisque(iso) as image, pytest.raises(disque_iso.ImageIllisible):
         image.fichiers()
 
@@ -156,7 +171,7 @@ def test_une_archive_trop_grosse_pour_le_disque_n_ecrit_rien(tmp_path, monkeypat
 
 def test_un_bin_reduit_a_sa_synchro_est_un_fichier_comme_un_autre(tmp_path):
     """Trouvé par la cible de fuzz « copie » : l'en-tête d'un secteur brut, coupé avant son mode."""
-    (tmp_path / "x.bin").write_bytes(disque_iso.SYNC + b"\0\0")
+    (tmp_path / "x.bin").write_bytes(SYNC + b"\0\0")
     with Inventaire(tmp_path) as inventaire:
         assert [p.origine for p in inventaire.pieces] == ["x.bin"]
 

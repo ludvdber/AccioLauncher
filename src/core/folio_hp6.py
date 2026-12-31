@@ -23,11 +23,12 @@ son identifiant d'objet, 0 s'il reste à trouver. Une seule partie par fichier.
 """
 
 import logging
-import struct
 from dataclasses import dataclass, replace
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+
+import accio_lecteurs
 
 from src.core import octets_gardes
 from src.core import folio, images_ea
@@ -266,23 +267,8 @@ class Partie:
     emplacement: int = 1
 
 
-def _sections(d: bytes) -> dict[int, dict[int, int]]:
-    """clé de section → {clé : valeur}."""
-    nombre = struct.unpack_from(">I", d, 0x60)[0]
-    if not 0 < nombre <= 64 or 0x64 + 12 * nombre > len(d):
-        raise ValueError("répertoire de sections illisible")
-    sections = {}
-    for k in range(nombre):
-        cle, decalage, compte = struct.unpack_from(">III", d, 0x64 + 12 * k)
-        position = _CORPS + decalage
-        if compte > 4096 or position + 8 * compte > len(d):
-            raise ValueError("section hors du fichier")
-        sections[cle] = dict(struct.unpack_from(">II", d, position + 8 * i) for i in range(compte))
-    return sections
-
-
-def _date(d: bytes) -> datetime | None:
-    annee, mois, _, jour, heure, minute, seconde = struct.unpack_from("<7I", d, 0x20)
+def _date(champs: list[int]) -> datetime | None:
+    annee, mois, _, jour, heure, minute, seconde = champs
     try:
         ecrite = datetime(annee, mois, jour, heure, minute, seconde)
     except (ValueError, OverflowError):
@@ -292,13 +278,12 @@ def _date(d: bytes) -> datetime | None:
 
 def lire(contenu: bytes) -> Partie | None:
     """La partie ; None si ce n'est pas une sauvegarde de HP6 telle que relevée."""
-    if len(contenu) < 0x130 or contenu[:4] != b"20CM" or contenu[0x54:0x60] != b"HPHB2.00WN32":
-        return None
     try:
-        sections = _sections(contenu)
-    except (ValueError, struct.error):
+        date, lues = accio_lecteurs.partie_hp6(contenu)
+    except ValueError:
         log.warning("Folio HP6 : sauvegarde illisible", exc_info=True)
         return None
+    sections = {cle: dict(paires) for cle, paires in lues}
     ecussons = sections.get(hachage("CrestsCollected"))
     jauge = sections.get(hachage("Minicrestometer"))
     if ecussons is None or jauge is None:
@@ -312,7 +297,7 @@ def lire(contenu: bytes) -> Partie | None:
     acquis = frozenset(cle for cle, _, _ in BADGES if badges.get(hachage(cle)))
     sorts = tuple(s for s in SORTS if missions.get(hachage(f"SpellUnlock_{s}")))
     return Partie(
-        _date(contenu),
+        _date(date),
         min(sum(1 for v in ecussons.values() if v), ECUSSONS),
         jauge.get(hachage("MiniCrestsCollected"), 0),
         next(iter(chapitre.values()), 0),
@@ -349,28 +334,6 @@ def fnv1(nom: str) -> int:
     return h
 
 
-def table_textes(flux: bytes) -> dict[int, str]:
-    """Les tables « TX » d'un flux de textes : clé → texte.
-
-    Une table : « TX  », version 1, puis par texte sa clé, sa taille en octets,
-    le texte UTF-16 LE terminé par un zéro (complété à 4 octets), et deux
-    entiers que le folio n'emploie pas."""
-    textes: dict[int, str] = {}
-    p = flux.find(b"TX  \x01\x00\x00\x00")
-    while p >= 0:
-        q = p + 8
-        while q + 8 <= len(flux):
-            cle, taille = struct.unpack_from("<II", flux, q)
-            if not (2 <= taille <= 8192 and taille % 2 == 0) or q + 8 + taille > len(flux):
-                break
-            brut = flux[q + 8:q + 8 + taille]
-            fin = next((i for i in range(0, taille - 1, 2) if brut[i:i + 2] == b"\0\0"), taille)
-            textes[cle] = brut[:fin].decode("utf-16-le", "replace")
-            q += 16 + taille
-        p = flux.find(b"TX  \x01\x00\x00\x00", p + 8)
-    return textes
-
-
 def _archive(system: Path, nom: str) -> bytes:
     """Une entrée des archives du jeu, cherchée dans chacune ; b"" sinon."""
     for archive in _ARCHIVES:
@@ -392,8 +355,8 @@ def textes_badges(system: Path, langue: str) -> dict[str, tuple[str, str]]:
 def _textes_badges(system_txt: str, code: str) -> dict[str, tuple[str, str]]:
     try:
         flux = _archive(Path(system_txt), f"game/localised/{code}.str")
-        textes = table_textes(flux)
-    except (OSError, struct.error):
+        textes = dict(accio_lecteurs.textes_tx(flux))
+    except OSError:
         log.warning("Folio HP6 : textes du jeu illisibles", exc_info=True)
         return {}
     return {cle: (textes[fnv1(nom)], textes.get(fnv1(comment), ""))
@@ -419,7 +382,7 @@ def _images_badges(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
             if image is not None:
                 images[cle] = image
         return images
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP6 : images des badges illisibles", exc_info=True)
         return {}
 
@@ -444,7 +407,7 @@ def _images_menu(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
             image = images_ea.image(flux, q) if q is not None else None
             if image is not None:
                 images[cle] = image
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP6 : icônes du menu illisibles", exc_info=True)
     return images
 

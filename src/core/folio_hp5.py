@@ -21,11 +21,12 @@ celles du code ; les noms des drapeaux viennent de la table de `hp.exe`
 """
 
 import logging
-import struct
 from dataclasses import dataclass
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+
+import accio_lecteurs
 
 from src.core import octets_gardes
 from src.core import folio, images_ea, sauvegardes
@@ -93,15 +94,6 @@ class Partie:
     chapitre: int | None = None                # rang dans CHAPITRES
 
 
-def _drapeaux(corps: bytes) -> bytes | None:
-    """Le morceau GLOB du corps, s'il est annoncé comme relevé."""
-    for k in range(3):
-        etiquette, taille, decalage = struct.unpack_from("<4sII", corps, 0x18 + 12 * k)
-        if (etiquette, taille) == _GLOB and decalage + taille <= len(corps):
-            return corps[decalage:decalage + taille]
-    return None
-
-
 def _compter(drapeaux: bytes) -> tuple[int, ...]:
     def pose(n: int) -> int:
         return drapeaux[n >> 3] >> (n & 7) & 1
@@ -109,19 +101,16 @@ def _compter(drapeaux: bytes) -> tuple[int, ...]:
 
 
 def lire(contenu: bytes) -> list[Partie]:
+    en_tetes = {numero: (ecrite, pourcent) for numero, ecrite, pourcent in sauvegardes.emplacements_hp5(contenu)}
+    if not en_tetes:
+        return []
     parties = []
-    for numero, ecrite, pourcent in sauvegardes.emplacements_hp5(contenu[:0x500]):
-        debut = _CORPS + (numero - 1) * _TAILLE_CORPS
-        corps = contenu[debut:debut + _TAILLE_CORPS]
-        decouverte = compteurs = None
-        if corps[:8] == b"PTOO30.1" and len(corps) >= _DECOUVERTE + 4:
-            valeur = int.from_bytes(corps[_DECOUVERTE:_DECOUVERTE + 4], "little")
-            decouverte = valeur if valeur <= DECOUVERTE_MAX else None
-            drapeaux = _drapeaux(corps)
-            if drapeaux is not None:
-                compteurs = _compter(drapeaux)
-        fiche = _FICHE + (numero - 1) * _TAILLE_FICHE + _CHAPITRE
-        chapitre = int.from_bytes(contenu[fiche:fiche + 4], "little")
+    for numero, _, _, chapitre, points, drapeaux in accio_lecteurs.parties_hp5(contenu):
+        if numero not in en_tetes:
+            continue
+        ecrite, pourcent = en_tetes[numero]
+        decouverte = points if points is not None and points <= DECOUVERTE_MAX else None
+        compteurs = _compter(drapeaux) if drapeaux is not None else None
         parties.append(Partie(numero, date_locale(ecrite) if ecrite else None,
                               pourcent, decouverte, compteurs,
                               chapitre if chapitre < len(CHAPITRES) else None))
@@ -160,7 +149,7 @@ def _images_chapitres(system_txt: str) -> dict[str, tuple[int, int, bytes]]:
                 image = images_ea.image(flux, q)
                 if image is not None:
                     images[nom.lower().removeprefix("tf_chapter_")] = image
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP5 : vignettes des chapitres illisibles", exc_info=True)
     return images
 
@@ -189,7 +178,7 @@ def _image_decouverte(system_txt: str) -> tuple[int, int, bytes] | None:
                 q = images_ea.images_nommees(flux).get("discovery") if flux else None
                 if q is not None:
                     return images_ea.image(flux, q)
-    except (OSError, struct.error):
+    except OSError:
         log.warning("Folio HP5 : icône des points de découverte illisible", exc_info=True)
     return None
 

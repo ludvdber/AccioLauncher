@@ -46,7 +46,6 @@ Lecture SEULE et bornée, comme `maillages_ue1`.
 """
 
 import logging
-import struct
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -68,7 +67,7 @@ from src.core.maillages_ue1 import (
     Point,
     Quat,
 )
-from src.core.textures_ue1 import Paquet, _Lecteur
+from src.core.textures_ue1 import Paquet
 
 log = logging.getLogger(__name__)
 
@@ -99,9 +98,9 @@ def _lire(p: Paquet, nom: str) -> tuple[Maillage, Repere] | None:
     objet = p.objet(nom, "SkeletalMesh")
     if objet is None:
         return None
-    lec, fin = objet
+    debut, fin = objet
     refs, materiaux, points, faces, os_, influences, (rotation, echelle, origine), animation = (
-        accio_lecteurs.maillage_ue2(lec.d, lec.p, fin, len(p.noms)))
+        accio_lecteurs.maillage_ue2(p.donnees, debut, fin, len(p.noms)))
     noms_materiaux = [f"{p.paquet_de(r)}.{p.nom_objet(r)}" if r < 0 else "" for r in refs]
     nom_animation = p.nom_objet(animation) if animation else ""
     modele = Maillage(
@@ -125,14 +124,14 @@ def lire_animation(p: Paquet, nom: str, repere: Repere) -> Animation | None:
     objet = p.objet(nom, "MeshAnimation")
     if objet is None:
         return None
-    lec, fin = objet
-    noms_os, lus = accio_lecteurs.animation_ue2(lec.d, lec.p, fin, len(p.noms))
+    debut, fin = objet
+    noms_os, lus = accio_lecteurs.animation_ue2(p.donnees, debut, fin, len(p.noms))
     os_ = [p.noms[i] for i in noms_os]
     mouvements = []
     for nom_seq, groupe, images, cadence, rangs, pistes in lus:
         mouvements.append(Mouvement(p.noms[nom_seq], "None" if groupe is None else p.noms[groupe],
                                     images / cadence, images, tuple(os_[r] for r in rangs),
-                                    partial(_pistes, lec.d, tuple(pistes), tuple(r == 0 for r in rangs),
+                                    partial(_pistes, p.donnees, tuple(pistes), tuple(r == 0 for r in rangs),
                                             cadence, repere)))
     return Animation(nom, tuple(mouvements))
 
@@ -167,7 +166,7 @@ def _image_du_materiau(q: Paquet, nom: str) -> tuple[str, int, int] | None:
                         if isinstance(props.get(c), bytes)), None)
         if not isinstance(suivant, bytes) or not suivant:
             return None
-        ref = _Lecteur(suivant).index()
+        ref = accio_lecteurs.index_compact_ue(suivant)[0]
         if ref <= 0:
             return None
         nom = q.nom_objet(ref)
@@ -204,7 +203,7 @@ def textures(racine: Path, modele: Maillage) -> tuple[Maillage, dict[str, tuple[
             materiaux[k] = replace(m, drapeaux=m.drapeaux | drapeaux)
             if m.texture in images:
                 continue
-            tex = q.texture(texture)
+            tex = textures_ue1.palettee(q, texture)
             if tex is not None:
                 masquee = tex.masquee or bool(materiaux[k].drapeaux & PF_MASQUE)
                 images[m.texture] = encyclopedie.bgra_de_palette(replace(tex, masquee=masquee))
@@ -215,7 +214,7 @@ def textures(racine: Path, modele: Maillage) -> tuple[Maillage, dict[str, tuple[
                 # seuls ceux du shader étaient lus.
                 masque = materiaux[k].drapeaux & PF_MASQUE
                 images[m.texture] = _transparence(image, seuil if masque else 0)
-        except (ValueError, IndexError, struct.error):
+        except (ValueError, IndexError):
             log.warning("Matériau %s illisible", m.texture, exc_info=True)
     return replace(modele, materiaux=tuple(materiaux)), images
 
@@ -229,7 +228,7 @@ def de_la_fiche(chemin: Path, nom: str
         return None
     try:
         lu = _lire(p, nom)
-    except (ValueError, IndexError, struct.error):
+    except (ValueError, IndexError):
         log.warning("Modèle %s illisible dans %s", nom, chemin, exc_info=True)
         return None
     if lu is None:
@@ -239,7 +238,7 @@ def de_la_fiche(chemin: Path, nom: str
     if modele.animation:
         try:
             animation = lire_animation(p, modele.animation, repere)
-        except (ValueError, IndexError, struct.error):
+        except (ValueError, IndexError):
             log.warning("Animation %s illisible dans %s", modele.animation, chemin, exc_info=True)
     modele, images = textures(chemin.parent.parent, modele)
     return modele, images, animation

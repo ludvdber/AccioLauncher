@@ -22,7 +22,7 @@ from pathlib import Path
 
 import accio_lecteurs
 
-from src.core import folio_hp4, json_garde, sans_casse, textures_ue1
+from src.core import json_garde, sans_casse, textures_ue1
 from src.core.config import ENCYCLOPEDIE_PATH
 from src.core.i18n import TexteTraduit, texte_traduit
 from src.core.images_ea import entree_big
@@ -176,7 +176,7 @@ def image(dossier_exe: Path, fiche: Fiche) -> ImageBgra | None:
 def _lire(chemin: Path, image_jeu: ImageJeu) -> ImageBgra | None:
     if image_jeu.entree:
         flux = _flux(str(chemin), image_jeu.entree)
-        return folio_hp4.image_7b(flux, image_jeu.position) if flux else None
+        return accio_lecteurs.image_palette_shpi(flux, image_jeu.position) if flux else None
     if image_jeu.bits == 32:
         return textures_ue1.texture_32(chemin, image_jeu.nom)
     tex = textures_ue1.texture(chemin, image_jeu.nom)

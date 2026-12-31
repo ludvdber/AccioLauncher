@@ -6,18 +6,20 @@ import struct
 
 import pytest
 
+import accio_lecteurs
+
 from src.core import folio_hp4, images_ea
 
 
-def test_la_palette_passe_par_des_tables_memes_octets():
-    """`image_7b` : 14 ms par carte en joignant pixel par pixel, mêmes octets par `translate`."""
+def test_une_image_a_palette_au_pixel_pres():
+    """Chaque pixel prend la couleur de son indice, sur une palette quelconque."""
     hasard = random.Random(4)
     largeur, hauteur, nombre = 16, 8, 200
     indices = bytes(hasard.randrange(nombre) for _ in range(largeur * hauteur))
     palette = hasard.randbytes(4 * nombre)
     tete = bytes([0x7B]) + (16 + len(indices)).to_bytes(3, "little") + struct.pack("<HH", largeur, hauteur) + bytes(8)
     bloc_palette = bytes([0x2A, 0, 0, 0]) + struct.pack("<H", nombre) + bytes(10) + palette
-    lue = folio_hp4.image_7b(tete + indices + bloc_palette, 0)
+    lue = accio_lecteurs.image_palette_shpi(tete + indices + bloc_palette, 0)
     assert lue == (largeur, hauteur, b"".join(palette[4 * i:4 * i + 4] for i in indices))
 
 

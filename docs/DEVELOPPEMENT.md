@@ -6,11 +6,11 @@ Accio est un lanceur de jeux Harry Potter sur PC. Il gère l’installation, la 
 
 | Dépôt ou dossier | Rôle et liens |
 |---|---|
-| [AccioLauncher](https://github.com/ludvdber/AccioLauncher) | Application PyQt6. La logique métier est dans `src/core`, l’interface dans `src/ui`, les données embarquées dans `src/data`. `rust/` produit le module Python natif `accio_lecteurs` pour les formats de jeu. |
+| [AccioLauncher](https://github.com/ludvdber/AccioLauncher) | Application PyQt6. La logique métier est dans `src/core`, l’interface dans `src/ui`, les données embarquées dans `src/data`. Les formats de jeu se lisent par `accio_lecteurs`, module natif publié par le dépôt `accio-lecteurs`. |
 | [accio-launcher-games](https://github.com/ludvdber/accio-launcher-games) | Catalogue distant, tables d’empreintes de l’import, fichiers de configuration et bandes-annonces. Le launcher compare le catalogue distant à sa copie embarquée. L’envoi sur `main` modifie le catalogue que les clients peuvent récupérer. |
 | `Harry-Potter-PC-Fix` | Correctif natif C++ et configuration. Identifier la DLL livrée par jeu et par archive. Le numéro de version des sources, le dernier tag du correctif et la version livrée sont trois informations qui peuvent diverger. |
-| `accio-moteur` | Espace de travail Rust privé pour les moteurs réécrits, lecteurs de formats et outils. Pour les intégrations effectives du launcher, vérifier les dépendances dans son propre `rust/`. |
-| [accio-lecteurs](https://github.com/ludvdber/accio-lecteurs) | Dépôt public des lecteurs de formats des jeux, en Rust, utilisables hors du launcher. |
+| `accio-moteur` | Espace de travail Rust privé pour les moteurs réécrits, lecteurs de formats et outils. Le launcher n’en dépend pas. |
+| [accio-lecteurs](https://github.com/ludvdber/accio-lecteurs) | Dépôt public des lecteurs de formats des jeux, en Rust, utilisables hors du launcher. Le launcher installe sa roue publiée, version et empreintes figées dans `build/module_rust.py`. Un lecteur se corrige là-bas, puis une nouvelle version se fige ici. |
 | [accio-launcher-site](https://github.com/ludvdber/accio-launcher-site) | Site statique déployé via GitHub Pages. Ses boutons pointent vers les assets de la dernière release stable du launcher. |
 | `Atelier-acciolauncher` | Atelier privé de construction des archives, d’inventaire et d’essais. La copie du poste audité se trouve dans `Tools/accio_fix_atelier`. Voir `LISEZMOI.md`, `REGLES_ATELIER.md`, `etat/` et `notes/`. |
 | `Documents/Accio` | Notes de publication et documents de travail du propriétaire. |
@@ -39,7 +39,7 @@ Ludo tient les priorités et attribue les lots. Claude Code les réalise ; Codex
 
 ## Tests
 
-Sous Windows, vérifier que l’interpréteur est bien Python 3.15. Un `python` déjà présent sur le PATH peut pointer vers une autre version. Installer les dépendances de développement et construire `accio_lecteurs` avant la suite. Les contrôles CI incluent aussi la préparation de vgmstream, la géométrie Qt, la construction du binaire et le contrôle de l’exécutable gelé.
+Sous Windows, vérifier que l’interpréteur est bien Python 3.15. Un `python` déjà présent sur le PATH peut pointer vers une autre version. Installer les dépendances de développement et poser `accio_lecteurs` avant la suite. Les contrôles CI incluent aussi la préparation de vgmstream, la géométrie Qt, la construction du binaire et le contrôle de l’exécutable gelé.
 
 ```text
 python -m pip install -r requirements-dev.txt
