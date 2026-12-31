@@ -264,6 +264,8 @@ class Config:
     taille_texte: dict[str, str] = field(default_factory=dict)
     # Viser d'un clic (HP1 à HP3, id → oui) : absent, `User.ini` garde sa ligne (`visee`).
     visee_d_un_clic: dict[str, bool] = field(default_factory=dict)
+    # Le nom devant chaque sous-titre (HP1 à HP3, id → oui) : absent, leurs textes restent tels quels (`noms_dialogues`).
+    noms_dialogues: dict[str, bool] = field(default_factory=dict)
     # Le rendu D3D11 de HP1/HP2 réglé dans le launcher (id → {clé de `[D3D11Drv.D3D11RenderDevice]` →
     # valeur écrite}), posé à chaque lancement (`qualite_rendu`). Une clé absente : l'ini garde la sienne.
     rendu_d3d11: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -333,6 +335,7 @@ class Config:
                     resolution_jeu=_as_map(data.get("resolution_jeu"), str),
                     taille_texte=_as_map(data.get("taille_texte"), str),
                     visee_d_un_clic=_as_oui_non(data.get("visee_d_un_clic")),
+                    noms_dialogues=_as_oui_non(data.get("noms_dialogues")),
                     rendu_d3d11=_as_rendu(data.get("rendu_d3d11")),
                     qualite_rendu=_as_map(data.get("qualite_rendu"), str),
                     ecran_ignore=_as_str(data.get("ecran_ignore"), ""),
@@ -397,6 +400,7 @@ class Config:
                 "resolution_jeu": self.resolution_jeu,
                 "taille_texte": self.taille_texte,
                 "visee_d_un_clic": self.visee_d_un_clic,
+                "noms_dialogues": self.noms_dialogues,
                 "rendu_d3d11": self.rendu_d3d11,
                 "qualite_rendu": self.qualite_rendu,
                 "ecran_ignore": self.ecran_ignore,

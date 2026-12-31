@@ -64,13 +64,15 @@ def test_les_autres_jeux_n_ont_pas_ce_reglage():
     assert {g.id for g in load_catalog().games if visee.gere(g)} == set(UN_CLIC)
 
 
-def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path):
+@pytest.mark.parametrize("nom, champ", [("Viser d'un clic", "visee_d_un_clic"),
+                                        ("Nom de celui qui parle", "noms_dialogues")])
+def test_le_reglage_du_jeu_s_enregistre_pour_lui_seul(qtbot, tmp_path, nom, champ):
     with patch("src.core.config.CONFIG_FILE_PATH", tmp_path / "config.json"):
         config = Config(install_path=tmp_path, cache_path=tmp_path / ".cache")
         dlg = GameSettingsDialog(_jeu("hp3"), GameManager(config), lambda c: True)
         qtbot.addWidget(dlg)
         dlg.ouvrir_onglet("jeu")
-        bascule = next(b for b in dlg.findChildren(ToggleSwitch) if b.accessibleName() == "Viser d'un clic")
+        bascule = next(b for b in dlg.findChildren(ToggleSwitch) if b.accessibleName() == nom)
         assert not bascule.isChecked()
         bascule._basculer()
-        assert Config.load().visee_d_un_clic == {"hp3": True}
+        assert getattr(Config.load(), champ) == {"hp3": True}
