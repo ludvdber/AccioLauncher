@@ -10,8 +10,8 @@ sur le disque et chargées au lancement (`vignettes_fiches`). La vue les pose
 telles quelles à l'ouverture ; celles qui manquent encore arrivent par
 `Vignettes.changees`.
 
-Les fiches de HP1 à HP3, HP5 et HP6 ont aussi leur modèle 3D (`maillages_ue1`,
-`maillages_ue2`, `maillages_fpm`) : la fiche choisie s'affiche dans une colonne
+Les fiches de HP1 à HP3, HP5, HP6 et Quidditch ont aussi leur modèle 3D (`maillages_ue1`,
+`maillages_ue2`, `maillages_fpm`, `maillages_qwc`) : la fiche choisie s'affiche dans une colonne
 FIXE à droite, dans une visionneuse qu'on fait tourner (`modele_3d`). Seul SON
 modèle est lu, sur un fil, en pleine taille (120 ms au plus pour HP5-HP6, 280 ms
 pour HP3) : lire ceux de toute la liste prendrait 2 à 3 s.

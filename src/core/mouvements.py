@@ -356,6 +356,44 @@ _VISAGE = re.compile(
     r"^(mouth|eye|brow|blink)|^(ai|e|l|o|u|fv|mbp|wq|cdgknrsthyz|joy|angry|disgust|fear|sad|"
     r"smirk|squint|surprise)$", re.IGNORECASE)
 
+# Les mouvements de Quidditch, sans leur préfixe de carrure (`med_na_`, `sml_na_`) : le français, l'anglais,
+# l'espagnol. Leurs noms abrégés (« kpch_throw_fh_qf ») ne se traduisent pas mot à mot.
+_QUIDDITCH: dict[str, tuple[str, str, str]] = {
+    "bt_hover_c": ("Sur place", "Hover", "En el sitio"),
+    "na_hover_c": ("Sur place", "Hover", "En el sitio"),
+    "bt_fly_c": ("Voler", "Fly", "Volar"),
+    "na_fly_c": ("Voler", "Fly", "Volar"),
+    "bt_fly_bst": ("Accélérer", "Speed up", "Acelerar"),
+    "na_fly_bst_c": ("Accélérer", "Speed up", "Acelerar"),
+    "bt_flyleft_c": ("Virer à gauche", "Turn left", "Girar a la izquierda"),
+    "na_flyleft_c": ("Virer à gauche", "Turn left", "Girar a la izquierda"),
+    "bt_flyright_c": ("Virer à droite", "Turn right", "Girar a la derecha"),
+    "na_flyright_c": ("Virer à droite", "Turn right", "Girar a la derecha"),
+    "na_flyroll_c": ("Vrille", "Barrel roll", "Tonel"),
+    "sk_flyroll_lc": ("Vrille", "Barrel roll", "Tonel"),
+    "kpch_throw_fh_qf": ("Lancer le Souafle", "Throw the Quaffle", "Lanzar la Quaffle"),
+    "kpch_catch_fh_qf": ("Attraper le Souafle", "Catch the Quaffle", "Atrapar la Quaffle"),
+    "kpch_underlegcatch_ls_qf": ("Attraper le Souafle sous le balai", "Catch the Quaffle under the broom", "Atrapar la Quaffle bajo la escoba"),
+    "ch_shoot_xfh_qf": ("Tirer au but", "Shoot at the hoops", "Tirar a los aros"),
+    "ch_volley_kick_hit15fr": ("Reprise du pied", "Volley kick", "Volea con el pie"),
+    "ch_volley_header_hit15fr": ("Reprise de la tête", "Header", "Remate de cabeza"),
+    "ch_tackle_l_qf": ("Tacler", "Tackle", "Entrada"),
+    "kpch_gethit_f": ("Encaisser un coup", "Take a hit", "Recibir un golpe"),
+    "bt_gethit_f": ("Encaisser un coup", "Take a hit", "Recibir un golpe"),
+    "sk_gethit_l": ("Encaisser un coup", "Take a hit", "Recibir un golpe"),
+    "kpch_lookleft_na": ("Regarder à gauche", "Look left", "Mirar a la izquierda"),
+    "kp_save_l_qf": ("Arrêt à gauche", "Save on the left", "Parada a la izquierda"),
+    "kp_save_r_qf": ("Arrêt à droite", "Save on the right", "Parada a la derecha"),
+    "bt_swishbat_na": ("Faire tourner la batte", "Swing the bat around", "Hacer girar el bate"),
+    "bt_hitbg_l1": ("Frapper le Cognard à gauche", "Hit the Bludger on the left", "Golpear la Bludger a la izquierda"),
+    "bt_hitbg_r1": ("Frapper le Cognard à droite", "Hit the Bludger on the right", "Golpear la Bludger a la derecha"),
+    "sk_catchsnitch_na": ("Attraper le Vif d'or", "Catch the Snitch", "Atrapar la Snitch"),
+    "sk_bargeLeft_c": ("Bousculer", "Barge", "Embestir"),
+    "sk_kickleft_c": ("Donner un coup de pied", "Kick", "Patear"),
+    "sk_pch_l": ("Donner un coup de poing", "Punch", "Dar un puñetazo"),
+}
+_CARRURE = re.compile(r"^(med|sml)_na_")
+
 _ANGLES = {"20", "24", "45", "90", "135", "160", "180"}
 _CONNUS = set(_GLOSSAIRE) | _TELS_QUELS
 # Dans un mot collé, pas de lettre seule : « trot » deviendrait « t r o t ».
@@ -415,6 +453,9 @@ def mots(nom: str) -> list[str]:
 @lru_cache(maxsize=4096)
 def libelle(nom: str, langue: str) -> str | None:
     """Le nom à montrer dans `langue` ; None pour un mouvement du visage."""
+    quidditch = _QUIDDITCH.get(_CARRURE.sub("", nom))
+    if quidditch is not None:
+        return quidditch[{"fr": 0, "es": 2}.get(langue, 1)]
     if _VISAGE.search(nom):
         return None
     morceaux = _expressions(mots(nom))

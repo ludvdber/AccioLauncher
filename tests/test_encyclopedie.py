@@ -6,25 +6,26 @@ from src.core import encyclopedie, textures_ue1
 
 
 JEUX = ("hp1", "hp2", "hp3", "hp4", "hp5", "hp6")
+JEUX_PAR_RUBRIQUE = {encyclopedie.PERSONNAGES: (*JEUX, "qwc"), encyclopedie.BESTIAIRE: JEUX}
 
 
 class TestFiches:
-    def test_deux_rubriques_six_jeux(self):
-        for rubrique in (encyclopedie.PERSONNAGES, encyclopedie.BESTIAIRE):
-            assert encyclopedie.jeux(rubrique) == JEUX
+    def test_les_jeux_de_chaque_rubrique(self):
+        for rubrique, jeux in JEUX_PAR_RUBRIQUE.items():
+            assert encyclopedie.jeux(rubrique) == jeux
 
     def test_chaque_texte_dans_chaque_langue(self):
         langues = {"fr", "en", "es"}
-        for rubrique in (encyclopedie.PERSONNAGES, encyclopedie.BESTIAIRE):
-            for jeu in JEUX:
+        for rubrique, jeux in JEUX_PAR_RUBRIQUE.items():
+            for jeu in jeux:
                 for f in encyclopedie.fiches(rubrique, jeu):
                     for texte in (f.nom, f.sous_titre, f.texte):
                         assert not isinstance(texte, str), f.cle
                         assert {k for k, v in texte if v.strip()} >= langues, (jeu, f.cle)
 
     def test_cles_uniques_par_jeu(self):
-        for rubrique in (encyclopedie.PERSONNAGES, encyclopedie.BESTIAIRE):
-            for jeu in JEUX:
+        for rubrique, jeux in JEUX_PAR_RUBRIQUE.items():
+            for jeu in jeux:
                 cles = [f.cle for f in encyclopedie.fiches(rubrique, jeu)]
                 assert len(cles) == len(set(cles)), (rubrique, jeu)
 
@@ -162,8 +163,8 @@ class TestVue:
         assert fermees(75)[0] == set()
 
     def test_chaque_seuil_est_un_pourcentage(self):
-        for rubrique in (encyclopedie.PERSONNAGES, encyclopedie.BESTIAIRE):
-            for jeu in JEUX:
+        for rubrique, jeux in JEUX_PAR_RUBRIQUE.items():
+            for jeu in jeux:
                 for f in encyclopedie.fiches(rubrique, jeu):
                     assert 0 <= f.seuil <= 75, (jeu, f.cle)
                     if jeu in ("hp4", "hp6"):      # l'avancement ne s'y lit pas

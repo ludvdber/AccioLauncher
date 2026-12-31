@@ -98,6 +98,7 @@ class Maillage:
     origine: Point = (0.0, 0.0, 0.0)
     echelle: Point = (1.0, 1.0, 1.0)
     animation: str = ""             # l'objet `Animation` par défaut du maillage, vide sans
+    cadre: tuple[Point, Point] | None = None   # les deux coins que la visionneuse cadre ; None : tout le modèle
 
     @cached_property
     def peau(self) -> accio_lecteurs.Peau:
@@ -379,6 +380,9 @@ def de_la_fiche(dossier_exe: Path, fiche: encyclopedie.Fiche, cote: int = 512
     if chemin.suffix.lower() == ".ukx":   # HP3, Unreal 2
         from src.core import maillages_ue2
         return maillages_ue2.de_la_fiche(chemin, fiche.modele.nom)
+    if chemin.suffix.lower() == ".ccd":   # Quidditch
+        from src.core import maillages_qwc
+        return maillages_qwc.de_la_fiche(chemin, fiche.modele.nom)
     try:
         infos = chemin.stat()
     except OSError:

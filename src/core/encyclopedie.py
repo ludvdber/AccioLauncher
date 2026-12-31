@@ -49,7 +49,8 @@ class ImageJeu:
 @dataclass(frozen=True)
 class ModeleJeu:
     fichier: str                          # paquet relatif au dossier du jeu (« System/HarryPotter.u »)
-    nom: str                              # le `SkeletalMesh` (« skharryMesh ») ; HP5-HP6 : le flux du corps
+    nom: str                              # le `SkeletalMesh` (« skharryMesh ») ; HP5-HP6 : le flux du corps ;
+                                          # Quidditch : le rang du joueur dans son équipe
     tete: str = ""                        # HP5-HP6 : le flux de la tête d'un élève, posée sur le corps
 
 

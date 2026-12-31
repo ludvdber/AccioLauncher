@@ -205,12 +205,15 @@ class Visionneuse:
             # Cadré sur la pose montrée, pas sur la croix : sinon les bras tendus
             # rapetissent le personnage.
             bornes = [(min(p[k] for p in points), max(p[k] for p in points)) for k in range(3)]
+            sol = bornes[2][0]
+            if modele is not None and modele.cadre is not None:
+                bornes = list(zip(*modele.cadre, strict=True))
             self._centre = ((bornes[0][0] + bornes[0][1]) / 2, (bornes[1][0] + bornes[1][1]) / 2,
                             (bornes[2][0] + bornes[2][1]) / 2)
             self._taille = max(b - a for a, b in bornes) or 1.0
             # Le sol va sous les pieds : à −0,5 seulement si la hauteur est la plus
             # grande dimension (une araignée, plus longue que haute, l'aurait vu flotter).
-            self._bas = (bornes[2][0] - self._centre[2]) / self._taille
+            self._bas = (sol - self._centre[2]) / self._taille
         self.vue_de_face()
         self._mettre_en_route()
 
