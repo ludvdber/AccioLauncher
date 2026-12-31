@@ -79,6 +79,10 @@ QStatusBar {{
     border-top: 1px solid rgba(255, 255, 255, 0.04);
 }}
 
+QStatusBar::item {{
+    border: none;
+}}
+
 /* ---------- Zone carrousel ---------- */
 
 QWidget#carouselBar {{
