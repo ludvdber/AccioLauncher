@@ -844,6 +844,12 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "Multiplie les dégâts des sorts de Harry : à ×0,5, les ennemis tiennent deux "
             "fois plus longtemps.",
             choix=(1, 1.5, 0.75, 0.5, 0.33, 0.25), zero="D'origine", format_choix="×{}", onglet="difficulte", beta=True),
+    # HP2 (`uedamage.h` du correctif), lu au démarrage du jeu. Va avec la Coupe aux vrais points (`coupe_hp2`).
+    Reglage("points_perdus", "Accio.Hardcore", "HousePointsLost",
+            "Points perdus à chaque coup",
+            "Chaque coup qui blesse Harry retire des points à Gryffondor, jamais sous zéro. "
+            "Un défi de sort raté en retire dix fois plus.",
+            choix=(0, 1, 2, 5, 10), zero="Aucun", onglet="difficulte", beta=True),
     Reglage("reaction_ennemis", "Accio.Hardcore", "EnemyReaction",
             "Réaction des ennemis",
             "Les ennemis attendent moins entre deux attaques, esquivent et lancent Protego "

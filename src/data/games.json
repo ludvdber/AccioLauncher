@@ -1537,6 +1537,7 @@
         "quidditch",
         "degats_recus",
         "degats_infliges",
+        "points_perdus",
         "compteur_fps",
         "panneau_perfs",
         "coin_compteur",

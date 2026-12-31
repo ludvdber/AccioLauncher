@@ -21,7 +21,7 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 
 from src.core import (
-    json_garde, memoire_4go, reglages_graphiques, sous_titres, texte_hp3, texte_ue1, videos_lancement)
+    coupe_hp2, json_garde, memoire_4go, reglages_graphiques, sous_titres, texte_hp3, texte_ue1, videos_lancement)
 from src.core.chemins import chemin_relatif_sur
 from src.core.config import LAUNCHER_DATA_PATH
 from src.core.ecriture_atomique import ecrire_octets_atomique
@@ -122,7 +122,7 @@ def _adapte(game: GameData, f: FichierCible, chemin: Path) -> bool:
     polices = {p.chemin.lower() for p in texte_ue1.PAQUETS.get(game.id, ())}
     return (chemin.suffix.lower() == ".ini" or chemin.name == reglages_graphiques.NOM
             or f.chemin.lower() in polices or sous_titres.concerne(game.id, chemin)
-            or texte_hp3.concerne(game.id, chemin))
+            or texte_hp3.concerne(game.id, chemin) or coupe_hp2.concerne(game.id, chemin))
 
 
 def _video_passee(game: GameData, f: FichierCible, chemin: Path) -> bool:
