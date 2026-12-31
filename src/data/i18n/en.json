@@ -1939,7 +1939,7 @@
     "Visages et modèles détaillés": "Detailed faces and models",
     "De loin, le jeu remplace les personnages et les objets par des versions simplifiées : les visages deviennent grossiers à quelques mètres. « Toujours » garde leur version détaillée à toute distance.": "From a distance, the game swaps characters and objects for simplified versions: faces turn crude a few metres away. “Always” keeps their detailed version at any distance.",
     "Caméra libre": "Free camera",
-    "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. F8 pose Harry là où se trouve la caméra.": "For photos: F9, or both sticks pressed together, freezes the game and frees the camera; the same command gives control back. F8 puts Harry where the camera is.",
+    "Pour les photos : F9, ou les deux sticks enfoncés ensemble, fige le jeu et libère la caméra ; la même commande rend la main. La molette zoome, W et C penchent l'image, X la remet droite. F7 laisse vivre la scène, F8 pose Harry là où se trouve la caméra.": "For photos: F9, or both sticks pressed together, freezes the game and frees the camera; the same command hands control back. The wheel zooms, Z and C tilt the picture, X straightens it. F7 lets the scene run, F8 puts Harry where the camera is.",
     "Caméra qui ne tourne pas seule": "Camera that stays put",
     "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.": "The camera no longer turns on its own when Harry walks sideways: only the mouse and the right stick turn the view.",
     "Annuler l'import": "Cancel the import",
