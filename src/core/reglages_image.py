@@ -47,6 +47,7 @@ _PLACES: dict[str, tuple[str, str]] = {
     "fov_course": ("ecran", "Affichage"),
     "camera_libre": ("ecran", "Caméra"),
     "camera_orbite": ("ecran", "Caméra"),
+    "secousses": ("ecran", "Caméra"),
     "ecran_jeu": ("ecran", "Fenêtre"),
     "ecran_principal": ("ecran", "Fenêtre"),
     "premier_plan": ("ecran", "Fenêtre"),

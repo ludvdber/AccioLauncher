@@ -3056,6 +3056,7 @@
         "ombres_fines",
         "halo_fin",
         "modeles_detailles",
+        "secousses",
         "demarrage_sans_blocage"
       ],
       "dll_overrides": [
@@ -3646,6 +3647,7 @@
         "ombres_douces",
         "particules_lointaines",
         "modeles_detailles",
+        "secousses",
         "camera_libre",
         "camera_orbite"
       ],
