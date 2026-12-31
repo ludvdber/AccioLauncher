@@ -571,8 +571,9 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
     # limite (17 dans HP6, 24 dans HP5 avec le correctif) et ses salles vides.
     Reglage("eleves", "Accio.Game", "Students",
             "Élèves dans l'école",
-            "Plus d'élèves se promènent dans les couloirs et les cours. La nuit et pendant l'histoire, les lieux vides le restent.",
-            choix=(1, 2, 3), zero="D'origine", etiquettes=((2, "Deux fois plus"), (3, "Trois fois plus")),
+            "Plus d'élèves se promènent dans les couloirs et les cours. La nuit et pendant l'histoire, les lieux vides le restent. "
+            "« Énormément » va jusqu'à la limite du jeu : 32 élèves dans HP5, 17 dans HP6.",
+            choix=(1, 2, 3), zero="Normal", etiquettes=((2, "Beaucoup"), (3, "Énormément")),
             onglet="image", cout=(("CPU", 1), ("GPU", 1)), se_voit=True, correctif_min=(2, 6, 15)),
     # HP4, [Accio.Graphics] CullDistance et MaxFarClip du correctif (livrés 64 et 100 dans l'exe ; la clé
     # absente ou 0 les laisse). Posés ensemble le 2026-10-22 au camping de la Coupe du monde (16 et 1000) :
