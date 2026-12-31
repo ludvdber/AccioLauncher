@@ -29,7 +29,7 @@ _AIDEES = {".fre": "fr", ".int": "en", ".usa": "en", ".spa": "es"}
 _SUFFIXE = re.compile(r"\.[a-z]{3}")
 
 _GARDE = "\r\n[AccioOriginal]"
-_ENTRE = {"hp3": " | "}   # HP3 y passe à la ligne ; HP1 et HP2 n'ont aucun signe pour ça (vus en jeu)
+_ENTRE = {"hp3": "|"}   # HP3 y passe à la ligne ; HP1 et HP2 n'ont aucun signe pour ça (vus en jeu)
 _LETTRES_MAX = 500   # cinq lignes, ce que tient la bande noire sous l'image ; au-delà, une seule langue
 _LIGNE = re.compile(r'(?m)^(?P<nom>[^=\r\n;\[]+)=(?P<avant>"?(?:\[[^\]\r\n]*\])?)(?P<texte>[^"\r\n]*)(?P<apres>[^\r\n]*)')
 
