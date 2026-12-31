@@ -44,6 +44,15 @@
   },
   "lissage": {
    "autre": "Coupé"
+  },
+  "champ_vision": {
+   "autre": "×1,25"
+  },
+  "tons_moyens": {
+   "autre": "Plus clairs"
+  },
+  "retenue_jaune": {
+   "autre": "Aucun"
   }
  },
  "hp6": {
@@ -79,6 +88,15 @@
   },
   "vignette": {
    "autre": "Forte"
+  },
+  "brouillard": {
+   "autre": "Éteint"
+  },
+  "champ_vision": {
+   "autre": "×1,25"
+  },
+  "tons_moyens": {
+   "autre": "Plus clairs"
   }
  },
  "hp7a": {
@@ -101,6 +119,18 @@
   },
   "couleurs": {
    "autre": "D'origine"
+  },
+  "champ_vision": {
+   "autre": "×1,25"
+  },
+  "tons_moyens": {
+   "autre": "Plus clairs"
+  },
+  "noirs_releves": {
+   "autre": "Relevés"
+  },
+  "virage": {
+   "autre": "Marqué"
   }
  },
  "hp7b": {
