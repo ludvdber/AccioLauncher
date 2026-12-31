@@ -77,6 +77,19 @@ class TestReglages:
         porteurs = {j["id"] for j in catalogue["games"] if "force_halo" in j.get("fix_settings", ())}
         assert porteurs == {"hp5", "hp6"}
 
+    def test_aide_pour_daltoniens_de_hp4_a_hp7_partie_2(self, catalogue):
+        """Le filtre est dans la dernière passe de `d3d9.dll` : HP1 à HP3 et Quidditch ne l'ont pas."""
+        for ident in ("daltonien", "daltonien_force"):
+            porteurs = {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())}
+            assert porteurs == {"hp4", "hp5", "hp6", "hp7a", "hp7b"}
+
+    def test_ecran_large_et_sous_titres(self, catalogue):
+        """HP4 prend l'angle de vue en hauteur : rien n'y est coupé en écran large."""
+        attendus = {"format_image_hp4": {"hp4"}, "format_image": {"hp5", "hp6", "hp7a"},
+                    "hauteur_gardee": {"hp5", "hp6"}, "taille_sous_titres": {"hp4", "hp5", "hp6"}}
+        for ident, jeux in attendus.items():
+            assert {j["id"] for j in catalogue["games"] if ident in j.get("fix_settings", ())} == jeux
+
     def test_decor_entier_sur_hp6_seulement(self, catalogue):
         """Catalogue 0.57 (2026-11-13) : `ZoneCulling` n'existe que dans le correctif de HP6 ; l'ini livré porte
         2 (décision de Ludo), le joueur le change dans l'onglet Image."""
