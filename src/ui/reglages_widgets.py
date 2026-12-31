@@ -22,7 +22,7 @@ from src.core.i18n import tr
 from src.ui.composants import ENCRE_DOUCE, pastille, police
 from src.ui.fonts import cinzel
 from src.ui.reglages_rubriques import _COULEURS_COUT
-from src.ui.theme import RAYON_CARTE, encrer
+from src.ui.theme import RAYON_CARTE, current, encrer
 
 _JAQUETTE = QSize(58, 80)
 
@@ -211,5 +211,13 @@ class _Disposition(QWidget):
 
 
 class _CartePrereglage(_CarteCliquable):
-    def __init__(self, titre: str, phrase: str, repere: QWidget | None) -> None:
+    def __init__(self, titre: str, phrase: str, repere: QWidget | None, conseille: bool = False) -> None:
         super().__init__("prereglage", titre, phrase, repere)
+        if conseille:
+            mention = QLabel(tr("Conseillé pour votre PC"))
+            mention.setFont(police(12, gras=True))
+            mention.setWordWrap(True)
+            encrer(mention, current().accent_light)
+            mention.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+            self.layout().addWidget(mention)
+            self.setAccessibleDescription(f"{mention.text()}. {phrase}")

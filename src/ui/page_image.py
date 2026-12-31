@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core import reglages_correctif as rc
-from src.core import apercus_image, reglages_image, resolution_jeu
+from src.core import apercus_image, conseil_image, reglages_image, resolution_jeu
 from src.core.config import Config
 from src.core.game_data import GameData
 from src.core.i18n import tr, trn, typo
@@ -1122,8 +1122,10 @@ class PageImage(QWidget):
         self._groupe_prereglages = QButtonGroup(self)
         self._groupe_prereglages.setExclusive(True)
         cartes = []
+        conseil = conseil_image.pour_ce_pc(resolution_jeu.ecran_entier())
         for rang, (ident, nom, texte, _v) in enumerate(self._prereglages):
-            carte = _CartePrereglage(tr(nom), tr(texte), _Points(min(rang + 1, 3), largeur_segment=16))
+            carte = _CartePrereglage(tr(nom), tr(texte), _Points(min(rang + 1, 3), largeur_segment=16),
+                                     conseille=ident == conseil)
             carte.clicked.connect(lambda _c=False, i=ident: self.choisir_prereglage(i))
             carte.setProperty("prereglage", ident)
             carte.installEventFilter(self)
