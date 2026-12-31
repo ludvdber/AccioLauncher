@@ -221,6 +221,12 @@ REGLAGES: dict[str, Reglage] = {r.ident: r for r in (
             "La caméra ne tourne plus toute seule quand Harry marche de côté : seuls la souris et le stick droit tournent la vue.",
             defaut=False, onglet="affichage", beta=True, correctif_min=(2, 6),
             cles_liees=(("CameraDistanceReturn", "2"),)),
+    # HP4, HP5 et HP6, `StillCamera` du correctif : les secousses n'arrivent plus à la caméra.
+    Reglage("secousses", "Accio.Game", "CameraShake",
+            "Secousses de la caméra",
+            "Les explosions et les chutes font trembler l'image. Éteint, la caméra reste stable : utile si elles "
+            "donnent mal à la tête.",
+            onglet="affichage", correctif_min=(2, 6, 15)),
     # [Accio.Window] Monitor du correctif (2026-11-24, ticket #47 ; VU : HP4 en 3840x2160 sur
     # l'écran 4K secondaire, essais 76-77) : fenêtre ET carte graphique de l'écran DISPLAYN de Windows ; 0 = là
     # où Windows le met. Il passe avant « Toujours sur l'écran principal ».
@@ -919,7 +925,7 @@ VALEURS_DU_JEU: dict[str, ValeurChoix | bool] = {
     "ombres_douces": False, "ombres_floutees": 0, "particules_lointaines": 0, "decor_entier": 1, "halo": False,
     "force_halo": 100, "rayons": False, "couleurs": False, "vivacite": 0, "contraste": 0,
     "vignette": 0, "brouillard": True, "vert_relief": 0, "ciel": 0,
-    "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False,
+    "modeles_detailles": 0, "camera_libre": False, "camera_orbite": False, "secousses": True,
     "ombres_fines": 0, "halo_fin": 0, "petits_objets_lointains": 0, "horizon": 0,
     "tons_moyens": 1, "temperature": 0, "noirs_releves": 0, "exposition": 1, "teinte": 0, "virage": 0,
     "retenue_jaune": 0, "retenue_vert": 0,
