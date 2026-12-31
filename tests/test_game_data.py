@@ -298,11 +298,12 @@ class TestCatalogueTraduit:
         assert game.description == "Test game EN"
         assert game.versions[0].changes == ("Original game release",)
 
-    def test_langue_absente_retombe_sur_le_francais(self):
-        """L'espagnol n'est pas fourni pour ce jeu : le français doit rester."""
-        game = self._parse("es")
-        assert game.name == "HP Test"
-        assert game.description == "Test game"
+    def test_langue_absente_retombe_sur_l_anglais(self):
+        """Ni l'espagnol ni le polonais ne sont fournis pour ce jeu : l'anglais les remplace."""
+        for langue in ("es", "pl"):
+            game = self._parse(langue)
+            assert game.name == "HP Test EN"
+            assert game.description == "Test game EN"
 
     def test_repli_par_champ(self):
         """Un bloc partiel (nom traduit, description non) reste utilisable tel quel."""

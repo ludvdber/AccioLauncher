@@ -41,8 +41,8 @@ class TestCharger:
         assert [m.fichier for m in morceaux] == ["a"]     # la langue source est exigée
         monkeypatch.setattr(i18n, "_lang", "en")
         assert morceaux[0].titre == "Hogwarts, 1"
-        monkeypatch.setattr(i18n, "_lang", "es")         # absente : le français
-        assert morceaux[0].titre == "Poudlard, 1"
+        monkeypatch.setattr(i18n, "_lang", "es")         # absente : l'anglais
+        assert morceaux[0].titre == "Hogwarts, 1"
 
     def test_aucun_titre_francais_sans_traduction(self):
         """HP4 à HP6 : chaque titre a son anglais et son espagnol (les titres de

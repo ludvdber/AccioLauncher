@@ -13,11 +13,12 @@
   jeux qui ont quelque chose à dire se laissent choisir.
 """
 
+from collections.abc import Iterable
 from datetime import date
 from html import escape
 
 from PyQt6.QtCore import QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
+from PyQt6.QtGui import QColor, QFontMetrics, QLinearGradient, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from src.core.formatting import format_relative_date
@@ -28,6 +29,7 @@ from src.ui.focus_visible import PROPRIETE as _FOCUS_CLAVIER, marquer
 from src.ui.fonts import body_font, cinzel
 from src.ui.galerie_page import nom_court
 from src.ui.jaquettes import jaquette
+from src.ui.stats_widgets import _duree
 from src.ui.theme import accent_qcolor, current as theme_courant
 
 _ROMAINS = ("I", "II", "III", "IV", "V", "VI", "VII")
@@ -39,6 +41,7 @@ _COL_TEMPS = 210
 _COL_PARTIES = 64
 _COL_DERNIERE = 150
 _BARRE_MAX = 90
+_RESTE_TEMPS = _BARRE_MAX + 12    # la barre et son écart, à gauche de la durée
 _JAQUETTE = (30, 42)
 # Une ligne suit la hauteur offerte, entre ces deux bornes, et sa jaquette avec elle : à
 # 1920×1080, des timbres de 30 × 42 laissaient 400 px vides sous le tableau.
@@ -132,6 +135,12 @@ def _cellule(texte: str, largeur: int, *, droite: bool = False,
     if droite:
         lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     return lbl
+
+
+def _largeur(textes: Iterable[str], minimum: int) -> int:
+    """La colonne, élargie au plus long de ses textes : « 14 października 2026 » perdait son 1 en polonais."""
+    mesure = QFontMetrics(body_font(13))
+    return max([minimum, *(mesure.horizontalAdvance(t) + 4 for t in textes)])
 
 
 def _quand(jour: date) -> str:
@@ -230,7 +239,9 @@ class _Releve(QWidget):
         # Sans aucune partie comptée (temps hérité d'avant le journal), la
         # colonne ne serait qu'une rangée de cases vides.
         self._avec_parties = any(parties.values())
-        couche.addWidget(self._entete(self._avec_parties))
+        self._col_temps = _largeur((_duree(s) for s in temps.values() if s), _COL_TEMPS - _RESTE_TEMPS) + _RESTE_TEMPS
+        self._col_derniere = _largeur((_quand(j) for j in dernieres.values()), _COL_DERNIERE)
+        couche.addWidget(self._entete())
 
         temps_max = max(temps.values(), default=0)
         self._courts = {e.game.id: nom_court(e.game.name) for e in self._entrees}
@@ -264,8 +275,7 @@ class _Releve(QWidget):
 
     # ──────────────────── Construction ────────────────────
 
-    @staticmethod
-    def _entete(avec_parties: bool = True) -> QWidget:
+    def _entete(self) -> QWidget:
         entete = QWidget()
         rang = QHBoxLayout(entete)
         rang.setContentsMargins(0, 0, 0, 8)
@@ -273,10 +283,10 @@ class _Releve(QWidget):
         style = f"color: {_GRIS}; letter-spacing: 2px; background: transparent;"
         for texte, largeur, droite in ((tr("Année"), _COL_ANNEE, False),
                                        (tr("Jeu"), 0, False),
-                                       (tr("Temps de jeu"), _COL_TEMPS, False),
+                                       (tr("Temps de jeu"), self._col_temps, False),
                                        (tr("Parties"), _COL_PARTIES, True),
-                                       (tr("Dernière partie"), _COL_DERNIERE, True)):
-            if texte == tr("Parties") and not avec_parties:
+                                       (tr("Dernière partie"), self._col_derniere, True)):
+            if texte == tr("Parties") and not self._avec_parties:
                 continue
             lbl = QLabel(texte.upper())
             lbl.setTextFormat(Qt.TextFormat.PlainText)
@@ -339,12 +349,11 @@ class _Releve(QWidget):
 
         secondes = temps.get(gid, 0)
         if secondes:
-            from src.ui.stats_widgets import _duree
             bloc = QWidget()
-            bloc.setFixedWidth(_COL_TEMPS)
+            bloc.setFixedWidth(self._col_temps)
             bloc_rang = QHBoxLayout(bloc)
             bloc_rang.setContentsMargins(0, 0, 0, 0)
-            bloc_rang.setSpacing(12)
+            bloc_rang.setSpacing(_RESTE_TEMPS - _BARRE_MAX)
             bloc_rang.addWidget(_Barre(secondes / temps_max if temps_max else 0))
             valeur = QLabel(_duree(secondes))
             valeur.setTextFormat(Qt.TextFormat.PlainText)
@@ -355,16 +364,16 @@ class _Releve(QWidget):
         elif self._legendes.get(gid):
             # Des sauvegardes, aucun temps chronométré : « Non chronométré »,
             # jamais une estimation.
-            rang.addWidget(_cellule(self._legendes[gid], _COL_TEMPS, couleur=_GRIS))
+            rang.addWidget(_cellule(self._legendes[gid], self._col_temps, couleur=_GRIS))
         else:
-            rang.addWidget(_cellule(tr("Pas encore lancé"), _COL_TEMPS,
+            rang.addWidget(_cellule(tr("Pas encore lancé"), self._col_temps,
                                     couleur=_GRIS, italique=True))
 
         n = parties.get(gid, 0)
         if self._avec_parties:
             rang.addWidget(_cellule(str(n) if n else "", _COL_PARTIES, droite=True))
         jour = dernieres.get(gid)
-        rang.addWidget(_cellule(_quand(jour) if jour else "", _COL_DERNIERE, droite=True,
+        rang.addWidget(_cellule(_quand(jour) if jour else "", self._col_derniere, droite=True,
                                 couleur="#a9a7c4"))
         self._lignes.append(ligne)
         return ligne
