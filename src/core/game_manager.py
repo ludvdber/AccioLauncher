@@ -16,7 +16,8 @@ from src.core import captures, compat, demarrage, import_maj, incrustation_wine,
 from src.core.chemins import chemin_relatif_sur
 from src.core import game_language as langue
 from src.core import copies_sauvegardes, memoire_4go, reglages_correctif, reprise, resolution_jeu, stats
-from src.core import journaux_jeux, mode_course, qualite_rendu, restes_archives, texte_ue1, une_vie
+from src.core import (journaux_jeux, mode_course, noms_dialogues, qualite_rendu, restes_archives, texte_ue1, une_vie,
+                      visee)
 from src.core.catalogue_blocs import GameLanguage, LangueFichiers, Trailer
 from src.core.config import Config, cache_pour
 from src.core.game_registry import Confirmer
@@ -320,6 +321,9 @@ class GameManager:
         apply_ini_patches(game, self.config)
         # HP1/HP2 : la qualité du rendu D3D11 choisie dans ses réglages, après les patchs.
         qualite_rendu.appliquer(game, self.config)
+        # HP1 à HP3 : viser d'un clic, et le nom de celui qui parle, au choix du joueur.
+        visee.appliquer(game, self.config)
+        noms_dialogues.appliquer(game, self.config)
         # Taille de fenêtre APRÈS la restauration, qui recopierait le modèle
         # (1024×768 pour HP2) ; écrite à chaque fois, raison dans le module.
         taille = resolution_jeu.appliquer(game, self.config, resolution_jeu.place_pour(game, self.config),

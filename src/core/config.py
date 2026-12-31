@@ -144,6 +144,11 @@ def _as_map(value: object, type_valeur: type) -> dict[str, Any]:
             and not isinstance(v, bool)}
 
 
+def _as_oui_non(value: object) -> dict[str, bool]:
+    """id → oui ou non ; toute autre valeur est écartée."""
+    return {k: v for k, v in _as_dict(value).items() if isinstance(k, str) and isinstance(v, bool)}
+
+
 def _as_rendu(value: object) -> dict[str, dict[str, str]]:
     """id → {clé → valeur}, textes seulement : un jeu ou une clé mal typés sont écartés."""
     return {jeu: cles for jeu, brut in _as_dict(value).items()
@@ -163,7 +168,7 @@ def _as_reprise(data: dict[str, Any]) -> dict[str, bool]:
     """
     brut = data.get("reprise")
     if isinstance(brut, dict):
-        return {k: v for k, v in brut.items() if isinstance(k, str) and isinstance(v, bool)}
+        return _as_oui_non(brut)
     if _as_bool(data.get("reprise_demandee"), False):
         choix = _as_bool(data.get("reprise_directe"), False)
         return dict.fromkeys(_JEUX_REPRISE, choix)
@@ -257,6 +262,12 @@ class Config:
     # Taille du texte de HP1/HP2 (id → « petit », « grand », « tres_grand »,
     # « origine »). Absent : automatique, d'après la hauteur de l'image (`texte_ue1`).
     taille_texte: dict[str, str] = field(default_factory=dict)
+    # Viser d'un clic (HP1 à HP3, id → oui) : absent, `User.ini` garde sa ligne (`visee`).
+    visee_d_un_clic: dict[str, bool] = field(default_factory=dict)
+    # Le nom devant chaque sous-titre (HP1 à HP3, id → oui) : absent, leurs textes restent tels quels (`noms_dialogues`).
+    noms_dialogues: dict[str, bool] = field(default_factory=dict)
+    # Le bouton de la manette dans les conseils (HP1 à HP3, id → oui) : absent, selon la manette branchée.
+    boutons_dialogues: dict[str, bool] = field(default_factory=dict)
     # Le rendu D3D11 de HP1/HP2 réglé dans le launcher (id → {clé de `[D3D11Drv.D3D11RenderDevice]` →
     # valeur écrite}), posé à chaque lancement (`qualite_rendu`). Une clé absente : l'ini garde la sienne.
     rendu_d3d11: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -325,6 +336,9 @@ class Config:
                     game_language=_as_map(data.get("game_language"), str),
                     resolution_jeu=_as_map(data.get("resolution_jeu"), str),
                     taille_texte=_as_map(data.get("taille_texte"), str),
+                    visee_d_un_clic=_as_oui_non(data.get("visee_d_un_clic")),
+                    noms_dialogues=_as_oui_non(data.get("noms_dialogues")),
+                    boutons_dialogues=_as_oui_non(data.get("boutons_dialogues")),
                     rendu_d3d11=_as_rendu(data.get("rendu_d3d11")),
                     qualite_rendu=_as_map(data.get("qualite_rendu"), str),
                     ecran_ignore=_as_str(data.get("ecran_ignore"), ""),
@@ -388,6 +402,9 @@ class Config:
                 "game_language": self.game_language,
                 "resolution_jeu": self.resolution_jeu,
                 "taille_texte": self.taille_texte,
+                "visee_d_un_clic": self.visee_d_un_clic,
+                "noms_dialogues": self.noms_dialogues,
+                "boutons_dialogues": self.boutons_dialogues,
                 "rendu_d3d11": self.rendu_d3d11,
                 "qualite_rendu": self.qualite_rendu,
                 "ecran_ignore": self.ecran_ignore,

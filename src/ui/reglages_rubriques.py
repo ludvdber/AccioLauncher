@@ -22,8 +22,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.core import (captures, difficulte_jeu, manette, preference_gpu, reglages_correctif, reprise,
-                      resolution_jeu, texte_ue1, videos_lancement)
+from src.core import (captures, difficulte_jeu, manette, noms_dialogues, preference_gpu, reglages_correctif, reprise,
+                      resolution_jeu, texte_ue1, videos_lancement, visee)
 from src.core import difficulte_presets as dp
 from src.core.i18n import tr
 from src.core.reglages_table import Reglage
@@ -395,6 +395,53 @@ class RubriquesDuJeu:
         lbl.setContentsMargins(20, 14, 20, 14)
         carte.ajouter(lbl)
         self._section(corps, entete, carte)
+
+    def _section_accessibilite(self, corps: QVBoxLayout) -> bool:
+        """HP1 à HP3 : viser sans garder le bouton enfoncé, et ce que les sous-titres disent en plus : qui
+        parle, et le bouton de la manette. Posés au lancement."""
+        config = self.manager.config
+        lignes = []
+        if visee.gere(self.game):
+            lignes.append((config.visee_d_un_clic, tr("Viser d'un clic"), tr(
+                "Un premier clic pour viser, un second pour lancer le sort : plus besoin de garder le bouton "
+                "enfoncé. Vaut aussi pour la manette.")))
+        if noms_dialogues.gere(self.game):
+            lignes.append((config.noms_dialogues, tr("Nom de celui qui parle"), tr(
+                "Chaque sous-titre commence par le nom du personnage : « Ron : Suis-moi ! ». Pour le jeu en "
+                "français, en anglais et en espagnol.")))
+        if not lignes:
+            return False
+        carte = Carte()
+        for choix, titre, aide in lignes:
+            bascule = ToggleSwitch(choix.get(self.game.id, False))
+            bascule.toggled.connect(lambda oui, c=choix: self._on_accessibilite(c, oui))
+            carte.ajouter(self._ligne(titre, bascule, aide))
+        if noms_dialogues.gere(self.game):
+            carte.ajouter(self._ligne(tr("Boutons de la manette dans les conseils"), self._controle_boutons(), tr(
+                "Les conseils du jeu parlent de la souris : le bouton de la manette s'ajoute à côté. "
+                "« Maintiens le bouton gauche de la souris [R2/RT]. » Automatique : quand une manette est "
+                "branchée au lancement.")))
+        self._section(corps, self._titre_rubrique(tr("Accessibilité")), carte)
+        return True
+
+    def _controle_boutons(self) -> QComboBox:
+        choix = self._liste()
+        for libelle, valeur in ((tr("Automatique"), None), (tr("Toujours"), True), (tr("Jamais"), False)):
+            choix.addItem(libelle, valeur)
+        choix.setCurrentIndex((None, True, False).index(self.manager.config.boutons_dialogues.get(self.game.id)))
+        choix.currentIndexChanged.connect(lambda _i, c=choix: self._on_boutons(c.currentData()))
+        return choix
+
+    def _on_boutons(self, oui: bool | None) -> None:
+        if oui is None:
+            self.manager.config.boutons_dialogues.pop(self.game.id, None)
+            self.manager.config.save()
+        else:
+            self._on_accessibilite(self.manager.config.boutons_dialogues, oui)
+
+    def _on_accessibilite(self, choix: dict[str, bool], oui: bool) -> None:
+        choix[self.game.id] = oui
+        self.manager.config.save()
 
     def _section_manette(self, corps: QVBoxLayout) -> bool:
         """« Jouer à la manette » (HP5, HP6) : le choix que le jeu garde dans le registre.
