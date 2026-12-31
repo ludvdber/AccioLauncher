@@ -30,6 +30,7 @@ LIBELLES = ("Coupé", "Coupés", "Allumé", "Aucune", "D'origine", "Maximale", "
             "Plus sombre", "Relevés", "Forte",
             # Paires du 2026-12-31 : réglages de couleur.
             "Plus clairs", "Marqué", "Vert difficile à voir", "Plus rose", "Plus verte", "Plus froide",
+            "Très forte",
             # Sous-titres de HP1 à HP3.
             "Jamais", "Dyslexie", "Très grande", "Jaune")
 
