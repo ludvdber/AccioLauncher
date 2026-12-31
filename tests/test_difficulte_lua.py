@@ -180,3 +180,43 @@ class TestParLesReglages:
         rc.remettre_origine(ini, [REGLAGES["reaction_ennemis"]])
         assert list((jeu / dl.DOSSIER_FOURNI).iterdir()) == []
         assert rc.lire(ini, REGLAGES["reaction_ennemis"]).valeur == 1
+
+
+class TestDossierAbsent:
+    """Un HP6 importé n'a pas le dossier `lua`, que l'archive ne porte pas parce qu'il est vide."""
+
+    @pytest.fixture
+    def importe(self, jeu):
+        (jeu / "lua").rmdir()
+        return jeu
+
+    def test_cree_et_la_difficulte_reglee_passe_aux_scripts(self, importe):
+        ini = importe / "d3d9.ini"
+        reglage = REGLAGES["degats_recus"]
+        rc.ecrire(ini, reglage, 2.0)
+        assert rc.valeur_posee(ini, reglage.section, reglage.cle) == "2"
+        rc.rattraper(ini)
+        assert (importe / "lua").is_dir()
+        assert rc.valeur_posee(ini, reglage.section, reglage.cle) == "1", "les deux se multiplieraient"
+        assert "facteur = 2" in _script(importe, "degats_recus")
+        assert rc.lire(ini, reglage).valeur == 2
+        assert [p.name for p in (importe / dl.DOSSIER_FOURNI).iterdir()] == ["degats_recus.lua"]
+        assert not rc.creer_dossier_lua(ini)
+
+    @pytest.mark.parametrize("dossier", ["", "0", "..\\ailleurs", "Z:\\scripts"])
+    def test_rien_hors_du_jeu_ni_quand_lua_est_coupe(self, importe, dossier):
+        avant = {p.name for p in importe.iterdir()}
+        (importe / "d3d9.ini").write_bytes(INI.replace("LuaFolder=lua", f"LuaFolder={dossier}").encode("ascii"))
+        rc.creer_dossier_lua(importe / "d3d9.ini")
+        assert {p.name for p in importe.iterdir()} == avant
+
+    def test_valeur_ecrite_a_la_main_laissee(self, importe):
+        ini = importe / "d3d9.ini"
+        ini.write_bytes(INI.replace("DamageTaken=1", "DamageTaken=1234").encode("ascii"))
+        rc.rattraper(ini)
+        assert not (importe / "lua").exists()
+        assert rc.valeur_posee(ini, "Accio.Hardcore", "DamageTaken") == "1234"
+
+    def test_sans_l_hote_rien(self, importe):
+        (importe / dl.HOTE).unlink()
+        assert not rc.creer_dossier_lua(importe / "d3d9.ini")
