@@ -3156,6 +3156,491 @@
      "nom": "events/body_models/body_nick.str.shd"
     }
    }
+  ],
+  "qwc": [
+   {
+    "cle": "harry",
+    "nom": {
+     "fr": "Harry Potter",
+     "en": "Harry Potter",
+     "es": "Harry Potter"
+    },
+    "role": {
+     "fr": "Attrapeur de Gryffondor",
+     "en": "Gryffindor Seeker",
+     "es": "Buscador de Gryffindor"
+    },
+    "texte": {
+     "fr": "Le plus jeune attrapeur de Poudlard depuis un siècle. Il poursuit le Vif d'or pendant que ses coéquipiers marquent.",
+     "en": "Hogwarts' youngest Seeker in a century. He chases the Golden Snitch while his teammates score.",
+     "es": "El buscador más joven de Hogwarts en un siglo. Persigue la snitch dorada mientras sus compañeros marcan."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Gryff.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "dubois",
+    "nom": {
+     "fr": "Olivier Dubois",
+     "en": "Oliver Wood",
+     "es": "Oliver Wood"
+    },
+    "role": {
+     "fr": "Gardien et capitaine de Gryffondor",
+     "en": "Gryffindor Keeper and captain",
+     "es": "Guardián y capitán de Gryffindor"
+    },
+    "texte": {
+     "fr": "Il ne vit que pour le Quidditch. Devant les trois anneaux, il arrête les tirs des poursuiveurs adverses.",
+     "en": "He lives for Quidditch. In front of the three hoops, he saves the opposing Chasers' shots.",
+     "es": "Vive para el quidditch. Ante los tres aros, detiene los tiros de los cazadores rivales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Gryff.ccd",
+     "nom": "5"
+    }
+   },
+   {
+    "cle": "fred",
+    "nom": {
+     "fr": "Fred Weasley",
+     "en": "Fred Weasley",
+     "es": "Fred Weasley"
+    },
+    "role": {
+     "fr": "Batteur de Gryffondor",
+     "en": "Gryffindor Beater",
+     "es": "Golpeador de Gryffindor"
+    },
+    "texte": {
+     "fr": "Avec son jumeau George, il renvoie les Cognards sur l'équipe d'en face, la batte à la main.",
+     "en": "With his twin George, he sends the Bludgers back at the other team, bat in hand.",
+     "es": "Con su gemelo George, devuelve las bludgers al equipo contrario, bate en mano."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Gryff.ccd",
+     "nom": "0"
+    }
+   },
+   {
+    "cle": "george",
+    "nom": {
+     "fr": "George Weasley",
+     "en": "George Weasley",
+     "es": "George Weasley"
+    },
+    "role": {
+     "fr": "Batteur de Gryffondor",
+     "en": "Gryffindor Beater",
+     "es": "Golpeador de Gryffindor"
+    },
+    "texte": {
+     "fr": "L'autre moitié du duo de batteurs : il protège les poursuiveurs de Gryffondor des Cognards.",
+     "en": "The other half of the Beater duo: he shields Gryffindor's Chasers from the Bludgers.",
+     "es": "La otra mitad del dúo de golpeadores: protege de las bludgers a los cazadores de Gryffindor."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Gryff.ccd",
+     "nom": "1"
+    }
+   },
+   {
+    "cle": "drago",
+    "nom": {
+     "fr": "Drago Malefoy",
+     "en": "Draco Malfoy",
+     "es": "Draco Malfoy"
+    },
+    "role": {
+     "fr": "Attrapeur de Serpentard",
+     "en": "Slytherin Seeker",
+     "es": "Buscador de Slytherin"
+    },
+    "texte": {
+     "fr": "Le rival de Harry jusque dans les airs, où il compte bien attraper le Vif d'or avant lui.",
+     "en": "Harry's rival even in the air, where he fully intends to catch the Snitch first.",
+     "es": "El rival de Harry incluso en el aire, donde piensa atrapar la snitch antes que él."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Slyth.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "flint",
+    "nom": {
+     "fr": "Marcus Flint",
+     "en": "Marcus Flint",
+     "es": "Marcus Flint"
+    },
+    "role": {
+     "fr": "Poursuiveur et capitaine de Serpentard",
+     "en": "Slytherin Chaser and captain",
+     "es": "Cazador y capitán de Slytherin"
+    },
+    "texte": {
+     "fr": "Il mène Serpentard à la manière forte : le Souafle d'abord, les politesses ensuite.",
+     "en": "He leads Slytherin the hard way: the Quaffle first, manners later.",
+     "es": "Dirige Slytherin a las bravas: primero la quaffle, después los modales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Slyth.ccd",
+     "nom": "2"
+    }
+   },
+   {
+    "cle": "cho",
+    "nom": {
+     "fr": "Cho Chang",
+     "en": "Cho Chang",
+     "es": "Cho Chang"
+    },
+    "role": {
+     "fr": "Attrapeuse de Serdaigle",
+     "en": "Ravenclaw Seeker",
+     "es": "Buscadora de Ravenclaw"
+    },
+    "texte": {
+     "fr": "Elle présente l'équipe de Serdaigle au joueur et file après le Vif d'or.",
+     "en": "She introduces the Ravenclaw team to the player and races after the Golden Snitch.",
+     "es": "Presenta al jugador el equipo de Ravenclaw y vuela tras la snitch dorada."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Raven.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "davies",
+    "nom": {
+     "fr": "Roger Davies",
+     "en": "Roger Davies",
+     "es": "Roger Davies"
+    },
+    "role": {
+     "fr": "Poursuiveur de Serdaigle",
+     "en": "Ravenclaw Chaser",
+     "es": "Cazador de Ravenclaw"
+    },
+    "texte": {
+     "fr": "Avec les deux autres poursuiveurs de Serdaigle, il fait circuler le Souafle jusqu'aux anneaux.",
+     "en": "With Ravenclaw's two other Chasers, he passes the Quaffle all the way to the hoops.",
+     "es": "Con los otros dos cazadores de Ravenclaw, hace circular la quaffle hasta los aros."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Raven.ccd",
+     "nom": "4"
+    }
+   },
+   {
+    "cle": "cedric",
+    "nom": {
+     "fr": "Cedric Diggory",
+     "en": "Cedric Diggory",
+     "es": "Cedric Diggory"
+    },
+    "role": {
+     "fr": "Attrapeur de Poufsouffle",
+     "en": "Hufflepuff Seeker",
+     "es": "Buscador de Hufflepuff"
+    },
+    "texte": {
+     "fr": "L'attrapeur de Poufsouffle, un adversaire loyal et l'un des plus sérieux de Poudlard.",
+     "en": "Hufflepuff's Seeker, a fair opponent and one of the toughest at Hogwarts.",
+     "es": "El buscador de Hufflepuff, un adversario leal y uno de los más serios de Hogwarts."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Huffle.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "preece",
+    "nom": {
+     "fr": "Malcolm Preece",
+     "en": "Malcolm Preece",
+     "es": "Malcolm Preece"
+    },
+    "role": {
+     "fr": "Poursuiveur de Poufsouffle",
+     "en": "Hufflepuff Chaser",
+     "es": "Cazador de Hufflepuff"
+    },
+    "texte": {
+     "fr": "« Enchanté de vous rencontrer » : c'est lui qui accueille le joueur chez Poufsouffle.",
+     "en": "“Pleased to meet you”: he is the one who welcomes the player to Hufflepuff.",
+     "es": "«Encantado de conocerte»: es él quien recibe al jugador en Hufflepuff."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Huffle.ccd",
+     "nom": "2"
+    }
+   },
+   {
+    "cle": "bibine",
+    "nom": {
+     "fr": "Madame Bibine",
+     "en": "Madam Hooch",
+     "es": "Madame Hooch"
+    },
+    "role": {
+     "fr": "Professeur de vol et arbitre",
+     "en": "Flying teacher and referee",
+     "es": "Profesora de vuelo y árbitra"
+    },
+    "texte": {
+     "fr": "Elle libère les balles, arbitre les matchs et encadre les défis des quatre maisons.",
+     "en": "She releases the balls, referees the matches and oversees the four houses' challenges.",
+     "es": "Suelta las pelotas, arbitra los partidos y supervisa los desafíos de las cuatro casas."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Hooch.ccd",
+     "nom": "0"
+    }
+   },
+   {
+    "cle": "cloggs",
+    "nom": {
+     "fr": "Edgar Cloggs",
+     "en": "Edgar Cloggs",
+     "es": "Edgar Cloggs"
+    },
+    "role": {
+     "fr": "Fantôme du terrain de Quidditch",
+     "en": "Ghost of the Quidditch pitch",
+     "es": "Fantasma del campo de quidditch"
+    },
+    "texte": {
+     "fr": "Il hante le terrain depuis si longtemps que personne ne se souvient de son arrivée. Son plaisir : voler le Souafle aux poursuiveurs pendant leur défi.",
+     "en": "He has haunted the pitch for as long as anyone can remember. His favourite game: stealing the Quaffle from Chasers during their challenge.",
+     "es": "Ronda el campo desde que se tiene memoria. Su diversión: robar la quaffle a los cazadores durante su desafío."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/edgarclo.ccd",
+     "nom": "0"
+    }
+   },
+   {
+    "cle": "allemagne",
+    "nom": {
+     "fr": "Équipe d'Allemagne",
+     "en": "Germany team",
+     "es": "Equipo de Alemania"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe d'Allemagne, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Germany team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Alemania, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Germany.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "angleterre",
+    "nom": {
+     "fr": "Équipe d'Angleterre",
+     "en": "England team",
+     "es": "Equipo de Inglaterra"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe d'Angleterre, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The England team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Inglaterra, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/England.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "australie",
+    "nom": {
+     "fr": "Équipe d'Australie",
+     "en": "Australia team",
+     "es": "Equipo de Australia"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe d'Australie, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Australia team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Australia, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Aus.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "bulgarie",
+    "nom": {
+     "fr": "Équipe de Bulgarie",
+     "en": "Bulgaria team",
+     "es": "Equipo de Bulgaria"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe de Bulgarie, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Bulgaria team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Bulgaria, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Bulgaria.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "espagne",
+    "nom": {
+     "fr": "Équipe d'Espagne",
+     "en": "Spain team",
+     "es": "Equipo de España"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe d'Espagne, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Spain team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de España, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/spain.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "etats_unis",
+    "nom": {
+     "fr": "Équipe des États-Unis",
+     "en": "United States team",
+     "es": "Equipo de Estados Unidos"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe des États-Unis, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The United States team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Estados Unidos, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/USA.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "france",
+    "nom": {
+     "fr": "Équipe de France",
+     "en": "France team",
+     "es": "Equipo de Francia"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe de France, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The France team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Francia, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/France.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "japon",
+    "nom": {
+     "fr": "Équipe du Japon",
+     "en": "Japan team",
+     "es": "Equipo de Japón"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe du Japon, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Japan team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo de Japón, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Japan.ccd",
+     "nom": "6"
+    }
+   },
+   {
+    "cle": "nord",
+    "nom": {
+     "fr": "Équipe du Nord",
+     "en": "Nordic team",
+     "es": "Equipo Nórdico"
+    },
+    "role": {
+     "fr": "Attrapeur de la Coupe du Monde",
+     "en": "World Cup Seeker",
+     "es": "Buscador de los Mundiales"
+    },
+    "texte": {
+     "fr": "L'attrapeur de l'équipe du Nord, l'une des neuf qui se disputent la Coupe du Monde.",
+     "en": "The Nordic team's Seeker, one of the nine sides competing for the World Cup.",
+     "es": "El buscador del equipo nórdico, uno de los nueve que se disputan los Mundiales."
+    },
+    "image": null,
+    "modele": {
+     "fichier": "teams/Nordic.ccd",
+     "nom": "6"
+    }
+   }
   ]
  },
  "bestiaire": {

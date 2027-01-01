@@ -62,7 +62,7 @@ def _langue(textes: dict[int, str]) -> bytes:
 def _illustration(nom: str) -> bytes:
     """Une image de 16 × 16 d'une seule couleur, telle que le jeu la range."""
     blocs = struct.pack("<IHH8x", (16 + 256) << 8 | 0x7B, 16, 16) + b"\1" * 256
-    blocs += struct.pack("<I12x", (16 + 1024) << 8 | 0x2A) + bytes(4) + bytes((10, 20, 30, 0)) + bytes(1016)
+    blocs += struct.pack("<IH10x", (16 + 1024) << 8 | 0x2A, 256) + bytes(4) + bytes((10, 20, 30, 0)) + bytes(1016)
     blocs += struct.pack("<I", 0x70) + nom.encode() + b"\0"
     return b"SHPI" + struct.pack("<II", 32 + len(blocs), 1) + b"G357" + b"test" + struct.pack("<I", 32) + bytes(8) + blocs
 
