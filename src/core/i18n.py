@@ -273,6 +273,16 @@ def tr(text: str) -> str:
     return text
 
 
+def tr_rapport(text: str) -> str:
+    """`text` pour un rapport de dépannage : en français si l'interface l'est, en anglais pour toutes les autres
+    langues. Le rapport se colle sur un Discord ou un ticket que tout le monde lit : pas d'espagnol, et une clé
+    lue ici n'est demandée qu'à `en.json`."""
+    if _lang == SOURCE_LANGUAGE:
+        return text
+    _discover()
+    return _strings.get(DEFAULT_LANGUAGE, {}).get(text, text)
+
+
 _FINE_AVANT = re.compile(r" ([;!?])")
 _INSECABLE_AVANT = re.compile(r" ([:»%])")
 

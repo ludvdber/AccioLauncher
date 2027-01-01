@@ -22,6 +22,7 @@ from pathlib import Path
 from src.core import reglages_correctif, reglages_graphiques
 from src.core.config import LAUNCHER_DATA_PATH, Config
 from src.core.game_data import GameData
+from src.core.i18n import tr_rapport
 
 log = logging.getLogger(__name__)
 
@@ -85,12 +86,12 @@ def parametres(game: GameData, config: Config, taille: tuple[int, int] | None = 
     exe = (config.install_path / game.executable).parent
     lignes = [f"{game.name} ({game.id})"]
     if taille is not None:
-        lignes.append(f"Résolution écrite : {taille[0]}×{taille[1]}")
+        lignes.append(tr_rapport("Résolution écrite : {}×{}").format(*taille))
     choix = config.resolution_jeu.get(game.id, "")
-    lignes.append(f"Résolution choisie : {choix or 'automatique (écran)'}")
+    lignes.append(tr_rapport("Résolution choisie : {}").format(choix or tr_rapport("automatique (écran)")))
     blocs: list[tuple[str, Path, set[str] | None]] = [
-        (f"Correctif · {nom}", exe / nom, None) for nom in reglages_correctif.NOMS_INI]
-    blocs.append(("Réglages graphiques", reglages_graphiques.chemin(exe), None))
+        (tr_rapport("Correctif · {}").format(nom), exe / nom, None) for nom in reglages_correctif.NOMS_INI]
+    blocs.append((tr_rapport("Réglages graphiques"), reglages_graphiques.chemin(exe), None))
     # Les sections des fichiers que le catalogue patche (HP1-HP3 : rendu, fenêtre), elles seules.
     voulues: dict[Path, set[str]] = {}
     patches = list(game.pre_launch.ini_patches) if game.pre_launch is not None else []
@@ -98,7 +99,7 @@ def parametres(game: GameData, config: Config, taille: tuple[int, int] | None = 
         chemin = resolve_safe_path(p.file, game, config)
         if chemin is not None:
             voulues.setdefault(chemin, set()).add(p.section.casefold())
-    blocs += [(f"Jeu · {chemin.name}", chemin, sections) for chemin, sections in voulues.items()]
+    blocs += [(tr_rapport("Jeu · {}").format(chemin.name), chemin, sections) for chemin, sections in voulues.items()]
     for titre, chemin, sections in blocs:
         try:
             contenu = _compacte(_lire(chemin), sections)
@@ -164,16 +165,16 @@ def pieces(game: GameData, config: Config, racine: Path | None = None,
            anterieurs: int = LANCEMENTS) -> list[tuple[str, str]]:
     """(titre, texte) de tout ce qu'on garde d'un jeu ; `anterieurs` : combien de lancements d'avant le dernier."""
     from src.core import diagnostic
-    journaux: list[tuple[str, str]] = [("Réglages actuels", parametres(game, config))]
+    journaux: list[tuple[str, str]] = [(tr_rapport("Réglages actuels"), parametres(game, config))]
     gardes = lancements(game.id, racine)[:anterieurs + 1]
     # Le plus récent est celui de la dernière partie : ses journaux sont encore à côté du jeu.
-    journaux += [(f"Dernière partie · {f.name}", diagnostic.lire_la_fin(f))
+    journaux += [(tr_rapport("Dernière partie · {}").format(f.name), diagnostic.lire_la_fin(f))
                  for f in fichiers_journaux(game, config.install_path)]
     for rang, dossier in enumerate(gardes):
         quand = dossier.name.replace("_", " ", 1)
         fichiers = sorted(dossier.iterdir()) if rang else [dossier / PARAMETRES]
         for f in fichiers:
             if f.is_file():
-                titre = "réglages" if f.name == PARAMETRES else f.name
-                journaux.append((f"Lancement du {quand} · {titre}", diagnostic.lire_la_fin(f)))
+                titre = tr_rapport("réglages") if f.name == PARAMETRES else f.name
+                journaux.append((tr_rapport("Lancement du {} · {}").format(quand, titre), diagnostic.lire_la_fin(f)))
     return journaux

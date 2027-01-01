@@ -18,6 +18,12 @@ fichier mis en quarantaine : le jeu démarre alors sur « lecteur CD
 introuvable », et rien ne relie ce message à l'antivirus. Un antivirus tiers
 n'écrit pas ce journal : on n'en dit rien plutôt que d'en supposer (règle 108).
 
+**③ Les fichiers que Windows refuse de charger (CodeIntegrity, 3077 et 3033).** Le
+Contrôle intelligent des applications, ou une stratégie du PC, refuse un fichier sans
+signature : le jeu sort en `0xC0E90002` ou sur son propre message, et ni l'antivirus ni
+une réinstallation n'y sont pour rien. Les événements 3034 et 3076 (audit : fichier
+chargé quand même) ne sont pas lus. On nomme le fichier et la cause, sans plus.
+
 Lecture seule, Windows seulement (Wine n'a pas ces journaux), ne lève jamais.
 `wevtutil` coûte ~105 ms : l'appelant le fait hors du fil de l'interface.
 """
@@ -30,11 +36,12 @@ import sys
 # absolu), jamais un fichier venu d'ailleurs. Les attaques visées exigent une DTD
 # dans le document : wevtutil n'en écrit pas et échappe le texte des événements.
 import xml.etree.ElementTree as ET  # nosec B405
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PureWindowsPath
 
-from src.core.i18n import tr
+from src.core.i18n import tr, tr_rapport
 from src.core.win_utils import commande_systeme
 
 log = logging.getLogger(__name__)
@@ -60,6 +67,20 @@ DLL_INTROUVABLE = 0xC0000135
 DLL_INVALIDE = 0xC000007B
 DLL_INIT = 0xC0000142
 
+# « Une stratégie de contrôle d'application a bloqué ce fichier » : le statut NT du processus tué, par code
+# Windows d'un exe refusé dès son lancement (reliés par `RtlNtStatusToDosError`).
+BLOQUE = 0xC0E90002
+_MALVEILLANT = 0xC0E90007
+_HORS_LIGNE, _SERVICE_EN_PANNE = 0xC0E9000A, 0xC0E9000C
+ERREURS_BLOQUE = {4551: BLOQUE, 4556: _MALVEILLANT, 4557: 0xC0E90008, 4558: 0xC0E90009, 4559: _HORS_LIGNE,
+                  4580: 0xC0E9000B, 4581: _SERVICE_EN_PANNE, 4582: 0xC0E9000D}
+_STATUTS_BLOQUE = frozenset(ERREURS_BLOQUE.values())
+_INTEGRITE = "Microsoft-Windows-CodeIntegrity/Operational"
+_BLOCAGES = 200
+# Le rapport remonte à deux semaines : assez pour une partie ratée, trop peu pour une vieille histoire.
+_RECENT = timedelta(days=14)
+_CLE_CONTROLE = r"SYSTEM\CurrentControlSet\Control\CI\Policy"
+
 # Les pilotes graphiques, par le début de leur nom de module (NVIDIA, AMD, Intel).
 _PILOTES = re.compile(r"^(nvd3dum|nvwgf2um|nvoglv|nvldumd|atiumd|aticfx|atidxx|amdxx|"
                       r"amdihk|igdumd|igd9|igdusc|igc|igxelpicd|ig9icd|ig4icd|iglhxs)",
@@ -78,7 +99,7 @@ class Plantage:
 
 @dataclass(frozen=True)
 class Constat:
-    """Ce qu'on dira au joueur. `genre` : « antivirus » ou « plantage »."""
+    """Ce qu'on dira au joueur. `genre` : « antivirus », « bloque » ou « plantage »."""
     genre: str
     cause: str
     detail: str = ""
@@ -219,6 +240,82 @@ def quarantaine(dossier: Path) -> list[str]:
     return fichiers_en_quarantaine(detections, dossier)
 
 
+def _sans_volume(chemin: str) -> str:
+    """Le chemin sans son disque : CodeIntegrity écrit « \\Device\\HarddiskVolume3\\Jeux\\… » là où le
+    launcher dit « D:\\Jeux\\… »."""
+    parts = PureWindowsPath(chemin).parts
+    if len(parts) > 2 and parts[1].lower() == "device":
+        return str(PureWindowsPath("\\", *parts[3:]))
+    return str(PureWindowsPath("\\", *parts[1:]))
+
+
+def fichiers_bloques(evenements: list[dict[str, str]], dossier: Path) -> dict[str, int]:
+    """Les fichiers de `dossier` que Windows a refusé de charger, du plus récent au plus ancien, et le statut de
+    chaque refus."""
+    racine = Path(_sans_volume(str(dossier)))
+    trouves: dict[str, int] = {}
+    for ev in evenements:
+        # Le champ du fichier n'a pas le même nom dans les deux événements.
+        rel = _sous(_sans_volume(ev.get("File Name") or ev.get("FileNameBuffer") or ""), racine)
+        if rel is not None and rel.lower() not in (t.lower() for t in trouves):
+            trouves[rel] = _hex(ev.get("Status", "")) or BLOQUE
+    return trouves
+
+
+def _blocages(depuis: datetime) -> list[dict[str, str]]:
+    return _evenements(_INTEGRITE, "*[System[(EventID=3077 or EventID=3033) and "
+                       f"TimeCreated[@SystemTime>='{_temps_xpath(depuis)}']]]", _BLOCAGES)
+
+
+def controle_intelligent() -> int | None:
+    """Le Contrôle intelligent des applications de Windows 11 : 0 éteint, 1 actif, 2 en évaluation (il ne bloque
+    pas encore) ; None s'il n'existe pas ici."""
+    if sys.platform != "win32":
+        return None
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, _CLE_CONTROLE) as cle:
+            valeur = winreg.QueryValueEx(cle, "VerifiedAndReputablePolicyState")[0]
+    except OSError:
+        return None
+    return valeur if isinstance(valeur, int) else None
+
+
+def blocage(fichiers: Iterable[str], exe: str, code: int) -> Constat:
+    """Le constat d'un fichier refusé par Windows ; `fichiers` vide : le journal ne l'a pas nommé."""
+    fichiers = tuple(fichiers)
+    if code == _MALVEILLANT:
+        cause = tr("Windows a reconnu ce fichier comme malveillant et refuse de le charger. Ne le débloquez pas : "
+                   "envoyez le rapport sur le Discord.")
+    elif code in (_HORS_LIGNE, _SERVICE_EN_PANNE):
+        cause = tr("Windows n'a pas pu vérifier ce fichier auprès de son service en ligne, et refuse de le charger "
+                   "en attendant. Vérifiez votre connexion internet, puis relancez le jeu.")
+    elif controle_intelligent() == 1:
+        cause = tr("Le Contrôle intelligent des applications de Windows refuse les fichiers sans signature "
+                   "qu'il ne connaît pas. Ce n'est pas l'antivirus : ni une exclusion, ni une réinstallation "
+                   "du jeu n'y changent rien.")
+    else:
+        cause = tr("Une stratégie de contrôle des applications, active sur ce PC, refuse de charger ce fichier. "
+                   "Ce n'est pas l'antivirus : ni une exclusion, ni une réinstallation du jeu n'y changent rien.")
+    technique = " · ".join([exe, f"0x{code:08x}", *fichiers])
+    log.info("Bloqué par Windows : %s", technique)
+    return Constat("bloque", cause, technique, fichiers)
+
+
+def lignes_de_rapport(dossiers: list[tuple[str, Path]]) -> list[str]:
+    """Pour un rapport : l'état du Contrôle intelligent des applications, puis les fichiers bloqués de chaque
+    (jeu, dossier) ces deux dernières semaines."""
+    etats = {0: tr_rapport("éteint"), 1: tr_rapport("actif"), 2: tr_rapport("en évaluation")}
+    etat = controle_intelligent()
+    lignes = [] if etat is None else [
+        tr_rapport("Contrôle intelligent des applications : {}").format(etats.get(etat, etat))]
+    evenements = _blocages(datetime.now() - _RECENT) if dossiers else []
+    bloques = [f"  {jeu} · {f}" for jeu, dossier in dossiers for f in fichiers_bloques(evenements, dossier)]
+    if bloques:
+        lignes += [tr_rapport("Fichiers bloqués par Windows :"), *bloques]
+    return lignes
+
+
 def _dans_windows(chemin: str) -> bool:
     parts = [p.lower() for p in PureWindowsPath(chemin).parts]
     return len(parts) > 1 and parts[1] == "windows"
@@ -268,6 +365,7 @@ def apres_la_partie(dossier: Path | None, exe: str, pid: int | None, code: objec
     Un plantage d'abord par son code ; la quarantaine seulement si le
     lancement a échoué (pas de vraie partie) ou planté : un jeu qui a tourné
     n'a pas besoin du fichier, et le redire à chaque retour serait du bruit.
+    Même règle pour un fichier que Windows refuse de charger.
     """
     if sys.platform != "win32" or dossier is None or debut is None or not exe:
         return None
@@ -278,6 +376,13 @@ def apres_la_partie(dossier: Path | None, exe: str, pid: int | None, code: objec
     if retires:
         log.info("Fichiers du jeu en quarantaine Defender : %s", retires)
         return Constat("antivirus", "", fichiers=tuple(retires))
+    # Un fichier refusé n'explique pas un plantage ordinaire (le jeu s'est passé de lui) : seulement un arrêt
+    # au lancement, ou le code qui dit le refus.
+    if nt in _STATUTS_BLOQUE or not partie:
+        bloques = fichiers_bloques(_blocages(debut - _MARGE), dossier)
+        if bloques or nt in _STATUTS_BLOQUE:
+            code_refus = nt if nt in _STATUTS_BLOQUE and nt != BLOQUE else next(iter(bloques.values()), BLOQUE)
+            return blocage(bloques, exe, code_refus)
     if nt is None:
         return None
     p = plantage(exe, pid, nt, debut)
