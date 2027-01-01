@@ -10,9 +10,9 @@ from pathlib import Path
 
 from PyQt6.QtGui import QGuiApplication
 
-from src.core import diagnostic, journaux_jeux, rapports
-from src.core.game_data import GameData
-from src.core.i18n import tr
+from src.core import diagnostic, diagnostic_plantage, journaux_jeux, rapports
+from src.core.game_data import GameData, dossier_de
+from src.core.i18n import tr, tr_rapport
 from src.ui.reglages_rubriques import ActionFichier
 from src.ui.utils import presse_papiers
 
@@ -25,13 +25,15 @@ def nom_du_fichier(game: GameData) -> str:
 def entete(game: GameData, version: str | None) -> list[str]:
     ecrans = [diagnostic.ecran(e.size().width(), e.size().height(), e.devicePixelRatio())
               for e in QGuiApplication.screens()]
-    return [f"Rapport de {game.name} ({game.id}) · version du jeu {version or '?'}",
+    return [tr_rapport("Rapport de {} ({}) · version du jeu {}").format(game.name, game.id, version or "?"),
             datetime.now().strftime("%Y-%m-%d %H:%M"), diagnostic.identite(), *diagnostic.materiel(),
-            *(f"Écran : {e}" for e in ecrans)]
+            *(tr_rapport("Écran : {}").format(e) for e in ecrans)]
 
 
 def enregistrer(manager, game: GameData) -> Path | None:
     tete = entete(game, manager.installed_version(game.id))
+    dossier = manager.config.install_path / dossier_de(game.executable)
+    tete += diagnostic_plantage.lignes_de_rapport([(game.id, dossier)])
     return rapports.ecrire(nom_du_fichier(game), journaux_jeux.rapport(game, manager.config, tete))
 
 

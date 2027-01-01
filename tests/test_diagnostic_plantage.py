@@ -111,6 +111,57 @@ class TestQuarantaine:
         assert dp.fichiers_en_quarantaine([{"Path": f"file:_{tmp_path}"}], tmp_path) == []
 
 
+class TestFichierBloque:
+    """Cas réel du 2027-01-01 : HP7 partie 2 fermé aussitôt en 0xC0E90002, rien en quarantaine."""
+    JEU = Path(r"D:\Jeux\HP8")
+    REFUS = {"File Name": r"\Device\HarddiskVolume3\jeux\HP8\pc\d3d9.dll", "Status": "0xc0e90002"}
+
+    def test_le_chemin_de_windows_se_compare_au_dossier_du_jeu(self):
+        evs = [self.REFUS, dict(self.REFUS),
+               {"FileNameBuffer": r"\Device\HarddiskVolume3\Jeux\HP8\pc\x.dll", "Status": "0xc0e9000a"},
+               {"File Name": r"\Device\HarddiskVolume3\Jeux\HP80\d3d9.dll"},
+               {"File Name": r"\Device\HarddiskVolume3\Windows\System32\a.dll"}, {}]
+        assert dp.fichiers_bloques(evs, self.JEU) == {r"pc\d3d9.dll": 0xC0E90002, r"pc\x.dll": 0xC0E9000A}
+
+    @pytest.fixture
+    def windows(self, monkeypatch):
+        monkeypatch.setattr(dp.sys, "platform", "win32")
+        monkeypatch.setattr(dp, "controle_intelligent", lambda: 1)
+        evs = []
+        monkeypatch.setattr(dp, "_evenements", lambda canal, *_a: evs if "CodeIntegrity" in canal else [])
+        return evs
+
+    @pytest.mark.parametrize("code", [0, 0xC0E90002 - 2**32])
+    def test_le_fichier_et_la_cause(self, windows, code):
+        windows.append(self.REFUS)
+        c = dp.apres_la_partie(self.JEU, "hp8.exe", 1, code, datetime.now(), False)
+        assert c.genre == "bloque" and c.fichiers == (r"pc\d3d9.dll",)
+        assert "Contrôle intelligent" in c.cause
+        assert c.detail == r"hp8.exe · 0xc0e90002 · pc\d3d9.dll"
+
+    def test_le_code_suffit_sans_evenement(self, windows):
+        c = dp.apres_la_partie(self.JEU, "hp8.exe", 1, 0xC0E90002, datetime.now(), False)
+        assert c.genre == "bloque" and c.fichiers == ()
+
+    def test_un_fichier_refuse_n_explique_pas_une_vraie_partie(self, windows):
+        windows.append(self.REFUS)
+        assert dp.apres_la_partie(self.JEU, "hp8.exe", 1, 0, datetime.now(), True) is None
+        assert dp.apres_la_partie(self.JEU, "hp8.exe", 1, C0000005, datetime.now(), True).genre == "plantage"
+
+    @pytest.mark.parametrize("controle, code, mot", [
+        (0, dp.BLOQUE, "stratégie"), (None, dp.BLOQUE, "stratégie"), (1, 0xC0E90007, "malveillant"),
+        (1, 0xC0E9000A, "connexion internet"), (1, 0xC0E9000C, "connexion internet")])
+    def test_chaque_refus_a_sa_cause(self, monkeypatch, controle, code, mot):
+        monkeypatch.setattr(dp, "controle_intelligent", lambda: controle)
+        assert mot in dp.blocage(["a.dll"], "hp8.exe", code).cause
+
+    def test_les_lignes_du_rapport(self, windows):
+        windows.append(self.REFUS)
+        assert dp.lignes_de_rapport([("hp8", self.JEU), ("hp1", Path(r"D:\Jeux\HP1"))]) == [
+            "Contrôle intelligent des applications : actif", "Fichiers bloqués par Windows :",
+            r"  hp8 · pc\d3d9.dll"]
+
+
 class TestExplication:
     JEU = Path(r"C:\Jeux\HP8")
 
@@ -206,6 +257,8 @@ class TestSessionEtFenetre:
         (dp.Constat("antivirus", "", fichiers=(r"pc\paul.dll",)), ()),
         (dp.Constat("plantage", "La cause.", "hp8.exe · 0xc0000005"),
          ("Copier le rapport", "Fermer")),
+        (dp.Constat("bloque", "La cause.", "hp8.exe · 0xc0000005", ("d3d9.dll",)),
+         ("Copier le rapport", "Fermer")),
     ])
     def test_la_boite(self, qtbot, monkeypatch, constat, boutons):
         from src.ui import game_detail_handlers as h
@@ -222,5 +275,7 @@ class TestSessionEtFenetre:
         else:
             assert "La cause." in texte and "hp8.exe · 0xc0000005" in texte
             assert vues[0][4] == boutons
+            bloque = constat.genre == "bloque"
+            assert ("• d3d9.dll" in texte) is bloque and ("bloqué" in vues[0][2]) is bloque
             # Le rapport complet, et en tête ce que la boîte vient de montrer.
             assert copies == ["HP8 : hp8.exe · 0xc0000005"]

@@ -18,7 +18,7 @@ from src.core.i18n import tr
 from src.core import compat, composants_windows
 from src.core import manette
 from src.core import preparation_wine as preparation
-from src.core import config_cassee, copies_sauvegardes, reglages_graphiques, reparation_config
+from src.core import config_cassee, copies_sauvegardes, diagnostic_plantage, reglages_graphiques, reparation_config
 from src.core.game_manager import GameState
 from src.core.liens import GUIDE_LINUX_URL
 from src.core.system_checks import (
@@ -245,6 +245,11 @@ def on_play(view: GameDetailView, ignorer_prerequis: bool = False) -> None:
         return
     except OSError as exc:
         log.error("Impossible de lancer %s : %s", view.game.name, exc)
+        refus = diagnostic_plantage.ERREURS_BLOQUE.get(getattr(exc, "winerror", None) or 0)
+        if refus is not None:
+            exe = Path(view.game.executable).name
+            signaler_plantage(view, view.game, diagnostic_plantage.blocage([exe], exe, refus))
+            return
         view.status_message.emit(tr("Le jeu n'a pas démarré. Le journal du launcher dit pourquoi."))
         return
     if proc is not None:
@@ -712,9 +717,14 @@ def signaler_plantage(view: GameDetailView, game: GameData, constat) -> None:
                "jeu.").format("\n".join(f"• {f}" for f in constat.fichiers)),
         )
         return
+    titre, cause = tr("{} s'est arrêté brutalement"), constat.cause
+    if constat.genre == "bloque":
+        titre = tr("{} : Windows a bloqué un fichier")
+        if constat.fichiers:
+            cause = "\n".join(f"• {f}" for f in constat.fichiers) + "\n\n" + cause
     choix = _boite(QMessageBox.Icon.Warning,
-        view, tr("{} s'est arrêté brutalement").format(game.name),
-        tr("{}\n\nDétail technique : {}").format(constat.cause, constat.detail),
+        view, titre.format(game.name),
+        tr("{}\n\nDétail technique : {}").format(cause, constat.detail),
         (tr("Copier le rapport"), tr("Fermer")), 1,
     )
     if choix == 0:

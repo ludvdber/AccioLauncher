@@ -2072,6 +2072,11 @@
     "1/2 · Téléchargement": "1/2 · Descarga",
     "2/2 · Installation": "2/2 · Instalación",
     "L'opération sera à refaire depuis le début. Ce qui est déjà téléchargé est conservé.": "Habrá que repetir la operación desde el principio. Lo ya descargado se conserva.",
-    "Le bouton principal importe votre copie du jeu, puis le lance. Pour les trois premiers jeux, il rouvre directement votre dernière partie.": "El botón principal importa tu copia del juego y luego lo inicia. En los tres primeros juegos, reabre directamente tu última partida."
+    "Le bouton principal importe votre copie du jeu, puis le lance. Pour les trois premiers jeux, il rouvre directement votre dernière partie.": "El botón principal importa tu copia del juego y luego lo inicia. En los tres primeros juegos, reabre directamente tu última partida.",
+    "Le Contrôle intelligent des applications de Windows refuse les fichiers sans signature qu'il ne connaît pas. Ce n'est pas l'antivirus : ni une exclusion, ni une réinstallation du jeu n'y changent rien.": "El Control inteligente de aplicaciones de Windows rechaza los archivos sin firma que no conoce. No es el antivirus: ni una exclusión ni reinstalar el juego cambian nada.",
+    "Une stratégie de contrôle des applications, active sur ce PC, refuse de charger ce fichier. Ce n'est pas l'antivirus : ni une exclusion, ni une réinstallation du jeu n'y changent rien.": "Una directiva de control de aplicaciones, activa en este PC, impide cargar este archivo. No es el antivirus: ni una exclusión ni reinstalar el juego cambian nada.",
+    "Windows n'a pas pu vérifier ce fichier auprès de son service en ligne, et refuse de le charger en attendant. Vérifiez votre connexion internet, puis relancez le jeu.": "Windows no ha podido comprobar este archivo con su servicio en línea y, mientras tanto, se niega a cargarlo. Comprueba tu conexión a internet y vuelve a iniciar el juego.",
+    "Windows a reconnu ce fichier comme malveillant et refuse de le charger. Ne le débloquez pas : envoyez le rapport sur le Discord.": "Windows ha reconocido este archivo como malicioso y se niega a cargarlo. No lo desbloquees: envía el informe por Discord.",
+    "{} : Windows a bloqué un fichier": "{}: Windows ha bloqueado un archivo"
   }
 }

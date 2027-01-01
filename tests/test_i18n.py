@@ -84,14 +84,14 @@ IDENTIQUES_TOLEREES = {
 LANG_FILES = sorted(Path(p) for p in glob.glob(str(I18N_DIR / "*.json")))
 
 
-def _tr_literals(path: str) -> list[str]:
-    """Arguments littéraux de tous les appels `tr("…")` d'un fichier."""
+def _tr_literals(path: str, fonction: str = "tr") -> list[str]:
+    """Arguments littéraux de tous les appels `tr("…")` d'un fichier (ou `tr_rapport`)."""
     tree = ast.parse(Path(path).read_text(encoding="utf-8"))
     sortie = [
         node.args[0].value
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-        and node.func.id == "tr" and node.args
+        and node.func.id == fonction and node.args
         and isinstance(node.args[0], ast.Constant)
         and isinstance(node.args[0].value, str)
     ]
@@ -185,6 +185,22 @@ class TestCouverture:
             assert not manquants, (
                 f"{len(manquants)} chaîne(s) sans traduction dans {path.name} : "
                 f"{sorted(manquants)[:5]}")
+
+
+    def test_les_textes_des_rapports_sont_en_anglais(self):
+        """`tr_rapport` ne parle que français et anglais : `en.json` seul les doit."""
+        cles = {k for path in _source_files() for k in _tr_literals(path, "tr_rapport")}
+        assert len(cles) > 50, "extraction AST anormalement pauvre"
+        assert not cles - set(_strings(next(p for p in LANG_FILES if p.stem == "en")))
+
+    @pytest.mark.parametrize(("langue", "attendu"), [
+        ("fr", "Jeux installés :"), ("en", "Installed games:"), ("es", "Installed games:")])
+    def test_un_rapport_est_en_francais_ou_en_anglais(self, langue, attendu):
+        set_language(langue)
+        try:
+            assert i18n.tr_rapport("Jeux installés :") == attendu
+        finally:
+            set_language(SOURCE_LANGUAGE)
 
 
 class TestPasDeClesOrphelines:

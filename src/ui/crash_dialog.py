@@ -24,15 +24,19 @@ from src.core import arret_brutal, diagnostic, liens, rapports
 from src.core.config import APP_VERSION
 # `scrub_user_paths` est réexporté ici pour ses appelants.
 from src.core.diagnostic import identite, scrub_user_paths
+from src.core.i18n import tr_rapport
 
 log = logging.getLogger(__name__)
 
 _ISSUES_URL = liens.SIGNALER_URL
-_TITRE_JOURNAL = "── Journal de la session ──"
 # Les URLs ont une longueur max pratique (~2000) : le ticket prérempli ne porte que la version et l'erreur. Le
 # rapport entier est un fichier, à y joindre (Ctrl+V).
 _MAX_ISSUE_BODY = 1500
 _COUPE = "[…]"
+
+
+def _titre_journal() -> str:
+    return tr_rapport("── Journal de la session ──")
 
 
 def build_crash_report(exc_text: str, journal: str = "", qui: str = "", materiel: list[str] | None = None,
@@ -41,15 +45,15 @@ def build_crash_report(exc_text: str, journal: str = "", qui: str = "", materiel
     `qui` : la version qui a planté, si ce n'est pas celle-ci ; `quand` : l'heure du plantage, sur ce PC."""
     parts = [
         qui or identite(),
-        *([f"Plantage du {quand:%Y-%m-%d à %H:%M:%S}"] if quand is not None else []),
+        *([tr_rapport("Plantage du {} à {}").format(f"{quand:%Y-%m-%d}", f"{quand:%H:%M:%S}")] if quand is not None else []),
         "",
-        "── Erreur ──",
+        tr_rapport("── Erreur ──"),
         exc_text.rstrip(),
     ]
     if materiel:
-        parts += ["", "── Machine ──", *materiel]
+        parts += ["", tr_rapport("── Machine ──"), *materiel]
     if journal:
-        parts += ["", _TITRE_JOURNAL, journal.rstrip()]
+        parts += ["", _titre_journal(), journal.rstrip()]
     return scrub_user_paths("\n".join(parts))
 
 
@@ -79,7 +83,7 @@ def _raccourcir(texte: str, place: int) -> str:
 def github_issue_url(report: str, joindre: str = "") -> str:
     """URL d'issue GitHub pré-remplie : la version et l'erreur, jamais le journal. `joindre` : la phrase qui dit de
     coller le rapport entier."""
-    resume = report.partition(f"\n{_TITRE_JOURNAL}")[0].rstrip()
+    resume = report.partition(f"\n{_titre_journal()}")[0].rstrip()
     corps = f"```\n{_raccourcir(resume, _MAX_ISSUE_BODY)}\n```"
     if joindre:
         corps = f"{joindre}\n\n\n\n{corps}"

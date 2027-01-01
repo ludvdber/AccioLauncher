@@ -403,8 +403,8 @@ class TestDiagnosticSousLinux:
         monkeypatch.setattr(diagnostic.sys, "platform", "win32")
         # « win32 » simulé sous Linux : `_windows()` importerait `winreg`, absent.
         monkeypatch.setattr(diagnostic, "systeme", lambda: "Windows 11")
-        texte = TestRapport()._rapport(tentatives=(), machine=[], documents="D")
-        assert "Compatibilité" not in texte
+        texte = TestRapport()._rapport(tentatives=(), machine=[], documents="D", blocages=["X bloqué"])
+        assert "Compatibilité" not in texte and "\nX bloqué" in texte
 
     def test_le_profil_wine_ne_trahit_pas_le_nom(self, monkeypatch):
         """`drive_c/users/<nom unix>` : remplacer le dossier personnel ne suffit pas."""

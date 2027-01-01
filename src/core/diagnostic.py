@@ -4,6 +4,9 @@ L'aide passe par le Discord, et la première question est toujours la même (« 
 version, quel Windows, quel jeu ? »). Pur (aucun widget) : il lit la plateforme, le
 catalogue, les stats et le journal, et rend du texte à copier.
 
+Le rapport est en français quand l'interface l'est, en anglais sinon (`i18n.tr_rapport`) ;
+les lignes du journal, elles, restent en français.
+
 Rien de personnel n'en sort : le dossier personnel est remplacé par « ~ »
 (`scrub_user_paths`).
 """
@@ -20,6 +23,8 @@ from typing import TYPE_CHECKING
 
 from src.core import memoire as memoire_vive
 from src.core.config import APP_VERSION, get_documents_dir
+from src.core.game_data import dossier_de
+from src.core.i18n import tr_rapport
 
 if TYPE_CHECKING:     # le gestionnaire importe ce module : pas d'import à l'exécution
     from src.core.compat import Lanceur
@@ -102,7 +107,7 @@ def systeme() -> str:
             os_release = platform.freedesktop_os_release()
         except OSError:
             os_release = {}
-        nom = f"{distribution(os_release)} · noyau {platform.release()}"
+        nom = f"{distribution(os_release)} · " + tr_rapport("noyau {}").format(platform.release())
         session = session_graphique(os.environ)
         return f"{nom} ({platform.machine()})" + (f" · {session}" if session else "")
     return f"{platform.system()} {platform.release()} ({platform.machine()})"
@@ -164,7 +169,7 @@ def identite() -> str:
 def ecran(largeur: int, hauteur: int, echelle: float) -> str:
     """« 2560×1440 à 125 % » — en pixels PHYSIQUES : Qt donne des pixels
     logiques (2048×1152 pour le même écran), qu'on ne reconnaît pas."""
-    return f"{round(largeur * echelle)}×{round(hauteur * echelle)} à {round(echelle * 100)} %"
+    return tr_rapport("{}×{} à {} %").format(round(largeur * echelle), round(hauteur * echelle), round(echelle * 100))
 
 
 # Classe des adaptateurs d'affichage dans le registre (GUID fixe de Windows).
@@ -204,7 +209,7 @@ def _processeur() -> str:
     elif sys.platform.startswith("linux"):
         # `platform.processor()` y rend « x86_64 », ou rien.
         nom = processeur_linux(_lire_texte(Path("/proc/cpuinfo")))
-    nom = " ".join((nom or platform.processor() or "inconnu").split())
+    nom = " ".join((nom or platform.processor() or tr_rapport("inconnu")).split())
     return f"{nom} ({os.cpu_count() or '?'} threads)"
 
 
@@ -224,10 +229,14 @@ def _lire_texte(chemin: Path) -> str:
         return ""
 
 
+def _go(quantite: float) -> str:
+    return tr_rapport("{} Go").format(f"{quantite:.0f}")
+
+
 def _memoire() -> str:
     """Mémoire vive totale, en Go ; vide si le système ne la dit pas."""
     total = memoire_vive.totale_go()
-    return f"{total:.0f} Go" if total > 0 else ""
+    return _go(total) if total > 0 else ""
 
 
 def _cartes_graphiques() -> list[str]:
@@ -291,7 +300,7 @@ def plusieurs_cartes(cartes: list[str] | None = None) -> bool:
     ou celui de base de Microsoft ne compte pas : il n'y a rien à choisir."""
     lignes = _cartes_graphiques() if cartes is None else cartes
     reelles = [ligne for ligne in lignes
-               if not ligne.endswith(" · virtuel") and not carte_virtuelle(ligne)]
+               if not ligne.endswith(" · " + tr_rapport("virtuel")) and not carte_virtuelle(ligne)]
     return len(reelles) >= 2
 
 
@@ -320,7 +329,7 @@ def carte_graphique(v: Mapping[str, str]) -> str:
     fournisseur = f"{v.get('ProviderName', '')} {v.get('DriverDesc', '')}"
     version = version_pilote_publique(fournisseur, str(v.get("DriverVersion", "?")),
                                       str(v.get("RadeonSoftwareVersion", "") or ""))
-    morceaux = [str(v["DriverDesc"]).strip(), f"pilote {version}"]
+    morceaux = [str(v["DriverDesc"]).strip(), tr_rapport("pilote {}").format(version)]
     if v.get("DriverDate"):
         # Windows l'écrit à l'américaine (« 7-2-2026 » = 2 juillet) : lu en
         # Europe, c'est le 7 février. ISO, que personne ne lit de travers.
@@ -328,12 +337,12 @@ def carte_graphique(v: Mapping[str, str]) -> str:
         j, _, a = reste.partition("-")
         date = (f"{a}-{int(m):02d}-{int(j):02d}"
                 if m.isdigit() and j.isdigit() and a.isdigit() else str(v["DriverDate"]))
-        morceaux.append(f"du {date}")
+        morceaux.append(tr_rapport("du {}").format(date))
     memoire = v.get("HardwareInformation.qwMemorySize")
     if isinstance(memoire, int) and memoire > 0:
-        morceaux.append(f"{memoire / 1024 ** 3:.0f} Go")
+        morceaux.append(_go(memoire / 1024 ** 3))
     if not str(v.get("MatchingDeviceId", "")).lower().startswith("pci"):
-        morceaux.append("virtuel")
+        morceaux.append(tr_rapport("virtuel"))
     return " · ".join(morceaux)
 
 
@@ -376,16 +385,16 @@ def carte_graphique_linux(uevent: str, pci_ids: str = "", vram: int = 0,
     """Met en forme une carte (pure) : nom, pilote du noyau, version, mémoire."""
     champs = dict(ligne.partition("=")[::2] for ligne in uevent.splitlines() if "=" in ligne)
     fabricant, _, modele = champs.get("PCI_ID", "").lower().partition(":")
-    pilote = champs.get("DRIVER", "") or "sans pilote"
+    pilote = champs.get("DRIVER", "") or tr_rapport("aucun")
     nom = nom_pci(fabricant, modele, pci_ids) or (
-        f"PCI {fabricant}:{modele}" if modele else "carte inconnue")
-    morceaux = [nom, f"pilote {pilote}"]
+        f"PCI {fabricant}:{modele}" if modele else tr_rapport("carte inconnue"))
+    morceaux = [nom, tr_rapport("pilote {}").format(pilote)]
     if pilote == "nvidia":
         m = re.search(r"Kernel Module(?:\s+for\s+\S+)?\s+(\d+(?:\.\d+)+)", version_nvidia)
         if m:
             morceaux[-1] += f" {m.group(1)}"
     if vram > 0:
-        morceaux.append(f"{vram / 1024 ** 3:.0f} Go")
+        morceaux.append(_go(vram / 1024 ** 3))
     return " · ".join(morceaux)
 
 
@@ -427,22 +436,22 @@ def ligne_compatibilite(trouve: Lanceur | None = None, pfx: Path | None = None) 
     from src.core import compat
     trouve = compat.lanceur() if trouve is None else trouve
     if trouve is None:
-        return "Compatibilité : aucun lanceur trouvé (ni umu-run ni wine)"
+        return tr_rapport("Compatibilité : {}").format(tr_rapport("aucun lanceur trouvé (ni umu-run ni wine)"))
     morceaux = [f"{Path(trouve.executable).name} ({trouve.executable})"]
     if trouve.proton:
         morceaux.append(Path(trouve.proton).name)
     if trouve.famille == "wine":
-        morceaux.append("winetricks " + ("présent" if trouve.winetricks else "ABSENT"))
+        morceaux.append(tr_rapport("winetricks présent") if trouve.winetricks else tr_rapport("winetricks ABSENT"))
     pfx = compat.prefixe(trouve.famille) if pfx is None else pfx
     if compat.pret(pfx):
-        etat = f"préfixe {pfx} prêt ({compat.architecture(pfx) or '?'}"
-        etat += f", {compat.encodage_ansi(pfx)})"
+        etat = tr_rapport("préfixe {} prêt ({}, {})").format(
+            pfx, compat.architecture(pfx) or "?", compat.encodage_ansi(pfx))
         verbes = sorted(compat.verbes_installes(pfx))
         morceaux.append(etat)
-        morceaux.append("composants " + (", ".join(verbes) if verbes else "aucun"))
+        morceaux.append(tr_rapport("composants {}").format(", ".join(verbes) or tr_rapport("aucun")))
     else:
-        morceaux.append(f"préfixe {pfx} PAS ENCORE CRÉÉ")
-    return "Compatibilité : " + " · ".join(morceaux)
+        morceaux.append(tr_rapport("préfixe {} PAS ENCORE CRÉÉ").format(pfx))
+    return tr_rapport("Compatibilité : {}").format(" · ".join(morceaux))
 
 
 def materiel() -> list[str]:
@@ -450,11 +459,12 @@ def materiel() -> list[str]:
     devant un écran noir ou un jeu qui ne passe pas en plein écran."""
     lignes = []
     memoire = _memoire()
-    lignes.append(f"Processeur : {_processeur()}" + (f" · {memoire} de mémoire" if memoire else ""))
+    lignes.append(tr_rapport("Processeur : {}").format(_processeur())
+                  + (" · " + tr_rapport("{} de mémoire").format(memoire) if memoire else ""))
     cartes = _cartes_graphiques()
     if cartes:
-        lignes.append("Carte graphique : " + cartes[0] if len(cartes) == 1
-                      else "Cartes graphiques :")
+        lignes.append(tr_rapport("Carte graphique : {}").format(cartes[0]) if len(cartes) == 1
+                      else tr_rapport("Cartes graphiques :"))
         if len(cartes) > 1:
             lignes += [f"  {c}" for c in cartes]
     return lignes
@@ -472,38 +482,38 @@ def _espace_libre(dossier: Path) -> str:
     while not chemin.exists() and chemin != chemin.parent:
         chemin = chemin.parent
     try:
-        return f"{shutil.disk_usage(chemin).free / 1024 ** 3:.0f} Go libres"
+        return tr_rapport("{} libres").format(_go(shutil.disk_usage(chemin).free / 1024 ** 3))
     except OSError:
-        return "espace libre inconnu"
+        return tr_rapport("espace libre inconnu")
 
 
 def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str = "",
             tentatives: Iterable[Tentative] | None = None, prerequis: dict[str, bool] | None = None,
             machine: list[str] | None = None, documents: str | None = None,
-            compatibilite: str | None = None) -> str:
+            compatibilite: str | None = None, blocages: list[str] | None = None) -> str:
     """Le bloc à coller sur le Discord. Les paramètres facultatifs s'injectent pour les
     tests ; par défaut ils sont lus sur la machine."""
     config = manager.config
     lignes = [identite()]
     langue = getattr(config, "langue", "?")
-    lignes.append(f"Interface : {langue} · thème {getattr(config, 'theme', '?')}"
-                  f" · catalogue v{manager.catalog.catalog_version}")
+    lignes.append(tr_rapport("Interface : {} · thème {} · catalogue v{}").format(
+        langue, getattr(config, "theme", "?"), manager.catalog.catalog_version))
     try:
         lignes += materiel() if machine is None else machine
     except Exception as exc:  # un registre inattendu ne doit pas priver du reste
         log.warning("Matériel illisible pour le diagnostic : %s", exc)
     if ecrans:
-        lignes.append("Écrans : " + " ; ".join(ecrans))
-    lignes.append(f"Dossier des jeux : {config.install_path} · "
-                  f"{_espace_libre(Path(config.install_path))}")
+        lignes.append(tr_rapport("Écrans : {}").format(" ; ".join(ecrans)))
+    lignes.append(tr_rapport("Dossier des jeux : {} · {}").format(
+        config.install_path, _espace_libre(Path(config.install_path))))
     # Documents est le seul autre endroit où des jeux écrivent (HP1, HP2, HP3).
     # Chez l'utilisateur du 2026-09-20 il était inaccessible, et il a fallu le
     # DÉDUIRE d'un avertissement du journal : cette ligne donne la réponse.
     if documents is None:
         from src.core.pre_launch import documents_inutilisable
         casse = documents_inutilisable() is not None
-        documents = f"{get_documents_dir()}" + (" · INACCESSIBLE" if casse else "")
-    lignes.append(f"Documents : {documents}")
+        documents = f"{get_documents_dir()}" + (" · " + tr_rapport("INACCESSIBLE") if casse else "")
+    lignes.append(tr_rapport("Documents : {}").format(documents))
 
     if compatibilite is None and sys.platform != "win32":
         try:
@@ -521,21 +531,28 @@ def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str 
         # qu'on n'a pas obtenu.
         if sys.platform == "win32":
             prerequis["directx11"] = bool(check_d3d11_feature_level())
-    lignes.append("Prérequis : " + ", ".join(
-        f"{nom} {'OK' if ok else 'MANQUANT'}" for nom, ok in prerequis.items()))
+    lignes.append(tr_rapport("Prérequis : {}").format(", ".join(
+        f"{nom} OK" if ok else tr_rapport("{} MANQUANT").format(nom) for nom, ok in prerequis.items())))
 
     from src.core.game_manager import GameState
 
     installes = []
+    dossiers = []
     for g in manager.catalog.games:
         etat = manager.get_state(g.id)
         if etat == GameState.NOT_INSTALLED:
             continue
         version = manager.installed_version(g.id) or "?"
         minutes = manager.get_playtime(g.id) // 60
-        installes.append(f"  {g.id} v{version} · {etat} · {minutes} min de jeu")
-    lignes.append("Jeux installés :" if installes else "Jeux installés : aucun")
+        installes.append(f"  {g.id} v{version} · {etat} · " + tr_rapport("{} min de jeu").format(minutes))
+        dossiers.append((g.id, Path(config.install_path) / dossier_de(g.executable)))
+    lignes.append(tr_rapport("Jeux installés :") if installes else tr_rapport("Jeux installés : aucun"))
     lignes += installes
+
+    if blocages is None:
+        from src.core.diagnostic_plantage import lignes_de_rapport
+        blocages = lignes_de_rapport(dossiers)
+    lignes += blocages
 
     # Ce que le correctif a écrit ne pas avoir pu appliquer, au DERNIER lancement de chaque jeu
     # (`journal_correctif`) : le résumé collé sur Discord porte la preuve sans le fichier joint.
@@ -547,7 +564,7 @@ def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str 
         for e in journal_correctif.echecs((Path(config.install_path) / g.executable).parent):
             pannes.append(f"  {g.id} · {e.journal} : {e.ligne}")
     if pannes:
-        lignes.append("Correctif, réglages non appliqués au dernier lancement :")
+        lignes.append(tr_rapport("Correctif, réglages non appliqués au dernier lancement :"))
         lignes += pannes
 
     if tentatives is None:
@@ -558,13 +575,13 @@ def rapport(manager: GameManager, ecrans: list[str] | None = None, journal: str 
             tentatives = ()
     recentes = sorted(tentatives, key=lambda t: t.debut)[-_TENTATIVES:]
     if recentes:
-        lignes.append("Lancements qui n'ont pas démarré :")
-        lignes += [f"  {t.jeu} le {t.debut:%Y-%m-%d %H:%M} · {t.duree} s, code {t.code}"
+        lignes.append(tr_rapport("Lancements qui n'ont pas démarré :"))
+        lignes += ["  " + tr_rapport("{} le {} · {} s, code {}").format(t.jeu, f"{t.debut:%Y-%m-%d %H:%M}", t.duree, t.code)
                    for t in recentes]
 
     notables = lignes_notables(journal)
     if notables:
-        lignes.append(f"── Journal : {len(notables)} derniers avertissements ──")
+        lignes.append(tr_rapport("── Journal : {} derniers avertissements ──").format(len(notables)))
         lignes += notables
     return scrub_user_paths("\n".join(lignes))
 
@@ -588,7 +605,7 @@ def lire_la_fin(chemin: Path, n: int = JOURNAL_MAX) -> str:
     try:
         brut = chemin.read_bytes()
     except OSError as exc:
-        return f"(illisible : {exc.__class__.__name__})"
+        return tr_rapport("(illisible : {})").format(exc.__class__.__name__)
     if brut[:2] in (b"\xff\xfe", b"\xfe\xff"):
         texte = brut.decode("utf-16", errors="replace")
     else:
@@ -615,5 +632,5 @@ def rapport_complet(resume: str, journaux: list[tuple[str, str]]) -> str:
     """Le résumé, puis chaque journal sous son titre ; chemins personnels cachés."""
     parties = [resume]
     for nom, texte in journaux:
-        parties += ["", f"══ {nom} ══", texte.rstrip() or "(vide)"]
+        parties += ["", f"══ {nom} ══", texte.rstrip() or tr_rapport("(vide)")]
     return scrub_user_paths("\n".join(parties)) + "\n"

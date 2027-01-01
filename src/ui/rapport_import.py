@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from PyQt6.QtGui import QGuiApplication
 
 from src.core import diagnostic, rapports
+from src.core.i18n import tr_rapport
 from src.core.import_copie import FichierCible, Piece
 
 if TYPE_CHECKING:
@@ -28,10 +29,12 @@ def nom_du_fichier(jeu: str) -> str:
 
 def _genre(source: Path | None) -> str:
     if source is None:
-        return "aucune"
+        return tr_rapport("aucune")
     if source.parent == source:
-        return "disque"
-    return f"fichier {source.suffix.lower() or 'sans extension'}" if source.is_file() else "dossier"
+        return tr_rapport("disque")
+    if not source.is_file():
+        return tr_rapport("dossier")
+    return tr_rapport("fichier {}").format(source.suffix.lower() or tr_rapport("sans extension"))
 
 
 def _nom(chemin: str) -> str:
@@ -45,36 +48,40 @@ def _attendus(absents: Iterable[FichierCible], pieces: Iterable[Piece]) -> list[
         par_nom.setdefault(_nom(p.origine), []).append(p)
     lignes = []
     for f in absents:
-        lignes.append(f"- {f.chemin} : attendu {f.taille} octets, {f.sha256}")
-        lignes += [f"    dans la copie : {p.origine}, {p.taille} octets, {p.sha256}" for p in par_nom.get(_nom(f.chemin), [])]
+        lignes.append(tr_rapport("- {} : attendu {} octets, {}").format(f.chemin, f.taille, f.sha256))
+        lignes += [tr_rapport("    dans la copie : {}, {} octets, {}").format(p.origine, p.taille, p.sha256)
+                   for p in par_nom.get(_nom(f.chemin), [])]
         if _nom(f.chemin) not in par_nom:
-            lignes.append("    absent de la copie")
+            lignes.append(tr_rapport("    absent de la copie"))
     return lignes
 
 
 def texte(session: SessionImport) -> str:
-    """Le rapport, sans nom d'utilisateur. En français quelle que soit la langue : c'est l'équipe qui le lit."""
+    """Le rapport, sans nom d'utilisateur ; en français ou en anglais (`i18n.tr_rapport`)."""
     analyse, preparation, pieces = session.analyse, session.preparation, session.pieces
-    lignes = [f"Import de {session.game.name} ({session.game.id}), cible {preparation.version}",
+    lignes = [tr_rapport("Import de {} ({}), cible {}").format(session.game.name, session.game.id, preparation.version),
               datetime.now().strftime("%Y-%m-%d %H:%M"), diagnostic.identite(),
-              f"Source : {_genre(session.source)}, {session.source.name if session.source is not None else ''}",
-              f"Fichiers lus : {len(pieces)}, {sum(p.taille for p in pieces)} octets"]
+              tr_rapport("Source : {}, {}").format(
+                  _genre(session.source), session.source.name if session.source is not None else ""),
+              tr_rapport("Fichiers lus : {}, {} octets").format(len(pieces), sum(p.taille for p in pieces))]
     if session.erreur:
-        lignes.append("Erreur : " + session.erreur.replace("\n", " "))
+        lignes.append(tr_rapport("Erreur : {}").format(session.erreur.replace("\n", " ")))
     if session.detail:
-        lignes.append(f"Détail : {session.detail}")
+        lignes.append(tr_rapport("Détail : {}").format(session.detail))
     if analyse is not None:
         portes = frozenset().union(*(p.contenu for p in preparation.paquets))
         absents = [f for f in analyse.plan.a_telecharger if f.sha256 not in portes]
-        lignes += [f"Refus : {analyse.refus or 'non'}", f"Édition : {analyse.edition or 'inconnue'}",
-                   f"Copie d'Accio : {'oui' if analyse.depuis_accio else 'non'}",
-                   f"Reconnu comme : {session.autre.id if session.autre is not None else session.game.id}",
-                   f"Fichiers du jeu dans la copie : {len(analyse.plan.du_joueur)} sur {len(preparation.cible)}",
-                   *(f"Illisible : {i}" for i in analyse.illisibles)]
-        lignes += ["", f"=== Fichiers que rien ne fournit : {len(absents)} ===", *_attendus(absents, pieces)]
-    lignes += ["", "=== Fichiers lus ===", *(f"{p.sha256} {p.taille} {p.origine}" for p in pieces[:_FICHIERS_MAX])]
+        lignes += [tr_rapport("Refus : {}").format(analyse.refus or tr_rapport("non")),
+                   tr_rapport("Édition : {}").format(analyse.edition or tr_rapport("inconnue")),
+                   tr_rapport("Copie d'Accio : {}").format(tr_rapport("oui") if analyse.depuis_accio else tr_rapport("non")),
+                   tr_rapport("Reconnu comme : {}").format((session.autre or session.game).id),
+                   tr_rapport("Fichiers du jeu dans la copie : {} sur {}").format(
+                       len(analyse.plan.du_joueur), len(preparation.cible)),
+                   *(tr_rapport("Illisible : {}").format(i) for i in analyse.illisibles)]
+        lignes += ["", tr_rapport("=== Fichiers que rien ne fournit : {} ===").format(len(absents)), *_attendus(absents, pieces)]
+    lignes += ["", tr_rapport("=== Fichiers lus ==="), *(f"{p.sha256} {p.taille} {p.origine}" for p in pieces[:_FICHIERS_MAX])]
     if len(pieces) > _FICHIERS_MAX:
-        lignes.append(f"… et {len(pieces) - _FICHIERS_MAX} autres")
+        lignes.append(tr_rapport("… et {} autres").format(len(pieces) - _FICHIERS_MAX))
     return diagnostic.scrub_user_paths("\n".join(lignes))
 
 
